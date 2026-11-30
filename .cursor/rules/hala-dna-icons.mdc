@@ -29,6 +29,23 @@ tile.append(icon("cards", { tone: "default" }));
 
 Eight HALA DNA names have no Hala match and stay on Lucide 0.453.0 (ISC), as in the Figma Lucide category: `account`, `wallet`, `savings`, `trend-up`, `trend-down`, `delivery`, `email`, `phone`. The spinner (`loader-circle`) and `linkedin` also stay on Lucide. These draw at `var(--icon-stroke)` (1.7), and active navigation uses `var(--icon-stroke-active)` (2.2).
 
+## Animated icons
+
+Sixteen icons have an `Animated` variant on the HALA DNA Icons page. Their moving parts, pivots and checksums live in `icons/source/animated.json` and `animated-sums.json`; the keyframes live in `styles/foundations.css` (`icon-spin`, `icon-ring`, `icon-scan-*` and the rest).
+
+```js
+import { icon, canAnimate, setAnimated } from "./icons/api.js";
+
+const wifi = icon("contactless", { animated: false });
+setAnimated(wifi, isWaiting); // stopping finishes the current loop
+```
+
+- Pass `animated` only where the state can go live, and only if `canAnimate(name)`. Off draws exactly like the static icon.
+- Loop only while the state is live (see "Status loops" in `hala-dna-motion.mdc`). Never loop for decoration.
+- Reduce Motion keeps them Off, except `spin`.
+- iOS: layered shapes with `.keyframeAnimator`, durations from the same tokens, `accessibilityReduceMotion` for Off. Android: one AnimatedVectorDrawable per icon, each part a `<group>` with the Figma pivot, honouring the animator duration scale.
+- A new animated icon follows "Adding an icon", exported from its Animated=On variant into `animated.json`.
+
 ## Adding an icon
 
 1. Pick it from the HALA DNA Icons page. Ask design if no Hala icon fits.

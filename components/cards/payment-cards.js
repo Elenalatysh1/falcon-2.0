@@ -1,11 +1,17 @@
 /**
  * HALA DNA Payment cards: Payment card, Card mini, Card carousel, Design option and Card offer summary.
- * Artwork comes from the HALA DNA _Card face (media/cards/*.svg); label, last four and scheme are live text.
+ * Artwork comes from the HALA DNA _Card face (media/cards/*.svg); label and last four are live text, the network mark is the official file.
  * Load selection.js and lists.js before this script.
  *
- * createPaymentCard({ product, size, state, label, last4, ribbon, lang, onAdd })
+ * createPaymentCard({ product, size, state, label, last4, ribbon, lang, scheme, tier, onAdd })
+ *   Layout: network mark and Visa product identifier (tier) top-left, as Visa asks so the mark shows in a stacked wallet;
+ *   Hala logo top-right in the art; last 4 bottom-left; card type bottom-right.
  *   size "full" | "medium". state "active" | "frozen" | "inactive" | "expired" | "placeholder".
- *   The card never mirrors in Arabic.
+ *   scheme overrides the product's network: "Visa" | "mada" | "Mastercard". The card never mirrors in Arabic.
+ * createNetworkMark({ network, surface, mono, label })  network "visa" | "mada" | "mastercard", surface "light" | "dark" | "auto".
+ *   mono: the single-colour mada on light art whose colour would swallow the green bar.
+ *   "auto" follows data-theme, for marks on the page rather than on card art.
+ *   Official artwork from media/networks, cropped to the mark. Set its height; the width follows.
  * createCardMini({ product, size })  size "s" | "m" | "l". Art only.
  * createCardCarousel({ cards, style, lang, label })  style "carousel" | "fanned".
  * createDesignOptions({ options, selected, onChange, lang, label }) and createDesignOption({ ..., state })
@@ -13,10 +19,19 @@
  */
 (function () {
   const ART = "../media/cards/";
+  const ART_VERSION = "iso-2";
+  const MARKS = "../media/networks/";
+  const NETWORKS = {
+    visa: { name: "Visa", light: "visa.svg", dark: "visa-white.svg" },
+    mada: { name: "mada", light: "mada.svg", dark: "mada-white.svg", mono: "mada-black.svg" },
+    mastercard: { name: "Mastercard", light: "mastercard.svg", dark: "mastercard.svg" },
+  };
   const PRODUCTS = {
     purchase: { name: "Purchase card", ar: "بطاقة المشتريات", scheme: "Visa", surface: "dark" },
     expense: { name: "Expense card", ar: "بطاقة المصاريف", scheme: "Visa", surface: "light" },
-    corporate: { name: "Corporate card", ar: "بطاقة الشركات", scheme: "Visa", surface: "dark" },
+    corporate: { name: "Corporate card", ar: "بطاقة الشركات", scheme: "Visa", surface: "dark", tier: "Business" },
+    "corporate-platinum": { name: "Corporate card · Platinum", ar: "بطاقة الشركات البلاتينية", scheme: "Visa", surface: "dark", tier: "Platinum Business" },
+    "corporate-mada": { name: "Corporate card · mada", ar: "بطاقة الشركات · مدى", scheme: "mada", surface: "light", mono: true },
     cash: { name: "Cash card", ar: "بطاقة النقد", scheme: "mada", surface: "light" },
     platinum: { name: "Platinum card", ar: "البطاقة البلاتينية", scheme: "Visa", surface: "light" },
     sdb: { name: "SDB Business card", ar: "بطاقة بنك التنمية الاجتماعية", scheme: "Visa", surface: "dark" },
@@ -74,8 +89,41 @@
 
   function art(product) {
     const image = el("img", "pay-art");
-    image.src = `${ART}${product}.svg`;
+    image.src = `${ART}${product}.svg?v=${ART_VERSION}`;
     image.alt = "";
+    image.decoding = "async";
+    image.draggable = false;
+    return image;
+  }
+
+  function networkKey(scheme) {
+    const key = String(scheme || "").toLowerCase();
+    return NETWORKS[key] ? key : "visa";
+  }
+
+  function createNetworkMark(options = {}) {
+    const key = networkKey(options.network);
+    const spec = NETWORKS[key];
+    const alt = options.label === undefined ? spec.name : options.label;
+    if (options.surface === "auto") {
+      const pair = el("span", "network-mark-auto");
+      pair.dataset.network = key;
+      if (alt) {
+        pair.setAttribute("role", "img");
+        pair.setAttribute("aria-label", alt);
+      }
+      ["light", "dark"].forEach((surface) => {
+        const image = createNetworkMark({ network: key, surface, label: "" });
+        image.dataset.surface = surface;
+        pair.append(image);
+      });
+      return pair;
+    }
+    const image = el("img", "network-mark");
+    const file = options.surface === "dark" ? spec.dark : options.mono && spec.mono ? spec.mono : spec.light;
+    image.src = `${MARKS}${file}`;
+    image.alt = alt;
+    image.dataset.network = key;
     image.decoding = "async";
     image.draggable = false;
     return image;
@@ -88,7 +136,8 @@
 
   function createPaymentCard(options = {}) {
     const { product = "purchase", size = "full", state = "active", label = "Digital", last4 = "3399", lang = "en" } = options;
-    const spec = PRODUCTS[product] || PRODUCTS.purchase;
+    const spec = { ...(PRODUCTS[product] || PRODUCTS.purchase) };
+    if (options.scheme) spec.scheme = NETWORKS[networkKey(options.scheme)].name;
     const copy = copyFor(lang);
     const card = el(state === "placeholder" ? "button" : "div", "pay-card");
     card.dataset.size = size;
@@ -112,16 +161,21 @@
     card.dataset.surface = spec.surface;
     card.setAttribute("role", "img");
     const status = copy.states[state];
-    card.setAttribute("aria-label", [productName(product, lang), copy.ending(spec.scheme, last4), status].filter(Boolean).join(", "));
+    const network = spec.tier && !options.scheme ? `${spec.scheme} ${spec.tier}` : spec.scheme;
+    card.setAttribute("aria-label", [productName(product, lang), copy.ending(network, last4), status].filter(Boolean).join(", "));
 
     const face = el("span", "pay-face");
     face.setAttribute("aria-hidden", "true");
     face.append(art(product));
+    const scheme = el("span", "pay-scheme");
+    scheme.append(createNetworkMark({ network: spec.scheme, surface: spec.surface, mono: spec.mono, label: "" }));
+    const tier = options.scheme ? options.tier : options.tier || spec.tier;
+    if (tier && spec.scheme === "Visa") scheme.append(el("span", "pay-tier", tier));
+    face.append(scheme);
     if (!spec.hurr && label) face.append(el("span", "pay-label", label));
     const number = el("span", "pay-number");
     number.append(el("span", "pay-dots", "••••"), el("span", "pay-last", last4));
-    const scheme = el("span", "pay-scheme", spec.scheme);
-    face.append(number, scheme);
+    face.append(number);
     if (options.ribbon) face.append(el("span", "pay-ribbon", options.ribbon));
     if (status) {
       face.append(el("span", "pay-tint"));
@@ -374,6 +428,8 @@
   }
 
   window.PAYMENT_CARD_PRODUCTS = PRODUCTS;
+  window.PAYMENT_NETWORKS = NETWORKS;
+  window.createNetworkMark = createNetworkMark;
   window.createPaymentCard = createPaymentCard;
   window.createCardMini = createCardMini;
   window.createCardCarousel = createCardCarousel;

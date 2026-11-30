@@ -2,7 +2,7 @@
 <g id="card-art">
 <g id="Hurr Nafud">
 <g clip-path="url(#clip0_0_1)">
-<path d="M0 16C0 7.16344 7.16344 0 16 0H320C328.837 0 336 7.16344 336 16V196C336 204.837 328.837 212 320 212H16C7.16344 212 0 204.837 0 196V16Z" fill="url(#paint0_linear_0_1)"/>
+<path d="M0 12.48C0 5.588 5.588 0 12.48 0H323.52C330.412 0 336 5.588 336 12.48V199.52C336 206.412 330.412 212 323.52 212H12.48C5.588 212 0 206.412 0 199.52V12.48Z" fill="url(#paint0_linear_0_1)"/>
 <g id="Art" clip-path="url(#clip1_0_1)">
 <circle id="Sun" cx="238" cy="88" r="28" fill="#FBF1DC"/>
 <ellipse id="Dune" cx="90" cy="200" rx="210" ry="80" fill="#DDBE84"/>
@@ -25,7 +25,7 @@
 <stop offset="1" stop-color="#E7D2A6"/>
 </linearGradient>
 <clipPath id="clip0_0_1">
-<path d="M0 16C0 7.16344 7.16344 0 16 0H320C328.837 0 336 7.16344 336 16V196C336 204.837 328.837 212 320 212H16C7.16344 212 0 204.837 0 196V16Z" fill="white"/>
+<path d="M0 12.48C0 5.588 5.588 0 12.48 0H323.52C330.412 0 336 5.588 336 12.48V199.52C336 206.412 330.412 212 323.52 212H12.48C5.588 212 0 206.412 0 199.52V12.48Z" fill="white"/>
 </clipPath>
 <clipPath id="clip1_0_1">
 <rect width="336" height="212" fill="white"/>

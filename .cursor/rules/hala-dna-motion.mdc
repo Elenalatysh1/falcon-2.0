@@ -39,6 +39,10 @@ Timing, easing, scale and distance come from `styles/foundations.css`. The share
 - Reduce Motion: `prefers-reduced-motion` and `data-reduce-motion="true"` already turn movement into a 200 ms fade through the tokens. Do not hardcode durations that skip this. A sliding indicator jumps.
 - Arabic and RTL: slide directions and transform origins mirror.
 
+## Status loops
+
+Animated icons are the one exception to "user action only" and the `--motion-sheet` cap. An icon may loop on `--motion-icon-loop` while its state is live (connecting, scanning, waiting, unread) and must come to rest when the state ends: finish the current loop, then stop. `pop` plays once on `--motion-icon-pop` each time its state starts. Under Reduce Motion animated icons stay Off, except `spin`, which keeps turning. See "Animated icons" in `hala-dna-icons.mdc`.
+
 ## Platforms
 
 Specify motion for all three platforms with the same meaning and tokens.

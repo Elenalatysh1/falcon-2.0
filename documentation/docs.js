@@ -35,6 +35,10 @@ const aliases = {
   auth: { page: "confirm-auth", section: "" },
   "drop-down": { page: "dropdown", section: "" },
   upload: { page: "file-upload", section: "" },
+  summary: { page: "summary-confirm", section: "" },
+  confirmation: { page: "summary-confirm", section: "" },
+  backgrounds: { page: "page-backgrounds", section: "" },
+  canvas: { page: "page-backgrounds", section: "pb-canvas" },
 };
 
 function resolve(hash) {
@@ -169,6 +173,28 @@ const finderItems = catalogGroups().flatMap((group) => {
 });
 
 const finder = el("div", "docs-find");
+const pageNav = el("nav", "nav docs-page-nav");
+pageNav.setAttribute("aria-label", "On this page");
+finder.append(pageNav);
+let sectionWatcher;
+
+const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+const trigger = el("button", "docs-search");
+trigger.type = "button";
+trigger.setAttribute("aria-haspopup", "dialog");
+trigger.setAttribute("aria-expanded", "false");
+trigger.setAttribute("aria-controls", "docs-search-pop");
+trigger.setAttribute("aria-label", "Search components and patterns");
+const triggerIcon = searchIcon();
+if (triggerIcon) trigger.append(triggerIcon);
+trigger.append(el("span", "docs-search-label", "Search"), el("span", "command-menu-kbd", mac ? "⌘K" : "Ctrl K"));
+side.querySelector(".docs-brand").after(trigger);
+
+const pop = el("div", "docs-search-pop");
+pop.id = "docs-search-pop";
+pop.hidden = true;
+pop.setAttribute("role", "dialog");
+pop.setAttribute("aria-label", "Search components and patterns");
 const menu = el("div", "command-menu");
 menu.dataset.variant = "web";
 menu.dataset.open = "false";
@@ -191,7 +217,6 @@ const clear = el("button", "command-menu-kbd", "ESC");
 clear.type = "button";
 clear.setAttribute("aria-label", "Clear search");
 field.append(input, clear);
-const panel = el("div", "docs-find-panel");
 const results = el("div", "command-menu-results");
 results.id = listId;
 results.setAttribute("role", "listbox");
@@ -205,26 +230,87 @@ const foot = el("div", "command-menu-foot");
 const statusNode = el("span", "command-menu-status");
 statusNode.setAttribute("role", "status");
 foot.append(statusNode);
-panel.append(results, foot);
-menu.append(field, panel);
-const pageNav = el("nav", "nav docs-page-nav");
-pageNav.setAttribute("aria-label", "On this page");
-finder.append(pageNav, menu);
-let sectionWatcher;
+menu.append(field, results, foot);
+pop.append(menu);
+document.body.append(pop);
 
 let query = "";
 let active = 0;
 let shown = finderItems;
 
-function openFinder() {
-  menu.dataset.open = "true";
-  input.setAttribute("aria-expanded", "true");
+function afterAnimation(node, done) {
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    node.removeEventListener("animationend", onEnd);
+    done();
+  };
+  const onEnd = (event) => { if (event.target === node) finish(); };
+  node.addEventListener("animationend", onEnd);
+  setTimeout(finish, 600);
 }
 
-function closeFinder() {
+function presence(node, open) {
+  if (open) {
+    if (!node.hidden && !node.hasAttribute("data-exiting")) return;
+    node.removeAttribute("data-exiting");
+    node.hidden = false;
+    node.setAttribute("data-entering", "");
+    afterAnimation(node, () => node.removeAttribute("data-entering"));
+    return;
+  }
+  if (node.hidden || node.hasAttribute("data-exiting")) return;
+  node.removeAttribute("data-entering");
+  node.setAttribute("data-exiting", "");
+  afterAnimation(node, () => {
+    if (!node.hasAttribute("data-exiting")) return;
+    node.removeAttribute("data-exiting");
+    node.hidden = true;
+  });
+}
+
+function placePop() {
+  const box = trigger.getBoundingClientRect();
+  const visible = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+  const narrow = window.matchMedia("(max-width: 800px)").matches;
+  if (!visible || narrow) {
+    pop.dataset.placement = "sheet";
+    pop.style.removeProperty("--docs-search-top");
+    pop.style.removeProperty("--docs-search-start");
+    return;
+  }
+  delete pop.dataset.placement;
+  const rtl = document.documentElement.dir === "rtl";
+  pop.style.setProperty("--docs-search-top", `${box.bottom}px`);
+  pop.style.setProperty("--docs-search-start", `${rtl ? window.innerWidth - box.right : box.left}px`);
+}
+
+function openFinder() {
+  if (menu.dataset.open === "true" && !pop.hidden && !pop.hasAttribute("data-exiting")) {
+    input.focus();
+    return;
+  }
+  placePop();
+  menu.dataset.open = "true";
+  trigger.setAttribute("aria-expanded", "true");
+  input.setAttribute("aria-expanded", "true");
+  presence(pop, true);
+  paintFinder();
+  input.focus();
+}
+
+function closeFinder(restore) {
+  const wasOpen = menu.dataset.open === "true";
   menu.dataset.open = "false";
+  trigger.setAttribute("aria-expanded", "false");
   input.setAttribute("aria-expanded", "false");
   input.removeAttribute("aria-activedescendant");
+  query = "";
+  input.value = "";
+  active = 0;
+  presence(pop, false);
+  if (restore && wasOpen) trigger.focus();
 }
 
 function placeFinder(page) {
@@ -271,6 +357,7 @@ function buildPageNav(page, pageId, current) {
     });
   }
   pageNav.hidden = pageNav.childElementCount === 0;
+  finder.hidden = pageNav.hidden;
   const mark = (id) => {
     pageNav.querySelectorAll("a").forEach((link) => {
       if (id && link.dataset.section === id) link.setAttribute("aria-current", "true");
@@ -352,9 +439,9 @@ function paintFinder() {
 
 function revealRow(row) {
   const box = row.getBoundingClientRect();
-  const frame = panel.getBoundingClientRect();
-  if (box.top < frame.top) panel.scrollTop -= frame.top - box.top;
-  else if (box.bottom > frame.bottom) panel.scrollTop += box.bottom - frame.bottom;
+  const frame = results.getBoundingClientRect();
+  if (box.top < frame.top) results.scrollTop -= frame.top - box.top;
+  else if (box.bottom > frame.bottom) results.scrollTop += box.bottom - frame.bottom;
 }
 
 function markActive(reveal) {
@@ -368,29 +455,20 @@ function markActive(reveal) {
 }
 
 function openItem(item) {
-  query = "";
-  input.value = "";
   closeFinder();
-  input.blur();
   if (location.hash === item.href) show();
   else location.hash = item.href;
 }
 
-input.addEventListener("focus", () => {
-  openFinder();
-  paintFinder();
-});
 input.addEventListener("input", () => {
   query = input.value;
   active = 0;
-  openFinder();
   paintFinder();
 });
 input.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     if (!shown.length) return;
     event.preventDefault();
-    openFinder();
     active = event.key === "ArrowDown" ? (active + 1) % shown.length : (active - 1 + shown.length) % shown.length;
     markActive(true);
   } else if (event.key === "Enter") {
@@ -404,10 +482,7 @@ input.addEventListener("keydown", (event) => {
       input.value = "";
       active = 0;
       paintFinder();
-    } else {
-      closeFinder();
-      input.blur();
-    }
+    } else closeFinder(true);
   }
 });
 clear.addEventListener("click", () => {
@@ -415,16 +490,26 @@ clear.addEventListener("click", () => {
     query = "";
     input.value = "";
     active = 0;
-    openFinder();
     paintFinder();
     input.focus();
-  } else {
-    closeFinder();
-    input.blur();
-  }
+  } else closeFinder(true);
+});
+trigger.addEventListener("click", () => {
+  if (menu.dataset.open === "true") closeFinder(true);
+  else openFinder();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() !== "k" || event.altKey || !(event.metaKey || event.ctrlKey)) return;
+  event.preventDefault();
+  if (menu.dataset.open === "true") closeFinder(true);
+  else openFinder();
 });
 document.addEventListener("pointerdown", (event) => {
-  if (!finder.contains(event.target)) closeFinder();
+  if (pop.contains(event.target) || trigger.contains(event.target)) return;
+  closeFinder();
+});
+window.addEventListener("resize", () => {
+  if (menu.dataset.open === "true") placePop();
 });
 pageNav.addEventListener("click", (event) => {
   if (event.target.closest("a")) closeFinder();

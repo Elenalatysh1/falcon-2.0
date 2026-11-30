@@ -41,6 +41,26 @@ for (const name of Object.keys(hala)) {
   if (!checked.has(name)) throw new Error(`${name}: no Figma checksum in sums.json`);
 }
 
+/**
+ * Animated = On variants from the Figma Icons page, board Source / Animated icons.
+ * Source format: { "hala-name": { motion, parts: { part: [originX, originY] }, paths: [[tone, rule, d, part], ...] } }
+ *   part "" is a path that stays still. Origins are in the 16 grid.
+ */
+const motions = ["nudge", "tap", "drop", "scan-line", "signal", "lid", "spin", "lock", "unlock", "blink", "pop", "ticking", "ring", "twinkle"];
+const animated = JSON.parse(fs.readFileSync(path.join(sourceDir, "animated.json"), "utf8"));
+const animatedSums = JSON.parse(fs.readFileSync(path.join(sourceDir, "animated-sums.json"), "utf8"));
+for (const [name, record] of Object.entries(animated)) {
+  if (!hala[name]) throw new Error(`Animated/${name}: no static Hala icon "${name}"`);
+  if (!motions.includes(record.motion)) throw new Error(`Animated/${name}: unknown motion "${record.motion}"`);
+  if (hash(JSON.stringify(record)) !== animatedSums[`Animated/${name}`]) throw new Error(`Animated/${name}: paths do not match Figma`);
+  for (const [, , , part] of record.paths) {
+    if (part && !record.parts[part]) throw new Error(`Animated/${name}: part "${part}" has no origin`);
+  }
+}
+for (const key of Object.keys(animatedSums)) {
+  if (!animated[key.split("/")[1]]) throw new Error(`${key}: in animated-sums.json but not exported`);
+}
+
 /** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can. */
 const renamed = { delete: "backspace" };
 for (const [from, to] of Object.entries(renamed)) {
@@ -271,10 +291,15 @@ const out = `/**
  * Keys are PascalCase. Hala names (Send2), the Lucide names components
  * already use (Send, Plus, X) and HALA DNA names (Transfers) all work. Names Hala does not draw stay on
  * Lucide 0.453.0 (ISC). Missing names are collected in halaIcons.missing.
+ *
+ * Icons with an Animated variant draw their moving parts as groups:
+ *
+ *   const svg = halaIcons.createElement(halaIcons.icons.Bell, { animated: true });
  */
 (function (global) {
   const NS = "http://www.w3.org/2000/svg";
   const hala = ${JSON.stringify(hala)};
+  const animated = ${JSON.stringify(animated)};
   const aliases = ${JSON.stringify(aliases)};
   const lucide = ${JSON.stringify(lucide)};
   const catalog = ${JSON.stringify(catalog)};
@@ -283,7 +308,7 @@ const out = `/**
   const pascal = (kebab) => kebab.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
   const table = {};
   for (const name of Object.keys(lucide)) table[pascal(name)] = { set: "lucide", name, children: lucide[name] };
-  for (const name of Object.keys(hala)) table[pascal(name)] = { set: "hala", name, paths: hala[name] };
+  for (const name of Object.keys(hala)) table[pascal(name)] = { set: "hala", name, paths: hala[name], animated: animated[name] };
   for (const [from, to] of Object.entries(aliases)) table[pascal(from)] = table[pascal(to)];
   for (const [from, to] of Object.entries(catalog)) if (!table[pascal(from)]) table[pascal(from)] = table[pascal(to)];
 
@@ -295,7 +320,44 @@ const out = `/**
     },
   });
 
-  function createElement(node) {
+  function drawPath([tone, rule, d]) {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("stroke", "none");
+    path.setAttribute("fill", "currentColor");
+    if (rule === "e") {
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("clip-rule", "evenodd");
+    }
+    if (tone === 2) {
+      path.dataset.tone = "secondary";
+      path.style.fill = "var(--icon-secondary, currentColor)";
+    }
+    return path;
+  }
+
+  /** Paths of one moving part share a group that pivots on the part's Figma centre. */
+  function drawParts(svg, { motion, parts, paths }) {
+    svg.dataset.motion = motion;
+    let group = null;
+    for (const path of paths) {
+      const part = path[3];
+      if (!part) {
+        group = null;
+        svg.append(drawPath(path));
+        continue;
+      }
+      if (!group || group.dataset.part !== part) {
+        group = document.createElementNS(NS, "g");
+        group.dataset.part = part;
+        group.setAttribute("transform-origin", parts[part].join(" "));
+        svg.append(group);
+      }
+      group.append(drawPath(path));
+    }
+  }
+
+  function createElement(node, options = {}) {
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("xmlns", NS);
     svg.setAttribute("width", "24");
@@ -305,21 +367,8 @@ const out = `/**
       svg.setAttribute("viewBox", "0 0 16 16");
       svg.setAttribute("fill", "currentColor");
       svg.setAttribute("stroke", "none");
-      for (const [tone, rule, d] of node.paths) {
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute("d", d);
-        path.setAttribute("stroke", "none");
-        path.setAttribute("fill", "currentColor");
-        if (rule === "e") {
-          path.setAttribute("fill-rule", "evenodd");
-          path.setAttribute("clip-rule", "evenodd");
-        }
-        if (tone === 2) {
-          path.dataset.tone = "secondary";
-          path.style.fill = "var(--icon-secondary, currentColor)";
-        }
-        svg.append(path);
-      }
+      if (options.animated && node.animated) drawParts(svg, node.animated);
+      else for (const path of node.paths) svg.append(drawPath(path));
     } else {
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("fill", "none");
@@ -343,6 +392,7 @@ const out = `/**
     catalog: { ...catalog },
     mirror: new Set(mirror),
     names: () => Object.keys(hala),
+    animatedNames: () => Object.keys(animated),
     aliases: () => ({ ...aliases }),
     lucideKept: () => Object.keys(lucide),
   };
@@ -350,4 +400,4 @@ const out = `/**
 `;
 
 fs.writeFileSync(path.join(root, "vendor/hala-icons.js"), out);
-console.log(`vendor/hala-icons.js: ${Object.keys(hala).length} Hala, ${Object.keys(aliases).length} aliases, ${lucideKept.length} Lucide kept`);
+console.log(`vendor/hala-icons.js: ${Object.keys(hala).length} Hala, ${Object.keys(animated).length} animated, ${Object.keys(aliases).length} aliases, ${lucideKept.length} Lucide kept`);

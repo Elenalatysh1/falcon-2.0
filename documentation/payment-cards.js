@@ -311,7 +311,7 @@
     const frame = el("div", "dtd-frame pcd-frame");
     frame.dataset.width = "desktop";
     const cards = el("div", "pcd-grid");
-    ["purchase", "expense", "corporate", "cash", "platinum", "sdb"].forEach((product) => cards.append(createPaymentCard({ product, size: "medium" })));
+    ["purchase", "expense", "corporate", "corporate-mada", "corporate-platinum", "cash", "platinum", "sdb"].forEach((product) => cards.append(createPaymentCard({ product, size: "medium" })));
     frame.append(cards);
     stack.append(
       segment("Breakpoint", [["desktop", "Desktop"], ["tablet", "Tablet · 760"], ["mobile", "Mobile · 390"]], "desktop", (value) => { frame.dataset.width = value; }),
@@ -323,9 +323,9 @@
   function fillPlatforms() {
     const host = mount("platforms");
     [
-      ["Web", "Payment card, Card mini, Card carousel, Design option, Card offer summary", "Artwork is an image; label, last four and scheme are live text · the card is role img with \"Purchase card, Visa ending 3399, Frozen\" · Design option is a radiogroup with arrow keys · Placeholder is a button · the card stays left to right inside an RTL page"],
-      ["iOS", "Same names · PaymentCard, CardMini, TabView(.page) carousel, Picker rows", "VoiceOver reads the card as one element · the carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots · Frozen uses .ultraThinMaterial under the badge · targets 44 pt"],
-      ["Android", "Same names · PaymentCard, CardMini, HorizontalPager, RadioButton rows", "contentDescription on the card · pager snaps with Material 3 emphasized easing and honours the animator duration scale · ripple on Design option and Placeholder · targets 48 dp"],
+      ["Web", "Payment card, Card mini, Card carousel, Design option, Card offer summary", "Artwork is an image; label and last four are live text; the network mark is the official file from media/networks (createNetworkMark) · aspect-ratio var(--card-aspect), corner var(--radius-card) · the card is role img with \"Purchase card, Visa ending 3399, Frozen\" · Design option is a radiogroup with arrow keys · Placeholder is a button · the card stays left to right inside an RTL page"],
+      ["iOS", "Same names · PaymentCard, CardMini, TabView(.page) carousel, Picker rows", "VoiceOver reads the card as one element · the carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots · Frozen uses .ultraThinMaterial under the badge · .aspectRatio(336/212) and a continuous RoundedRectangle at 3.714% of the width · network marks as PDF vector assets · targets 44 pt"],
+      ["Android", "Same names · PaymentCard, CardMini, HorizontalPager, RadioButton rows", "contentDescription on the card · pager snaps with Material 3 emphasized easing and honours the animator duration scale · ripple on Design option and Placeholder · Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(width × 0.03714) · network marks as VectorDrawables · targets 48 dp"],
     ].forEach(([platform, api, notes]) => {
       const line = el("div", "lst-platform");
       line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));

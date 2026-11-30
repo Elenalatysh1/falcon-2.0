@@ -1,0 +1,296 @@
+/* Summary & Confirmation pattern. Values come from styles/foundations.css. */
+
+[data-page="summary-confirm"] .wrap,
+[data-page="summary-confirm"] section[id] {
+  scroll-margin-top: calc(var(--layout-topbar) + var(--space-8));
+}
+
+.sc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.sc-phones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-phone) * 0.45), 1fr));
+  gap: var(--space-4);
+}
+
+.sc-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(var(--space-14) * 16);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-canvas);
+  border-radius: var(--radius-xl);
+}
+
+.sc-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.sc-page[data-entering] {
+  animation: motion-rise-in var(--motion-standard) var(--ease-standard);
+}
+
+.sc-page[dir="rtl"] {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+.sc-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+}
+
+.sc-top .button {
+  flex: none;
+}
+
+.sc-kicker {
+  margin: 0;
+  color: var(--text-label);
+  font-family: var(--font-mono);
+  font-size: var(--type-overline-size);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--type-overline-tracking);
+  text-transform: uppercase;
+}
+
+.sc-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  font-weight: var(--type-heading-m-weight);
+}
+
+.sc-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+.sc-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--pad-card-y) var(--pad-card-x);
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+}
+
+.sc-hero-sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+
+.sc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--pad-card-y) var(--pad-card-x);
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+}
+
+.sc-foot {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  background: var(--surface-card);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.sc-foot .button {
+  flex: 1;
+}
+
+.sc-anatomy {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sc-anatomy-row {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.sc-mark {
+  width: var(--space-8);
+  height: var(--space-8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--action-soft);
+  color: var(--action-primary);
+  font-family: var(--font-mono);
+  font-size: var(--type-overline-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sc-anatomy-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sc-anatomy-copy strong {
+  color: var(--text-primary);
+  font-size: var(--type-body-m-size);
+}
+
+.sc-anatomy-copy span {
+  color: var(--text-secondary);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.sc-use {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sc-use-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--pad-card-y) var(--pad-card-x);
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+}
+
+.sc-use-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.sc-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sc-platform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--pad-card-y) var(--pad-card-x);
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+}
+
+.sc-platform ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sc-platform li {
+  color: var(--text-secondary);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.sc-variants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sc-variant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.sc-phone-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+.sc-phone-stack .sc-hero {
+  padding: var(--space-5);
+}
+
+.sc-phone-stack .sc-card {
+  padding: var(--space-4);
+}
+
+.sc-phone-foot {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface-card);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.sc-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  padding: var(--space-8) var(--space-5);
+}
+
+.sc-done p {
+  margin: 0;
+  max-width: calc(var(--size-tooltip) + var(--space-10));
+  color: var(--text-secondary);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.sc-done strong {
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+}
+
+.sc-rule[data-ok="false"] {
+  color: var(--status-error-text);
+}
+
+.sc-rule[data-ok="true"] {
+  color: var(--status-success-text);
+}
+
+@media (max-width: 800px) {
+  .sc-split,
+  .sc-use,
+  .sc-platforms,
+  .sc-variants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

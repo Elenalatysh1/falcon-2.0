@@ -43,7 +43,7 @@
   --surface-card: #FFFFFF;
   --surface-subtle: #F4F7F6;
   --surface-sticky: rgba(244, 247, 246, 0.92);
-  --surface-sunken: #F2F6F4;
+  --surface-sunken: #F7FAF9;
   --surface-hover: #F7FAF9;
   --surface-inverse: #0C1F1A;
   --surface-inverse-hover: #1D332D;
@@ -52,6 +52,7 @@
 
   /* Glass — buttons over cards, maps and media */
   --glass-fill: rgba(255, 255, 255, 0.80);
+  --glass-fill-strong: rgba(255, 255, 255, 0.85);
   --glass-stroke: rgba(12, 31, 26, 0.08);
   --glass-hover: rgba(12, 31, 26, 0.08);
   --glass-pressed: rgba(12, 31, 26, 0.14);
@@ -64,6 +65,8 @@
   /* Glass bars — iOS top bar (scrolled) and floating tab bar. Android bars stay tonal. */
   --glass-bar-blur: 24px;
   --glass-selected-pill: rgba(11, 143, 110, 0.08);
+  --glass-selected-pill-pressed: rgba(11, 143, 110, 0.2);
+  --glass-art-objects: rgba(15, 252, 200, 0.29);
   --glass-scroll-edge: rgba(238, 243, 241, 0.9);
   --glass-scroll-edge-end: rgba(238, 243, 241, 0);
   /* Liquid Glass (iOS 26) — floating bar controls. */
@@ -398,6 +401,10 @@
      so every size scales from the same layout. Card colours do not change in Dark mode. */
   --card-aspect: 336 / 212;
   --card-unit: calc(100cqi / 336);
+  /* ISO/IEC 7810 ID-1: 85.60 × 53.98 mm, corner 3.18 mm. As percentages so the corner scales with any card width. */
+  --card-corner-x: 3.714%;
+  --card-corner-y: 5.887%;
+  --radius-card: var(--card-corner-x) / var(--card-corner-y);
   --card-width-full: 336px;
   --card-width-medium: 264px;
   --card-mini-s: 48px;
@@ -408,6 +415,8 @@
   --card-text-purchase: #FFFFFF;
   --card-text-expense: #0C1F1A;
   --card-text-corporate: #FFFFFF;
+  --card-text-corporate-platinum: #A3A3A3;
+  --card-text-corporate-mada: #0C1F1A;
   --card-text-cash: #0C1F1A;
   --card-text-platinum: #0C1F1A;
   --card-text-sdb: #FFFFFF;
@@ -425,6 +434,12 @@
   --card-peek: 8%;
   --card-fan-step: 14px;
   --card-fan-scale: 0.08;
+  /* Network marks outside the card art. One height keeps mada, Visa and Mastercard at parity.
+     24 clears Visa's 23 px minimum; mada is then 72 wide, above its 60. */
+  --size-network-mark: 24px;
+  --size-network-mark-lg: 40px;
+  /* Visa minimum: X, the mark's height, is 23 px. */
+  --size-visa-min: 23px;
   /* Money entry: in-app keypad, recipient strip and the large Riyal sign next to --type-amount-transfer. */
   --size-key: 56px;
   --size-key-compact: 48px;
@@ -577,7 +592,7 @@
   --shadow-2: 0 18px 36px -16px rgba(12, 31, 26, 0.35);
   --shadow-3: 0 24px 60px -28px rgba(12, 60, 48, 0.28), 0 1px 3px rgba(12, 31, 26, 0.05);
   --shadow-4: 0 40px 80px -30px rgba(12, 31, 26, 0.6);
-  --shadow-brand: 0 10px 22px -12px rgba(10, 117, 89, 0.8);
+  --shadow-brand: 0 8px 24px -12px rgba(10, 117, 89, 0.5);
   --shadow-card: 0 2px 6px rgba(12, 31, 26, 0.12), 0 14px 28px -10px rgba(12, 31, 26, 0.38);
   --shadow-tabbar: 0 1px 2px rgba(12, 31, 26, 0.06), 0 10px 28px rgba(12, 31, 26, 0.14);
   --shadow-control: 0 0 0 6px rgba(11, 143, 110, 0.14);
@@ -620,6 +635,21 @@
   --motion-pop-exit-scale: 0.97;
   --motion-bounce-scale: 1.15;
   --motion-rise-distance: 6px;
+  /* Animated icons — Figma Icons, Animated = On. Status loops of 1 s; Pop plays once.
+     Distances and angles act on the 16 icon grid, so 1px is one Figma pixel at any size. */
+  --motion-icon-loop: 1000ms;
+  --motion-icon-pop: 400ms;
+  --motion-icon-nudge: 1px;
+  --motion-icon-ring: 15deg;
+  --motion-icon-tilt: 10deg;
+  --motion-icon-press: 0.92;
+  --motion-icon-blink: 0.1;
+  --motion-icon-dim: 0.3;
+  --motion-icon-grow: 1.08;
+  --motion-icon-pop-from: 0.6;
+  --motion-icon-pop-peak: 1.1;
+  --ease-in-out: ease-in-out;
+  --ease-icon-spring: linear(0, 0.0328, 0.1177, 0.2359, 0.3715, 0.5117, 0.6464, 0.7686, 0.8739, 0.9601, 1.0267, 1.0745, 1.1054, 1.1218, 1.1263, 1.1218, 1.1108, 1.0958, 1.0786, 1.0609, 1.0439, 1.0286, 1.0154, 1.0046, 0.9963, 0.9904, 0.9866, 0.9846, 0.984, 0.9847, 0.9861, 0.988, 0.9902, 0.9924, 0.9945, 0.9965, 0.9981, 0.9995, 1.0005, 1.0012, 1.0017, 1.002, 1.002, 1.0019, 1.0017, 1.0015, 1.0012, 1.0009, 1.0007, 1.0004, 1.0002);
 
   /* Icons — Hala twotone set from HALA DNA. Draw with icons/api.js.
      Stroke values apply only to the few icons kept on Lucide 0.453. */
@@ -693,6 +723,7 @@
   --shadow-command: 0 40px 80px -30px rgba(12, 31, 26, 0.6), 0 0 0 1px rgba(12, 31, 26, 0.06);
   --shadow-inset: inset 0 0 0 var(--border-width) var(--border-default);
   --shadow-today: inset 0 0 0 var(--border-check) var(--brand-600);
+  --shadow-selected: inset 0 0 0 var(--border-width) var(--action-primary);
   --shadow-focus-strong: 0 0 0 3px rgba(11, 143, 110, 0.35);
   --shadow-popover: 0 16px 40px -18px rgba(12, 31, 26, 0.28);
   --shadow-modal: 0 30px 60px -20px rgba(12, 31, 26, 0.5);
@@ -767,11 +798,14 @@
   --qr-eye: #40B39A;
   --qr-eye-centre: #40B39A;
   --glass-fill: rgba(23, 23, 23, 0.72);
+  --glass-fill-strong: rgba(23, 23, 23, 0.85);
   --glass-stroke: rgba(255, 255, 255, 0.08);
   --glass-hover: rgba(255, 255, 255, 0.08);
   --glass-pressed: rgba(255, 255, 255, 0.12);
   --glass-highlight: rgba(255, 255, 255, 0.12);
   --glass-selected-pill: rgba(64, 179, 154, 0.2);
+  --glass-selected-pill-pressed: rgba(64, 179, 154, 0.3);
+  --glass-art-objects: rgba(3, 160, 125, 0.29);
   --glass-scroll-edge: rgba(0, 0, 0, 0.9);
   --glass-scroll-edge-end: rgba(0, 0, 0, 0);
   --shadow-glass-control: inset 0 1px 0 var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -780,9 +814,10 @@
   --surface-nav-pressed: rgba(15, 163, 127, 0.26);
   --text-nav-active: #9DD3C2;
   --gradient-avatar: linear-gradient(135deg, #2A3558, #1E2A4A);
+  --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.16), transparent 70%), #000000;
   --surface-subtle: #262626;
   --surface-sticky: rgba(38, 38, 38, 0.92);
-  --surface-sunken: #1F1F1F;
+  --surface-sunken: #232323;
   --surface-hover: #262626;
   --surface-pressed: #333333;
   --surface-selected: #1A3A30;
@@ -877,7 +912,7 @@
   --chart-1: #40B39A;
   --chart-grid: #262626;
   --chart-bar: #2A6B5A;
-  --chart-bar-muted: #3A3F3D;
+  --chart-bar-muted: #262626;
 
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-2: 0 18px 36px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -887,6 +922,7 @@
   --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 28px -10px rgba(0, 0, 0, 0.6);
   --shadow-tabbar: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.5);
   --shadow-inset: inset 0 0 0 var(--border-width) var(--border-default);
+  --shadow-selected: inset 0 0 0 var(--border-width) var(--action-primary);
 
   --docs-text-tertiary: var(--text-tertiary);
   --docs-surface-selected: var(--surface-selected);
@@ -1150,6 +1186,139 @@ body {
   transform: scaleX(-1);
 }
 
+/* Animated icons. icon(name, { animated }) draws the moving parts as [data-part] groups;
+   they play while data-animated is "on" and finish their loop on "stopping". */
+.hala-icon:is([data-animated="on"], [data-animated="stopping"]) [data-part] {
+  animation: var(--icon-motion, none) var(--icon-motion-duration, var(--motion-icon-loop)) linear var(--icon-motion-count, infinite);
+}
+.hala-icon[data-motion="nudge"] { --icon-motion: icon-nudge; }
+.hala-icon[data-motion="tap"] { --icon-motion: icon-tap; }
+.hala-icon[data-motion="drop"] { --icon-motion: icon-drop; }
+.hala-icon[data-motion="lid"] { --icon-motion: icon-lid; }
+.hala-icon[data-motion="spin"] { --icon-motion: icon-spin; }
+.hala-icon[data-motion="lock"] { --icon-motion: icon-lock; }
+.hala-icon[data-motion="unlock"] { --icon-motion: icon-unlock; }
+.hala-icon[data-motion="blink"] { --icon-motion: icon-blink; }
+.hala-icon[data-motion="ticking"] { --icon-motion: icon-ticking; }
+.hala-icon[data-motion="ring"] { --icon-motion: icon-ring; }
+.hala-icon[data-motion="pop"] { --icon-motion: icon-pop; --icon-motion-duration: var(--motion-icon-pop); --icon-motion-count: 1; }
+.hala-icon[data-motion="scan-line"] [data-part] { opacity: 0; }
+.hala-icon[data-motion="scan-line"] [data-part="line-1"] { --icon-motion: icon-scan-1; }
+.hala-icon[data-motion="scan-line"] [data-part="line-2"] { --icon-motion: icon-scan-2; }
+.hala-icon[data-motion="scan-line"] [data-part="line-3"] { --icon-motion: icon-scan-3; }
+.hala-icon[data-motion="scan-line"] [data-part="line-4"] { --icon-motion: icon-scan-4; }
+.hala-icon[data-motion="signal"] [data-part="arc-1"] { --icon-motion: icon-signal-1; }
+.hala-icon[data-motion="signal"] [data-part="arc-2"] { --icon-motion: icon-signal-2; }
+.hala-icon[data-motion="signal"] [data-part="arc-3"] { --icon-motion: icon-signal-3; }
+.hala-icon[data-motion="twinkle"] [data-part="star"] { --icon-motion: icon-twinkle-star; }
+.hala-icon[data-motion="twinkle"] [data-part="sparkle"] { --icon-motion: icon-twinkle-sparkle; }
+
+@keyframes icon-nudge {
+  0%, 100% { transform: none; animation-timing-function: var(--ease-in-out); }
+  50% { transform: translateY(var(--motion-icon-nudge)); animation-timing-function: var(--ease-in-out); }
+}
+@keyframes icon-tap {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  25% { transform: rotate(calc(var(--motion-icon-tilt) * 1.2)) scale(var(--motion-icon-press)); animation-timing-function: var(--ease-in-out); }
+  50%, 100% { transform: none; }
+}
+@keyframes icon-drop {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  15% { transform: translateY(calc(var(--motion-icon-nudge) * -1)); animation-timing-function: var(--ease-icon-spring); }
+  45%, 100% { transform: none; }
+}
+@keyframes icon-lid {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  20% { transform: translateY(calc(var(--motion-icon-nudge) * -1)) rotate(calc(var(--motion-icon-tilt) * -1)); animation-timing-function: var(--ease-in-out); }
+  50%, 100% { transform: none; }
+}
+@keyframes icon-spin { to { transform: rotate(-360deg); } }
+@keyframes icon-lock {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  20% { transform: translateY(var(--motion-icon-nudge)); animation-timing-function: var(--ease-icon-spring); }
+  45%, 100% { transform: none; }
+}
+@keyframes icon-unlock {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  20% { transform: translateY(calc(var(--motion-icon-nudge) * -1)); animation-timing-function: var(--ease-icon-spring); }
+  45%, 100% { transform: none; }
+}
+@keyframes icon-blink {
+  0% { transform: none; }
+  70% { transform: none; animation-timing-function: var(--ease-in-out); }
+  80% { transform: scaleY(var(--motion-icon-blink)); animation-timing-function: var(--ease-in-out); }
+  90%, 100% { transform: none; }
+}
+@keyframes icon-ticking {
+  0% { transform: none; }
+  15% { transform: none; animation-timing-function: var(--ease-out); }
+  25% { transform: rotate(90deg); }
+  40% { transform: rotate(90deg); animation-timing-function: var(--ease-out); }
+  50% { transform: rotate(180deg); }
+  65% { transform: rotate(180deg); animation-timing-function: var(--ease-out); }
+  75% { transform: rotate(270deg); }
+  90% { transform: rotate(270deg); animation-timing-function: var(--ease-out); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes icon-ring {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  10% { transform: rotate(calc(var(--motion-icon-ring) * -1)); animation-timing-function: var(--ease-in-out); }
+  22% { transform: rotate(calc(var(--motion-icon-ring) * 0.8)); animation-timing-function: var(--ease-in-out); }
+  34% { transform: rotate(calc(var(--motion-icon-ring) * -0.53)); animation-timing-function: var(--ease-out); }
+  50%, 100% { transform: none; }
+}
+@keyframes icon-pop {
+  0% { transform: scale(var(--motion-icon-pop-from)); animation-timing-function: var(--ease-out); }
+  62.5% { transform: scale(var(--motion-icon-pop-peak)); animation-timing-function: var(--ease-in-out); }
+  100% { transform: none; }
+}
+@keyframes icon-scan-1 {
+  0%, 100% { opacity: 0.5; }
+  6.25%, 93.75% { opacity: 1; }
+  18.75%, 81.25% { opacity: 0; }
+}
+@keyframes icon-scan-2 {
+  0%, 6.25%, 31.25%, 68.75%, 93.75%, 100% { opacity: 0; }
+  18.75%, 81.25% { opacity: 1; }
+}
+@keyframes icon-scan-3 {
+  0%, 18.75%, 43.75%, 56.25%, 81.25%, 100% { opacity: 0; }
+  31.25%, 68.75% { opacity: 1; }
+}
+@keyframes icon-scan-4 {
+  0%, 31.25%, 68.75%, 100% { opacity: 0; }
+  43.75%, 56.25% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes icon-signal-1 {
+  0% { opacity: var(--motion-icon-dim); animation-timing-function: var(--ease-out); }
+  20% { opacity: 1; }
+  80% { opacity: 1; animation-timing-function: var(--ease-in-out); }
+  100% { opacity: var(--motion-icon-dim); }
+}
+@keyframes icon-signal-2 {
+  0% { opacity: var(--motion-icon-dim); }
+  20% { opacity: var(--motion-icon-dim); animation-timing-function: var(--ease-out); }
+  40% { opacity: 1; }
+  80% { opacity: 1; animation-timing-function: var(--ease-in-out); }
+  100% { opacity: var(--motion-icon-dim); }
+}
+@keyframes icon-signal-3 {
+  0% { opacity: var(--motion-icon-dim); }
+  40% { opacity: var(--motion-icon-dim); animation-timing-function: var(--ease-out); }
+  60% { opacity: 1; }
+  80% { opacity: 1; animation-timing-function: var(--ease-in-out); }
+  100% { opacity: var(--motion-icon-dim); }
+}
+@keyframes icon-twinkle-star {
+  0%, 100% { transform: none; animation-timing-function: var(--ease-in-out); }
+  50% { transform: scale(var(--motion-icon-grow)); animation-timing-function: var(--ease-in-out); }
+}
+@keyframes icon-twinkle-sparkle {
+  0%, 100% { opacity: 1; transform: none; animation-timing-function: var(--ease-in-out); }
+  50% { opacity: var(--motion-icon-dim); transform: scale(var(--motion-icon-dim)); animation-timing-function: var(--ease-in-out); }
+}
+
 /* Shared motion keyframes. Pair them with the motion tokens above. */
 @keyframes motion-fade-in { from { opacity: 0; } }
 @keyframes motion-fade-out { to { opacity: 0; } }
@@ -1169,7 +1338,10 @@ body {
     --ease-spring: ease-in-out; --ease-sheet: ease-in-out;
     --motion-press-scale: 1; --motion-pop-scale: 1; --motion-pop-exit-scale: 1; --motion-bounce-scale: 1; --motion-rise-distance: 0px;
   }
+  /* Animated icons rest on their static drawing. Spinners keep turning so loading stays visible. */
+  .hala-icon[data-motion]:not([data-motion="spin"]) [data-part] { animation: none; }
 }
+[data-reduce-motion="true"] .hala-icon[data-motion]:not([data-motion="spin"]) [data-part] { animation: none; }
 [data-reduce-motion="true"] {
   --motion-instant: 200ms; --motion-fast: 200ms; --motion-standard: 200ms; --motion-emphasis: 200ms;
   --motion-drawer: 200ms; --motion-sheet: 200ms; --motion-modal: 200ms; --motion-modal-exit: 200ms;

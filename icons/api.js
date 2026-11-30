@@ -7,6 +7,12 @@
  *   button.append(icon("transfers"));
  *   row.append(icon("search", { size: "inline" }));
  *   tile.append(icon("cards", { tone: "default" }));
+ *
+ * Animated icons play only while their state is live, e.g. connecting or scanning:
+ *
+ *   const nfc = icon("contactless", { animated: false });
+ *   setAnimated(nfc, true);   // reader is waiting
+ *   setAnimated(nfc, false);  // finishes the current loop, then rests
  */
 
 import "../vendor/hala-icons.js";
@@ -40,15 +46,18 @@ function resolve(name) {
 
 /**
  * @param {string} name HALA DNA name (`transfers`) or Hala name (`send-2`)
- * @param {{ size?: "inline" | "default" | "nav" | "feature", active?: boolean, tone?: "default" | "secondary" }} options
+ * @param {{ size?: "inline" | "default" | "nav" | "feature", active?: boolean, tone?: "default" | "secondary", animated?: boolean }} options
  *   tone shows the two Hala tones. Without it, both tones use currentColor.
+ *   animated draws the moving parts of an icon that has an Animated variant and sets whether it plays.
  * @returns {SVGElement}
  */
 export function icon(name, options = {}) {
   const found = resolve(name);
   if (!found) throw new Error(`Unknown HALA DNA icon "${name}"`);
   const size = sizes[options.size] ? options.size : "default";
-  const svg = createElement(found.node);
+  const parts = options.animated !== undefined && Boolean(found.node.animated);
+  const svg = createElement(found.node, { animated: parts });
+  if (parts) svg.dataset.animated = options.animated ? "on" : "off";
   svg.classList.add("hala-icon");
   svg.dataset.size = size;
   svg.dataset.icon = found.kebab;
@@ -63,4 +72,36 @@ export function icon(name, options = {}) {
 
 export function iconNames() {
   return Object.keys(catalog);
+}
+
+/** True when the icon has an Animated variant in Figma. */
+export function canAnimate(name) {
+  const found = resolve(name);
+  return Boolean(found && found.node.animated);
+}
+
+/**
+ * Starts or stops an icon drawn with the `animated` option.
+ * Stopping lets the current loop finish so the icon comes to rest instead of jumping.
+ */
+export function setAnimated(svg, on) {
+  if (!svg.dataset.motion) return;
+  if (on) {
+    svg.dataset.animated = "on";
+    return;
+  }
+  if (svg.dataset.animated !== "on") return;
+  const running = svg.getAnimations ? svg.getAnimations({ subtree: true }).filter((a) => a.playState === "running") : [];
+  if (!running.length) {
+    svg.dataset.animated = "off";
+    return;
+  }
+  svg.dataset.animated = "stopping";
+  const rest = () => {
+    svg.removeEventListener("animationiteration", rest);
+    svg.removeEventListener("animationend", rest);
+    if (svg.dataset.animated === "stopping") svg.dataset.animated = "off";
+  };
+  svg.addEventListener("animationiteration", rest);
+  svg.addEventListener("animationend", rest);
 }

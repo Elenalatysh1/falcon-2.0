@@ -143,7 +143,9 @@ function icon(name, options = {}) {
   const node = iconSet.icons[pascal(kebab)];
   if (!node) throw new Error(`Unknown HALA DNA icon "${name}"`);
   const size = iconSizes[options.size] ? options.size : "default";
-  const svg = iconSet.createElement(node);
+  const parts = options.animated !== undefined && Boolean(node.animated);
+  const svg = iconSet.createElement(node, { animated: parts });
+  if (parts) svg.dataset.animated = options.animated ? "on" : "off";
   svg.classList.add("hala-icon");
   svg.dataset.size = size;
   svg.dataset.icon = kebab;
@@ -156,8 +158,8 @@ function icon(name, options = {}) {
   return svg;
 }
 
-function draw(name, { size = "default", active = false, tone, px, flip } = {}) {
-  const svg = icon(name, { size, active, tone });
+function draw(name, { size = "default", active = false, tone, px, flip, animated } = {}) {
+  const svg = icon(name, { size, active, tone, animated });
   if (px) {
     const length = typeof px === "number" ? `${px}px` : px;
     svg.style.width = length;
@@ -498,6 +500,111 @@ function practice() {
   });
 }
 
+const motions = [
+  ["spin", "Spin", ["refresh"], "Whole icon", "−360° per 1 s, linear. Keeps turning with Reduce Motion.", "Loading, refreshing"],
+  ["pop", "Pop", ["success"], "Whole icon", "Scale 0.6 → 1.1 → 1 in 0.4 s, once each time the state starts.", "Success, done"],
+  ["ring", "Ring", ["notifications"], "Bell, pivot at the top", "−15° → 12° → −8° → 0 in 0.5 s, then rest.", "New notification"],
+  ["nudge", "Nudge", ["chevron-down"], "Whole icon", "1 px down and back, ease in-out.", "Expand, more below"],
+  ["scan-line", "Scan line", ["fingerprint", "face-id", "qr-pay"], "Four 1.5 px bars", "Bars light top to bottom and back, linear.", "Biometrics, QR and NFC"],
+  ["ticking", "Ticking", ["pending"], "Hands", "90° steps every 0.25 s. Never mirrors.", "OTP countdown, pending"],
+  ["signal", "Signal", ["contactless"], "Three arcs", "Arcs light from the centre outward, resting at 30%.", "Connecting, Tap to Pay"],
+  ["blink", "Blink", ["show"], "Whole icon", "Squashes to 10% height and opens at 0.7 s.", "Show and hide"],
+  ["twinkle", "Twinkle", ["sparkles"], "Star and sparkle", "Star grows to 1.08 while the sparkle shrinks and fades to 0.3.", "AI, new feature"],
+  ["tap", "Tap", ["cards"], "Whole icon", "Tilts 12° and dips to 0.92 as if tapped on a reader.", "Card payments"],
+  ["lock", "Lock", ["lock"], "Shackle", "Snaps 1 px down, springs back.", "Card freeze, security"],
+  ["unlock", "Unlock", ["unlock"], "Shackle", "Lifts 1 px, springs back.", "Unfreeze, unlocked"],
+  ["drop", "Drop", ["locations"], "Whole icon", "Lifts 1 px and drops back with a bounce.", "Location set, branch found"],
+  ["lid", "Lid", ["delete"], "Lid", "Lifts 1 px and tilts −10°.", "Delete, remove"],
+];
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function setPlaying(svg, on) {
+  if (on) {
+    svg.dataset.animated = "on";
+    return;
+  }
+  if (svg.dataset.animated !== "on") return;
+  const running = svg.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+  if (!running.length) {
+    svg.dataset.animated = "off";
+    return;
+  }
+  svg.dataset.animated = "stopping";
+  const rest = () => {
+    svg.removeEventListener("animationiteration", rest);
+    svg.removeEventListener("animationend", rest);
+    if (svg.dataset.animated === "stopping") svg.dataset.animated = "off";
+  };
+  svg.addEventListener("animationiteration", rest);
+  svg.addEventListener("animationend", rest);
+}
+
+function animatedIcons() {
+  const host = iconPage.querySelector("[data-animated-grid]");
+  const all = iconPage.querySelector("[data-anim-all]");
+  const cells = [];
+  const press = (button, svg, on) => {
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    setPlaying(svg, on);
+  };
+  motions.forEach(([motion, label, names]) => {
+    names.forEach((name) => {
+      const button = el("button", "icon-cell anim-cell");
+      button.type = "button";
+      button.setAttribute("aria-pressed", "false");
+      button.title = `${name} · ${halaName(name)} · ${label}`;
+      const svg = draw(name, { size: "feature", tone: "default", animated: false });
+      const text = el("span");
+      text.append(el("span", "label", name), el("span", "code", label));
+      button.append(svg, text);
+      button.addEventListener("click", () => press(button, svg, button.getAttribute("aria-pressed") !== "true"));
+      cells.push([button, svg]);
+      host.append(button);
+    });
+  });
+  all.addEventListener("click", () => {
+    const on = all.getAttribute("aria-pressed") !== "true";
+    all.setAttribute("aria-pressed", on ? "true" : "false");
+    all.textContent = on ? "Stop all" : "Play all";
+    cells.forEach(([button, svg]) => press(button, svg, on));
+  });
+  const note = iconPage.querySelector("[data-anim-reduce]");
+  const syncNote = () => {
+    note.hidden = !reduceMotion.matches;
+  };
+  syncNote();
+  reduceMotion.addEventListener("change", syncNote);
+
+  const table = iconPage.querySelector("[data-anim-table]");
+  const head = el("div", "anim-row anim-head");
+  ["Motion", "Icons", "Moves", "Keyframes", "Use"].forEach((t) => head.append(el("span", "", t)));
+  table.append(head);
+  motions.forEach(([motion, label, names, moves, keys, use]) => {
+    const row = el("div", "anim-row");
+    const name = el("span", "anim-name");
+    name.append(el("b", "", label), el("span", "code", motion));
+    const glyphs = el("span", "anim-icons");
+    names.forEach((n) => glyphs.append(draw(n, { size: "inline" })));
+    row.append(name, glyphs, el("span", "", moves), el("span", "", keys), el("span", "hint", use));
+    table.append(row);
+  });
+
+  const rows = [
+    ["Web", "import { icon, setAnimated } from './icons/api.js';\n\nconst nfc = icon('contactless', { animated: false });\nreader.on('waiting', () => setAnimated(nfc, true));\nreader.on('done', () => setAnimated(nfc, false));", "Keyframes live in foundations.css, one per motion type, timed by --motion-icon-loop. Stopping finishes the current loop."],
+    ["iOS · SwiftUI", "HalaIcon(.contactless, animated: isWaiting)\n\n// The moving part is its own layer:\n.keyframeAnimator(initialValue: Signal(),\n  repeating: isWaiting && !reduceMotion) { … }\n// Spring segments: .spring(duration: 0.25, bounce: 0.2)", "Draw Hala icons as layered shapes so the part can move. Durations come from MotionToken.iconLoop (1 s) and iconPop (0.4 s). With Reduce Motion, only spin plays."],
+    ["Android · Compose", "val icon = AnimatedImageVector\n  .animatedVectorResource(R.drawable.avd_contactless)\nImage(rememberAnimatedVectorPainter(icon, atEnd = waiting),\n  contentDescription = null)", "One AnimatedVectorDrawable per icon; each part is a <group> with the Figma pivot. Loops use repeatCount=\"infinite\". The animator duration scale applies; at 0 the icon rests, except spin."],
+  ];
+  const dev = iconPage.querySelector("[data-anim-platforms]");
+  rows.forEach(([title, code, note]) => {
+    const card = el("div", "dev");
+    const pre = el("pre");
+    pre.textContent = code;
+    card.append(el("strong", "", title), pre, el("span", "hint", note));
+    dev.append(card);
+  });
+}
+
 function developers() {
   const rows = [
     ["Web", "<script src=\"vendor/hala-icons.js\"></script>\n\nimport { icon } from './icons/api.js';\n\nbutton.append(icon('transfers'));\ntile.append(icon('cards', { tone: 'default' }));", "HALA DNA names come from icons/api.js. Both tones use currentColor unless you pass a tone."],
@@ -524,6 +631,7 @@ if (!iconSet || !iconSet.icons) {
   sizes();
   toolbar();
   library();
+  animatedIcons();
   tiles();
   components();
   direction();
