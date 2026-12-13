@@ -1,7 +1,7 @@
 /* Component studio. Turns a component page into the new layout:
    header with links and sync chips, tabs (Overview, Usage, Code, Specs, Accessibility, Changelog),
    a playground in a real iPhone, Android phone or browser, code for Web, iOS and Android,
-   the Figma → code props table and the Figma vs live Mirror.
+   and the Figma → code props table.
    Load after the component scripts and before docs.js. */
 (function () {
   const FIGMA_FILE = "https://www.figma.com/design/hE5eJlOYwcbR5hHDbDxbxg";
@@ -335,7 +335,7 @@
   const sizeName = { xs: "XS", sm: "S", md: "M", lg: "L" };
   const variantName = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
-  function payButton(options, t, platform, look) {
+  function payButton(options, t, platform) {
     const size = platform === "web" && options.size === "lg" ? "md" : options.size;
     const button = window.createButton({
       label: options.status === "loading" ? (options.lang === "ar" ? "جاري الدفع…" : "Paying…") : t.button,
@@ -343,7 +343,7 @@
       size,
       block: platform !== "web",
       loading: options.status === "loading",
-      disabled: look !== "figma" && options.status === "disabled",
+      disabled: options.status === "disabled",
     });
     if (options.showAmount && options.status !== "loading") {
       const label = button.querySelector(".button-label");
@@ -351,7 +351,6 @@
       tail.append(window.halaStudio.sar(), document.createTextNode("44.00"));
       label.append(tail);
     }
-    if (look === "figma" && options.status === "disabled") button.classList.add("studio-figma-disabled");
     return button;
   }
 
@@ -447,7 +446,6 @@
         }
         live.refresh();
         codeTab.refresh();
-        drawMirror();
       }
 
       const variantControl = pills("Variant", [["primary", "Primary"], ["ink", "Ink"], ["secondary", "Secondary"], ["tonal", "Tonal"], ["ghost", "Ghost"], ["destructive", "Destructive"]], state.variant, (v) => { state.variant = v; draw(); });
@@ -514,32 +512,20 @@
       ));
       panes.code.append(codeSection, propsSection);
 
-      /* Specs + Mirror */
-      const mirror = section("Mirror: Figma and live code side by side", "Both phones use the same properties: Primary, Large, Disabled, Show amount on. The left one follows the Figma spec; the right one is the button from the repo.");
-      const mirrorGrid = el("div", "studio-mirror");
-      const figmaSide = el("div", "studio-mirror-side");
-      const liveSide = el("div", "studio-mirror-side");
-      mirrorGrid.append(figmaSide, liveSide);
-      mirror.append(mirrorGrid);
+      /* Specs */
+      const specIntro = el("div");
       if (window.createFeedback) {
-        const alert = window.createFeedback({
+        specIntro.append(window.createFeedback({
           kind: "alert",
           tone: "warning",
           style: "subtle",
-          title: "3 differences",
+          title: "3 differences with Figma",
           description: "Disabled is a grey fill in code, not the 45% fade. Show amount is not built. Quiet is a Figma variant but only an option (quiet: true) in code.",
-        });
-        alert.classList.add("studio-mirror-alert");
-        mirror.append(alert);
-      }
-      function drawMirror() {
-        const base = { ...state, variant: "primary", size: "lg", status: "disabled", showAmount: true, platform: state.platform === "web" ? "ios" : state.platform };
-        figmaSide.replaceChildren(el("p", "", "Figma · Hala DNA 0.3"), device(base, (t, platform) => payButton(base, t, platform, "figma")));
-        const liveBase = { ...base, showAmount: false };
-        liveSide.replaceChildren(el("p", "", "Live code · falcon-2.0 (no amount yet)"), device(liveBase, (t, platform) => payButton(liveBase, t, platform)));
+        }));
       }
 
-      const specTable = section("Specs");
+      const specTable = section("Specs", "Figma values next to the code values. Figma wins when they differ.");
+      specTable.append(specIntro);
       specTable.append(table(
         ["Spec", "Figma", "Code", "Match"],
         [
@@ -553,7 +539,7 @@
           ["Radius", "Pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
         ]
       ));
-      panes.specs.append(mirror, specTable);
+      panes.specs.append(specTable);
 
       /* Accessibility */
       const ax = section("Accessibility", "What the button must do for keyboard, screen reader and touch users.");
@@ -575,7 +561,7 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, Mirror."],
+      [["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
         ["2026-12-08", "Figma", "Liquid Glass: one recipe for every glass surface (Glass/Control)."],
         ["2026-11-17", "Figma", "Show amount: riyal sign + Mono digits after the label. Not in code yet."],
         ["2026-11-08", "Figma", "Disabled: each variant fades to 45% with no shadow. Code still uses a grey fill."],

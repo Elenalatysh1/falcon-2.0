@@ -1,4 +1,4 @@
-/* Component studio: the new component page (header, tabs, playground, devices, code, props, mirror).
+/* Component studio: the new component page (header, tabs, playground, devices, code, props).
    Every value comes from styles/foundations.css, except the metal finishes of the device mockups,
    which are drawing colours for the frames only and never reach a component. */
 
@@ -566,11 +566,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.studio-figma-disabled {
-  opacity: var(--opacity-disabled);
-  box-shadow: none;
-  pointer-events: none;
-}
 
 /* Code block */
 .studio-code {
@@ -677,41 +672,6 @@
 .studio-ok { color: var(--status-success-text); font-weight: var(--font-weight-semibold); }
 .studio-bad { color: var(--status-warning-text); font-weight: var(--font-weight-semibold); }
 .studio-pend { color: var(--text-label); }
-
-/* Mirror */
-.studio-mirror {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.studio-mirror-side {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  border-radius: var(--radius-2xl);
-  background: var(--surface-card);
-}
-
-.studio-mirror-side > p {
-  margin: 0;
-  color: var(--text-label);
-  font-size: var(--type-caption-size);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.studio-mirror-side .studio-device {
-  transform: scale(0.82);
-  transform-origin: top center;
-  margin-bottom: -112px;
-}
-
-.studio-mirror-alert {
-  margin-top: var(--space-4);
-}
 
 /* Overview content */
 .studio-grid-2 {
@@ -836,7 +796,6 @@
     border-top: var(--border-width) solid var(--border-subtle);
   }
 
-  .studio-mirror,
   .studio-grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }
