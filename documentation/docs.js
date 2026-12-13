@@ -89,6 +89,7 @@ function applyModes(pageId) {
   ["theme", "lang"].forEach((key) => {
     if (modeGroups[key]) modeGroups[key].hidden = !themed;
   });
+  document.dispatchEvent(new CustomEvent("docs:modes", { detail: { platform: docsPlatform, theme: themed ? theme : "light", page: pageId } }));
 }
 
 function addMode(key, label, options, value, onChange) {
@@ -425,6 +426,11 @@ function buildPageNav(page, pageId, current) {
   if (sectionWatcher) sectionWatcher.disconnect();
   sectionWatcher = null;
   pageNav.replaceChildren();
+  if (page.dataset.studio) {
+    pageNav.hidden = true;
+    finder.hidden = true;
+    return;
+  }
   const authored = page.querySelector(":scope > .head > nav.nav");
   const headings = [...page.querySelectorAll("h2")].filter((heading) => sectionId(heading));
   if (authored && authored.querySelector("a")) {
