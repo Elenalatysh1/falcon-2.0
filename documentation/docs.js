@@ -57,48 +57,84 @@ function resolve(hash) {
 }
 
 const themeKey = "hala-dna-docs-theme";
+const platformKey = "hala-dna-docs-platform";
+const langKey = "hala-dna-docs-lang";
 const themedPages = new Set(
   [...document.querySelectorAll(".docs-group")]
-    .filter((group) => /^(All Components|Patterns)$/.test(group.querySelector(".docs-group-btn span")?.textContent.trim()))
+    .filter((group) => /^(components|patterns)$/.test(group.dataset.section))
     .flatMap((group) => [...group.querySelectorAll(".docs-link")].map((link) => link.getAttribute("href").slice(1).split("/")[0]))
 );
 let theme = localStorage.getItem(themeKey) === "dark" ? "dark" : "light";
+let docsPlatform = ["ios", "android"].includes(localStorage.getItem(platformKey)) ? localStorage.getItem(platformKey) : "web";
+// The Arabic switch arrives with the component studio preview; until then pages stay in English.
+const docsLang = "en";
+let currentPage = "";
+const docsModes = document.querySelector("[data-modes]");
+const modeGroups = {};
 
-function applyTheme(pageId) {
-  if (themedPages.has(pageId)) scroll.dataset.theme = theme;
+function applyModes(pageId) {
+  currentPage = pageId;
+  const themed = themedPages.has(pageId);
+  if (themed) scroll.dataset.theme = theme;
   else delete scroll.dataset.theme;
-  document.querySelectorAll("[data-theme-switch] button").forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.mode === theme ? "true" : "false");
+  if (docsPlatform === "web") delete scroll.dataset.platform;
+  else scroll.dataset.platform = docsPlatform;
+  if (themed && docsLang === "ar") {
+    scroll.setAttribute("dir", "rtl");
+    scroll.setAttribute("lang", "ar");
+  } else {
+    scroll.removeAttribute("dir");
+    scroll.removeAttribute("lang");
+  }
+  ["theme", "lang"].forEach((key) => {
+    if (modeGroups[key]) modeGroups[key].hidden = !themed;
   });
 }
 
-themedPages.forEach((pageId) => {
-  const head = pages.get(pageId)?.querySelector(".head");
-  if (!head) return;
-  const group = document.createElement("div");
-  group.className = "nav";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Theme");
-  group.dataset.themeSwitch = "";
-  [["light", "Light"], ["dark", "Dark"]].forEach(([mode, label]) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.mode = mode;
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      theme = mode;
-      localStorage.setItem(themeKey, mode);
-      applyTheme(pageId);
-    });
-    group.append(button);
-  });
-  head.append(group);
+function addMode(key, label, options, value, onChange) {
+  if (!docsModes || typeof window.createButtonGroup !== "function") return;
+  const group = window.createButtonGroup({ kind: "segment", size: "sm", label, options, value, onChange });
+  group.classList.add("docs-mode");
+  group.dataset.mode = key;
+  modeGroups[key] = group;
+  docsModes.append(group);
+}
+
+addMode("platform", "Platform", [{ label: "Web", value: "web" }, { label: "iOS", value: "ios" }, { label: "Android", value: "android" }], docsPlatform, (value) => {
+  docsPlatform = value;
+  localStorage.setItem(platformKey, value);
+  applyModes(currentPage);
 });
+addMode("theme", "Theme", [{ label: "Light", value: "light" }, { label: "Dark", value: "dark" }], theme, (value) => {
+  theme = value;
+  localStorage.setItem(themeKey, value);
+  applyModes(currentPage);
+});
+
+const sectionTabs = [...document.querySelectorAll(".docs-sections a")];
+const groupsBySection = [...document.querySelectorAll(".docs-group[data-section]")];
+
+function sectionOf(pageId) {
+  const link = document.querySelector(`.docs-group[data-section] .docs-link[href="#${pageId}"], .docs-group[data-section] .docs-link[href^="#${pageId}/"]`);
+  return link ? link.closest(".docs-group").dataset.section : "get-started";
+}
+
+function applySection(pageId) {
+  const section = sectionOf(pageId);
+  groupsBySection.forEach((group) => {
+    group.hidden = group.dataset.section !== section;
+  });
+  sectionTabs.forEach((tab) => {
+    if (tab.dataset.section === section) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+}
 
 function show() {
   const route = resolve(location.hash);
   const page = pages.get(route.page);
-  applyTheme(route.page);
+  applyModes(route.page);
+  applySection(route.page);
   pages.forEach((item) => {
     item.hidden = item !== page;
   });
@@ -162,15 +198,67 @@ function initials(title) {
   return ((parts[0] || "").charAt(0) + (parts[1] || "").charAt(0)).toUpperCase();
 }
 
-const finderItems = catalogGroups().flatMap((group) => {
-  const label = group.querySelector(".docs-group-btn span").textContent.trim();
-  const name = label === "All Components" ? "COMPONENTS" : "PATTERNS";
+const sectionNames = {
+  "get-started": ["GET STARTED", "Guide"],
+  foundations: ["FOUNDATIONS", "Foundation"],
+  components: ["COMPONENTS", "Component"],
+  patterns: ["PATTERNS", "Pattern"],
+  resources: ["RESOURCES", "Resource"],
+};
+
+const finderItems = groupsBySection.flatMap((group) => {
+  const [name, kind] = sectionNames[group.dataset.section] || ["PAGES", "Page"];
   return [...group.querySelectorAll(".docs-link")].map((link) => ({
     group: name,
+    kind,
     title: linkName(link),
     href: link.getAttribute("href"),
   }));
 });
+
+function readTokens() {
+  const names = new Set();
+  [...document.styleSheets].forEach((sheet) => {
+    let rules;
+    try { rules = sheet.cssRules; } catch (error) { return; }
+    if (!sheet.href || !/foundations\.css/.test(sheet.href)) return;
+    [...rules].forEach((rule) => {
+      if (rule.selectorText !== ":root" || !rule.style) return;
+      [...rule.style].forEach((prop) => {
+        if (prop.startsWith("--")) names.add(prop);
+      });
+    });
+  });
+  const root = getComputedStyle(document.documentElement);
+  return [...names].map((name) => ({
+    group: "TOKENS",
+    kind: "token",
+    title: name,
+    value: root.getPropertyValue(name).trim(),
+  }));
+}
+
+const tokenItems = readTokens();
+const tokenLimit = 30;
+const tokenAliases = { green: "brand", hala: "brand", padding: "space", gap: "space", corner: "radius", font: "type" };
+
+function tokenTile(item) {
+  const tile = el("span", "command-menu-tile docs-token-tile");
+  if (item.value && CSS.supports("color", item.value) && !/^var\(/.test(item.value)) {
+    tile.style.setProperty("--docs-token-swatch", item.value);
+    tile.dataset.swatch = "true";
+  } else {
+    tile.textContent = "--";
+  }
+  return tile;
+}
+
+function copyToken(item) {
+  const text = `var(${item.title})`;
+  const done = () => { statusNode.textContent = `Copied ${text}`; };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+  else done();
+}
 
 const finder = el("div", "docs-find");
 const pageNav = el("nav", "nav docs-page-nav");
@@ -184,17 +272,17 @@ trigger.type = "button";
 trigger.setAttribute("aria-haspopup", "dialog");
 trigger.setAttribute("aria-expanded", "false");
 trigger.setAttribute("aria-controls", "docs-search-pop");
-trigger.setAttribute("aria-label", "Search components and patterns");
+trigger.setAttribute("aria-label", "Search pages and tokens");
 const triggerIcon = searchIcon();
 if (triggerIcon) trigger.append(triggerIcon);
 trigger.append(el("span", "docs-search-label", "Search"), el("span", "command-menu-kbd", mac ? "⌘K" : "Ctrl K"));
-side.querySelector(".docs-brand").after(trigger);
+document.querySelector("[data-search-slot]").append(trigger);
 
 const pop = el("div", "docs-search-pop");
 pop.id = "docs-search-pop";
 pop.hidden = true;
 pop.setAttribute("role", "dialog");
-pop.setAttribute("aria-label", "Search components and patterns");
+pop.setAttribute("aria-label", "Search pages and tokens");
 const menu = el("div", "command-menu");
 menu.dataset.variant = "web";
 menu.dataset.open = "false";
@@ -205,12 +293,12 @@ const icon = searchIcon();
 if (icon) field.append(icon);
 const input = el("input", "command-menu-input");
 input.type = "text";
-input.placeholder = "Search components and patterns";
+input.placeholder = "Search pages, components and tokens";
 input.setAttribute("role", "combobox");
 input.setAttribute("aria-autocomplete", "list");
 input.setAttribute("aria-expanded", "false");
 input.setAttribute("aria-controls", listId);
-input.setAttribute("aria-label", "Search components and patterns");
+input.setAttribute("aria-label", "Search pages, components and tokens");
 input.autocomplete = "off";
 input.spellcheck = false;
 const clear = el("button", "command-menu-kbd", "ESC");
@@ -220,7 +308,7 @@ field.append(input, clear);
 const results = el("div", "command-menu-results");
 results.id = listId;
 results.setAttribute("role", "listbox");
-results.setAttribute("aria-label", "Components and patterns");
+results.setAttribute("aria-label", "Pages and tokens");
 const foot = el("div", "command-menu-foot");
 [["↑↓", "Move"], ["↵", "Open"], ["ESC", "Clear"]].forEach(([key, label]) => {
   const hint = el("span", "command-menu-hint");
@@ -395,13 +483,18 @@ function titleNode(title) {
 function paintFinder() {
   const q = query.trim().toLowerCase();
   shown = finderItems.filter((item) => !q || item.title.toLowerCase().includes(q));
+  if (q) {
+    const bare = q.replace(/^-+/, "");
+    const alias = tokenAliases[bare] || bare;
+    shown = shown.concat(tokenItems.filter((item) => item.title.slice(2).includes(alias) || item.value.toLowerCase() === q).slice(0, tokenLimit));
+  }
   if (active >= shown.length) active = 0;
   results.replaceChildren();
   if (!shown.length) {
     const empty = el("div", "command-menu-empty");
     empty.append(
       el("span", "command-menu-empty-title", `No results for “${query.trim()}”`),
-      el("span", "command-menu-empty-hint", "Try a component or pattern name.")
+      el("span", "command-menu-empty-hint", "Try a page, a component or a token like brand, space or radius.")
     );
     results.append(empty);
     statusNode.textContent = "No results";
@@ -421,9 +514,9 @@ function paintFinder() {
     row.id = `docs-find-option-${index}`;
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", index === active ? "true" : "false");
-    const tile = el("span", "command-menu-tile", initials(item.title));
+    const tile = item.kind === "token" ? tokenTile(item) : el("span", "command-menu-tile", initials(item.title));
     const copy = el("span", "command-menu-copy");
-    copy.append(titleNode(item.title), el("span", "command-menu-sub", item.group === "COMPONENTS" ? "Component" : "Pattern"));
+    copy.append(titleNode(item.title), el("span", "command-menu-sub", item.kind === "token" ? `${item.value} · Enter copies var()` : item.kind));
     row.append(tile, copy);
     row.addEventListener("mouseenter", () => {
       active = index;
@@ -455,6 +548,10 @@ function markActive(reveal) {
 }
 
 function openItem(item) {
+  if (item.kind === "token") {
+    copyToken(item);
+    return;
+  }
   closeFinder();
   if (location.hash === item.href) show();
   else location.hash = item.href;

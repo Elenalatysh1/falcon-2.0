@@ -1,22 +1,96 @@
 /* Documentation shell. Color, type, space, radius, and borders come from foundations.css. */
 
 body.docs {
+  display: flex;
+  flex-direction: column;
   padding: 0;
   height: 100vh;
   overflow: hidden;
 }
 
+/* Top bar: brand, the five sections, search and the page modes. */
+.docs-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--layout-topbar);
+  padding: 0 var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.docs-sections {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.docs-sections a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: var(--docs-type-body-s-size);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.docs-sections a:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.docs-sections a[aria-current="page"] {
+  background: var(--surface-selected);
+  color: var(--action-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.docs-sections a:focus-visible,
+.docs-brand:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.docs-top-search {
+  flex: 1;
+  min-width: 0;
+  max-width: var(--size-command);
+}
+
+.docs-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.docs-mode[hidden] {
+  display: none;
+}
+
+.docs-token-tile[data-swatch="true"] {
+  background: var(--docs-token-swatch);
+  box-shadow: inset 0 0 0 var(--border-width) var(--border-subtle);
+}
+
 .docs-app {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
-  height: 100vh;
 }
 
 .docs-side {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   padding: var(--space-6) var(--space-4) var(--space-8);
   border-right: var(--border-width) solid var(--border-subtle);
@@ -27,9 +101,13 @@ body.docs {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
+  flex: none;
+  border-radius: var(--radius-s);
+  color: var(--text-primary);
   font-size: var(--type-body-m-size);
   font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .docs-mark {
@@ -135,12 +213,13 @@ body.docs {
 
 .docs-stage {
   min-width: 0;
-  height: 100vh;
+  min-height: 0;
+  height: 100%;
 }
 
 .docs-scroll {
   overflow: auto;
-  height: 100vh;
+  height: 100%;
 }
 
 .docs-scroll[data-theme] {
@@ -303,13 +382,46 @@ body.docs {
   color: var(--text-on-inverse);
 }
 
+@media (max-width: 1180px) {
+  .docs-top {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--space-2);
+  }
+
+  .docs-modes {
+    order: 5;
+    width: 100%;
+    margin-inline-start: 0;
+    padding-block: var(--space-2);
+    overflow-x: auto;
+  }
+}
+
 @media (max-width: 800px) {
+  .docs-top {
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+
+  .docs-top-search {
+    flex: 1 1 0;
+  }
+
+  .docs-sections {
+    order: 4;
+    width: 100%;
+    overflow-x: auto;
+    padding-block: var(--space-2);
+  }
+
   .docs-app {
     grid-template-columns: minmax(0, 1fr);
+    position: relative;
   }
 
   .docs-side {
-    position: fixed;
+    position: absolute;
     z-index: 2;
     inset: 0 auto 0 0;
     width: var(--layout-sidebar);
@@ -317,26 +429,32 @@ body.docs {
     box-shadow: var(--shadow-2);
   }
 
+  [dir="rtl"] .docs-side {
+    inset: 0 0 0 auto;
+    transform: translateX(100%);
+  }
+
+  .docs-side:not(.is-open) {
+    visibility: hidden;
+  }
+
   .docs-side.is-open {
     transform: none;
   }
 
-  .docs-find {
-    top: calc(var(--space-4) + var(--size-sm) + var(--space-4));
+  .docs-search-label {
+    display: none;
   }
 
   .docs-menu {
     display: flex;
     align-items: center;
-    position: sticky;
-    top: var(--space-4);
-    z-index: 1;
+    flex: none;
     height: var(--size-sm);
-    margin: var(--space-4) var(--space-4) 0;
     padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--surface-card);
+    background: var(--surface-canvas);
     color: var(--text-primary);
     font: inherit;
     font-size: var(--docs-type-body-s-size);
