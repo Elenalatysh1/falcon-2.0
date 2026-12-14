@@ -1,7 +1,7 @@
 (function () {
   const page = document.querySelector('[data-page="tabs"]');
   if (!page || !window.createTabs || !window.halaSpecimens) return;
-  const { lines } = window.halaSpecimens;
+  const { lines, matrix } = window.halaSpecimens;
 
   /* An amount: riyal sign and Hala Mono digits. */
   function money(value) {
@@ -167,10 +167,16 @@
     ["Arabic", arabic(cell(phoneArabic()))],
   ]));
 
-  const rtlStates = el("div", "tbs-state-row");
-  states.forEach(([name, state]) => rtlStates.append(stateTab(name, state, "المهام")));
-  mount("states").append(lines([
-    ...states.map(([name, state]) => [name, stateTab(name, state, "Tasks")]),
-    ["Arabic", arabic(rtlStates)],
-  ]));
+  /* One row per language, one column per Figma state. */
+  mount("states").append(matrix(
+    states.map(([name]) => name),
+    [["English", ["Tasks", "en"]], ["Arabic", ["المهام", "ar"]]],
+    (name, [label, lang]) => {
+      const box = el("div", "tbs-state-cell");
+      box.lang = lang;
+      box.dir = lang === "ar" ? "rtl" : "ltr";
+      box.append(stateTab(name, name.toLowerCase(), label));
+      return box;
+    },
+  ));
 })();

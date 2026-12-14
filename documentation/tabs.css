@@ -28,10 +28,8 @@
   font-family: var(--font-arabic);
 }
 
-[data-page="tabs"] .tbs-state-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
+[data-page="tabs"] .tbs-state-cell:lang(ar) {
+  font-family: var(--font-arabic);
 }
 
 [data-page="tabs"] .tbs-page {
