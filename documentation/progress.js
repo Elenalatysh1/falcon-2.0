@@ -1,16 +1,18 @@
+/* Progress & steppers docs: every example on the Usage tab, one component per section. */
 (function () {
   const page = document.querySelector('[data-page="progress"]');
-  if (!page || !window.createStepper || !window.createSpendMeter) return;
+  if (!page || !window.createStepper || !window.createSpendMeter || !window.halaSpecimens) return;
+  const { el, matrix, lines, rtl } = window.halaSpecimens;
 
   const STEPS = {
     en: ["Recipient", "Amount", "Review", "Approval", "Confirm"],
     ar: ["المستفيد", "المبلغ", "المراجعة", "الموافقة", "التأكيد"],
   };
   const METERS = [
-    { spent: 12000, limit: 20000, note: { en: "Resets 1 Nov", ar: "يتجدد 1 نوفمبر" } },
-    { spent: 18000, limit: 20000 },
-    { spent: 21200, limit: 20000 },
-    { spent: 12000, limit: 20000, status: "frozen" },
+    ["Normal", { spent: 12000, limit: 20000, note: { en: "Resets 1 Nov", ar: "يتجدد 1 نوفمبر" } }],
+    ["Near limit", { spent: 18000, limit: 20000 }],
+    ["Over limit", { spent: 21200, limit: 20000 }],
+    ["Frozen", { spent: 12000, limit: 20000, status: "frozen" }],
   ];
   const CHECKLIST = {
     en: [
@@ -26,100 +28,40 @@
       { title: "عيّن الرقم السري", description: "متاح بعد التفعيل.", status: "upcoming", action: "تعيين" },
     ],
   };
+  const TONES = [["Brand", "brand"], ["Warning", "warning"], ["Error", "error"], ["Neutral", "neutral"]];
+  const SIZES = { S: "s", M: "m", L: "l" };
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function mount(name) {
-    return page.querySelector(`[data-pg="${name}"]`);
-  }
-
-  function block(label, node, tag) {
-    const wrap = el("div", "dtd-block");
-    const head = el("div", "dtd-block-head");
-    head.append(el("span", "dtd-kicker", label));
-    if (tag) head.append(el("span", "dtd-live", tag));
-    wrap.append(head, node);
+  const mount = (name) => page.querySelector(`[data-pg="${name}"]`);
+  const box = (node, className) => {
+    const wrap = el("div", className ? `pgd-fill ${className}` : "pgd-fill");
+    wrap.append(node);
     return wrap;
-  }
+  };
 
-  function segment(label, options, current, onPick) {
-    const group = el("div", "dtd-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", label);
-    function paint() {
-      group.replaceChildren();
-      options.forEach(([value, text]) => {
-        const button = el("button", "dtd-seg", text);
-        button.type = "button";
-        button.setAttribute("role", "radio");
-        button.setAttribute("aria-checked", value === current ? "true" : "false");
-        button.addEventListener("click", () => {
-          current = value;
-          paint();
-          onPick(value);
-          group.querySelector('[aria-checked="true"]').focus();
-        });
-        group.append(button);
-      });
-    }
-    paint();
-    return group;
-  }
+  const meter = (spec, lang = "en") => createSpendMeter({ spent: spec.spent, limit: spec.limit, status: spec.status, note: spec.note && spec.note[lang], lang });
+  const checklist = (options = {}) => createProgressChecklist({ ...options, steps: CHECKLIST[options.lang || "en"] });
+  const stepper = (current, lang = "en", count = 4) => createStepper({ steps: STEPS[lang].slice(0, count), current, lang, label: lang === "ar" ? "خطوات التحويل" : "Transfer steps" });
 
-  function meter(spec, lang = "en") {
-    return createSpendMeter({ spent: spec.spent, limit: spec.limit, status: spec.status, note: spec.note && spec.note[lang], lang });
-  }
-
-  function meters(lang, list = METERS) {
-    const grid = el("div", "pgd-meters");
-    list.forEach((spec) => grid.append(meter(spec, lang)));
-    return grid;
-  }
-
-  function checklist(lang = "en") {
-    const root = createProgressChecklist({ lang, steps: CHECKLIST[lang] });
-    return root;
-  }
-
-  function stepperFlow(lang = "en", count = 4) {
+  function stepperFlow(lang = "en") {
     const wrap = el("div", "pgd-flow");
-    const stepper = createStepper({ steps: STEPS[lang].slice(0, count), current: 2, lang, label: lang === "ar" ? "خطوات التحويل" : "Transfer steps" });
+    const node = stepper(2, lang);
     const actions = el("div", "pgd-actions");
     const back = createButton({ label: lang === "ar" ? "رجوع" : "Back", variant: "secondary", size: "sm" });
     const next = createButton({ label: lang === "ar" ? "متابعة" : "Continue", variant: "primary", size: "sm" });
     function sync() {
-      const current = stepper.getCurrent();
-      back.disabled = current === 1;
-      next.disabled = current === count;
+      back.disabled = node.getCurrent() === 1;
+      next.disabled = node.getCurrent() === 4;
     }
-    back.addEventListener("click", () => { stepper.setCurrent(stepper.getCurrent() - 1); sync(); });
-    next.addEventListener("click", () => { stepper.setCurrent(stepper.getCurrent() + 1); sync(); });
+    back.addEventListener("click", () => { node.setCurrent(node.getCurrent() - 1); sync(); });
+    next.addEventListener("click", () => { node.setCurrent(node.getCurrent() + 1); sync(); });
     sync();
     actions.append(back, next);
-    wrap.append(stepper, actions);
+    wrap.append(node, actions);
     return wrap;
   }
 
-  function tones() {
-    const stack = el("div", "pgd-bars");
-    [["brand", 72], ["warning", 90], ["error", 100], ["neutral", 40]].forEach(([tone, value]) => {
-      stack.append(createProgressBar({ tone, value, size: "m", label: `${tone} ${value}%` }));
-    });
-    return stack;
-  }
-
-  function fillWeb() {
-    const host = mount("web");
-    host.append(block("Stepper · transfer flow at Desktop", stepperFlow(), "Live · Back and Continue"));
-    host.append(block("Spend meter · Normal, Near limit, Over limit, Frozen", meters("en")));
-
-    const split = el("div", "pgd-split");
-    const check = el("div", "pgd-card");
+  function liveChecklist() {
+    const wrap = el("div", "pgd-card");
     let list = checklist();
     const reset = createButton({ label: "Reset", variant: "ghost", size: "sm", icon: "refresh" });
     reset.addEventListener("click", () => {
@@ -127,27 +69,97 @@
       list.replaceWith(next);
       list = next;
     });
-    check.append(list, reset);
-    const bars = el("div", "pgd-card");
-    bars.append(tones());
-    split.append(check, bars);
-    host.append(block("Progress checklist and Progress bar tones", split, "Live · Activate"));
+    wrap.append(list, reset);
+    return wrap;
   }
 
-  function phone(title, body, caption) {
-    const card = el("figure", "lst-phone-card");
-    const screen = el("div", "lst-phone");
+  function fillStepper() {
+    const width = (name, node) => {
+      const frame = box(node, "pgd-width");
+      frame.dataset.width = name;
+      return frame;
+    };
+    mount("stepper").append(lines([
+      ["Try it", box(stepperFlow())],
+      ["Current 1", box(stepper(1))],
+      ["Current 2", box(stepper(2))],
+      ["Current 3", box(stepper(3))],
+      ["Current 4", box(stepper(4))],
+      ["Five steps", box(stepper(3, "en", 5))],
+      ["Tablet", width("tablet", stepper(3))],
+      ["Mobile", width("mobile", stepper(3))],
+      ["Arabic", rtl(box(stepperFlow("ar")))],
+    ]));
+  }
+
+  function fillMeter() {
+    mount("meter").append(lines([
+      ...METERS.map(([name, spec]) => [name, box(meter(spec), "pgd-meter")]),
+      ["Arabic", rtl(box(meter(METERS[0][1], "ar"), "pgd-meter"))],
+    ]));
+  }
+
+  function fillChecklist() {
+    mount("checklist").append(lines([
+      ["Try it", box(liveChecklist(), "pgd-meter")],
+      ["Horizontal", box(checklist({ layout: "horizontal" }))],
+      ["Arabic", rtl(box(checklist({ lang: "ar" }), "pgd-meter"))],
+    ]));
+  }
+
+  function fillBar() {
+    const host = mount("bar");
+    host.append(matrix(Object.keys(SIZES), TONES, (column, tone) => box(createProgressBar({ tone, size: SIZES[column], value: 60, label: `${tone} ${column}` }))));
+    host.append(lines([
+      ...[0, 20, 40, 60, 80, 100].map((value) => [`Value ${value}`, box(createProgressBar({ value, label: `${value}%` }))]),
+      ["Arabic", rtl(box(createProgressBar({ value: 60, label: "٦٠%" })))],
+    ]));
+  }
+
+  function fillRing() {
+    const host = mount("ring");
+    host.append(matrix(Object.keys(SIZES), TONES, (column, tone) => {
+      const cell = el("div", "pgd-cell");
+      cell.append(createProgressRing({ tone, size: SIZES[column], value: 80, label: `${tone} ${column}` }));
+      return cell;
+    }));
+    host.append(lines([
+      ["Arabic", rtl(createProgressRing({ value: 80, label: "التقدم" }))],
+    ]));
+  }
+
+  function fillMarker() {
+    const markers = el("div", "pgd-markers");
+    ["done", "current", "upcoming", "error", "scheduled"].forEach((status) => markers.append(createStepMarker({ status, number: 1 })));
+    const step = (status) => {
+      const list = createProgressChecklist({
+        steps: [
+          { title: "Activate your card", description: "Tap Activate when the card arrives.", status, action: status === "current" ? "Activate" : status === "error" ? "Retry" : undefined },
+          { title: "", status: "upcoming" },
+        ],
+      });
+      const only = el("ol", "pg-check-steps");
+      only.append(list.querySelector(".pg-check-step"));
+      return only;
+    };
+    mount("marker").append(lines([
+      ["Status", markers],
+      ...[["Done", "done"], ["Current", "current"], ["Upcoming", "upcoming"], ["Error", "error"], ["Scheduled", "scheduled"]].map(([name, status]) => [name, box(step(status), "pgd-meter")]),
+    ]));
+  }
+
+  function phone(title, body, lang = "en") {
+    const screen = el("div", "lst-phone pgd-device");
+    screen.lang = lang;
     const bar = el("div", "lst-phone-bar");
     bar.append(el("span", "lst-phone-large", title));
     const scroll = el("div", "lst-phone-scroll pgd-phone");
     scroll.append(...[].concat(body));
     screen.append(bar, scroll);
-    card.append(screen, el("figcaption", "lst-caption", caption));
-    return card;
+    return screen;
   }
 
   function fillMobile() {
-    const host = mount("mobile");
     const details = createDetails([
       { label: "To", value: "Almarai Supply Co." },
       { label: "From", value: "Main account •• 4410" },
@@ -155,159 +167,20 @@
       { label: "Reference", value: "INV-2026-1043" },
     ]);
     const stack = el("div", "pgd-stack");
-    METERS.slice(0, 3).forEach((spec) => stack.append(meter(spec)));
-    host.append(
-      phone("Send money", [createStepper({ steps: STEPS.en.slice(0, 4), current: 2, label: "Transfer steps" }), details], "iOS · Stepper at Mobile: Step 2 of 4 with segments"),
-      phone("Card limits", stack, "Android · Spend meters stack"),
-      phone("Activate card", checklist(), "iOS · Progress checklist, finished in place"),
-    );
+    METERS.slice(0, 3).forEach(([, spec]) => stack.append(meter(spec)));
+    mount("mobile").append(lines([
+      ["Stepper", phone("Send money", [stepper(2), details])],
+      ["Spend meters", phone("Card limits", stack)],
+      ["Checklist", phone("Activate card", checklist())],
+      ["Arabic", rtl(phone("إرسال أموال", stepper(2, "ar"), "ar"))],
+    ]));
   }
 
-  function specimen(name, when, where, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name));
-    [["When", when], ["Where", where], ["How", how]].forEach(([key, value]) => {
-      const line = el("p", "");
-      line.append(el("strong", "", `${key} `), document.createTextNode(value));
-      copy.append(line);
-    });
-    const stage = el("div", "lst-spec-stage dtd-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
-  }
-
-  function markers() {
-    const row = el("div", "dtd-row");
-    ["done", "current", "upcoming", "error"].forEach((status) => row.append(createStepMarker({ status, number: 1 })));
-    return row;
-  }
-
-  function fillComponents() {
-    const host = mount("components");
-    host.append(
-      specimen("Progress bar", "Showing how far along something is, or how much of a limit is used.", "Inside Spend meter, Progress checklist, upload rows, onboarding cards on web and mobile.", "Pick Tone and Size, then Value 0–100. It stretches to its container; the value stays a percentage. In Arabic it fills from the right.", tones()),
-      specimen("Spend meter", "Spend against a limit or budget, with what is left.", "Card limits tab, budgets, team spend cards; mobile card detail.", "Near limit from 80%. Over limit shows the overage. Frozen when the card is frozen. Amounts use Amount text with the Riyal sign; never type \"SAR\".", meter(METERS[1])),
-      specimen("Stepper", "Multi-step flows: transfer, payroll run, onboarding, card order.", "Under the Page header on web; under the mobile top bar on phones.", "3 to 5 steps with one or two word names. Desktop shows every label; below 800 it switches to \"Step 2 of 4\" with segments.", createStepper({ steps: STEPS.en.slice(0, 3), current: 2 })),
-      specimen("Progress checklist", "Progress the user completes in place: activate card, KYC, set PIN.", "Side panel or card on web; full width on mobile home.", "3, 4 or 5 steps, each with a Status. One Current step at a time; only Current and Error show an action.", checklist()),
-      specimen("Step marker", "Internal part. Don't place it directly.", "Inside Stepper and Progress checklist.", "Done shows a check, Current a green ring and number, Upcoming a grey ring, Error a red cross.", markers()),
-    );
-  }
-
-  function stateCell(name, node) {
-    const cell = el("div", "dtd-state pgd-state");
-    cell.append(node, el("span", "lst-kicker", name));
-    return cell;
-  }
-
-  function checklistStep(status) {
-    const steps = [
-      { title: "Activate your card", description: "Tap Activate when the card arrives.", status, action: status === "error" ? "Retry" : "Activate" },
-      { title: "", status: "upcoming" },
-    ];
-    const root = createProgressChecklist({ steps });
-    return root.querySelector(".pg-check-step");
-  }
-
-  function fillStates() {
-    const host = mount("states");
-    const grid = el("div", "pgd-tone-grid");
-    ["s", "m", "l"].forEach((size) => {
-      ["brand", "warning", "error", "neutral"].forEach((tone) => grid.append(stateCell(`${tone} · ${size.toUpperCase()}`, createProgressBar({ tone, size, value: 60, label: `${tone} ${size}` }))));
-    });
-    host.append(block("Progress bar · tone × size (value 60)", grid));
-
-    const values = el("div", "pgd-tone-grid");
-    values.dataset.cols = "3";
-    [0, 20, 40, 60, 80, 100].forEach((value) => values.append(stateCell(String(value), createProgressBar({ value, label: `${value}%` }))));
-    host.append(block("Progress bar · value 0 → 100", values));
-
-    const markerRow = el("div", "dtd-states");
-    ["done", "current", "upcoming", "error"].forEach((status) => markerRow.append(stateCell(status, createStepMarker({ status, number: 1 }))));
-    host.append(block("Step marker · Done, Current, Upcoming, Error", markerRow));
-
-    const steps = el("div", "pgd-check-states");
-    ["done", "current", "upcoming", "error"].forEach((status) => {
-      const list = el("ol", "pg-check-steps");
-      list.append(checklistStep(status));
-      steps.append(stateCell(status, list));
-    });
-    host.append(block("Checklist step · status", steps));
-
-    host.append(block("Spend meter · status", meters("en")));
-
-    const flow = el("div", "pgd-stack");
-    [1, 2, 3, 4].forEach((current) => flow.append(createStepper({ steps: STEPS.en.slice(0, 4), current })));
-    host.append(block("Stepper · current 1 → 4 (Desktop)", flow));
-  }
-
-  function fillArabic() {
-    const host = mount("arabic");
-    const wrap = el("div", "pgd-ar");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    const split = el("div", "pgd-split");
-    const card = el("div", "pgd-card");
-    card.append(checklist("ar"));
-    const bars = el("div", "pgd-card");
-    bars.append(tones());
-    split.append(card, bars);
-    wrap.append(stepperFlow("ar"), meters("ar"), split);
-    host.append(block("Arabic · right to left", wrap, "Live"));
-  }
-
-  function fillResponsive() {
-    const host = mount("responsive");
-    const stack = el("div", "dtd-stack");
-    const frame = el("div", "dtd-frame pgd-frame");
-    frame.dataset.width = "desktop";
-    frame.append(createStepper({ steps: STEPS.en, current: 3 }), meter(METERS[1]));
-    stack.append(
-      segment("Breakpoint", [["desktop", "Desktop"], ["tablet", "Tablet · 760"], ["mobile", "Mobile · 390"]], "desktop", (value) => { frame.dataset.width = value; }),
-      frame,
-    );
-    host.append(block("Breakpoint · the Stepper switches to Step 3 of 5 below 800; meters re-flow", stack, "Live · width"));
-  }
-
-  function fillPlatforms() {
-    const host = mount("platforms");
-    [
-      ["Web", "Progress bar, Spend meter, Stepper, Progress checklist, Step marker", "role progressbar with aria-valuenow, or aria-valuetext for money · Stepper is an ordered list with aria-current=\"step\" · the container query switches to Step 2 of 4 below 800 · fills slide on transform with --motion-standard"],
-      ["iOS", "Same names · ProgressView(value:) with a custom style, HStack stepper", "Step 2 of 4 with segments on iPhone; full labels on iPad · VoiceOver reads \"Amount, step 2 of 4, current\" · fills animate with .spring(duration: 0.3, bounce: 0) and turn into a fade with Reduce Motion"],
-      ["Android", "Same names · LinearProgressIndicator with HALA DNA colours, Row stepper", "Segments on phones, labels from 840 dp · semantics { progressBarRangeInfo } and stateDescription on each step · emphasized easing for fills, honouring the animator duration scale"],
-    ].forEach(([platform, api, notes]) => {
-      const line = el("div", "lst-platform");
-      line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(line);
-    });
-  }
-
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Show one Current step at a time; keep step names to one or two words.", "Use a stepper for a single form, or for more than 5 steps. Split the flow instead."],
-      ["Use Warning from 80% of a limit and Error only once it is exceeded.", "Colour normal progress orange or red to make it stand out."],
-      ["Let the breakpoint switch the Stepper to \"Step 2 of 4\" on phones.", "Squeeze the horizontal stepper onto a phone or hide its labels by hand."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
-
-  fillWeb();
+  fillStepper();
+  fillMeter();
+  fillChecklist();
+  fillBar();
+  fillRing();
+  fillMarker();
   fillMobile();
-  fillComponents();
-  fillStates();
-  fillArabic();
-  fillResponsive();
-  fillPlatforms();
-  fillRules();
 })();

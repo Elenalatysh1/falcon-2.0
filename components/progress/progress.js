@@ -1,6 +1,6 @@
 /**
  * HALA DNA Progress & steppers: Progress bar, Spend meter, Stepper, Progress checklist,
- * and the Step marker part. Load button.js and lists.js before this script.
+ * Progress ring, and the Step marker part. Load button.js and lists.js before this script.
  *
  * createProgressBar({ value, tone, size, label })
  *   tone "brand" | "warning" | "error" | "neutral", size "s" | "m" | "l". RTL fills from the right.
@@ -8,10 +8,12 @@
  *   status "normal" | "near" | "over" | "frozen"; without it, Near limit starts at 80%.
  * createStepper({ steps, current, lang, label })
  *   3–5 steps. Below 800 it becomes "Step 2 of 4" with segments. root.setCurrent(n).
- * createProgressChecklist({ title, steps, lang, onAction })
- *   steps [{ title, description, status, action }], one Current at a time.
+ * createProgressChecklist({ title, steps, lang, layout, onAction })
+ *   layout "vertical" | "horizontal". steps [{ title, description, time, status, action }], one Current at a time.
+ * createProgressRing({ value, tone, size, showValue, label })
+ *   size "s" | "m" | "l". S never shows the value. The ring never mirrors.
  * createStepMarker({ status, number })
- *   status "done" | "current" | "upcoming" | "error".
+ *   status "done" | "current" | "upcoming" | "error" | "scheduled".
  */
 (function () {
   const COPY = {
@@ -23,7 +25,7 @@
       frozen: "Frozen — spending is paused",
       step: (index, count) => `Step ${index} of ${count}`,
       done: (count, total) => `${count} of ${total} done`,
-      status: { done: "completed", current: "current", upcoming: "not started", error: "needs attention" },
+      status: { done: "completed", current: "current", upcoming: "not started", error: "needs attention", scheduled: "scheduled" },
       progress: "Progress",
       spent: (spent, limit) => `${spent} of ${limit} Saudi riyals used`,
     },
@@ -35,7 +37,7 @@
       frozen: "مجمّدة — الإنفاق متوقف",
       step: (index, count) => `الخطوة ${index} من ${count}`,
       done: (count, total) => `تم ${count} من ${total}`,
-      status: { done: "مكتملة", current: "الحالية", upcoming: "لم تبدأ", error: "تحتاج انتباهك" },
+      status: { done: "مكتملة", current: "الحالية", upcoming: "لم تبدأ", error: "تحتاج انتباهك", scheduled: "مجدولة" },
       progress: "التقدم",
       spent: (spent, limit) => `استُخدم ${spent} من ${limit} ريال سعودي`,
     },
@@ -98,6 +100,50 @@
     bar.setTone = (next) => { bar.dataset.tone = next; };
     bar.setValue(options.value || 0);
     return bar;
+  }
+
+  /* Geometry in Figma pixels: S 32 (stroke 4), M 56 (6), L 80 (8). CSS sizes the box. */
+  const RING = { s: [32, 4], m: [56, 6], l: [80, 8] };
+
+  function createProgressRing(options = {}) {
+    const { tone = "brand", size = "m", showValue = true, label } = options;
+    const [box, stroke] = RING[size] || RING.m;
+    const ring = el("span", "pg-ring");
+    ring.dataset.tone = tone;
+    ring.dataset.size = size;
+    ring.setAttribute("role", "progressbar");
+    ring.setAttribute("aria-valuemin", "0");
+    ring.setAttribute("aria-valuemax", "100");
+    if (label) ring.setAttribute("aria-label", label);
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${box} ${box}`);
+    svg.setAttribute("aria-hidden", "true");
+    const circle = (name) => {
+      const node = document.createElementNS(NS, "circle");
+      node.setAttribute("class", name);
+      node.setAttribute("cx", box / 2);
+      node.setAttribute("cy", box / 2);
+      node.setAttribute("r", (box - stroke) / 2);
+      node.setAttribute("stroke-width", stroke);
+      node.setAttribute("pathLength", "100");
+      svg.append(node);
+      return node;
+    };
+    circle("pg-ring-track");
+    const arc = circle("pg-ring-arc");
+    ring.append(svg);
+    const text = size !== "s" && showValue ? el("span", "pg-ring-value") : null;
+    if (text) ring.append(text);
+    ring.setValue = (value) => {
+      const percent = clamp(value);
+      arc.setAttribute("stroke-dasharray", `${percent} 100`);
+      arc.style.visibility = percent ? "" : "hidden";
+      ring.setAttribute("aria-valuenow", String(percent));
+      if (text) text.textContent = `${percent}%`;
+    };
+    ring.setValue(options.value || 0);
+    return ring;
   }
 
   function createStepMarker(options = {}) {
@@ -212,6 +258,7 @@
     const copy = COPY[lang];
     const steps = (options.steps || []).map((step) => ({ ...step }));
     const root = el("section", "pg-check");
+    root.dataset.layout = options.layout === "horizontal" ? "horizontal" : "vertical";
     if (options.lang) root.lang = lang;
     const head = el("div", "pg-check-head");
     const titleRow = el("div", "pg-check-title-row");
@@ -219,7 +266,9 @@
     const count = el("span", "pg-check-count");
     titleRow.append(title, count);
     const bar = createProgressBar({ size: "s", label: title.textContent });
-    head.append(titleRow, bar);
+    head.append(titleRow);
+    /* Figma's horizontal layout shows the title over the steps, without the bar. */
+    if (root.dataset.layout === "vertical") head.append(bar);
     const list = el("ol", "pg-check-steps");
     root.append(head, list);
 
@@ -241,6 +290,7 @@
         const body = el("div", "pg-check-body");
         body.append(el("span", "pg-check-step-title", step.title));
         if (step.description) body.append(el("span", "pg-check-desc", step.description));
+        if (step.time) body.append(el("span", "pg-check-time", step.time));
         if (step.action && (step.status === "current" || step.status === "error") && window.createButton) {
           const action = el("div", "pg-check-action");
           const button = window.createButton({ label: step.action, variant: step.status === "error" ? "secondary" : "primary", size: "sm" });
@@ -288,4 +338,5 @@
   window.createStepper = createStepper;
   window.createProgressChecklist = createProgressChecklist;
   window.createStepMarker = createStepMarker;
+  window.createProgressRing = createProgressRing;
 })();

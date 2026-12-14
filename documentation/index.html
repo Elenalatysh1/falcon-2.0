@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=me-5">
   <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=me-5">
   <link rel="stylesheet" href="../components/loading/loading.css?v=ld-2">
-  <link rel="stylesheet" href="../components/progress/progress.css?v=me-5">
+  <link rel="stylesheet" href="../components/progress/progress.css?v=pg-1">
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=me-7">
   <link rel="stylesheet" href="../components/money/money-entry.css?v=av-1">
   <link rel="stylesheet" href="../components/balance/balance.css?v=br-1">
@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="time-picker.css?v=me-5">
   <link rel="stylesheet" href="breadcrumbs.css?v=me-5">
   <link rel="stylesheet" href="loading.css?v=ld-1">
-  <link rel="stylesheet" href="progress.css?v=me-5">
+  <link rel="stylesheet" href="progress.css?v=pg-1">
   <link rel="stylesheet" href="payment-cards.css?v=me-6">
   <link rel="stylesheet" href="money-entry.css?v=me-5">
   <link rel="stylesheet" href="balance-receipts.css?v=br-3">
@@ -2197,15 +2197,50 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Progress &amp; steppers</h1>
-            <p class="lede type-body-l">Show where people are and how much is left. On web: a horizontal Stepper under the Page header, Spend meters on limit cards, and a Progress checklist in side panels. On mobile: “Step 2 of 4” with segments, and checklists you finish in place. Every example with a “Live” tag works.</p>
+            <p class="lede type-body-l">Show where people are and how much is left. On web: a horizontal Stepper under the Page header, Spend meters on limit cards, and a Progress checklist in side panels. On mobile: “Step 2 of 4” with segments, and checklists you finish in place.</p>
           </header>
           <main>
-            <section class="wrap" id="pg-web">
+            <section class="wrap" id="pg-stepper">
               <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">A transfer flow at Desktop: the Stepper under the header, Spend meters for Normal, Near limit, Over limit and Frozen, a Progress checklist you can finish, and the Progress bar tones.</p>
+                <h2 class="doc-h2">Stepper</h2>
+                <p class="sub type-body-m">Under the Page header on web, under the top bar on phones. 3 to 5 steps with one or two word names. Desktop shows every label, Tablet only the current one, Mobile switches to “Step 2 of 4” with segments. Back and Continue work.</p>
               </div>
-              <div data-pg="web"></div>
+              <div data-pg="stepper"></div>
+            </section>
+            <section class="wrap" id="pg-meter">
+              <div class="titles">
+                <h2 class="doc-h2">Spend meter</h2>
+                <p class="sub type-body-m">Near limit from 80%. Over limit shows the overage. Frozen when the card is frozen. Amounts use Amount text with the Riyal sign; never type “SAR”.</p>
+              </div>
+              <div data-pg="meter"></div>
+            </section>
+            <section class="wrap" id="pg-checklist">
+              <div class="titles">
+                <h2 class="doc-h2">Progress checklist</h2>
+                <p class="sub type-body-m">3, 4 or 5 steps, each with a status. One Current step at a time; only Current and Error show an action. Activate works.</p>
+              </div>
+              <div data-pg="checklist"></div>
+            </section>
+            <section class="wrap" id="pg-bar">
+              <div class="titles">
+                <h2 class="doc-h2">Progress bar</h2>
+                <p class="sub type-body-m">Pick a tone and size, then a value from 0 to 100. It stretches to its container and fills from the right in Arabic.</p>
+              </div>
+              <div data-pg="bar"></div>
+            </section>
+            <section class="wrap" id="pg-ring">
+              <div class="titles">
+                <h2 class="doc-h2">Progress ring</h2>
+                <p class="sub type-body-m">Progress toward one goal: a savings goal, a limit used, setup completed. L on cards, M in list rows and tiles, S inline with no value. It never mirrors.</p>
+              </div>
+              <div data-pg="ring"></div>
+            </section>
+            <section class="wrap" id="pg-marker">
+              <div class="titles">
+                <h2 class="doc-h2">Step marker</h2>
+                <p class="sub type-body-m">An internal part of Stepper and Progress checklist; don’t place it directly.</p>
+              </div>
+              <div data-pg="marker"></div>
             </section>
             <section class="wrap" id="pg-mobile">
               <div class="titles">
@@ -2213,48 +2248,6 @@
                 <p class="sub type-body-m">On phones the Stepper becomes “Step 2 of 4” with segments, Spend meters stack, and the Progress checklist finishes in place.</p>
               </div>
               <div data-pg="mobile"></div>
-            </section>
-            <section class="wrap" id="pg-components">
-              <div class="titles">
-                <h2 class="doc-h2">Components</h2>
-                <p class="sub type-body-m">Four components and the Step marker part, with the same names on Web, iOS and Android.</p>
-              </div>
-              <div data-pg="components"></div>
-            </section>
-            <section class="wrap" id="pg-states">
-              <div class="titles">
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Every tone, size and status in one place.</p>
-              </div>
-              <div data-pg="states"></div>
-            </section>
-            <section class="wrap" id="pg-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Steps run right to left, bars fill from the right, and amounts keep the Riyal sign and Western digits.</p>
-              </div>
-              <div data-pg="arabic"></div>
-            </section>
-            <section class="wrap" id="pg-responsive">
-              <div class="titles">
-                <h2 class="doc-h2">Responsive · one component, every width</h2>
-                <p class="sub type-body-m">The same components at Desktop, Tablet and Mobile. Desktop shows every step label; below 800 the Stepper switches to “Step 3 of 5”. Meters re-flow.</p>
-              </div>
-              <div data-pg="responsive"></div>
-            </section>
-            <section class="wrap" id="pg-platforms">
-              <div class="titles">
-                <h2 class="doc-h2">Platforms</h2>
-                <p class="sub type-body-m">One component, three implementations.</p>
-              </div>
-              <div data-pg="platforms"></div>
-            </section>
-            <section class="wrap" id="pg-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep progress honest and easy to read.</p>
-              </div>
-              <div data-pg="rules"></div>
             </section>
           </main>
         </article>
@@ -4310,7 +4303,7 @@
   <script src="../components/time-picker/time-picker.js?v=me-5"></script>
   <script src="../components/breadcrumbs/breadcrumbs.js?v=me-5"></script>
   <script src="../components/loading/loading.js?v=ld-2"></script>
-  <script src="../components/progress/progress.js?v=me-5"></script>
+  <script src="../components/progress/progress.js?v=pg-1"></script>
   <script src="../components/cards/payment-cards.js?v=me-8"></script>
   <script src="../components/money/money-entry.js?v=av-1"></script>
   <script src="../components/balance/balance.js?v=br-1"></script>
@@ -4345,7 +4338,7 @@
   <script src="time-picker.js?v=na-1"></script>
   <script src="breadcrumbs.js?v=me-5"></script>
   <script src="loading.js?v=ld-1"></script>
-  <script src="progress.js?v=me-5"></script>
+  <script src="progress.js?v=pg-1"></script>
   <script src="payment-cards.js?v=me-7"></script>
   <script src="money-entry.js?v=me-5"></script>
   <script src="balance-receipts.js?v=br-3"></script>
@@ -4365,7 +4358,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=ld-2"></script>
+  <script src="studio.js?v=pg-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

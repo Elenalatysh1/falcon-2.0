@@ -4378,3 +4378,260 @@
     },
   });
 })();
+
+/* Progress & steppers */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createStepper || !window.createProgressRing) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    component: "stepper",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: {
+      send: "Send money", to: "To", supplier: "Almarai Supply Co.", from: "From", account: "Main account •• 4410", next: "Continue",
+      limits: "Card limits", card: "Activate card", goals: "Goals", savings: "Savings goal", setup: "Account setup", done: "3 of 4 done", goalNote: "On track",
+      steps: ["Recipient", "Amount", "Review", "Approval"],
+      check: [["Order placed", "Done 14 Oct", "done"], ["Card printed", "Done 18 Oct", "done"], ["Activate your card", "Tap Activate when the card arrives.", "current", "Activate"], ["Set your PIN", "Available after activation.", "upcoming"]],
+    },
+    ar: {
+      send: "إرسال أموال", to: "إلى", supplier: "شركة المراعي", from: "من", account: "الحساب الرئيسي •• 4410", next: "متابعة",
+      limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "على المسار",
+      steps: ["المستفيد", "المبلغ", "المراجعة", "الموافقة"],
+      check: [["تم الطلب", "تم في 14 أكتوبر", "done"], ["طُبعت البطاقة", "تم في 18 أكتوبر", "done"], ["فعّل بطاقتك", "اضغط تفعيل عند وصول البطاقة.", "current", "تفعيل"], ["عيّن الرقم السري", "متاح بعد التفعيل.", "upcoming"]],
+    },
+  };
+
+  function content() {
+    const t = copy[state.lang];
+    const lang = state.lang;
+    const screen = el("div", "pgd-screen");
+    const card = (...nodes) => {
+      const node = el("div", "pgd-screen-card");
+      node.append(...nodes);
+      screen.append(node);
+      return node;
+    };
+    let title = t.send;
+    if (state.component === "stepper") {
+      card(window.createStepper({ steps: t.steps, current: 2, lang }));
+      card(window.createDetails([{ label: t.to, value: t.supplier }, { label: t.from, value: t.account }]));
+      screen.append(window.createButton({ label: t.next, variant: "primary" }));
+    } else if (state.component === "meter") {
+      title = t.limits;
+      [{ spent: 12000, limit: 20000 }, { spent: 18000, limit: 20000 }, { spent: 21200, limit: 20000 }].forEach((spec) => card(window.createSpendMeter({ ...spec, lang })));
+    } else if (state.component === "checklist") {
+      title = t.card;
+      card(window.createProgressChecklist({ lang, steps: t.check.map(([name, description, status, action]) => ({ title: name, description, status, action })) }));
+    } else {
+      title = t.goals;
+      [[t.savings, t.goalNote, 80, "brand"], [t.setup, t.done, 75, "brand"], [t.limits, t.goalNote, 90, "warning"]].forEach(([name, note, value, tone]) => {
+        const row = el("div", "pgd-goal");
+        const text = el("div");
+        text.append(el("b", "", name), el("small", "", note));
+        row.append(window.createProgressRing({ value, tone, size: "m", label: name }), text);
+        card(row);
+      });
+    }
+    return { title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    return {
+      stepper: {
+        web: 'createStepper({ steps: ["Recipient", "Amount", "Review", "Approval"], current: 2 });',
+        ios: "HalaStepper(steps: steps, current: 2)",
+        android: "HalaStepper(steps = steps, current = 2)",
+      },
+      meter: {
+        web: "createSpendMeter({ spent: 18000, limit: 20000 });",
+        ios: "HalaSpendMeter(spent: 18_000, limit: 20_000)",
+        android: "HalaSpendMeter(spent = 18_000, limit = 20_000)",
+      },
+      checklist: {
+        web: 'createProgressChecklist({ layout: "vertical", steps });',
+        ios: "HalaProgressChecklist(steps: steps)",
+        android: "HalaProgressChecklist(steps = steps)",
+      },
+      ring: {
+        web: 'createProgressRing({ value: 80, tone: "brand", size: "m" });',
+        ios: "HalaProgressRing(value: 80, tone: .brand, size: .m)",
+        android: "HalaProgressRing(value = 80, tone = Tone.Brand, size = RingSize.M)",
+      },
+    }[state.component];
+  }
+
+  const codeNotes = {
+    web: "Real API from components/progress/progress.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "progress",
+    title: "Progress & steppers",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4372-73974`,
+    source: `${REPO}/components/progress`,
+    fill(panes, api) {
+      lightReset();
+
+      function props() {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", "Component"));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label: "Component",
+          options: [["stepper", "Stepper"], ["meter", "Spend meter"], ["checklist", "Checklist"], ["ring", "Ring"]].map(([value, label]) => ({ value, label })),
+          value: state.component,
+          onChange: (value) => { state.component = value; draw(); },
+        }));
+        api.props.replaceChildren(row);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const which = section("Which one to use");
+      which.append(table(
+        ["Component", "Use for", "Where"],
+        [
+          ["Stepper", "Multi-step flows: transfer, payroll run, onboarding, card order.", "Under the Page header on web; under the top bar on phones."],
+          ["Spend meter", "Spend against a limit or budget, with what is left.", "Card limits tab, budgets, team spend cards, mobile card detail."],
+          ["Progress checklist", "Progress the user completes in place: activate card, KYC, set PIN.", "Side panel or card on web; full width on mobile home."],
+          ["Progress bar", "How far along something is, or how much of a limit is used.", "Inside Spend meter and Progress checklist, upload rows, onboarding cards."],
+          ["Progress ring", "One goal shown as a circle: savings, limit used, setup completed.", "Cards and summaries, list rows and tiles, beside text."],
+        ]
+      ));
+      const dodont = section("Do and don't", "Habits that keep progress honest and easy to read.");
+      const ddList = el("div", "bd-dd");
+      [
+        ["Show one Current step at a time; keep step names to one or two words.", "Use a stepper for a single form, or for more than 5 steps. Split the flow instead."],
+        ["Use Warning from 80% of a limit and Error only once it is exceeded.", "Colour normal progress orange or red to make it stand out."],
+        ["Let the breakpoint switch the Stepper to \"Step 2 of 4\" on phones.", "Squeeze the horizontal stepper onto a phone or hide its labels by hand."],
+      ].forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Progress bar", "Tone, Size, Value, Direction", "Brand, Warning, Error, Neutral; S, M, L; 0–100", code("createProgressBar({ tone, size, value })")],
+          ["Progress ring", "Tone, Size, Value, Show value", "Brand, Warning, Error, Neutral; S, M, L", code("createProgressRing({ tone, size, value, showValue })")],
+          ["Spend meter", "Label, Status, Message, Direction", "Normal, Near limit, Over limit, Frozen", code("createSpendMeter({ label, spent, limit, status, lang })")],
+          ["Stepper", "Step 1–5, Count, Current, Direction", "3–5 steps", code("createStepper({ steps, current, lang })")],
+          ["Progress checklist", "Title, Layout, Count, Direction", "Vertical, Horizontal; 3–5 steps", code("createProgressChecklist({ title, layout, steps, lang })")],
+          ["Checklist step", "Status, Title, Description, Time", "Done, Current, Upcoming, Error, Scheduled", code("steps[{ status, title, description, time, action }]")],
+        ]
+      ));
+      const platforms = section("Platforms", "One component, three implementations.");
+      platforms.append(rowList([
+        ["Web", "role progressbar with aria-valuenow, or aria-valuetext for money. The Stepper is an ordered list with aria-current=\"step\" and switches by its container width. Fills slide with --motion-standard."],
+        ["iOS", "ProgressView(value:) with a custom style and an HStack stepper. Step 2 of 4 with segments on iPhone, full labels on iPad. Fills use .spring(duration: 0.3, bounce: 0) and fade under Reduce Motion."],
+        ["Android", "LinearProgressIndicator with HALA DNA colours and a Row stepper. Segments on phones, labels from 840 dp. Fills use emphasized easing and honour the animator duration scale."],
+      ]));
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Bar heights", "S 4, M 8, L 12, pill", code("--progress-height-s / m / l, --radius-pill")],
+          ["Bar track", "background/sunken", code("--surface-sunken")],
+          ["Bar tones", "green/550, status warning, error and neutral solid", code("--action-primary, --status-*-solid")],
+          ["Ring", "32, 56, 80; stroke 4, 6, 8; track chart/grid", code("--size-sm, --space-14, --chart-grid")],
+          ["Ring value", "Mono/Caption (M), Mono/Body (L)", code("--type-mono-caption-size, --type-body-m-size")],
+          ["Step marker", "24; current stroke 2, upcoming stroke 1.5", code("--size-step-marker, --border-width-emphasis, --border-width-step")],
+          ["Scheduled marker", "status/scheduled border and text", code("--status-scheduled-border, --status-scheduled-text")],
+          ["Stepper", "gap 12, marker to label 8", code("--space-3, --space-2")],
+          ["Spend meter", "gap 8; note text/secondary", code("--space-2, --text-secondary")],
+          ["Checklist step", "gap 12; content gap 4, bottom 20", code("--space-3, --space-1, --space-5")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What progress must tell everyone.");
+      ax.append(rowList([
+        ["Progress", "Bars and rings are progressbars with their value; a Spend meter reads the amounts in Saudi riyals."],
+        ["Steps", "The Stepper is a list; the current step is marked and each marker reads its number and status."],
+        ["Reduce motion", "Fills and markers change without movement."],
+        ["Arabic and RTL", "Steps run right to left and bars fill from the right. Rings and numbers never mirror. Amounts keep the Riyal sign and Western digits."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Added Progress ring, the Scheduled step status, the horizontal checklist and the Tablet stepper, all from Figma."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
