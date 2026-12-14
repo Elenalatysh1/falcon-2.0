@@ -65,8 +65,10 @@
 [data-page="dropdown"] .ddn-screen {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
   contain: inline-size;
+  padding-bottom: var(--space-4);
 }
 
 [data-page="dropdown"] .ddn-bottom {

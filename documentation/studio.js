@@ -2325,7 +2325,7 @@
 
 /* ---------- Drop down ---------- */
 (function () {
-  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
   if (!window.halaDropdownDemo || !window.createButtonGroup) return;
 
   const demo = window.halaDropdownDemo;
@@ -2347,6 +2347,20 @@
   const titles = { en: { select: "Transfer", combobox: "Add beneficiary", multi: "Reports" }, ar: { select: "التحويل", combobox: "إضافة مستفيد", multi: "التقارير" } };
   const errors = { en: { select: "Choose a purpose to continue", combobox: "Choose a bank to continue", multi: "Choose a branch to continue" }, ar: { select: "اختر الغرض للمتابعة", combobox: "اختر البنك للمتابعة", multi: "اختر فرعًا للمتابعة" } };
 
+  /* The rest of the screen around the field: two rows and the primary action. */
+  const forms = {
+    en: {
+      select: { rows: [["To", "Almarai Supply Co."], ["Amount", "4,500.00"]], next: "Continue" },
+      combobox: { rows: [["To", "Almarai Supply Co."], ["Amount", "4,500.00"]], next: "Add beneficiary" },
+      multi: { rows: [["Period", "September"], ["Total sales", "12,480.00"]], next: "Show report" },
+    },
+    ar: {
+      select: { rows: [["إلى", "شركة المراعي للتوريد"], ["المبلغ", "4,500.00"]], next: "متابعة" },
+      combobox: { rows: [["إلى", "شركة المراعي للتوريد"], ["المبلغ", "4,500.00"]], next: "إضافة مستفيد" },
+      multi: { rows: [["الفترة", "سبتمبر"], ["إجمالي المبيعات", "12,480.00"]], next: "عرض التقرير" },
+    },
+  };
+
   function field(platform) {
     const s = state.status;
     const extra = {
@@ -2358,11 +2372,20 @@
     if (state.helper === "off") extra.helper = "";
     const empty = s === "placeholder";
     if (empty) Object.assign(extra, { value: state.kind === "multi" ? [] : "", query: "" });
-    else if (state.kind === "combobox") extra.query = s === "open" ? demo.data[state.lang].query : demo.data[state.lang].banks[1][1];
+    else if (state.kind === "combobox") extra.query = s === "open" ? demo.data[state.lang].query : demo.data[state.lang].banks[2][1];
     const node = demo[state.kind](extra, state.lang);
     const screen = el("div", "ddn-screen");
-    screen.append(node);
-    let foot = null;
+    const form = forms[state.lang][state.kind];
+    const box = el("div", "studio-box");
+    form.rows.forEach(([name, value]) => {
+      const row = el("div", "studio-row");
+      row.append(el("span", "", name), /^[\d,]+\.\d\d$/.test(value) ? amount(value) : el("span", "", value));
+      box.append(row);
+    });
+    /* With the bottom sheet up, the rows make way so the field stays visible above it. */
+    if (s === "open" && platform !== "web") screen.append(node);
+    else screen.append(box, node);
+    let foot = window.createButton({ label: form.next, variant: "primary", size: platform === "web" ? "md" : "lg", block: true });
     if (s === "open" && platform !== "web") {
       /* On mobile the same menu opens as a bottom sheet. */
       foot = el("div", "ddn-bottom");

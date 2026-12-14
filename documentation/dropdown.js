@@ -10,7 +10,7 @@
       purpose: "Transfer purpose", value: "Supplier payment", helper: "Shown on the receipt", error: "Choose a purpose to continue",
       purposes: ["Salaries", "Supplier payment", "Rent", "Family support", "Investment"], reason: "Not available on your plan",
       bank: "Bank", search: "Type the name or SWIFT", bankHelp: "Type a name or SWIFT code", query: "Sau",
-      banks: [["snb", "Saudi National Bank", "NCBKSAJE", "SN"], ["rjhi", "Al Rajhi Bank", "RJHISARI", "SN"], ["ribl", "Riyad Bank", "RIBLSARI", "SN"], ["sabb", "Saudi Awwal Bank", "SABBSARI", "SN"]],
+      banks: [["snb", "Saudi National Bank", "NCBKSAJE", "SN"], ["rjhi", "Al Rajhi Bank", "RJHISARI", "RJ"], ["ribl", "Riyad Bank", "RIBLSARI", "RB"], ["sabb", "Saudi Awwal Bank", "SABBSARI", "SA"]],
       branches: "Branches", branchHelp: "Reports include these branches", all: "All branches", clear: "Clear all",
       count: (n, total) => `${n} of ${total} selected`,
       branchList: [["Olaya", "4 POS"], ["Al Malqa", "2 POS"], ["Jeddah Corniche", "3 POS"], ["Khobar Mall", "1 POS"], ["Online store", "0 POS"]],
@@ -20,7 +20,7 @@
       purpose: "غرض التحويل", value: "دفعة مورّد", helper: "يظهر في الإيصال",
       purposes: ["رواتب", "دفعة مورّد", "إيجار", "دعم عائلي", "استثمار"],
       bank: "البنك", search: "اكتب الاسم أو رمز السويفت", bankHelp: "اكتب الاسم أو رمز السويفت", query: "الأه",
-      banks: [["snb", "البنك الأهلي السعودي", "NCBKSAJE", "SN"], ["rjhi", "مصرف الراجحي", "RJHISARI", "SN"], ["ribl", "بنك الرياض", "RIBLSARI", "SN"], ["sabb", "البنك السعودي الأول", "SABBSARI", "SN"]],
+      banks: [["snb", "البنك الأهلي السعودي", "NCBKSAJE", "SN"], ["rjhi", "مصرف الراجحي", "RJHISARI", "RJ"], ["ribl", "بنك الرياض", "RIBLSARI", "RB"], ["sabb", "البنك السعودي الأول", "SABBSARI", "SA"]],
       branches: "الفروع", branchHelp: "التقارير تشمل هذه الفروع", all: "كل الفروع", clear: "مسح الكل",
       count: (n, total) => `${n} من ${total} محددة`,
       branchList: [["العليا", "4 POS"], ["الملقا", "2 POS"], ["كورنيش جدة", "3 POS"], ["مول الخبر", "1 POS"], ["المتجر الإلكتروني", "0 POS"]],
@@ -92,7 +92,19 @@
     ["Arabic", arabic(combobox({ inline: true }, "ar"), multi({ inline: true }, "ar"))],
   ]));
 
+  const method = window.createSelect({
+    kind: "select",
+    label: "Contact method",
+    value: "Email",
+    options: [
+      { label: "Email", value: "Email" },
+      { label: "SMS", value: "SMS" },
+      { label: "WhatsApp", value: "WhatsApp", disabled: true, reason: "Not available on your plan" },
+    ],
+  });
+
   mount("contacts").append(lines([
+    ["Contact method", cell(method)],
     ["Contact", cell(contacts("en"), "ddn-menu-only")],
     ["Arabic", arabic(contacts("ar"))],
   ]));
