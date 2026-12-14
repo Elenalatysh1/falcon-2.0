@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=ac-1">
+  <link rel="stylesheet" href="../styles/foundations.css?v=ov-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=dv-1">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=ac-1">
   <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=me-5">
-  <link rel="stylesheet" href="../components/overlays/overlays.css?v=me-5">
+  <link rel="stylesheet" href="../components/overlays/overlays.css?v=ov-3">
   <link rel="stylesheet" href="../components/filters/filters.css?v=me-5">
   <link rel="stylesheet" href="../components/tables/tables.css?v=me-5">
   <link rel="stylesheet" href="../components/tables/data-table.css?v=row-1">
@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="dividers.css?v=dv-1">
   <link rel="stylesheet" href="command-menu.css?v=me-5">
   <link rel="stylesheet" href="date-pickers.css?v=me-5">
-  <link rel="stylesheet" href="overlays.css?v=me-5">
+  <link rel="stylesheet" href="overlays.css?v=ov-3">
   <link rel="stylesheet" href="filters.css?v=me-5">
   <link rel="stylesheet" href="tables.css?v=me-5">
   <link rel="stylesheet" href="textarea.css?v=ta-1">
@@ -1819,71 +1819,43 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Overlays</h1>
-            <p class="lede type-body-l">Layers that sit above the page: modals, drawers, menus and tooltips on web; sheets and full-screen modals on mobile. Start from the least interruptive one. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">Layers that sit above the page: modals, drawers, menus and tooltips on web; sheets and full-screen modals on mobile. Start from the least interruptive one.</p>
           </header>
           <main>
-            <section class="wrap" id="overlays-which">
-              <div class="titles">
-                <h2 class="doc-h2">Which one to use</h2>
-                <p class="sub type-body-m">Start from the least interruptive option. Only block the page when the user must decide before doing anything else.</p>
-              </div>
-              <div data-overlays="guide"></div>
-            </section>
             <section class="wrap" id="overlays-modal">
               <div class="titles">
                 <h2 class="doc-h2">Modal dialog · web</h2>
-                <p class="sub type-body-m">Centered, with a dimmed page behind. For short focused tasks and decisions. Three widths; content longer than the screen scrolls between a fixed header and footer.</p>
+                <p class="sub type-body-m">Centred, with a dimmed page behind. For short focused tasks and decisions. Content longer than the screen scrolls between a fixed header and footer.</p>
               </div>
               <div data-overlays="modal"></div>
             </section>
             <section class="wrap" id="overlays-drawer">
               <div class="titles">
                 <h2 class="doc-h2">Drawer · web</h2>
-                <p class="sub type-body-m">Slides in from the right, 480 px (640 px for editing). The page behind is dimmed lightly so the list stays readable. Closing with unsaved changes asks first.</p>
+                <p class="sub type-body-m">Slides in from the end edge. The page behind is dimmed lightly so the list stays readable. Closing with unsaved changes asks first.</p>
               </div>
               <div data-overlays="drawer"></div>
             </section>
             <section class="wrap" id="overlays-pops">
               <div class="titles">
                 <h2 class="doc-h2">Popover, menu and tooltip · web</h2>
-                <p class="sub type-body-m">Anchored to the element that opened them. They don't dim the page and close when you click elsewhere.</p>
+                <p class="sub type-body-m">Anchored to the element that opened them. They don’t dim the page and close when you click elsewhere.</p>
               </div>
               <div data-overlays="pops"></div>
             </section>
             <section class="wrap" id="overlays-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Mobile replaces centered modals with sheets that rise from the bottom, within thumb reach. Centered dialogs are only for short alerts.</p>
+                <p class="sub type-body-m">Mobile replaces centred modals with sheets that rise from the bottom, within thumb reach. Centred dialogs are only for short alerts.</p>
               </div>
               <div data-overlays="mobile"></div>
-            </section>
-            <section class="wrap" id="overlays-behaviour">
-              <div class="titles">
-                <h2 class="doc-h2">Behaviour</h2>
-                <p class="sub type-body-m">Behaviour and accessibility that apply to every overlay.</p>
-              </div>
-              <div data-overlays="behaviour"></div>
             </section>
             <section class="wrap" id="overlays-handle">
               <div class="titles">
                 <h2 class="doc-h2">Sheet handle per platform</h2>
-                <p class="sub type-body-m">The handle reads from the Platform collection: a 36 × 5 grabber on iOS, a 32 × 4 drag handle on Android. Set the frame’s Platform mode; the sheet itself does not change.</p>
+                <p class="sub type-body-m">The handle reads from the Platform collection: a grabber on iOS, a drag handle on Android. The sheet itself does not change.</p>
               </div>
               <div data-overlays="handle"></div>
-            </section>
-            <section class="wrap" id="overlays-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Overlays mirror: the close button and drawer edge move to the left, actions read right to left, amounts keep the Riyal sign before the mono number.</p>
-              </div>
-              <div data-overlays="arabic"></div>
-            </section>
-            <section class="wrap" id="overlays-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep overlays calm and recoverable.</p>
-              </div>
-              <div data-overlays="rules"></div>
             </section>
           </main>
         </article>
@@ -4200,7 +4172,7 @@
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=me-5"></script>
   <script src="../components/date-pickers/date-pickers.js?v=me-5"></script>
-  <script src="../components/overlays/overlays.js?v=me-5"></script>
+  <script src="../components/overlays/overlays.js?v=ov-2"></script>
   <script src="../components/filters/filters.js?v=me-5"></script>
   <script src="../components/tables/tables.js?v=me-5"></script>
   <script src="../components/tables/data-table.js?v=row-1"></script>
@@ -4236,7 +4208,7 @@
   <script src="dropdown.js?v=dd-2"></script>
   <script src="file-upload.js?v=na-1"></script>
   <script src="date-pickers.js?v=na-1"></script>
-  <script src="overlays.js?v=na-1"></script>
+  <script src="overlays.js?v=ov-2"></script>
   <script src="filters.js?v=na-2"></script>
   <script src="tables.js?v=me-5"></script>
   <script src="textarea.js?v=ta-1"></script>
@@ -4246,7 +4218,7 @@
   <script src="progress.js?v=pg-2"></script>
   <script src="payment-cards.js?v=me-7"></script>
   <script src="money-entry.js?v=me-5"></script>
-  <script src="balance-receipts.js?v=br-3"></script>
+  <script src="balance-receipts.js?v=ov-1"></script>
   <script src="qr-links.js?v=qr-1"></script>
   <script src="charts.js?v=ch-4"></script>
   <script src="confirm-auth.js?v=ca-1"></script>
@@ -4263,7 +4235,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=pg-2"></script>
+  <script src="studio.js?v=ov-2"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

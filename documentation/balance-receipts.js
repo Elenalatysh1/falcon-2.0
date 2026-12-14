@@ -199,7 +199,7 @@
   function dashboardWithDrawer(lang) {
     const stage = el("div", "brd-stage");
     const app = dashboard(lang);
-    const drawer = createOverlay({ kind: "drawer", title: T[lang === "ar" ? "ar" : "en"].drawer, contained: true, open: true });
+    const drawer = createOverlay({ kind: "drawer", title: T[lang === "ar" ? "ar" : "en"].drawer, contained: true, open: true, tabs: true });
     fillDrawer(drawer, lang);
     stage.append(app, drawer);
     return stage;

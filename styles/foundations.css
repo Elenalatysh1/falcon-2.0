@@ -721,6 +721,10 @@
   --target-ios: 44px;
   --target-android: 48px;
 
+  /* Figma Platform collection: sheet grabber on iOS, drag handle on Android. */
+  --platform-handle-width: 36px;
+  --platform-handle-height: 5px;
+
   --focus-ring: 2px solid var(--brand-600);
 
   /* Command menu, date pickers, and overlays */
@@ -1366,4 +1370,14 @@ body {
   --motion-popover: 200ms; --motion-popover-exit: 200ms; --motion-indicator: 0ms;
   --ease-spring: ease-in-out; --ease-sheet: ease-in-out;
   --motion-press-scale: 1; --motion-pop-scale: 1; --motion-pop-exit-scale: 1; --motion-bounce-scale: 1; --motion-rise-distance: 0px;
+}
+
+[data-platform="ios"] {
+  --platform-handle-width: 36px;
+  --platform-handle-height: 5px;
+}
+
+[data-platform="android"] {
+  --platform-handle-width: 32px;
+  --platform-handle-height: 4px;
 }

@@ -5989,3 +5989,271 @@
     },
   });
 })();
+
+/* Overlays */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createOverlay) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    pattern: "modal",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const MOBILE = ["sheet", "action", "fullscreen", "alert"];
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const frameFor = () => {
+    if (!MOBILE.includes(state.pattern)) return "web";
+    return state.platform === "android" ? "android" : "ios";
+  };
+
+  function content() {
+    const ar = state.lang === "ar";
+    const lang = state.lang;
+    const stage = el("div", "ov-web");
+    stage.dir = ar ? "rtl" : "ltr";
+    stage.lang = lang;
+    const names = ar ? ["البيك", "مكتبة جرير", "شركة نور", "كريم", "بنده"] : ["Al Baik", "Jarir Bookstore", "Nour Trading", "Careem", "Panda"];
+    names.forEach((name) => stage.append(el("div", "ov-web-row", name)));
+    if (!MOBILE.includes(state.pattern)) {
+      if (state.pattern === "menu") {
+        const menu = window.createOverlay({ kind: "menu", inline: true, lang });
+        menu.classList.add("ov-web-menu");
+        stage.append(menu);
+      } else if (state.pattern === "tooltip") {
+        const tip = el("div", "ov-web-tip");
+        tip.append(el("span", "", ar ? "الرصيد المتاح" : "Available balance"), window.createOverlay({ kind: "tooltip", open: true, placement: "bottom", lang }));
+        stage.prepend(tip);
+      } else {
+        stage.append(window.createOverlay({ kind: state.pattern, contained: true, open: true, fixed: true, lang }));
+      }
+      return { title: "", address: "business.hala.com", node: stage };
+    }
+    return { title: ar ? "البطاقات" : "Cards", address: "", node: stage };
+  }
+
+  const WEB = {
+    modal: 'createOverlay({ kind: "modal", type: "medium", onSubmit });',
+    drawer: 'createOverlay({ kind: "drawer", mode: "read" }); // "edit"',
+    menu: 'const menu = createOverlay({ kind: "menu", open: false, onSelect });\nbutton.addEventListener("click", () => menu.toggle(button));',
+    tooltip: 'createOverlay({ kind: "tooltip", text: "Balance minus pending card holds." });',
+    sheet: 'createOverlay({ kind: "sheet", state: "half" });',
+    action: 'createOverlay({ kind: "action" });',
+    fullscreen: 'createOverlay({ kind: "fullscreen", step: "details" });',
+    alert: 'createOverlay({ kind: "alert", type: "destructive" });',
+  };
+  const IOS = {
+    sheet: 'content.sheet(isPresented: $show) {\n  HalaSheet("Pay from") { AccountChoices() }\n    .presentationDetents([.medium, .large])\n}',
+    action: 'content.confirmationDialog("Marketing card", isPresented: $show) {\n  Button("Freeze card") { }\n  Button("Cancel card", role: .destructive) { }\n}',
+    fullscreen: 'content.fullScreenCover(isPresented: $show) {\n  NewTransferFlow()\n}',
+    alert: 'content.alert("Leave without saving?", isPresented: $show) {\n  Button("Discard changes", role: .destructive) { }\n  Button("Keep editing", role: .cancel) { }\n}',
+  };
+  const ANDROID = {
+    sheet: 'ModalBottomSheet(onDismissRequest = onClose) {\n  HalaSheet(title = "Pay from") { AccountChoices() }\n}',
+    action: 'ModalBottomSheet(onDismissRequest = onClose) {\n  HalaActionSheet(title = "Marketing card", actions = actions)\n}',
+    fullscreen: 'Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {\n  NewTransferFlow()\n}',
+    alert: 'HalaAlertDialog(\n  title = "Leave without saving?",\n  confirm = "Discard changes",\n  dismiss = "Keep editing",\n)',
+  };
+  const webOnly = "// Web pattern. On mobile use a bottom sheet, action sheet or full-screen modal.";
+  const snippets = () => ({
+    web: WEB[state.pattern],
+    ios: IOS[state.pattern] || webOnly,
+    android: ANDROID[state.pattern] || webOnly,
+  });
+  const codeNotes = {
+    web: "Real API from components/overlays/overlays.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "overlays",
+    title: "Overlays",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4182-17`,
+    source: `${REPO}/components/overlays`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[frameFor()]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the pattern at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        const platform = frameFor();
+        const frame = device({ ...state, platform }, null, content);
+        if (platform !== "web") {
+          frame.querySelector(".studio-screen").append(window.createOverlay({ kind: state.pattern, contained: true, open: true, fixed: true, lang: state.lang }));
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      api.props.replaceChildren(
+        prop("Pattern", [["modal", "Modal"], ["drawer", "Drawer"], ["menu", "Row menu"], ["tooltip", "Tooltip"], ["sheet", "Bottom sheet"], ["action", "Action sheet"], ["fullscreen", "Full-screen modal"], ["alert", "Alert dialog"]], "pattern"),
+      );
+
+      const which = section("Which one to use", "Start from the least interruptive option. Only block the page when the user must decide before doing anything else.");
+      which.append(table(["Component", "Use when", "Blocks page", "Closes by", "Platform"], (window.overlayGuide || []).map(([name, use, block, , close, platform]) => [name, use, block, close, platform])));
+      const decide = section("Quick decision", "Answer in order.");
+      decide.append(table(["Question", "Use"], [
+        ["Must the user decide before continuing?", "Modal or confirmation"],
+        ["Is it irreversible or about money above a limit?", "Confirmation"],
+        ["Do they need the list in view while reading?", "Drawer"],
+        ["Is it 2–6 actions on one row or card?", "Menu (web) · action sheet (mobile)"],
+        ["Is it a choice on mobile?", "Bottom sheet"],
+        ["Is it reversible?", "No dialog: snackbar with Undo"],
+      ]));
+      const perLayer = section("How each one behaves", "The rules that belong to one layer.");
+      perLayer.append(table(["Layer", "Topic", "Rule"], [
+        ["Modal", "Structure", "Title and a one-line description, body, then a footer with Cancel before the primary."],
+        ["Modal", "Scrolling", "Only the body scrolls. Header and footer get a divider when content scrolls."],
+        ["Modal", "Errors", "Keep the modal open, show an inline alert on top and the field error."],
+        ["Modal", "Loading", "The primary shows a spinner and keeps its width. Cancel stays enabled."],
+        ["Drawer", "Closing", "Clicking the backdrop closes it, unless there are unsaved changes."],
+        ["Drawer", "Footer", "Fixed at the bottom, primary at the end. Disabled until something changes."],
+        ["Drawer", "One at a time", "Opening another row replaces the content; never stack drawers."],
+        ["Tooltip", "Trigger", "Shows on hover or keyboard focus, one or two lines. Never put links or buttons in it."],
+        ["Bottom sheet", "Height", "Opens at the height its content needs. Drag or tap the handle to resize; × is there too."],
+        ["Bottom sheet", "Action", "Primary button fixed at the bottom, above the home indicator."],
+        ["Bottom sheet", "Keyboard", "The sheet moves up with the keyboard and never covers the focused field."],
+        ["Action sheet", "Cancel", "Always present, in its own block, in bold. Android back does the same."],
+        ["Action sheet", "Not for", "Choosing values. Use a bottom sheet with radios instead."],
+        ["Full-screen modal", "Header", "× at the start and the step count beside it, with the title above the fields."],
+        ["Full-screen modal", "Leaving", "× with typed data asks before discarding."],
+        ["Full-screen modal", "Steps", "Each step is a screen inside the modal; Back goes to the previous one."],
+        ["Full-screen modal", "Motion", "Slides up in 320 ms; the page behind scales to 96%."],
+        ["Alert dialog", "Buttons", "Stacked full width, the action on top and Cancel below."],
+        ["Alert dialog", "Copy", "The title is the question; one sentence says what happens."],
+        ["Alert dialog", "Not for", "Forms, lists or more than two buttons."],
+        ["Alert dialog", "Backdrop", "Tapping outside does nothing; the user must choose."],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep overlays calm and recoverable.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Use the least interruptive layer that works; most actions need none."],
+        [false, "Open a modal from a modal, or a sheet from a sheet."],
+        [true, "Name the primary by its result: “Add beneficiary”."],
+        [false, "Use “OK” or “Submit” as the primary label."],
+        [true, "Keep typed data when an error happens and show it inline."],
+        [false, "Close the modal on failure."],
+        [true, "Use a toast or success screen after it’s done."],
+        [false, "Use a modal just to show a success message."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(which, decide, perLayer, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Modal", "Type, Direction", "Small, Medium, Large, Error, Submitting, Confirm", code("type, lang")],
+        ["Drawer", "Mode, Direction", "Read, Edit", code("mode, lang")],
+        ["Row menu", "Direction", "LTR, RTL", code('kind: "menu", items')],
+        ["Tooltip", "Placement, Label", "Top, Bottom; text", code("placement, text")],
+        ["Bottom sheet", "State, Type", "Peek, Half, Full; Standard, Web view", code('state, type: "web"')],
+        ["Action sheet", "Heading, Sub", "Text", code('kind: "action"')],
+        ["Full-screen modal", "Step", "Details, Review", code("step")],
+        ["Alert dialog", "Type", "Default, Destructive", code("type")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Modal small / medium / large", "400 / 560 / 720", "Small for one field, large for 4 or more"],
+        ["Confirmation", "420", "Closes only by a button"],
+        ["Modal radius and padding", "20, 20 sides", "Footer buttons 44, gap 8"],
+        ["Drawer read / edit", "480 / 640", "Full height, attached to the end edge"],
+        ["Row menu", "210 wide, radius 12", "Items 44, 16 icon"],
+        ["Tooltip", "240 max", "Radius 8, appears after 300 ms"],
+        ["Bottom sheet heights", "Peek 38%, Half 58%, Full 92%", "Radius 28"],
+        ["Sheet handle", "iOS 36 × 5, Android 32 × 4", "Platform tokens"],
+        ["Sheet and full-screen action", "52 tall", "Full width"],
+        ["Full-screen modal", "32 from the top", "Page behind still shows"],
+        ["Alert dialog", "320 wide, radius 20", "Two stacked buttons, 52"],
+      ]));
+      const layers = section("Backdrop and motion", "Shared by every overlay.");
+      layers.append(table(["Layer", "Value"], [
+        ["Modal backdrop", "45% ink"], ["Drawer backdrop", "22% ink"], ["Sheet backdrop", "42% ink"],
+        ["Modal motion", "320 ms, fade and scale 96 → 100%"], ["Drawer motion", "380 ms glide"], ["Sheet motion", "480 ms light spring"],
+      ]));
+      panes.specs.append(specs, layers);
+
+      const ax = section("Behaviour and accessibility", "Behaviour that applies to every overlay.");
+      const rows = el("div", "studio-rows");
+      [["Focus", "Move focus into the overlay on open, keep it there, return it to the trigger on close."],
+        ["Escape", "Esc closes modals, drawers and menus. Android back does the same on mobile."],
+        ["Scroll lock", "The page behind doesn’t scroll while a modal or sheet is open."],
+        ["Labels", "role=\"dialog\", aria-modal and aria-labelledby on the title."],
+        ["Motion", "Smooth springs, no overshoot; respect reduced motion."],
+        ["Backdrop", "Never blur the page behind."],
+        ["Leaving", "Closing with unsaved changes asks first."],
+        ["Order of actions", "Most used first, destructive last."],
+        ["Arabic and RTL", "The close button and drawer edge move to the left, actions read right to left, amounts keep the Riyal sign before the number."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Overlays match Figma: modal, drawer, row menu, tooltip, sheet, action sheet, full-screen modal and alert dialog, with Arabic."],
+        ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
