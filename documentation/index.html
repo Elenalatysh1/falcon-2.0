@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=ac-2">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=dv-1">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=cm-1">
-  <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=me-5">
+  <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=dp-1">
   <link rel="stylesheet" href="../components/overlays/overlays.css?v=ov-3">
   <link rel="stylesheet" href="../components/filters/filters.css?v=dt-1">
   <link rel="stylesheet" href="../components/tables/tables.css?v=dt-8">
@@ -55,7 +55,7 @@
   <link rel="stylesheet" href="accordions.css?v=ac-1">
   <link rel="stylesheet" href="dividers.css?v=dv-1">
   <link rel="stylesheet" href="command-menu.css?v=cm-1">
-  <link rel="stylesheet" href="date-pickers.css?v=me-5">
+  <link rel="stylesheet" href="date-pickers.css?v=dp-1">
   <link rel="stylesheet" href="overlays.css?v=ov-3">
   <link rel="stylesheet" href="filters.css?v=fl-1">
   <link rel="stylesheet" href="tables.css?v=dt-9">
@@ -1756,20 +1756,27 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Date pickers</h1>
-            <p class="lede type-body-l">For scheduling transfers, filtering transactions and choosing statement periods. Dates show as DD/MM/YYYY, and weeks start on Sunday as in Saudi Arabia. Every example with a "Live" tag works; today is 15 Oct 2026.</p>
+            <p class="lede type-body-l">For scheduling transfers, filtering transactions and choosing statement periods. Dates show as DD/MM/YYYY, and weeks start on Sunday as in Saudi Arabia. Examples take today as 15 Oct 2026.</p>
           </header>
           <main>
             <section class="wrap" id="date-pickers-fields">
               <div class="titles">
                 <h2 class="doc-h2">Field states</h2>
-                <p class="sub type-body-m">The date field uses the same 60 px floating-label input as the rest of Hala, with a calendar icon on the right. People can type the date or pick it.</p>
+                <p class="sub type-body-m">The date field uses the same floating-label input as the rest of Hala, with a calendar button on the end. People can type the date or pick it.</p>
               </div>
               <div data-dates="fields"></div>
+            </section>
+            <section class="wrap" id="date-pickers-cells">
+              <div class="titles">
+                <h2 class="doc-h2">Day cell</h2>
+                <p class="sub type-body-m">One day in a calendar. Today is a green ring, never a fill; Selected is ink; a range uses the light band with ink ends.</p>
+              </div>
+              <div data-dates="cells"></div>
             </section>
             <section class="wrap" id="date-pickers-single">
               <div class="titles">
                 <h2 class="doc-h2">Single date · web</h2>
-                <p class="sub type-body-m">Example: scheduling a transfer. Past dates and Fridays–Saturdays are disabled because banks don't process transfers then.</p>
+                <p class="sub type-body-m">Example: scheduling a transfer. Past dates and Fridays–Saturdays are disabled because banks don’t process transfers then.</p>
               </div>
               <div data-dates="single"></div>
             </section>
@@ -1783,29 +1790,9 @@
             <section class="wrap" id="date-pickers-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Calendars open in a bottom sheet with 44 pt day cells. Dates far in the past, like a date of birth, use a wheel instead.</p>
+                <p class="sub type-body-m">Calendars open in a bottom sheet. Dates far in the past, like a date of birth, use a wheel instead.</p>
               </div>
               <div data-dates="mobile"></div>
-            </section>
-            <section class="wrap" id="date-pickers-which">
-              <div class="titles">
-                <h2 class="doc-h2">Which picker to use</h2>
-              </div>
-              <div data-dates="which"></div>
-            </section>
-            <section class="wrap" id="date-pickers-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The calendar mirrors: Sunday sits on the right and Friday–Saturday on the left, the first month is on the right, and “previous” points right. Dates stay DD/MM/YYYY in mono.</p>
-              </div>
-              <div data-dates="arabic"></div>
-            </section>
-            <section class="wrap" id="date-pickers-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep dates easy to pick and hard to get wrong.</p>
-              </div>
-              <div data-dates="rules"></div>
             </section>
           </main>
         </article>
@@ -4156,7 +4143,7 @@
   <script src="../components/accordions/accordions.js?v=ac-1"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=cm-1"></script>
-  <script src="../components/date-pickers/date-pickers.js?v=me-5"></script>
+  <script src="../components/date-pickers/date-pickers.js?v=dp-1"></script>
   <script src="../components/overlays/overlays.js?v=ov-2"></script>
   <script src="../components/filters/filters.js?v=dt-1"></script>
   <script src="../components/tables/tables.js?v=dt-9"></script>
@@ -4192,7 +4179,7 @@
   <script src="command-menu.js?v=cm-1"></script>
   <script src="dropdown.js?v=dd-2"></script>
   <script src="file-upload.js?v=na-1"></script>
-  <script src="date-pickers.js?v=na-1"></script>
+  <script src="date-pickers.js?v=dp-1"></script>
   <script src="overlays.js?v=ov-2"></script>
   <script src="filters.js?v=fl-1"></script>
   <script src="tables.js?v=dt-9"></script>
@@ -4220,7 +4207,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=dt-1"></script>
+  <script src="studio.js?v=dp-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

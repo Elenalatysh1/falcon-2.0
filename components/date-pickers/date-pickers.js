@@ -1,10 +1,11 @@
 /**
  * Date pickers. Load vendor/hala-icons.js and components/button/button.js, then this script.
  *
- * createDatePicker({ value, open, onChange }) — single date, type or pick.
- * createDateRange({ start, end, onChange }) — presets and two months.
- * createDateSheet({ value, onChange }) — mobile sheet calendar.
- * createDateWheel({ value, onChange }) — date-of-birth wheel.
+ * createDatePicker({ value, open, inline, lang, onChange }) — single date, type or pick.
+ * createDateRange({ start, end, open, lang, onChange }) — trigger, presets and two months.
+ * createDateSheet({ value, lang, onChange }) — mobile sheet calendar.
+ * createDateWheel({ value, lang, onChange }) — date-of-birth wheel.
+ * createDateCell(state, day, size) — one day cell, for specimens.
  *
  * Dates are [year, monthIndex, day]. Today in the examples is 15 Oct 2026.
  * Weeks start on Sunday. Transfer dates skip the past and Friday–Saturday.
@@ -13,6 +14,47 @@
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const WEEK = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
   const TODAY = [2026, 9, 15];
+
+  const COPY = {
+    en: {
+      months: MONTHS, shortMonths: MONTHS.map((name) => name.slice(0, 3)), week: WEEK, weekShort: WEEK.map((name) => name[0]), locale: "en-GB",
+      prev: "Previous month", next: "Next month", field: "Transfer date", openCalendar: "Open calendar", nextDay: "Next business day", done: "Done",
+      presets: ["Today", "Yesterday", "Last 7 days", "This month", "Last month", "Last 90 days", "Custom"],
+      pick: "Pick dates", start: "Start", end: "End", pickEnd: "Pick end date", clear: "Clear", apply: "Apply",
+      sendOn: "Send on", quick: ["Next business day", "In a week", "End of month"], confirm: "Confirm date",
+      birth: "Date of birth", columns: ["Day", "Month", "Year"],
+      days: (count) => `${count} day${count > 1 ? "s" : ""}`,
+      age: (years) => `Age ${years}. Must be 18 or older to own a business account.`,
+      arrives: (text) => `${text} · arrives the same day`,
+      closed: (day) => `${day}: banks are closed. Pick Sun–Thu.`,
+      pickDate: "Pick a date",
+    },
+    ar: {
+      months: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+      week: ["ح", "ن", "ث", "ر", "خ", "ج", "س"], locale: "ar-EG-u-nu-latn",
+      prev: "الشهر السابق", next: "الشهر التالي", field: "تاريخ التحويل", openCalendar: "فتح التقويم", nextDay: "يوم العمل التالي", done: "تم",
+      presets: ["اليوم", "أمس", "آخر 7 أيام", "هذا الشهر", "الشهر الماضي", "آخر 90 يوماً", "مخصص"],
+      pick: "اختر التواريخ", start: "البداية", end: "النهاية", pickEnd: "اختر تاريخ النهاية", clear: "مسح", apply: "تطبيق",
+      sendOn: "الإرسال في", quick: ["يوم العمل التالي", "بعد أسبوع", "نهاية الشهر"], confirm: "تأكيد التاريخ",
+      birth: "تاريخ الميلاد", columns: ["اليوم", "الشهر", "السنة"],
+      days: (count) => (count === 1 ? "يوم واحد" : count === 2 ? "يومان" : count <= 10 ? `${count} أيام` : `${count} يوماً`),
+      age: (years) => `العمر ${years}. يجب أن يكون عمرك 18 عاماً أو أكثر لتملّك حساب تجاري.`,
+      arrives: (text) => text,
+      closed: (day) => `${day}: البنوك مغلقة. اختر من الأحد إلى الخميس.`,
+      pickDate: "اختر تاريخاً",
+    },
+  };
+  COPY.ar.shortMonths = COPY.ar.months;
+  COPY.ar.weekShort = COPY.ar.week;
+
+  const copyFor = (lang) => COPY[lang === "ar" ? "ar" : "en"];
+
+  function setLang(node, lang) {
+    if (lang !== "ar") return node;
+    node.dir = "rtl";
+    node.lang = "ar";
+    return node;
+  }
 
   function pascal(kebab) {
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
@@ -94,12 +136,9 @@
     return [nextYear, nextMonth];
   }
 
-  function weekday(date) {
-    return new Date(date[0], date[1], date[2]).toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
+  function weekday(date, t) {
+    const options = t === COPY.ar ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" };
+    return new Date(date[0], date[1], date[2]).toLocaleDateString(t.locale, options);
   }
 
   function blocked(date) {
@@ -126,23 +165,23 @@
     return node;
   }
 
-  function weekRow(labels = WEEK) {
+  function weekRow(labels) {
     const row = el("div", "date-week");
     labels.forEach((name) => row.append(el("span", "", name)));
     return row;
   }
 
-  function navButton(direction, onClick) {
-    const node = button("", "secondary", "sm", direction === "prev" ? "chevron-left" : "chevron-right", direction === "prev" ? "Previous month" : "Next month");
+  function navButton(direction, onClick, t) {
+    const node = button("", "secondary", "sm", direction === "prev" ? "chevron-left" : "chevron-right", direction === "prev" ? t.prev : t.next);
     node.classList.add("date-nav");
     node.addEventListener("click", onClick);
     return node;
   }
 
-  function dayButton(date, flags, onPick) {
+  function dayButton(date, flags, onPick, t) {
     const node = el("button", "date-cell", String(date[2]));
     node.type = "button";
-    node.setAttribute("aria-label", `${date[2]} ${MONTHS[date[1]]}`);
+    node.setAttribute("aria-label", `${date[2]} ${t.months[date[1]]}`);
     if (flags.selected) node.dataset.selected = "true";
     if (flags.today) node.dataset.today = "true";
     if (flags.past) node.dataset.past = "true";
@@ -160,8 +199,9 @@
       const current = buttons.indexOf(document.activeElement);
       if (current < 0) return;
       let step = 0;
-      if (event.key === "ArrowRight") step = 1;
-      else if (event.key === "ArrowLeft") step = -1;
+      const forward = getComputedStyle(grid).direction === "rtl" ? -1 : 1;
+      if (event.key === "ArrowRight") step = forward;
+      else if (event.key === "ArrowLeft") step = -forward;
       else if (event.key === "ArrowDown") step = 7;
       else if (event.key === "ArrowUp") step = -7;
       else return;
@@ -178,12 +218,14 @@
     let month = value[1];
     let year = value[0];
     let open = options.open !== false;
+    const t = copyFor(options.lang);
 
-    const root = el("div", "date-picker");
+    const root = setLang(el("div", "date-picker"), options.lang);
+    if (options.inline) root.dataset.inline = "true";
     const field = window.createInput ? window.createInput({
-      label: "Transfer date",
+      label: t.field,
       value: fmt(value),
-      hint: `${weekday(value)} · arrives the same day`,
+      hint: t.arrives(weekday(value, t)),
       trailingIcon: "calendar",
       mono: true,
       inputMode: "numeric",
@@ -203,7 +245,7 @@
     if (trail) {
       const opener = el("button", "input-trail");
       opener.type = "button";
-      opener.setAttribute("aria-label", "Open calendar");
+      opener.setAttribute("aria-label", t.openCalendar);
       opener.setAttribute("aria-expanded", open ? "true" : "false");
       while (trail.firstChild) opener.append(trail.firstChild);
       trail.replaceWith(opener);
@@ -226,24 +268,23 @@
     const title = el("span", "date-month");
     const grid = el("div", "date-grid");
     grid.setAttribute("role", "grid");
-    grid.setAttribute("aria-label", "Transfer date");
+    grid.setAttribute("aria-label", t.field);
     const foot = el("div", "date-popover-foot");
-    const nextDay = button("Next business day", "ghost", "sm");
-    nextDay.classList.add("date-link");
-    const done = button("Done", "ink", "sm");
+    const nextDay = button(t.nextDay, "ghost", "sm");
+    const done = button(t.done, "ink", "sm");
     head.append(
       navButton("prev", () => {
         [year, month] = shift(year, month, -1);
         renderGrid();
-      }),
+      }, t),
       title,
       navButton("next", () => {
         [year, month] = shift(year, month, 1);
         renderGrid();
-      }),
+      }, t),
     );
     foot.append(nextDay, done);
-    pop.append(head, weekRow(), grid, foot);
+    pop.append(head, weekRow(t.week), grid, foot);
     root.append(field, pop);
 
     function syncHint(text) {
@@ -251,14 +292,14 @@
       const parsed = parse(text || (control ? control.value : ""));
       if (!hint) return;
       if (parsed && blocked(parsed)) {
-        const name = new Date(parsed[0], parsed[1], parsed[2]).toLocaleDateString("en-GB", { weekday: "long" });
-        hint.textContent = `${name}: banks are closed. Pick Sun–Thu.`;
+        const name = new Date(parsed[0], parsed[1], parsed[2]).toLocaleDateString(t.locale, { weekday: "long" });
+        hint.textContent = t.closed(name);
         field.dataset.error = "true";
       } else if (parsed) {
-        hint.textContent = `${weekday(parsed)} · arrives the same day`;
+        hint.textContent = t.arrives(weekday(parsed, t));
         field.dataset.error = "false";
       } else {
-        hint.textContent = "Pick a date";
+        hint.textContent = t.pickDate;
         field.dataset.error = "false";
       }
     }
@@ -271,7 +312,7 @@
     }
 
     function renderGrid() {
-      title.textContent = `${MONTHS[month]} ${year}`;
+      title.textContent = `${t.months[month]} ${year}`;
       grid.replaceChildren();
       cells(year, month).forEach((day) => {
         if (!day) {
@@ -291,7 +332,7 @@
           syncHint(fmt(picked));
           renderGrid();
           if (options.onChange) options.onChange(value);
-        }));
+        }, t));
       });
     }
 
@@ -331,20 +372,25 @@
     let hover = null;
     let cursor = 8;
     let preset = null;
+    let open = options.open !== false;
+    const t = copyFor(options.lang);
+    const CUSTOM = 6;
 
     const presets = [
-      ["Today", [2026, 9, 15], [2026, 9, 15]],
-      ["Yesterday", [2026, 9, 14], [2026, 9, 14]],
-      ["Last 7 days", [2026, 9, 9], [2026, 9, 15]],
-      ["This month", [2026, 9, 1], [2026, 9, 15]],
-      ["Last month", [2026, 8, 1], [2026, 8, 30]],
-      ["Last 90 days", [2026, 6, 18], [2026, 9, 15]],
-      ["Custom", null, null],
+      [[2026, 9, 15], [2026, 9, 15]],
+      [[2026, 9, 14], [2026, 9, 14]],
+      [[2026, 9, 9], [2026, 9, 15]],
+      [[2026, 9, 1], [2026, 9, 15]],
+      [[2026, 8, 1], [2026, 8, 30]],
+      [[2026, 6, 18], [2026, 9, 15]],
+      [null, null],
     ];
 
-    const root = el("div", "date-range");
-    const trigger = button("Pick dates", "secondary", "md", "calendar", "Pick dates", "chevron-up");
+    const root = setLang(el("div", "date-range"), options.lang);
+    const trigger = button(t.pick, "secondary", "md", "calendar", t.pick, "chevron-up");
     trigger.classList.add("date-range-trigger");
+    trigger.removeAttribute("aria-label");
+    const chevron = drawIcon("chevron-down");
     const panel = el("div", "date-range-panel");
     const side = el("div", "date-presets");
     const main = el("div", "date-months");
@@ -354,8 +400,8 @@
     const endBox = el("span", "date-readout");
     const days = el("span", "date-days");
     const actions = el("div", "date-range-actions");
-    const clear = button("Clear", "secondary", "md");
-    const apply = button("Apply", "primary", "md");
+    const clear = button(t.clear, "secondary", "md");
+    const apply = button(t.apply, "primary", "md");
     actions.append(clear, apply);
     foot.append(startBox, el("span", "", "–"), endBox, days, actions);
     main.append(months, foot);
@@ -363,12 +409,12 @@
     root.append(trigger, panel);
 
     function label() {
-      if (preset && preset !== "Custom") return preset;
+      if (preset !== null && preset !== CUSTOM) return t.presets[preset];
       if (start && end) {
-        const short = (date) => new Date(date[0], date[1], date[2]).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+        const short = (date) => `${date[2]} ${t.shortMonths[date[1]]}`;
         return `${short(start)} – ${short(end)}`;
       }
-      return "Pick dates";
+      return t.pick;
     }
 
     function span() {
@@ -381,16 +427,17 @@
 
     function renderMonth(year, month, index) {
       const block = el("div", "");
+      block.dataset.month = `${year}-${month}`;
       const head = el("div", "date-month-head");
-      const title = el("span", "date-month", `${MONTHS[month]} ${year}`);
+      const title = el("span", "date-month", `${t.months[month]} ${year}`);
       const prev = navButton("prev", () => {
         cursor -= 1;
         render();
-      });
+      }, t);
       const next = navButton("next", () => {
         cursor = Math.min(cursor + 1, 9);
         render();
-      });
+      }, t);
       prev.dataset.slot = index === 0 ? "on" : "off";
       next.dataset.slot = index === 1 ? "on" : "off";
       head.append(prev, title, next);
@@ -407,12 +454,9 @@
         const future = stamp > key(TODAY);
         const edge = stamp === lo || stamp === hi;
         const inside = lo && hi && stamp > lo && stamp < hi;
-        const dow = cellIndex % 7;
         if (edge && lo !== hi && stamp === lo) band.dataset.edge = "start";
         if (edge && lo !== hi && stamp === hi) band.dataset.edge = "end";
         if (inside) band.dataset.in = "true";
-        if (inside && dow === 0) band.dataset.round = "start";
-        if (inside && dow === 6) band.dataset.round = "end";
         const cell = dayButton(date, {
           selected: edge,
           today: same(date, TODAY),
@@ -433,7 +477,7 @@
           preset = null;
           render();
           if (options.onChange) options.onChange({ start, end });
-        });
+        }, t);
         cell.addEventListener("mouseenter", () => {
           if (start && !end && !same(hover, date)) {
             hover = date;
@@ -443,7 +487,7 @@
         band.append(cell);
         grid.append(band);
       });
-      block.append(head, weekRow(), grid);
+      block.append(head, weekRow(t.week), grid);
       return block;
     }
 
@@ -452,19 +496,19 @@
       if (triggerLabel) triggerLabel.textContent = label();
       else trigger.textContent = label();
       side.replaceChildren();
-      presets.forEach(([name, a, b]) => {
-        const on = preset ? preset === name : !!(start && end && a && same(a, start) && same(b, end));
-        const item = el("button", "date-preset", name);
+      presets.forEach(([a, b], index) => {
+        const on = preset !== null ? preset === index : !!(start && end && a && same(a, start) && same(b, end));
+        const item = el("button", "date-preset", t.presets[index]);
         item.type = "button";
         item.setAttribute("aria-pressed", on ? "true" : "false");
         item.addEventListener("click", () => {
           if (a) {
             start = a;
             end = b;
-            preset = name;
+            preset = index;
             cursor = a[1] === 9 ? 8 : a[1] + (a[0] - 2026) * 12;
           } else {
-            preset = "Custom";
+            preset = CUSTOM;
             start = null;
             end = null;
           }
@@ -474,73 +518,97 @@
         });
         side.append(item);
       });
+      /* The months are rebuilt, so keep the keyboard on the same day or arrow. */
+      const active = months.contains(document.activeElement) ? document.activeElement : null;
+      const held = active && `${active.closest("[data-month]")?.dataset.month}|${active.getAttribute("aria-label")}`;
       const first = ((cursor % 12) + 12) % 12;
       const firstYear = 2026 + Math.floor(cursor / 12);
       const second = (first + 1) % 12;
       const secondYear = first === 11 ? firstYear + 1 : firstYear;
       months.replaceChildren(renderMonth(firstYear, first, 0), renderMonth(secondYear, second, 1));
-      startBox.textContent = start ? fmt(start) : "Start";
-      endBox.textContent = end ? fmt(end) : start ? "Pick end date" : "End";
+      if (held) [...months.querySelectorAll("button")].find((node) => `${node.closest("[data-month]")?.dataset.month}|${node.getAttribute("aria-label")}` === held)?.focus({ preventScroll: true });
+      startBox.textContent = start ? fmt(start) : t.start;
+      endBox.textContent = end ? fmt(end) : start ? t.pickEnd : t.end;
       startBox.dataset.empty = start ? "false" : "true";
       endBox.dataset.empty = end ? "false" : "true";
       startBox.dataset.active = start ? "false" : "true";
       endBox.dataset.active = start && !end ? "true" : "false";
       const count = start && end ? Math.round((new Date(end[0], end[1], end[2]) - new Date(start[0], start[1], start[2])) / 86400000) + 1 : 0;
-      days.textContent = count ? `${count} day${count > 1 ? "s" : ""}` : "";
+      days.textContent = count ? t.days(count) : "";
       apply.disabled = !(start && end);
     }
 
     clear.addEventListener("click", () => {
       start = null;
       end = null;
-      preset = "Custom";
+      preset = CUSTOM;
       hover = null;
       render();
     });
+    const chevronUp = trigger.querySelector('[data-icon="chevron-up"]');
+    function syncOpen() {
+      panel.hidden = !open;
+      trigger.dataset.open = open ? "true" : "false";
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!chevronUp || !chevron) return;
+      const shown = trigger.contains(chevronUp) ? chevronUp : chevron;
+      const next = open ? chevronUp : chevron;
+      if (shown !== next) shown.replaceWith(next);
+    }
+    trigger.addEventListener("click", () => {
+      open = !open;
+      syncOpen();
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !open) return;
+      event.preventDefault();
+      open = false;
+      syncOpen();
+      trigger.focus();
+    });
     render();
+    root.dataset.panel = open ? "true" : "false";
+    syncOpen();
     return root;
   }
 
   function createDateSheet(options = {}) {
     let value = options.value || [2026, 9, 18];
     let month = value[1];
-    const quick = [
-      ["Next business day", [2026, 9, 18]],
-      ["In a week", [2026, 9, 22]],
-      ["End of month", [2026, 9, 29]],
-    ];
-    const root = el("div", "date-sheet");
+    const t = copyFor(options.lang);
+    const quick = [[2026, 9, 18], [2026, 9, 22], [2026, 9, 29]];
+    const root = setLang(el("div", "date-sheet"), options.lang);
     root.append(el("span", "date-handle"));
     const title = el("div", "date-sheet-title");
-    const heading = el("strong", "", "Send on");
+    const heading = el("strong", "", t.sendOn);
     const current = el("span", "");
     title.append(heading, current);
     const chips = el("div", "date-quick");
     const head = el("div", "date-head");
     const monthTitle = el("span", "date-month");
     const grid = el("div", "date-grid");
-    const confirm = button("Confirm date", "primary", "lg");
+    const confirm = button(t.confirm, "primary", "lg");
     confirm.classList.add("date-confirm");
     head.append(
       navButton("prev", () => {
         month = Math.max(9, month - 1);
         render();
-      }),
+      }, t),
       monthTitle,
       navButton("next", () => {
         month = Math.min(11, month + 1);
         render();
-      }),
+      }, t),
     );
-    root.append(title, chips, head, weekRow(WEEK.map((name) => name[0])), grid, confirm);
+    root.append(title, chips, head, weekRow(t.weekShort), grid, confirm);
 
     function render() {
       current.textContent = fmt(value);
-      monthTitle.textContent = `${MONTHS[month]} 2026`;
+      monthTitle.textContent = `${t.months[month]} 2026`;
       chips.replaceChildren();
-      quick.forEach(([name, date]) => {
-        const on = same(date, value);
-        const chip = button(name, on ? "ink" : "secondary", "sm");
+      quick.forEach((date, index) => {
+        const chip = window.createButton({ label: t.quick[index], variant: "secondary", size: "sm", role: "chip", selected: same(date, value) });
+        chip.setAttribute("aria-pressed", same(date, value) ? "true" : "false");
         chip.addEventListener("click", () => {
           value = date;
           month = date[1];
@@ -565,7 +633,7 @@
           value = picked;
           render();
           if (options.onChange) options.onChange(value);
-        }));
+        }, t));
       });
     }
 
@@ -575,31 +643,33 @@
 
   function createDateWheel(options = {}) {
     let value = options.value || [1991, 11, 12];
+    const t = copyFor(options.lang);
     const days = Array.from({ length: 31 }, (_, index) => String(index + 1).padStart(2, "0"));
-    const months = MONTHS.map((name) => name.slice(0, 3));
+    const months = t.shortMonths;
     const years = Array.from({ length: 80 }, (_, index) => String(2008 - index));
-    const root = el("div", "date-wheel");
+    const root = setLang(el("div", "date-wheel"), options.lang);
     root.append(el("span", "date-handle"));
     const title = el("div", "date-wheel-title");
     const current = el("span", "");
-    title.append(el("strong", "", "Date of birth"), current);
+    title.append(el("strong", "", t.birth), current);
     const wheels = el("div", "date-wheels");
     wheels.append(el("span", "date-wheels-mark"));
     const note = el("p", "date-wheel-note");
-    const done = button("Done", "primary", "lg");
+    const done = button(t.done, "primary", "lg");
     done.classList.add("date-confirm");
     let locking = false;
     const columns = [days, months, years].map((list, index) => {
       const column = el("div", "date-column");
+      column.dataset.part = ["day", "month", "year"][index];
       column.tabIndex = 0;
-      column.setAttribute("aria-label", ["Day", "Month", "Year"][index]);
+      column.setAttribute("aria-label", t.columns[index]);
       column.append(el("div", "date-column-pad"));
       list.forEach((label) => column.append(el("div", "date-wheel-item", label)));
       column.append(el("div", "date-column-pad"));
       column.addEventListener("scroll", () => {
         if (locking) return;
         const item = column.querySelector(".date-wheel-item");
-        const height = item ? item.getBoundingClientRect().height : 0;
+        const height = item ? item.offsetHeight : 0;
         if (!height) return;
         const next = Math.max(0, Math.min(list.length - 1, Math.round(column.scrollTop / height)));
         const copy = value.slice();
@@ -615,7 +685,7 @@
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         event.preventDefault();
         const item = column.querySelector(".date-wheel-item");
-        const height = item ? item.getBoundingClientRect().height : 0;
+        const height = item ? item.offsetHeight : 0;
         column.scrollTop += event.key === "ArrowDown" ? height : -height;
       });
       wheels.append(column);
@@ -629,11 +699,13 @@
 
     function paint() {
       current.textContent = fmt(value);
-      note.textContent = `Age ${age()}. Must be 18 or older to own a business account.`;
+      note.textContent = t.age(age());
       const indexes = [value[2] - 1, value[1], 2008 - value[0]];
       columns.forEach((column, index) => {
         [...column.querySelectorAll(".date-wheel-item")].forEach((item, itemIndex) => {
           item.dataset.on = itemIndex === indexes[index] ? "true" : "false";
+          /* Rows fade towards the edges: the neighbours are tertiary, the rest lighter. */
+          item.dataset.near = Math.abs(itemIndex - indexes[index]) === 1 ? "true" : "false";
         });
       });
     }
@@ -643,7 +715,7 @@
       const indexes = [value[2] - 1, value[1], 2008 - value[0]];
       columns.forEach((column, index) => {
         const item = column.querySelector(".date-wheel-item");
-        const height = item ? item.getBoundingClientRect().height : 0;
+        const height = item ? item.offsetHeight : 0;
         if (height) column.scrollTop = indexes[index] * height;
       });
       locking = false;
@@ -664,9 +736,13 @@
   window.createDateRange = createDateRange;
   window.createDateSheet = createDateSheet;
   window.createDateWheel = createDateWheel;
-  window.createDateCell = function createDateCell(state, label) {
+  window.createDateCell = function createDateCell(state, label, size) {
+    const band = el("span", "date-sample");
     const node = el("span", "date-cell date-cell-sample", label);
     node.dataset.state = state;
-    return node;
+    if (size === "mobile") band.dataset.size = "mobile";
+    if (["range", "range-start", "range-end"].includes(state)) band.dataset.band = "true";
+    band.append(node);
+    return band;
   };
 })();

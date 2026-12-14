@@ -6839,3 +6839,182 @@
     },
   });
 })();
+
+/* Date pickers */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createDatePicker) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    web: "single",
+    mobile: "sheet",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const WEB = [["single", "Single date"], ["range", "Date range"]];
+  const MOBILE = [["sheet", "Date sheet"], ["wheel", "Date wheel"]];
+
+  const snippets = () => ({
+    web: state.web === "range" ? "createDateRange({ start: [2026, 9, 1], end: [2026, 9, 14] });" : "createDatePicker({ value: [2026, 9, 18] });",
+    ios: 'DatePicker("Transfer date", selection: $date,\n           in: Date.now..., displayedComponents: .date)\n  .datePickerStyle(.graphical)',
+    android: "DatePickerDialog(onDismissRequest = close, confirmButton = confirm) {\n  DatePicker(state = dateState)\n}",
+  });
+  const codeNotes = {
+    web: "Real API from components/date-pickers/date-pickers.js.",
+    ios: "Suggested: the system picker, styled with Hala tokens. Not confirmed by the iOS developer.",
+    android: "Suggested: Material 3, styled with Hala tokens. Not confirmed by the Android developer.",
+  };
+
+  build({
+    page: "date-pickers",
+    title: "Date pickers",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4205-14`,
+    source: `${REPO}/components/date-pickers`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the picker chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const web = state.platform === "web";
+        api.props.replaceChildren(web ? prop("Picker", WEB, "web") : prop("Picker", MOBILE, "mobile"));
+        const shot = el("div", "studio-stage");
+        let frame;
+        if (web) {
+          const node = state.web === "range"
+            ? window.createDateRange({ lang: state.lang })
+            : window.createDatePicker({ inline: true, lang: state.lang });
+          frame = device(state, null, () => ({ title: "", address: "business.hala.com/transfers", node }));
+        } else {
+          frame = window.halaDatePhone({ view: state.mobile, lang: state.lang, platform: state.platform, theme: state.theme });
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const which = section("Which picker to use", "Choose by how far away the date is.");
+      which.append(table(["Case", "Web", "Mobile", "Example"], [
+        ["One date, near future", "Popover calendar", "Sheet calendar + quick chips", "Schedule transfer, invoice due date"],
+        ["Date range", "Presets + two months", "Preset chips, then sheet calendar", "Transaction filter, statement period"],
+        ["Far past date", "Typed field with mask", "Wheel in a sheet", "Date of birth, CR issue date"],
+        ["Month only", "Month grid popover", "Month wheel", "Statements, payroll month"],
+        ["Exact known date", "Typed field", "Typed field, numeric keyboard", "ID expiry from a document"],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep dates easy to pick and hard to get wrong.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Allow typing as well as picking. Format DD/MM/YYYY."],
+        [false, "Use a calendar for a date of birth; it takes dozens of taps."],
+        [true, "Disable dates that can’t work and say why in the helper text."],
+        [false, "Make people pick a range when a preset covers it."],
+        [true, "Mark today with a ring, not a fill, so it doesn’t look selected."],
+        [false, "Mix Hijri and Gregorian in one picker; show Hijri as a secondary line."],
+        [true, "Show the weekday next to the chosen date: “Sunday, 18 October”."],
+        [false, "Close the range picker after the first click."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Day cell", "State, Size", "Ten states · Web, Mobile", code("createDateCell(state, day, size)")],
+        ["Date field", "State, Direction", "Empty, Typing, Filled, Error, Disabled, Read-only", code('createInput({ trailingIcon: "calendar", state })')],
+        ["Calendar popover", "Month, Direction", "Text · LTR, RTL", code("createDatePicker({ value, lang })")],
+        ["Range trigger", "Label, State, Direction", "Closed, Open", code("createDateRange({ open, lang })")],
+        ["Date range panel", "Days, Direction", "Text · LTR, RTL", code("createDateRange({ start, end, lang })")],
+        ["Date sheet", "Title, Value, Month, Direction", "Text · LTR, RTL", code("createDateSheet({ value, lang })")],
+        ["Date wheel", "Title, Note, Direction", "Text · LTR, RTL", code("createDateWheel({ value, lang })")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Date field", "60 tall", "Helper under it: the weekday, or why the date isn’t allowed"],
+        ["Day cell", "40 × 40 web · 44 × 44 mobile", "Radius 8 on web, 12 on range ends, pill on mobile"],
+        ["Calendar popover", "328 wide", "Padding 16, gap 12, radius 20, month arrows 36"],
+        ["Range trigger", "40 tall", "Pill; 1 border closed, 2 open"],
+        ["Date range panel", "802 wide", "Presets 180, months 280 each, buttons 44"],
+        ["Date sheet", "390 wide", "Month arrows 44, chips 28, Confirm full width"],
+        ["Date wheel", "Rows 44, five shown", "Three equal columns, selection radius 12"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Typing", "Slashes are added as people type. The format is DD/MM/YYYY."],
+        ["Keyboard", "Arrow keys move between days and weeks. Escape closes the calendar."],
+        ["Targets", "Day cells are at least 44 px on mobile."],
+        ["Weeks", "Weeks start on Sunday, as in Saudi Arabia."],
+        ["Arabic and RTL", "The calendar mirrors: Sunday sits on the right and Friday–Saturday on the left, the first month is on the right, and “previous” points right. Dates stay DD/MM/YYYY in mono."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Date pickers follow Figma: day cell, popover, range panel, sheet and wheel sizes, the range trigger opens and closes, and Arabic copy."],
+        ["2026-12-14", "Docs", "New page layout: which picker and do and don’t moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
