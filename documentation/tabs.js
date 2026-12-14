@@ -1,18 +1,24 @@
 (function () {
   const page = document.querySelector('[data-page="tabs"]');
-  if (!page || !window.createTabs) return;
+  if (!page || !window.createTabs || !window.halaSpecimens) return;
+  const { lines } = window.halaSpecimens;
+
+  /* An amount: riyal sign and Hala Mono digits. */
+  function money(value) {
+    return { amount: value };
+  }
 
   const web = [
     ["Overview", [
       ["Card", "•••• 4821", true],
       ["Holder", "Nour Trading Co."],
       ["Status", "Active"],
-      ["Available", "SAR 18,400.00", true],
+      ["Available", money("18,400.00")],
     ]],
     ["Limits", [
-      ["Monthly limit", "SAR 25,000.00", true],
-      ["Per transaction", "SAR 5,000.00", true],
-      ["Spent this month", "SAR 6,600.00", true],
+      ["Monthly limit", money("25,000.00")],
+      ["Per transaction", money("5,000.00")],
+      ["Spent this month", money("6,600.00")],
     ]],
     ["Settings", [
       ["Online payments", "On"],
@@ -20,9 +26,9 @@
       ["ATM withdrawals", "Off"],
     ]],
     ["Activity", [
-      ["Oct 21 · Office supplies", "SAR 1,240.00", true],
-      ["Oct 19 · Cloud hosting", "SAR 3,180.00", true],
-      ["Oct 14 · Courier", "SAR 2,180.00", true],
+      ["Oct 21 · Office supplies", money("1,240.00")],
+      ["Oct 19 · Cloud hosting", money("3,180.00")],
+      ["Oct 14 · Courier", money("2,180.00")],
     ]],
   ];
 
@@ -41,30 +47,18 @@
   ];
 
   const card = [
-    ["Overview", [["Available", "SAR 18,400.00", true], ["Status", "Active"]]],
-    ["Limits", [["Monthly", "SAR 25,000.00", true], ["Per transaction", "SAR 5,000.00", true]]],
+    ["Overview", [["Available", money("18,400.00")], ["Status", "Active"]]],
+    ["Limits", [["Monthly", money("25,000.00")], ["Per transaction", money("5,000.00")]]],
     ["Settings", [["Online payments", "On"], ["ATM withdrawals", "Off"]]],
   ];
 
-  const platforms = [
-    ["Web", "Tabs fit=\"hug\"", "44 px min height", "role tablist, tab and tabpanel · aria-selected · 2 px focus ring", "Hover in secondary. Arrow keys move and switch, Home and End jump."],
-    ["iOS", "Tabs fit=\"fill\"", "44 pt min height", "VoiceOver reads \"Tasks, 3, tab, 1 of 2\" with the selected trait", "Pressed shows the grey underline. More than 4 tabs scroll the row."],
-    ["Android", "Tabs fit=\"fill\"", "48 dp min height", "contentDescription \"Tasks, 3 new\" · Role.Tab with selected state", "Pressed shows the grey underline instead of a ripple. More than 4 tabs scroll the row."],
-  ];
-
   const states = [
-    ["Default", "default", "Tertiary label"],
-    ["Hover", "hover", "Web only"],
-    ["Active", "active", "Primary · 2 px line"],
-    ["Pressed", "pressed", "Mobile tap"],
-    ["Focus", "focus", "Keyboard only"],
-    ["Disabled", "disabled", "text/disabled"],
-  ];
-
-  const rules = [
-    ["Use tabs for 2–4 views of the same object, switched in place.", "Use tabs as steps in a flow or as filters. Use a stepper or chips."],
-    ["Keep labels short (one or two words) and in sentence case.", "Mix icon-only and text tabs, or let labels wrap to two lines."],
-    ["Show a counter only when something needs attention.", "Put counters on every tab, or show 0."],
+    ["Default", "default"],
+    ["Hover", "hover"],
+    ["Active", "active"],
+    ["Pressed", "pressed"],
+    ["Focus", "focus"],
+    ["Disabled", "disabled"],
   ];
 
   function el(tag, className, text) {
@@ -83,107 +77,100 @@
     panel.dataset.kind = kind || "pairs";
     list.forEach(([label, value, mono]) => {
       const row = el("div", "tbs-row");
-      const end = el("span", "tbs-value", value);
-      if (mono) end.dataset.mono = "true";
+      const end = el("span", "tbs-value", typeof value === "string" ? value : "");
+      if (value && value.amount) {
+        const mark = el("span", "list-sar");
+        mark.setAttribute("role", "img");
+        mark.setAttribute("aria-label", "riyals");
+        end.append(mark, value.amount);
+        end.dataset.mono = "true";
+      } else if (mono) end.dataset.mono = "true";
       row.append(el("span", "tbs-key", label), end);
       panel.append(row);
     });
     return panel;
   }
 
-  function live(name, fit, label, data, kind) {
-    const host = mount(`${name}-panels`);
+  function live(host, fit, label, data, kind) {
+    const panels = el("div", "tbs-panels");
     const options = data.map((item) => {
       const list = item[item.length - 1];
       const panel = rows(list, kind);
-      host.append(panel);
+      panels.append(panel);
       return { label: item[0], count: typeof item[1] === "number" ? item[1] : 0, panel };
     });
-    mount(name).append(createTabs({ label, fit, options, value: options[0].label }));
+    host.append(createTabs({ label, fit, options, value: options[0].label }), panels);
   }
 
-  function fillPlatforms() {
-    const root = mount("platforms");
-    platforms.forEach(([platform, api, target, a11y, behavior]) => {
-      const row = el("div", "tbs-platform");
-      const title = el("div", "tbs-name");
-      title.append(el("span", "", platform), el("span", "tbs-spec", api));
-      const access = el("div", "tbs-cell");
-      access.append(el("span", "tbs-spec", target), el("span", "", a11y));
-      row.append(title, access, el("span", "tbs-use", behavior));
-      root.append(row);
-    });
+  function arabic(node) {
+    const wrap = el("div", "spec-items tbs-arabic");
+    wrap.dir = "rtl";
+    wrap.lang = "ar";
+    wrap.append(node);
+    return wrap;
   }
 
-  function fillStates() {
-    const root = mount("states");
-    states.forEach(([name, state, note]) => {
-      const cell = el("div", "tbs-state");
-      cell.append(createTabs({
-        label: `${name} tab`,
-        options: [{ label: "Tasks", count: 4 }],
-        state,
-      }));
-      cell.append(el("span", "tbs-kicker", name), el("span", "tbs-hint", note));
-      root.append(cell);
-    });
+  function cell(node, className) {
+    const wrap = el("div", `tbs-cell-box ${className || ""}`.trim());
+    wrap.append(node);
+    return wrap;
   }
 
-  function fillArabic() {
-    const root = mount("arabic");
-    const web = el("div", "tbs-panel-card");
-    const page = el("div", "tbs-page");
-    page.dir = "rtl";
-    page.lang = "ar";
-    page.append(el("span", "tbs-page-title", "بطاقة المشتريات"));
-    page.append(createTabs({
+  function webHeader() {
+    const box = el("div", "tbs-page");
+    box.append(el("span", "tbs-quiet", "Cards · Corporate"), el("span", "tbs-page-title", "Purchase card"));
+    live(box, "hug", "Purchase card sections", web);
+    box.append(el("span", "tbs-hint", "Arrow keys move between tabs and switch the view. Tab moves into the content."));
+    return box;
+  }
+
+  function webHeaderArabic() {
+    const box = el("div", "tbs-page");
+    box.append(el("span", "tbs-page-title", "بطاقة المشتريات"), createTabs({
       label: "أقسام البطاقة",
       options: ["نظرة عامة", "الحدود", "الإعدادات"],
       value: "نظرة عامة",
     }));
-    web.append(el("span", "tbs-kicker", "Web · Hug"), page);
+    return box;
+  }
 
-    const mobile = el("div", "tbs-panel-card");
-    const phone = el("div", "tbs-phone");
-    phone.dir = "rtl";
-    phone.lang = "ar";
-    phone.append(el("span", "tbs-phone-title", "الوارد"));
-    phone.append(createTabs({
+  function phone(title, label, data, kind) {
+    const box = el("div", "tbs-phone");
+    box.append(el("span", "tbs-phone-title", title));
+    live(box, "fill", label, data, kind);
+    return box;
+  }
+
+  function phoneArabic() {
+    const box = el("div", "tbs-phone");
+    box.append(el("span", "tbs-phone-title", "الوارد"), createTabs({
       label: "الوارد",
       fit: "fill",
-      options: [
-        { label: "المهام", count: 3 },
-        { label: "التحديثات", count: 4 },
-      ],
+      options: [{ label: "المهام", count: 3 }, { label: "التحديثات", count: 4 }],
       value: "المهام",
     }));
-    mobile.append(el("span", "tbs-kicker", "Mobile · Fill"), phone);
-    root.append(web, mobile);
+    return box;
   }
 
-  function fillRules() {
-    const root = mount("rules");
-    rules.forEach(([yes, no], index) => {
-      const card = el("div", "tbs-rule");
-      card.append(el("span", "tbs-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "tbs-rule-line");
-        const mark = el("span", "tbs-mark", ok ? "✓" : "×");
-        mark.dataset.ok = ok ? "true" : "false";
-        const copy = el("div", "tbs-rule-copy");
-        copy.append(el("span", "tbs-rule-label", ok ? "Do" : "Don't"), el("span", "", text));
-        line.append(mark, copy);
-        card.append(line);
-      });
-      root.append(card);
-    });
+  function stateTab(name, state, label) {
+    return createTabs({ label: `${name} tab`, options: [{ label, count: 4 }], state });
   }
 
-  live("web", "hug", "Purchase card sections", web);
-  live("inbox", "fill", "Inbox", inbox, "list");
-  live("card", "fill", "Purchase card sections", card);
-  fillPlatforms();
-  fillStates();
-  fillArabic();
-  fillRules();
+  mount("web").append(lines([
+    ["Page header", cell(webHeader(), "tbs-wide")],
+    ["Arabic", arabic(cell(webHeaderArabic(), "tbs-wide"))],
+  ]));
+
+  mount("mobile").append(lines([
+    ["With counters", cell(phone("Inbox", "Inbox", inbox, "list"))],
+    ["Three views", cell(phone("Purchase card", "Purchase card sections", card))],
+    ["Arabic", arabic(cell(phoneArabic()))],
+  ]));
+
+  const rtlStates = el("div", "tbs-state-row");
+  states.forEach(([name, state]) => rtlStates.append(stateTab(name, state, "المهام")));
+  mount("states").append(lines([
+    ...states.map(([name, state]) => [name, stateTab(name, state, "Tasks")]),
+    ["Arabic", arabic(rtlStates)],
+  ]));
 })();

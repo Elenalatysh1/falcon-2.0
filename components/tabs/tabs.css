@@ -85,7 +85,6 @@
 .tab-underline {
   display: block;
   height: var(--size-tab-underline);
-  border-radius: var(--radius-pill);
   background: transparent;
   transition: background var(--motion-fast) var(--ease-standard);
 }
@@ -125,7 +124,8 @@
 .tab:focus-visible,
 .tab[data-state="focus"] {
   outline: var(--border-width-emphasis) solid var(--text-primary);
-  outline-offset: var(--border-width-emphasis);
+  outline-offset: 0;
+  color: var(--text-primary);
 }
 
 .tabs[data-scroll="true"] .tab:focus-visible {

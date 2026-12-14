@@ -2580,3 +2580,268 @@
     },
   });
 })();
+
+/* ---------- Tabs ---------- */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createTabs || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    count: "3",
+    fit: "fill",
+    counter: "off",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+  if (state.platform === "web") state.fit = "hug";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Two tabs show the board's Inbox; three and four show its Purchase card. */
+  const screens = {
+    en: {
+      inbox: { title: "Inbox", tabs: [["Tasks", 3, [["Approve transfer", "Nour Trading"], ["Review invoice", "INV-2041"], ["Confirm beneficiary", "Al Noor Logistics"]]], ["Updates", 4, [["Card limit raised", "Purchase card"], ["Statement ready", "September 2026"], ["Payroll sent", "42 employees"]]]] },
+      card: { title: "Purchase card", tabs: [
+        ["Overview", 0, [["Available", { sar: "18,400.00" }], ["Status", "Active"], ["Card", "•••• 4821"]]],
+        ["Limits", 0, [["Monthly limit", { sar: "25,000.00" }], ["Per transaction", { sar: "5,000.00" }], ["Spent this month", { sar: "6,600.00" }]]],
+        ["Settings", 0, [["Online payments", "On"], ["International use", "On"], ["ATM withdrawals", "Off"]]],
+        ["Activity", 0, [["Office supplies", { sar: "1,240.00" }], ["Cloud hosting", { sar: "3,180.00" }], ["Courier", { sar: "2,180.00" }]]],
+      ] },
+    },
+    ar: {
+      inbox: { title: "الوارد", tabs: [["المهام", 3, [["اعتماد تحويل", "نور التجارية"], ["مراجعة فاتورة", "INV-2041"], ["تأكيد مستفيد", "النور اللوجستية"]]], ["التحديثات", 4, [["رفع حد البطاقة", "بطاقة المشتريات"], ["كشف الحساب جاهز", "سبتمبر 2026"], ["صرف الرواتب", "42 موظفًا"]]]] },
+      card: { title: "بطاقة المشتريات", tabs: [
+        ["نظرة عامة", 0, [["المتاح", { sar: "18,400.00" }], ["الحالة", "نشطة"], ["البطاقة", "•••• 4821"]]],
+        ["الحدود", 0, [["الحد الشهري", { sar: "25,000.00" }], ["لكل عملية", { sar: "5,000.00" }], ["المصروف هذا الشهر", { sar: "6,600.00" }]]],
+        ["الإعدادات", 0, [["الدفع عبر الإنترنت", "مفعّل"], ["الاستخدام الدولي", "مفعّل"], ["السحب من الصراف", "متوقف"]]],
+        ["النشاط", 0, [["لوازم مكتبية", { sar: "1,240.00" }], ["استضافة سحابية", { sar: "3,180.00" }], ["توصيل", { sar: "2,180.00" }]]],
+      ] },
+    },
+  };
+
+  /* Four equal tabs on a phone leave no room for the long labels, so the phone uses short ones. */
+  const short = { en: ["Info", "Limits", "Rules", "Log"], ar: ["عام", "الحدود", "الضبط", "سجل"] };
+
+  function view(platform = state.platform, lang = state.lang) {
+    const count = Number(state.count);
+    const set = screens[lang][count === 2 ? "inbox" : "card"];
+    let tabs = set.tabs.slice(0, count);
+    if (count === 4 && platform !== "web") tabs = tabs.map((tab, index) => [short[lang][index], tab[1], tab[2]]);
+    return { title: set.title, tabs };
+  }
+
+  /* The inbox shows its own counts; the card marks one view that needs attention. */
+  function badge(tab, index) {
+    if (state.counter !== "on") return 0;
+    if (state.count === "2") return tab[1];
+    return index === (state.count === "3" ? 1 : state.lang === "ar" ? 0 : 3) ? 1 : 0;
+  }
+
+  function field(platform) {
+    const { title, tabs } = view(platform);
+    const panels = el("div", "tbs-panels");
+    const options = tabs.map((tab, index) => {
+      const [label, , rows] = tab;
+      const box = el("div", "studio-box");
+      rows.forEach(([name, value]) => {
+        const row = el("div", "studio-row");
+        row.append(el("span", "", name), value.sar ? amount(value.sar) : el("span", "", value));
+        box.append(row);
+      });
+      panels.append(box);
+      return { label, count: badge(tab, index), panel: box };
+    });
+    const screen = el("div", "tbs-screen");
+    screen.append(window.createTabs({ label: title, fit: state.fit, options, value: options[0].label }), panels);
+    return { title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const { title, tabs } = view(state.platform, "en");
+    const labels = tabs.map(([label]) => label);
+    const list = tabs.map((tab, index) => `    { label: "${tab[0]}"${badge(tab, index) ? `, count: ${badge(tab, index)}` : ""} },`);
+    const web = ["const tabs = createTabs({", `  label: "${title}",`, `  fit: "${state.fit}",`, "  options: [", ...list, "  ],", "  onChange: (value) => show(value),", "});"].join("\n");
+    const ios = `HalaTabs(selection: $tab, fit: .${state.fit}) {\n${labels.map((label) => `  HalaTab("${label}")`).join("\n")}\n}`;
+    const android = `HalaTabs(selected = tab, onSelect = { tab = it }, fit = TabFit.${state.fit === "fill" ? "Fill" : "Hug"}) {\n${labels.map((label) => `  HalaTab("${label}")`).join("\n")}\n}`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/tabs/tabs.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Use tabs for 2–4 views of the same object, switched in place.", "Use tabs as steps in a flow or as filters. Use a stepper or chips."],
+    ["Keep labels short (one or two words) and in sentence case.", "Mix icon-only and text tabs, or let labels wrap to two lines."],
+    ["Show a counter only when something needs attention.", "Put counters on every tab, or show 0."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "tabs",
+    title: "Tabs",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4257-30602`,
+    source: `${REPO}/components/tabs`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Count", [["2", "2"], ["3", "3"], ["4", "4"]], "count"),
+          prop("Fit", [["hug", "Hug"], ["fill", "Fill"]], "fit"),
+          prop("Show counter", [["on", "On"], ["off", "Off"]], "counter"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Tabs", "Two to four views of the same thing, switched without leaving the page."],
+        ["Hug", "Web page headers and drawers."],
+        ["Fill", "Mobile, under the top bar. The tabs split the width equally."],
+        ["Counter", "Only when something needs attention."],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep tabs predictable.");
+      dodont.id = "tabs-rules";
+      const list = el("div", "tbs-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "tbs-dd-item");
+          const mark = el("span", "tbs-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Tabs", "Count", "2, 3, 4", code("options")],
+          ["Tabs", "Fit", "Hug, Fill", code('fit: "hug" | "fill"')],
+          ["Tabs, Tab item", "Direction", "LTR, RTL", code("dir on the page")],
+          ["Tab item", "Label", "Text (Arabic pair)", code("label")],
+          ["Tab item", "Show counter", "On, Off", code("count (hidden at 0)")],
+          ["Tab item", "State", "Default, Hover, Active, Pressed, Focus, Disabled", code("value, disabled")],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Tab item", "min height 44, padding top 12, sides 4, gap 10 to the line", code("--target-web, --pad-tab-top, --pad-tab-x, --gap-tab-underline")],
+          ["Label", "Label/Small; active and pressed Label/Small Strong", code("--type-body-s-size, --font-weight-semibold")],
+          ["Label colour", "tertiary; hover secondary; active and focus primary; disabled", code("--text-tertiary, --text-secondary, --text-primary, --text-disabled")],
+          ["Line", "2, text/primary; pressed border/strong", code("--size-tab-underline, --text-primary, --border-strong")],
+          ["Counter", "20 high pill, gap 6, background/sunken, Label/XSmall", code("--size-tab-counter, --gap-tab-counter, --surface-sunken")],
+          ["Focus", "2 ring, radius 8, text/primary", code("--border-width-emphasis, --radius-s, --text-primary")],
+          ["Row", "Hug gap 18, Fill gap 0, 1 line border/quiet", code("--gap-tabs, --border-width, --border-subtle")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const platforms = section("Platforms", "What each platform announces and how it behaves.");
+      platforms.append(table(
+        ["Platform", "Fit and target", "Screen reader", "Behaviour"],
+        [
+          ["Web", "Hug, 44 px min height", "role tablist, tab and tabpanel, aria-selected", "Hover in secondary. Arrow keys move and switch, Home and End jump. 2 px focus ring."],
+          ["iOS", "Fill, 44 pt min height", "VoiceOver reads “Tasks, 3, tab, 1 of 2” with the selected trait", "Pressed shows the grey underline. More than 4 tabs scroll the row."],
+          ["Android", "Fill, 48 dp min height", "contentDescription “Tasks, 3 new”, Role.Tab with selected state", "Pressed shows the grey underline instead of a ripple. More than 4 tabs scroll the row."],
+        ]
+      ));
+      const ax = section("Accessibility", "What the control must do for keyboard and screen reader users.");
+      ax.append(rowList([
+        ["Keyboard", "Arrow keys move between tabs and switch the view. Tab moves into the content."],
+        ["Selected", "The line and the weight change, so colour is never the only signal."],
+        ["Arabic and RTL", "The first tab is the rightmost, the counter follows the label in reading order, and the arrow keys follow the reading direction."],
+      ]));
+      panes.accessibility.append(ax, platforms);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Square underline and a primary label on focus, as in Figma."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.fit = platform === "web" ? "hug" : "fill";
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

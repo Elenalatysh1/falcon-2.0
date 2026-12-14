@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=me-5">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=me-5">
-  <link rel="stylesheet" href="../components/tabs/tabs.css?v=me-5">
+  <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
   <link rel="stylesheet" href="../components/lists/lists.css?v=na-2">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="confirm-auth.css?v=ca-1">
   <link rel="stylesheet" href="empty-states.css?v=me-5">
   <link rel="stylesheet" href="navigation.css?v=me-5">
-  <link rel="stylesheet" href="tabs.css?v=me-5">
+  <link rel="stylesheet" href="tabs.css?v=tb-2">
   <link rel="stylesheet" href="lists.css?v=me-5">
   <link rel="stylesheet" href="next-align.css?v=na-2">
   <link rel="stylesheet" href="workflows.css?v=me-5">
@@ -3435,83 +3435,29 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Tabs</h1>
-            <p class="lede type-body-l">Switch between two to four views of the same thing without leaving the page. Tertiary labels, the active one in primary with a 2 px line. Hug on web, Fill on mobile. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">Switch between two to four views of the same thing without leaving the page. Tertiary labels, the active one in primary with a line under it. Hug on web, Fill on mobile.</p>
           </header>
           <main>
             <section class="wrap" id="tabs-web">
               <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">Under the page title on web: Hug tabs on a hairline, 18 px apart. The content below switches in place; the URL can keep the tab.</p>
+                <h2 class="doc-h2">Web</h2>
+                <p class="sub type-body-m">Under the page title on web: Hug tabs on a hairline. The content below switches in place, and the URL can keep the tab.</p>
               </div>
-              <div class="tbs-panel-card">
-                <div class="tbs-title">
-                  <span class="tbs-kicker">Web · page header</span>
-                  <span class="tbs-live">Live</span>
-                </div>
-                <div class="tbs-page">
-                  <span class="tbs-quiet">Cards · Corporate</span>
-                  <span class="tbs-page-title">Purchase card</span>
-                  <div data-tabs="web"></div>
-                  <div data-tabs="web-panels"></div>
-                </div>
-                <span class="tbs-hint">Arrow keys move between tabs and switch the view. Tab moves into the content.</span>
-              </div>
+              <div class="tbs-sheet" data-tabs="web"></div>
             </section>
-
             <section class="wrap" id="tabs-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
                 <p class="sub type-body-m">Under the top bar on mobile: Fill tabs split the width equally. Counters show what needs attention. More than four tabs scroll the row.</p>
               </div>
-              <div class="tbs-grid">
-                <div class="tbs-panel-card">
-                  <div class="tbs-title">
-                    <span class="tbs-kicker">Fill · with counters</span>
-                    <span class="tbs-live">Live</span>
-                  </div>
-                  <div class="tbs-phone">
-                    <span class="tbs-phone-title">Inbox</span>
-                    <div data-tabs="inbox"></div>
-                    <div data-tabs="inbox-panels"></div>
-                  </div>
-                </div>
-                <div class="tbs-panel-card">
-                  <div class="tbs-title">
-                    <span class="tbs-kicker">Fill · three views</span>
-                    <span class="tbs-live">Live</span>
-                  </div>
-                  <div class="tbs-phone">
-                    <span class="tbs-phone-title">Purchase card</span>
-                    <div data-tabs="card"></div>
-                    <div data-tabs="card-panels"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="tbs-sheet" data-tabs="platforms"></div>
+              <div class="tbs-sheet" data-tabs="mobile"></div>
             </section>
-
             <section class="wrap" id="tabs-states">
               <div class="titles">
                 <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Tertiary at rest, secondary on hover (web), primary, semibold and underlined when active, a grey underline while pressed (mobile), a 2 px ring for keyboard focus, and text/disabled when disabled.</p>
+                <p class="sub type-body-m">Tertiary at rest, secondary on hover (web), primary, semibold and underlined when active, a grey underline while pressed (mobile), a ring for keyboard focus, and text/disabled when disabled.</p>
               </div>
-              <div class="tbs-states" data-tabs="states"></div>
-            </section>
-
-            <section class="wrap" id="tabs-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The row starts from the right; the first tab is the rightmost. The counter follows the label in reading order, and the arrow keys follow the reading direction.</p>
-              </div>
-              <div class="tbs-grid" data-tabs="arabic"></div>
-            </section>
-
-            <section class="wrap" id="tabs-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep tabs predictable.</p>
-              </div>
-              <div class="tbs-rules" data-tabs="rules"></div>
+              <div class="tbs-sheet" data-tabs="states"></div>
             </section>
           </main>
         </article>
@@ -4690,7 +4636,7 @@
   <script src="confirm-auth.js?v=ca-1"></script>
   <script src="empty-states.js?v=na-1"></script>
   <script src="navigation.js?v=na-2"></script>
-  <script src="tabs.js?v=me-5"></script>
+  <script src="tabs.js?v=tb-1"></script>
   <script src="lists.js?v=me-5"></script>
   <script src="workflows.js?v=me-5"></script>
   <script src="fintech.js?v=in-1"></script>
@@ -4701,7 +4647,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=dd-3"></script>
+  <script src="studio.js?v=tb-5"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>
