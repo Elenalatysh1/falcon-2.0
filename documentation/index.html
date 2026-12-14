@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=av-2">
+  <link rel="stylesheet" href="../styles/foundations.css?v=it-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=me-5">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=me-5">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
-  <link rel="stylesheet" href="../components/lists/lists.css?v=av-2">
+  <link rel="stylesheet" href="../components/lists/lists.css?v=it-1">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=bd-2">
   <link rel="stylesheet" href="avatars.css?v=av-1">
+  <link rel="stylesheet" href="icon-tiles.css?v=it-1">
   <link rel="stylesheet" href="inputs.css?v=in-1">
   <link rel="stylesheet" href="accordions.css?v=me-5">
   <link rel="stylesheet" href="dividers.css?v=ca-1">
@@ -3085,50 +3086,29 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Icon tiles</h1>
-            <p class="lede type-body-l">A soft square that holds one icon, in four sizes. Tone carries meaning only when the icon is a status. Same component on web and mobile. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">A soft square that holds one icon, in four sizes. Tone carries meaning only when the icon is a status. Same component on web and mobile.</p>
           </header>
           <main>
-            <section class="wrap" id="icon-tiles-live">
-              <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">Dashboard shortcuts are Tile (Kind=Nav): an icon well, title, count and chevron. Tiles stay Brand or Neutral here because these are not statuses.</p>
-              </div>
-              <div data-it="live"></div>
-            </section>
-            <section class="wrap" id="icon-tiles-sizes">
-              <div class="titles">
-                <h2 class="doc-h2">Anatomy and sizes</h2>
-                <p class="sub type-body-m">Four sizes from size/icon-tile-*: Inline in dense rows, Default in lists, Nav for shortcuts, Feature in empty states.</p>
-              </div>
-              <div class="it-grid" data-it="sizes"></div>
-            </section>
             <section class="wrap" id="icon-tiles-tones">
               <div class="titles">
-                <h2 class="doc-h2">Tones</h2>
-                <p class="sub type-body-m">Brand for Hala actions, Info / Warning / Error only when the icon is a status, Neutral for everything else.</p>
+                <h2 class="doc-h2">Sizes and tones</h2>
+                <p class="sub type-body-m">Brand for Hala actions, Info, Warning and Error only when the icon is a status, Neutral for everything else, On grey for a grey surface.</p>
               </div>
-              <div data-it="tones"></div>
+              <div class="it-sheet" data-tiles="tones"></div>
             </section>
-            <section class="wrap" id="icon-tiles-mobile">
+            <section class="wrap" id="icon-tiles-shortcuts">
               <div class="titles">
-                <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Home shortcuts are Tile (Kind=Nav). Tiles stay Brand or Neutral because these are not statuses.</p>
+                <h2 class="doc-h2">Shortcuts</h2>
+                <p class="sub type-body-m">Home and dashboard shortcuts are Tile (Kind=Nav): an icon well, title, count and chevron. Tiles stay Brand or Neutral because these are not statuses.</p>
               </div>
-              <div data-it="mobile"></div>
+              <div class="it-sheet" data-tiles="shortcuts"></div>
             </section>
-            <section class="wrap" id="icon-tiles-arabic">
+            <section class="wrap" id="icon-tiles-activity">
               <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Icon tiles have no direction; in RTL rows they move to the right with the rest of the row.</p>
+                <h2 class="doc-h2">Activity rows</h2>
+                <p class="sub type-body-m">Tiles lead transaction rows: Brand for card and POS income, Neutral for everything else. Icon tiles have no direction.</p>
               </div>
-              <div data-it="arabic"></div>
-            </section>
-            <section class="wrap" id="icon-tiles-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep icon tiles meaningful.</p>
-              </div>
-              <div data-it="rules"></div>
+              <div class="it-sheet" data-tiles="activity"></div>
             </section>
           </main>
         </article>
@@ -4420,7 +4400,7 @@
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
   <script src="../components/badges/badges.js?v=bd-1"></script>
-  <script src="../components/lists/lists.js?v=av-1"></script>
+  <script src="../components/lists/lists.js?v=it-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
@@ -4454,7 +4434,7 @@
   <script src="feedback.js?v=ca-1"></script>
   <script src="badges.js?v=bd-1"></script>
   <script src="avatars.js?v=av-1"></script>
-  <script src="icon-tiles.js?v=na-2"></script>
+  <script src="icon-tiles.js?v=it-1"></script>
   <script src="amounts.js?v=na-2"></script>
   <script src="inputs.js?v=in-2"></script>
   <script src="accordions.js?v=na-1"></script>
@@ -4491,7 +4471,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=av-2"></script>
+  <script src="studio.js?v=it-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

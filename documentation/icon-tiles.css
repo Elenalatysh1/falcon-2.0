@@ -1,0 +1,68 @@
+/* Icon tiles page. Rows come from specimens.css; tiles from components/lists and components/selection. */
+
+[data-page="icon-tiles"] .it-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--pad-card-y) var(--pad-card-x);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+}
+
+[data-page="icon-tiles"] .it-sheet .it-card {
+  flex: 0 1 calc(var(--space-14) * 10);
+  min-width: 0;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--border-subtle);
+}
+
+[data-page="icon-tiles"] .it-sheet .it-card[data-phone] { flex-basis: calc(var(--space-14) * 6); }
+
+.it-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 2), 1fr));
+  gap: var(--space-3);
+}
+
+/* "On grey" is shown on the grey surface it is made for. */
+[data-page="icon-tiles"] .it-well {
+  display: inline-grid;
+  padding: var(--space-2);
+  border-radius: var(--radius-m);
+  background: var(--surface-subtle);
+}
+
+.it-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+[data-page="icon-tiles"] .bd-dd {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+[data-page="icon-tiles"] .bd-dd-item {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+[data-page="icon-tiles"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
+[data-page="icon-tiles"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+
+[data-page="icon-tiles"] .it-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  [data-page="icon-tiles"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
+}

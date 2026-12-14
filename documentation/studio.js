@@ -3389,3 +3389,222 @@
     },
   });
 })();
+
+/* Icon tiles */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createIconTile || !window.createList || !window.createAmount || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    size: "default",
+    tone: "brand",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: {
+      title: "Activity",
+      rows: [["cards", "Olaya · Terminal 04", "mada •• 3391 · 14:22", 1240], ["receipt-text", "Web checkout", "Visa •• 8812 · 14:09", 389.5], ["send", "Almarai Supply Co.", "IBAN transfer · 10:42", -8250], ["pos", "Olaya · Terminal 02", "mada •• 1204 · 09:55", 86.25], ["payroll", "Payroll", "6 people · 09:00", -25000]],
+    },
+    ar: {
+      title: "العمليات",
+      rows: [["cards", "العليا · جهاز 04", "مدى •• 3391 · 14:22", 1240], ["receipt-text", "الدفع عبر الإنترنت", "فيزا •• 8812 · 14:09", 389.5], ["send", "شركة المراعي للتوريد", "تحويل · 10:42", -8250], ["pos", "العليا · جهاز 02", "مدى •• 1204 · 09:55", 86.25], ["payroll", "الرواتب", "6 أشخاص · 09:00", -25000]],
+    },
+  };
+
+  const tileOptions = () => ({ size: state.size, tone: state.tone === "neutral" ? "" : state.tone });
+
+  function field() {
+    const t = copy[state.lang];
+    const screen = el("div", "it-screen");
+    screen.append(window.createList({
+      items: t.rows.map(([icon, title, subtitle, value]) => window.createListItem({
+        title,
+        subtitle,
+        leadingNode: window.createIconTile({ icon, ...tileOptions() }),
+        side: window.createAmount(value, { signed: true, kind: value > 0 ? "credit" : "plain", size: "s" }),
+        trailing: "none",
+      })),
+    }));
+    return { title: t.title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const tone = state.tone;
+    const web = ["const tile = createIconTile({", `  icon: "cards",`, `  size: "${state.size}",`, tone === "neutral" ? null : `  tone: "${tone}",`, "});"].filter(Boolean).join("\n");
+    const ios = `HalaIconTile("cards", size: .${state.size === "default" ? "`default`" : state.size}, tone: .${tone === "grey" ? "onGrey" : tone})`;
+    const android = `HalaIconTile(\n  icon = HalaIcons.Cards,\n  size = IconTileSize.${Name(state.size)},\n  tone = IconTileTone.${tone === "grey" ? "OnGrey" : Name(tone)},\n)`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/lists/lists.js. No tone means Neutral. Shortcuts use createNavTile from components/selection/selection.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Use a tone only when the icon means a status (Info, Warning, Error).", "Colour tiles by category to make a list look lively."],
+    ["One Lucide icon per tile, centred, at the matching icon size.", "Put text, numbers or two icons inside a tile."],
+    ["Use Neutral or Brand for plain rows and shortcuts.", "Use Error tiles for anything that is not a problem."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "icon-tiles",
+    title: "Icon tiles",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4245-28186`,
+    source: `${REPO}/components/lists`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Size", [["inline", "Inline"], ["default", "Default"], ["nav", "Nav"], ["feature", "Feature"]], "size"),
+          prop("Tone", [["brand", "Brand"], ["info", "Info"], ["warning", "Warning"], ["error", "Error"], ["neutral", "Neutral"], ["grey", "On grey"]], "tone"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Icon tile", "An icon needs a soft shape to sit in: list rows, shortcuts, notifications, empty states."],
+        ["Where", "Web: dashboard shortcuts, table rows, empty states. Mobile: transaction rows, task cards, quick actions."],
+        ["Size", "Inline in dense rows, Default in lists, Nav for shortcuts, Feature in empty states."],
+        ["Tone", "Only when the icon means a status. Otherwise Neutral or Brand."],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep icon tiles meaningful.");
+      dodont.id = "icon-tiles-rules";
+      const ddList = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Icon tile", "Icon", "Any library icon", code("icon")],
+          ["Icon tile", "Size", "Inline, Default, Nav, Feature", code('size: "inline" | "default" | "nav" | "feature"')],
+          ["Icon tile", "Tone", "Brand, Info, Warning, Error, Neutral, On grey", code('tone: "brand" | "info" | "warning" | "error" | "grey", none = Neutral')],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Inline", "28, radius 8, icon 16", code("--icon-tile-inline, --radius-s, --icon-inline")],
+          ["Default", "36, radius 12, icon 20", code("--size-list-tile, --radius-m, --icon-default")],
+          ["Nav", "40, radius 12, icon 22", code("--icon-tile-nav, --radius-m, --icon-nav")],
+          ["Feature", "56, radius 16, icon 28", code("--icon-tile-feature, --radius-l, --icon-feature")],
+          ["Brand", "status/success/tint, text/selected", code("--status-success-tint, --text-selected")],
+          ["Info", "status/info/tint and text", code("--status-info-tint, --status-info-text")],
+          ["Warning", "status/warning/tint and text", code("--status-warning-tint, --status-warning-text")],
+          ["Error", "status/error/tint and text", code("--status-error-tint, --status-error-text")],
+          ["Neutral", "tile/neutral, text/secondary", code("--tile-neutral, --text-secondary")],
+          ["On grey", "background/primary, text/secondary", code("--surface-card, --text-secondary")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What icon tiles must do for everyone.");
+      ax.append(rowList([
+        ["Decorative", "The tile is hidden from screen readers. The row title says what it is."],
+        ["Colour", "A tone never carries the status alone. Keep a label or badge next to it."],
+        ["Arabic and RTL", "Tiles have no direction. In RTL rows they move to the right with the rest of the row."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Tile tones and icon sizes now follow Figma, with an On grey tone."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

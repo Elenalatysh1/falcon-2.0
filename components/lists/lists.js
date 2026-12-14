@@ -295,7 +295,7 @@
     const tile = el("span", "list-tile");
     if (options.size) tile.dataset.size = options.size;
     if (options.tone) tile.dataset.tone = options.tone;
-    const glyph = icon(options.icon || "cards", options.size === "inline" ? "inline" : options.size === "feature" ? "feature" : "default");
+    const glyph = icon(options.icon || "cards", ["inline", "nav", "feature"].includes(options.size) ? options.size : "default");
     if (glyph) tile.append(glyph);
     tile.setAttribute("aria-hidden", "true");
     return tile;

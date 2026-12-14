@@ -1,90 +1,65 @@
 (function () {
   const page = document.querySelector('[data-page="icon-tiles"]');
-  if (!page || !window.createIconTile) return;
+  if (!page || !window.createIconTile || !window.halaSpecimens) return;
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
+  const { el, matrix, lines } = window.halaSpecimens;
+  const mount = (name) => page.querySelector(`[data-tiles="${name}"]`);
+  const card = (node, lang) => {
+    const box = el("div", "it-card");
+    if (lang === "phone") box.dataset.phone = "true";
+    if (lang === "ar") {
+      box.dir = "rtl";
+      box.lang = "ar";
+    }
+    box.append(node);
+    return box;
+  };
 
-  function mount(name) {
-    return page.querySelector(`[data-it="${name}"]`);
-  }
-
-  function pairs(host, items) {
-    items.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
-
-  const live = mount("live");
-  const shortcuts = el("div", "it-grid");
-  [
-    ["cash", "Send money", "12 this week"],
-    ["cards", "Cards", "4 active"],
-    ["pos", "POS", "8 terminals"],
-    ["payroll", "Team", "6 people"],
-  ].forEach(([name, title, count]) => {
-    shortcuts.append(createNavTile({ icon: name, title, count }));
-  });
-  live.append(shortcuts);
-
-  const sizes = mount("sizes");
-  [["inline", "Inline · 28"], ["default", "Default · 36"], ["nav", "Nav · 40"], ["feature", "Feature · 56"]].forEach(([size, label]) => {
-    const card = el("div", "it-card");
-    card.append(createIconTile({ icon: "cards", size }), el("span", "it-kicker", label));
-    sizes.append(card);
-  });
-
-  const tones = mount("tones");
-  const row = el("div", "it-row");
-  [["brand", "Brand"], ["neutral", "Neutral"], ["info", "Info"], ["warning", "Warning"], ["error", "Error"]].forEach(([tone, label]) => {
-    const card = el("div", "it-card");
-    card.append(createIconTile({ icon: "cards", size: "default", tone: tone === "neutral" ? "" : tone }), el("span", "it-kicker", label));
-    row.append(card);
-  });
-  tones.append(row);
-
-  const mobile = mount("mobile");
-  const phone = el("div", "it-card");
-  const home = el("div", "it-grid");
-  [
-    ["cash", "Send money", "12 this week"],
-    ["cards", "Cards", "4 active"],
-    ["pos", "POS", "8 terminals"],
-    ["payroll", "Team", "6 people"],
-  ].forEach(([name, title, count]) => {
-    home.append(createNavTile({ icon: name, title, count }));
-  });
-  phone.append(el("span", "it-kicker", "Home shortcuts"), home);
-  mobile.append(phone);
-
-  const arabic = mount("arabic");
-  const wrap = el("div");
-  wrap.dir = "rtl";
-  wrap.lang = "ar";
-  wrap.style.fontFamily = "var(--font-arabic)";
-  wrap.append(createList({
-    items: [
-      createListItem({ title: "تحويل", subtitle: "آخر العمليات", leading: { icon: "send" } }),
-      createListItem({ title: "البطاقات", subtitle: "4 نشطة", leading: { icon: "cards" } }),
-    ],
+  const sizes = ["Inline", "Default", "Nav", "Feature"];
+  const tones = [["Brand", "brand"], ["Info", "info"], ["Warning", "warning"], ["Error", "error"], ["Neutral", ""], ["On grey", "grey"]];
+  mount("tones").append(matrix(sizes, tones, (size, tone) => {
+    const tile = window.createIconTile({ icon: "cards", size: size.toLowerCase(), tone });
+    if (tone !== "grey") return tile;
+    const well = el("span", "it-well");
+    well.append(tile);
+    return well;
   }));
-  arabic.append(wrap);
 
-  pairs(mount("rules"), [
-    ["Use a tone only when the icon means a status (Info, Warning, Error).", "Colour tiles by category to make a list look lively."],
-    ["One Lucide icon per tile, centred, at the matching icon size.", "Put text, numbers or two icons inside a tile."],
-    ["Use Neutral or Brand for plain rows and shortcuts.", "Use Error tiles for anything that is not a problem."],
-  ]);
+  const shortcuts = (items) => {
+    const grid = el("div", "it-shortcuts");
+    items.forEach(([icon, title, count]) => grid.append(window.createNavTile({ icon, title, count })));
+    return grid;
+  };
+  const home = [["cash", "Send money", "12 this week"], ["cards", "Cards", "4 active"], ["pos", "POS", "8 terminals"], ["payroll", "Team", "6 people"]];
+  const homeAr = [["cash", "تحويل", "12 هذا الأسبوع"], ["cards", "البطاقات", "4 نشطة"], ["pos", "نقاط البيع", "8 أجهزة"], ["payroll", "الفريق", "6 أشخاص"]];
+  mount("shortcuts").append(lines([
+    ["Web", card(shortcuts(home))],
+    ["Phone", card(shortcuts(home), "phone")],
+    ["Arabic", card(shortcuts(homeAr), "ar")],
+  ]));
+
+  const row = ([icon, tone, title, subtitle, amount, credit, [status, label]]) => {
+    const side = el("span", "it-side");
+    side.append(
+      window.createAmount(amount, { signed: true, kind: credit ? "credit" : "plain", size: "s" }),
+      window.createBadge({ tone: status, label, size: "sm", icon: true }),
+    );
+    return window.createListItem({ title, subtitle, leadingNode: window.createIconTile({ icon, tone }), side, trailing: "none" });
+  };
+  const list = (items) => window.createList({ items });
+  const activity = [
+    ["cards", "brand", "Olaya · Terminal 04", "mada •• 3391 · 14:22", 1240, true, ["settled", "Settled"]],
+    ["receipt-text", "brand", "Web checkout", "Visa •• 8812 · 14:09", 389.5, true, ["settled", "Settled"]],
+    ["send", "", "Almarai Supply Co.", "IBAN transfer · 10:42", -8250, false, ["pending", "Pending"]],
+  ];
+  const activityAr = [
+    ["cards", "", "شركة المراعي للتوريد", "تحويل · 10:42", -8250, false, ["settled", "مُسدَّد"]],
+    ["pos", "brand", "تسوية نقاط البيع · العليا", "اليوم · 00:14", 21384.5, true, ["settled", "مُسدَّد"]],
+  ];
+  const plainAr = [["send", "تحويل", "آخر العمليات"], ["cards", "البطاقات", "4 نشطة"]].map(([icon, title, subtitle]) =>
+    window.createListItem({ title, subtitle, leading: { icon } }));
+  mount("activity").append(lines([
+    ["English", card(list(activity.map(row)))],
+    ["Arabic", card(list([...activityAr.map(row), ...plainAr]), "ar")],
+  ]));
 })();

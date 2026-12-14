@@ -115,6 +115,7 @@
 
   /* Status — strong color, tint, and text. Status only. */
   --status-success: #0B8F6E;
+  --tile-neutral: #F7FAF9;
   --status-success-tint: #E3F6EF;
   --status-success-text: #0B4F3E;
   --status-success-border: #BFE6D6;
@@ -862,6 +863,7 @@
   --border-danger: #5A2A2E;
 
   --status-success: #4ADE80;
+  --tile-neutral: #262626;
   --status-success-tint: #10302A;
   --status-success-text: #7FE0C0;
   --status-success-border: #1F4A3F;
