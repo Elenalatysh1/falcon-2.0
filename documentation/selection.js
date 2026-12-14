@@ -22,6 +22,7 @@
     mSheet: true,
     mSch: "daily",
     mCard: 0,
+    mType: 0,
     mSt: { Settled: true },
     mBr: { Olaya: true, "Al Malqa": true },
   };
@@ -581,6 +582,35 @@
     });
   }
 
+  /* Card types: the single-choice cards with a card swatch. */
+  function fillCardTypes() {
+    const root = mount("card-types");
+    root.replaceChildren(el("span", "sel-kicker", "Card types"));
+    [
+      ["Virtual", "Ready in seconds · online only", ""],
+      ["Virtual · single use", "New number after each payment", "soft"],
+      ["Subscriptions", "Locked to one merchant", "approved"],
+      ["Physical · Mint", "Delivered in 3–5 days", "soft"],
+      ["Physical · Ink", "Metal finish", "ink"],
+      ["Physical · Emerald", "Delivered in 3–5 days", ""],
+    ].forEach(([name, sub, art], index) => {
+      const card = el("button", "sel-plan");
+      card.type = "button";
+      card.setAttribute("role", "radio");
+      card.setAttribute("aria-checked", s.mType === index ? "true" : "false");
+      const picture = el("span", "sel-art sel-swatch");
+      if (art) picture.dataset.art = art;
+      const copy = el("span", "choice-copy");
+      copy.append(el("strong", "", name), el("span", "", sub));
+      card.append(picture, copy, createChoice({ kind: "radio", visual: true, checked: s.mType === index }));
+      card.addEventListener("click", () => {
+        s.mType = index;
+        fillCardTypes();
+      });
+      root.append(card);
+    });
+  }
+
   function fillStatus() {
     const root = mount("status");
     root.replaceChildren();
@@ -762,6 +792,7 @@
   fillMobileToggles();
   fillSheet();
   fillMobileCards();
+  fillCardTypes();
   fillStatus();
   fillBranches();
   fillResults();

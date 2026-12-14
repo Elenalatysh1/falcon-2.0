@@ -672,3 +672,10 @@
 [data-page="selection"] .sel-lines .sel-stack > .spec-items > .spec-items.sel-list {
   flex: 1;
 }
+
+[data-page="selection"] .sel-swatch {
+  width: var(--space-14);
+  height: var(--space-10);
+  border-radius: var(--radius-s);
+  flex: none;
+}
