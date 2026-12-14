@@ -1683,3 +1683,276 @@
     },
   });
 })();
+
+/* ---------- Text area ---------- */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createTextArea || !window.createButtonGroup || !window.createButton) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    status: "filled",
+    counter: "on",
+    helper: "on",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const statuses = [["empty", "Empty"], ["focus", "Focus"], ["filled", "Filled"], ["near", "Near limit"], ["error", "Error"], ["disabled", "Disabled"]];
+  const long = "Invoice INV-2041, September supplies for the Olaya branch, second of three payments under the signed contract";
+
+  const words = {
+    en: { title: "New transfer", label: "Note to beneficiary", value: "Invoice INV-2041, September supplies", long, help: "Shown on their statement", error: "Note is too long", to: "To", name: "Nour Trading", amount: "Amount", next: "Review transfer" },
+    ar: { title: "تحويل جديد", label: "ملاحظة للمستفيد", value: "فاتورة INV-2041، توريدات سبتمبر", long: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا، الدفعة الثانية من ثلاث دفعات حسب العقد الموقّع", help: "تظهر في كشف حسابه", error: "الملاحظة طويلة", to: "إلى", name: "مؤسسة نور التجارية", amount: "المبلغ", next: "مراجعة التحويل" },
+  };
+
+  function fieldNode() {
+    const w = words[state.lang];
+    const s = state.status;
+    const value = s === "empty" ? "" : s === "near" || s === "error" ? w.long : w.value;
+    const count = { empty: "0/140", focus: "36/140", filled: "36/140", near: "128/140", error: "152/140", disabled: "36/140" }[s];
+    return window.createTextArea({
+      label: w.label,
+      value,
+      hint: state.helper === "on" ? w.help : "",
+      error: s === "error" ? w.error : "",
+      state: s === "near" ? "filled" : s,
+      count: state.counter === "on" ? count : "",
+      tone: s === "near" ? "warn" : s === "error" ? "over" : "",
+      visual: true,
+      grip: false,
+    });
+  }
+
+  function screen(platform) {
+    const w = words[state.lang];
+    const node = el("div", "ta-screen");
+    const box = el("div", "studio-box");
+    [[w.to, el("span", "", w.name)], [w.amount, amount("4,500.00")]].forEach(([name, side]) => {
+      const row = el("div", "studio-row");
+      row.append(el("span", "", name), side);
+      box.append(row);
+    });
+    node.append(box, fieldNode());
+    const foot = window.createButton({ label: w.next, variant: "primary", size: platform === "web" ? "md" : "lg", block: true });
+    return { title: w.title, address: "app.hala.com", node, foot };
+  }
+
+  function snippets() {
+    const s = state;
+    const counter = s.counter === "on";
+    const helper = s.helper === "on";
+    const web = [
+      "const note = createTextArea({",
+      '  label: "Note to beneficiary",',
+      helper ? '  hint: "Shown on their statement",' : null,
+      counter ? "  maxLength: 140, // counter and over-limit error" : null,
+      "  grow: true, // 3 to 8 lines, then scrolls",
+      s.status === "disabled" ? '  state: "disabled",' : null,
+      "});",
+    ].filter(Boolean).join("\n");
+    const ios = [
+      "HalaTextArea(\"Note to beneficiary\",",
+      "  text: $note" + (helper ? ",\n  helper: \"Shown on their statement\"" : "") + (counter ? ",\n  limit: 140" : ""),
+      ")" + (s.status === "disabled" ? "\n.disabled(true)" : ""),
+    ].join("\n");
+    const android = [
+      "HalaTextArea(",
+      "  value = note,",
+      "  onValueChange = { note = it },",
+      '  label = "Note to beneficiary",',
+      helper ? '  helper = "Shown on their statement",' : null,
+      counter ? "  limit = 140," : null,
+      `  enabled = ${s.status !== "disabled"}`,
+      ")",
+    ].filter(Boolean).join("\n");
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/textarea/textarea.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Use / Don't, from the Figma Board. */
+  const rules = [
+    ["Use a textarea when the answer may run past one line.", "Use a textarea for short values like names or numbers."],
+    ["Show the counter only when there is a limit.", "Cut the text off silently at the limit."],
+    ["Let the field grow with the text, up to a sensible height.", "Make the user scroll inside a tiny box."],
+    ["Keep the helper line short, under the field.", "Show the helper and the error message together."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "textarea",
+    title: "Text area",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=734-12070`,
+    source: `${REPO}/components/textarea`,
+    fill(panes, api) {
+      lightReset();
+
+      function control(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: key === "status" ? "choice" : "segment",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => {
+            state[key] = value;
+            draw();
+          },
+        }));
+        return row;
+      }
+
+      const onOff = [["on", "On"], ["off", "Off"]];
+      api.props.replaceChildren(control("State", statuses, "status"), control("Show counter", onOff, "counter"), control("Show helper", onOff, "helper"));
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, screen));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Text area", "Notes, descriptions, reasons and messages that may run past one line."],
+        ["Input field", "Names, IBANs, amounts, and short references of up to 35 characters."],
+        ["Several inputs", "An address has parts, so give each part its own field."],
+      ]));
+      const which = section("Input or text area?");
+      which.append(rowList([
+        ["Name, IBAN, amount", "Input field"],
+        ["Transfer reference (≤ 35)", "Input field"],
+        ["Transfer note (≤ 140)", "Text area"],
+        ["Rejection reason", "Text area"],
+        ["Support message", "Text area"],
+        ["Address", "Several inputs"],
+      ]));
+      const dodont = section("Do and don't", "Four habits for multi-line fields.");
+      dodont.id = "textarea-rules";
+      const list = el("div", "ta-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "ta-dd-item");
+          const mark = el("span", "ta-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, which, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const props = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      props.append(table(
+        ["Figma property", "Values", "Web"],
+        [
+          ["Label, Value, Helper", "Text (Arabic pairs)", code("label, value, hint")],
+          ["Show helper", "On, Off", code("hint (leave out to hide)")],
+          ["Show counter, Counter", "On, Off; text", code("maxLength (counts for you), showCount")],
+          ["State", "Empty, Focus, Filled, Near limit, Error, Disabled", code('state: "disabled"; the others come from typing and maxLength')],
+          ["Direction", "LTR, RTL", code("dir on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, props);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Box", "104 high at least, padding 10 14, gap 4, radius 8, border/input 1", code("--size-input + --size-control-web, --pad-badge-x, --pad-input-x, --space-1, --radius-s")],
+          ["Label (empty)", "Body/Regular, text/placeholder", code("--type-body-m-size, --text-placeholder")],
+          ["Label (floating)", "Caption/Regular, text/primary", code("--type-caption-size, --text-primary")],
+          ["Text", "Body/Regular, text/primary", code("--type-body-m-size, --text-primary")],
+          ["Footer", "6 below the box, 12 between helper and counter", code("--icon-gap-inline, --space-3")],
+          ["Helper", "Caption/Regular, text/hint", code("--type-caption-size, --text-hint")],
+          ["Counter", "Number/Medium (Hala Mono), control/border", code("--font-mono, --type-amount-m-size, --control-border")],
+        ]
+      ));
+      const states = section("Field states", "What changes on each state.");
+      states.append(table(
+        ["State", "Fill", "Border", "Counter and helper", "Code"],
+        [
+          ["Empty, Filled", "background/primary", "border/input 1", "control/border, text/hint", code("--surface-card, --border-input")],
+          ["Focus", "background/primary", "text/primary 1.5 + Focus/Input", "no change", code("--text-primary, --shadow-input")],
+          ["Near limit", "background/primary", "border/input 1", "status/warning/solid", code("--status-warning-solid")],
+          ["Error", "input/bg-error", "error 1", "error", code("--surface-input-error, --status-error")],
+          ["Disabled", "input/bg-disabled", "input/border-muted 1", "control/border", code("--surface-input-disabled, --border-input-muted, --text-disabled")],
+        ]
+      ));
+      panes.specs.append(specs, states);
+
+      const ax = section("Accessibility", "What the field must do for touch, keyboard and screen reader users.");
+      ax.append(rowList([
+        ["Label", "The floating label is the field's name; a placeholder never replaces it."],
+        ["Errors", "The message replaces the helper and the field is marked invalid. It appears when the person leaves the field, not while typing."],
+        ["Keyboard", "Tab reaches the field. Return adds a new line; a composer sends with its button or Command and Return."],
+        ["Colour", "Near limit and error are never colour alone: the counter and the message say what happened."],
+        ["Arabic and RTL", "Text aligns right and the counter moves left but keeps its digits left to right. Set dir=\"auto\" so the text follows the language typed."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Text area matches Figma: floating label, counter in every state, caption and body type, new error, disabled and read-only fills, and the Riyal sign in amounts."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic with the states."],
+        ["2026-10-24", "Docs", "Page aligned with HALA DNA."],
+        ["2026-10-19", "Code", "Component added."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

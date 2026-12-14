@@ -2,18 +2,16 @@
  * Text area. Load vendor/hala-icons.js and button.js, then this script.
  *
  * createTextArea({ label, value, placeholder, hint, optional, maxLength, state, error, count, tone, caret, lock, grip, visual, minRows, maxRows, grow, resize, dir })
- * createTextAreaStates()
  * createTextAreaLive()
- * createTextAreaAnatomy()
  * createRejectNote()
  * createCommentComposer()
  * createTermsArea()
- * createArabicArea()
  * createCardRequestPhone()
  * createSupportComposer()
  *
- * The field grows from 3 to 8 lines, then scrolls. The counter appears at
- * 80% of the limit. Errors show after the field is left, not while typing.
+ * The label sits inside as the placeholder and floats on focus or with a value.
+ * The field grows from 3 to 8 lines, then scrolls. The counter shows
+ * whenever there is a limit, as in Figma. Errors show after the field is left, not while typing.
  */
 (function () {
   const LINE = {
@@ -44,6 +42,19 @@
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function riyal() {
+    const mark = el("span", "ta-riyal");
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "riyals");
+    return mark;
+  }
+
+  function moneyLine(text, tag = "p") {
+    const node = el(tag);
+    node.append(riyal(), text);
     return node;
   }
 
@@ -86,7 +97,7 @@
       lock = false,
       grip = true,
       visual = false,
-      showCount = "auto",
+      showCount = "always",
       minRows = LINE.min,
       maxRows = LINE.max,
       grow = false,
@@ -99,6 +110,7 @@
     const root = el("div", "ta-field");
     if (state) root.dataset.state = state;
     if (error) root.dataset.error = "true";
+    if (!value && state !== "focus") root.dataset.empty = "true";
     const box = el(visual ? "div" : "label", "ta-box");
     const labelNode = el("span", "ta-label", label);
     if (optional) labelNode.append(el("span", "ta-opt", "· optional"));
@@ -106,9 +118,7 @@
 
     let area = null;
     if (visual) {
-      const shown = value || placeholder;
-      const text = el("span", "ta-value", shown);
-      if (!value && placeholder) text.dataset.placeholder = "true";
+      const text = el("span", "ta-value", value);
       if (caret) text.append(el("span", "ta-caret"));
       box.append(text);
     } else {
@@ -117,9 +127,12 @@
       area.rows = minRows;
       area.dataset.min = String(minRows);
       area.dataset.max = String(maxRows);
-      if (placeholder) area.placeholder = placeholder;
+      /* A space keeps :placeholder-shown working, which floats the label. */
+      area.placeholder = placeholder || " ";
       if (dir) area.dir = dir;
       if (resize) area.dataset.resize = resize;
+      if (state === "disabled") area.disabled = true;
+      if (state === "readonly") area.readOnly = true;
       area.value = value;
       box.append(area);
     }
@@ -134,12 +147,14 @@
     const meta = el("div", "ta-meta");
     const hintNode = el("p", "ta-hint", error || hint);
     const countNode = el("p", "ta-count", count);
+    countNode.dir = "ltr";
     if (count) {
       countNode.dataset.show = "true";
       if (tone) countNode.dataset.tone = tone;
     }
     meta.append(hintNode, countNode);
-    root.append(box, meta);
+    root.append(box);
+    if (hint || error || count || maxLength) root.append(meta);
 
     if (!area) return root;
 
@@ -147,6 +162,7 @@
     let touched = false;
 
     function paint(next) {
+      root.dataset.empty = !next && !focused ? "true" : "false";
       const length = next.length;
       const over = maxLength > 0 && length > maxLength;
       const near = maxLength > 0 && length >= maxLength * LINE.near;
@@ -157,7 +173,7 @@
         ? `${length - maxLength} characters too long. Shorten it to send.`
         : hint;
       if (maxLength) {
-        countNode.textContent = `${length} / ${maxLength}`;
+        countNode.textContent = `${length}/${maxLength}`;
         countNode.dir = "ltr";
         countNode.dataset.show = showCount === "always" || near ? "true" : "false";
         countNode.dataset.tone = over ? "over" : near ? "warn" : "";
@@ -192,41 +208,6 @@
     return root;
   }
 
-  function createTextAreaStates() {
-    const grid = el("div", "ta-states");
-    const rows = [
-      ["Default · empty", "Reason for card", "", "Tell your manager what the card is for", true, "", "Shown to the approver", "", ""],
-      ["Hover", "Reason for card", "", "Tell your manager what the card is for", true, "hover", "Web only", "", ""],
-      ["Focused · typing", "Reason for card", "Google Ads and Meta campaigns for Q4", "", false, "focus", "Shown to the approver", "", ""],
-      ["Filled", "Reason for card", "Google Ads and Meta campaigns for Q4.\nMonthly budget around SAR 4,000.", "", false, "filled", "Shown to the approver", "", ""],
-      ["Near limit", "Note to beneficiary", "Payment for invoice INV-2041 and the October delivery to Olaya, Malqa and Jeddah", "", false, "focus", "Appears on their statement", "128 / 140", "warn"],
-      ["Error", "Reason for rejecting", "", "", false, "error", "Add a reason so Omar knows what to fix.", "0 / 500", "over"],
-      ["Disabled", "Invoice terms", "Payment due within 30 days.", "", false, "disabled", "Set by your admin", "", ""],
-      ["Read only", "Approver comment", "Approved. Please attach the receipt by Thursday.", "", false, "readonly", "Omar Bakr · 14 Oct, 11:20", "", ""],
-    ];
-    rows.forEach(([kicker, label, value, placeholder, optional, state, hint, count, tone]) => {
-      const card = el("div", "ta-state");
-      card.append(el("span", "ta-overline", kicker));
-      card.append(createTextArea({
-        label,
-        value,
-        placeholder,
-        optional,
-        hint,
-        state,
-        error: state === "error" ? hint : "",
-        count,
-        tone,
-        caret: state === "focus" && kicker.startsWith("Focused"),
-        lock: state === "readonly",
-        grip: state !== "disabled" && state !== "readonly",
-        visual: true,
-      }));
-      grid.append(card);
-    });
-    return grid;
-  }
-
   function createTextAreaLive() {
     const root = el("div", "ta-stage");
     const head = el("div", "ta-head");
@@ -256,31 +237,12 @@
     return root;
   }
 
-  function createTextAreaAnatomy() {
-    const root = el("div", "ta-stage");
-    root.append(el("span", "ta-kicker", "Anatomy"));
-    [
-      ["1", "Container", "1 px border, radius 8, padding 10 14. Min 3 lines."],
-      ["2", "Label", "11 px inside the top. \"· optional\" when not required."],
-      ["3", "Text", "15 / 24. Placeholder shows an example."],
-      ["4", "Resize", "Auto-grow 3 to 8 lines on web and mobile. Manual grip only in admin tools."],
-      ["5", "Helper", "12.5 px below, left. Replaced by the error message."],
-      ["6", "Counter", "Mono, right. Shows from 80% of the limit; amber, then red."],
-      ["7", "Focus", "1.5 px ink border and a 3 px soft ring."],
-    ].forEach(([number, name, copy]) => {
-      const row = el("div", "ta-anatomy");
-      row.append(el("span", "ta-num", number), el("strong", "", name), el("span", "", copy));
-      root.append(row);
-    });
-    return root;
-  }
-
   function createRejectNote() {
     const root = el("div", "ta-stage");
     const head = el("div", "ta-head");
     head.append(el("span", "ta-kicker", "Reject approval · quick reasons"), liveBadge("Live"));
     const dialog = el("div", "ta-dialog");
-    dialog.append(el("h3", "", "Reject transfer to Nour Trading?"), el("p", "", "SAR 25,000.00 · requested by Omar Bakr"));
+    dialog.append(el("h3", "", "Reject transfer to Nour Trading?"), moneyLine("25,000.00 · requested by Omar Bakr"));
     const reasons = ["Wrong amount", "Missing invoice", "Not in budget"];
     let value = "";
     let tried = false;
@@ -479,29 +441,6 @@
     return root;
   }
 
-  function createArabicArea() {
-    const root = el("div", "ta-stage");
-    root.dir = "rtl";
-    const kicker = el("span", "ta-kicker", "Arabic · RTL");
-    kicker.dir = "ltr";
-    const text = "دفعة الفاتورة INV-2041 لشهر أكتوبر";
-    const field = createTextArea({
-      label: "ملاحظة للمستفيد",
-      value: text,
-      dir: "auto",
-      maxLength: 140,
-      showCount: "always",
-      hint: "تظهر في كشف حساب المستفيد",
-    });
-    field.dir = "rtl";
-    field.lang = "ar";
-    const note = el("p", "ta-note", "استخدم dir=\"auto\" ليتبع اتجاه النص لغة الكتابة. حجم الخط 16 وارتفاع السطر 28.");
-    note.dir = "rtl";
-    note.lang = "ar";
-    root.append(kicker, field, note);
-    return root;
-  }
-
   function createCardRequestPhone() {
     const root = el("div", "ta-stage ta-phone-card");
     const head = el("div", "ta-head");
@@ -512,7 +451,7 @@
     const type = el("div", "ta-fake");
     type.append(el("span", "", "Card type"), el("strong", "", "Virtual"));
     const limit = el("div", "ta-fake");
-    const amount = el("strong", "", "SAR 5,000");
+    const amount = moneyLine("5,000", "strong");
     amount.dataset.mono = "true";
     limit.append(el("span", "", "Monthly limit"), amount);
     const field = el("button", "ta-phone-field");
@@ -601,13 +540,10 @@
   }
 
   window.createTextArea = createTextArea;
-  window.createTextAreaStates = createTextAreaStates;
   window.createTextAreaLive = createTextAreaLive;
-  window.createTextAreaAnatomy = createTextAreaAnatomy;
   window.createRejectNote = createRejectNote;
   window.createCommentComposer = createCommentComposer;
   window.createTermsArea = createTermsArea;
-  window.createArabicArea = createArabicArea;
   window.createCardRequestPhone = createCardRequestPhone;
   window.createSupportComposer = createSupportComposer;
 })();
