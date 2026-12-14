@@ -3,10 +3,15 @@
  * Names match icons/api.js: download, next, back, refresh.
  *
  * createButton({
- *   label, variant, size, icon, iconPosition,
+ *   label, variant, size, amount, icon, iconPosition,
  *   iconOnly, shape, touch, block,
  *   disabled, loading, state, ariaLabel
  * })
+ *
+ * Figma names: Variant (primary, ink, secondary, quiet, tonal, ghost, destructive,
+ * glass, glass-media), Size, State, Show amount (amount: "44.00").
+ * Screen readers hear the amount with amountLabel ("riyals", or "ريال" in Arabic).
+ * quiet: true still works and equals variant: "quiet".
  */
 (function () {
   const catalog = {
@@ -76,6 +81,8 @@
       label = "",
       variant = "primary",
       size = "md",
+      amount,
+      amountLabel = "riyals",
       icon,
       iconPosition = "leading",
       trailingIcon,
@@ -100,6 +107,7 @@
     button.type = type;
     button.className = "button";
     button.dataset.variant = variant;
+    if (variant === "quiet") button.dataset.quiet = "true";
     button.dataset.size = size;
     if (iconOnly) button.dataset.iconOnly = "true";
     if (quiet) button.dataset.quiet = "true";
@@ -119,6 +127,18 @@
     const text = document.createElement("span");
     text.className = "button-label";
     text.textContent = label;
+    if (amount != null && amount !== "" && !iconOnly) {
+      const sum = document.createElement("span");
+      sum.className = "button-amount";
+      const sign = document.createElement("span");
+      sign.className = "button-sar";
+      sign.setAttribute("aria-hidden", "true");
+      const spoken = document.createElement("span");
+      spoken.className = "button-sr";
+      spoken.textContent = ` ${amountLabel}`;
+      sum.append(sign, document.createTextNode(String(amount)), spoken);
+      text.append(sum);
+    }
 
     if (stack && glyph) {
       const disc = document.createElement("span");

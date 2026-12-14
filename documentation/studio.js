@@ -230,38 +230,55 @@
     const head = page.querySelector(":scope > .head");
     const oldMain = page.querySelector(":scope > main");
 
+    /* Hero: the component leads. Left: name, lede, Figma properties. Right: the live device. */
     const crumb = el("p", "studio-crumb");
-    crumb.textContent = `Components / ${config.title}`;
+    const crumbLink = el("a", "", "Components");
+    crumbLink.href = "#components";
+    crumb.append(crumbLink, document.createTextNode(`\u00a0/ ${config.title}`));
+    if (config.updated) {
+      const updated = el("a", "studio-updated", `Updated ${config.updated}`);
+      updated.href = `#${config.page}/${config.page}-tab-changelog`;
+      crumb.append(updated);
+    }
     const title = head.querySelector("h1");
-    const titleRow = el("div", "studio-title");
-    title.replaceWith(titleRow);
-    titleRow.append(title);
+    const lede = head.querySelector(".lede");
+    if (config.lede && lede) lede.textContent = config.lede;
+    title.classList.add("studio-name");
+    const intro = el("div", "studio-intro");
+    const props = el("div", "studio-props");
     const links = el("div", "studio-links");
-    [["Open in Figma", config.figma], ["Source", config.source]].forEach(([label, href]) => {
+    [["Open in Figma", config.figma, "secondary"], ["View source", config.source, "ghost"]].forEach(([label, href, variant]) => {
       const link = el("a");
       link.href = href;
       link.target = "_blank";
       link.rel = "noopener";
-      link.append(window.createButton({ label: `${label} ↗`, variant: "secondary", size: "sm" }));
-      const inner = link.querySelector("button");
-      inner.tabIndex = -1;
+      link.append(window.createButton({ label, variant, size: "sm" }));
+      link.querySelector("button").tabIndex = -1;
       links.append(link);
     });
-    titleRow.append(links);
-    head.querySelector(".kicker")?.replaceWith(crumb);
-    if (config.lede) head.querySelector(".lede").textContent = config.lede;
+    head.querySelector(".kicker")?.remove();
+    intro.append(crumb, title);
+    if (lede) intro.append(lede);
+    intro.append(props, links);
+    const stageCard = el("div", "studio-stage-card");
+    const top = el("div", "studio-top");
+    top.append(intro, stageCard);
+    head.append(top);
+    head.classList.add("studio-head");
 
-    const chips = el("div", "studio-chips");
-    config.chips.forEach((chip) => {
-      const node = el(chip.onClick ? "button" : "span", "studio-chip", chip.label);
-      if (chip.tone) node.dataset.tone = chip.tone;
-      if (chip.onClick) {
-        node.type = "button";
-        node.addEventListener("click", chip.onClick);
-      }
-      chips.append(node);
-    });
-    head.append(chips);
+    if (config.chips && config.chips.length) {
+      const chips = el("div", "studio-chips");
+      config.chips.forEach((chip) => {
+        const node = el(chip.onClick ? "button" : "span", "studio-chip", chip.label);
+        if (chip.tone) node.dataset.tone = chip.tone;
+        if (chip.onClick) {
+          node.type = "button";
+          node.addEventListener("click", chip.onClick);
+        }
+        chips.append(node);
+      });
+      intro.insertBefore(chips, props);
+    }
 
     const panes = {};
     const tabsSpec = [["overview", "Overview"], ["usage", "Usage"], ["code", "Code"], ["specs", "Specs"], ["accessibility", "Accessibility"], ["changelog", "Changelog"]];
@@ -317,15 +334,42 @@
     window.addEventListener("hashchange", selectFromHash);
     selectFromHash();
 
-    config.fill(panes, { select: (key) => tabs.select(key) });
+    config.fill(panes, { select: (key) => tabs.select(key), props, stage: stageCard });
   }
 
-  window.halaStudio = { build, el, amount, sar, pills, device, codeBlock, table, section, FIGMA_FILE, REPO };
+  /* A light device inside a dark page: the light tokens only live on :root, so copy the
+     light value of every token the dark theme overrides onto light device screens. */
+  function lightReset() {
+    if (document.getElementById("studio-light-reset")) return;
+    let root = null;
+    let dark = null;
+    [...document.styleSheets].forEach((sheet) => {
+      let rules;
+      try { rules = sheet.cssRules; } catch (error) { return; }
+      [...rules].forEach((rule) => {
+        if (rule.selectorText === ":root" && !root) root = rule.style;
+        if (rule.selectorText === '[data-theme="dark"]' && !dark) dark = rule.style;
+      });
+    });
+    if (!root || !dark) return;
+    const lines = [];
+    for (let i = 0; i < dark.length; i += 1) {
+      const name = dark[i];
+      const value = root.getPropertyValue(name);
+      if (name.startsWith("--") && value) lines.push(`${name}:${value.trim()};`);
+    }
+    const style = el("style");
+    style.id = "studio-light-reset";
+    style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"] {${lines.join("")}}`;
+    document.head.append(style);
+  }
+
+  window.halaStudio = { build, el, amount, sar, pills, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO };
 })();
 
 /* ---------- Button ---------- */
 (function () {
-  const { build, el, amount, pills, device, codeBlock, table, section, FIGMA_FILE, REPO } = window.halaStudio;
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
   if (!window.createButton || !window.createTabs) return;
 
   const scroll = document.querySelector(".docs-scroll");
@@ -335,7 +379,7 @@
     status: "default",
     showAmount: true,
     lang: "en",
-    finish: "green",
+    finish: "ink",
     platform: scroll?.dataset.platform || "ios",
     theme: scroll?.dataset.theme || "light",
   };
@@ -346,21 +390,17 @@
 
   function payButton(options, t, platform) {
     const size = platform === "web" && options.size === "lg" ? "md" : options.size;
-    const button = window.createButton({
-      label: options.status === "loading" ? (options.lang === "ar" ? "جاري الدفع…" : "Paying…") : t.button,
+    const loading = options.status === "loading";
+    return window.createButton({
+      label: loading ? (options.lang === "ar" ? "جاري الدفع…" : "Paying…") : t.button,
       variant: options.variant,
       size,
+      amount: options.showAmount && !loading ? "44.00" : undefined,
+      amountLabel: options.lang === "ar" ? "ريال" : "riyals",
       block: platform !== "web",
-      loading: options.status === "loading",
+      loading,
       disabled: options.status === "disabled",
     });
-    if (options.showAmount && options.status !== "loading") {
-      const label = button.querySelector(".button-label");
-      const tail = el("span", "studio-button-amount");
-      tail.append(window.halaStudio.sar(), document.createTextNode("44.00"));
-      label.append(tail);
-    }
-    return button;
   }
 
   function snippets() {
@@ -373,9 +413,9 @@
       '  label: "Pay",',
       `  variant: "${s.variant}",`,
       `  size: "${s.size}",`,
+      amountOn ? '  amount: "44.00", // Show amount: riyal sign + Hala Mono' : null,
       loading ? "  loading: true," : null,
       disabled ? "  disabled: true," : null,
-      amountOn ? '  // amount: 44.00 — "Show amount" is in Figma, not in code yet' : null,
       "});",
       "pay.addEventListener(\"click\", submit);",
       "footer.append(pay);",
@@ -411,91 +451,111 @@
     android: "Suggested API. HalaButton is a proposed name until the Android developer confirms it.",
   };
 
+  const caption = { web: "Web, Chrome checkout", ios: "iPhone 16 Pro, iOS 26", android: "Pixel 9, Android 16" };
+
   build({
     page: "button",
     title: "Button",
+    updated: "14 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=179-32`,
     source: `${REPO}/components/button`,
-    chips: [
-      { label: "Figma 0.3" },
-      { label: "Web ✓" },
-      { label: "iOS · Android: suggested API", tone: "neutral" },
-      { label: "3 differences with Figma →", tone: "warning", onClick: () => { location.hash = "#button/button-tab-specs"; } },
-      { label: "Updated 8 Dec 2026", tone: "neutral" },
-    ],
-    fill(panes) {
-      /* Overview */
-      const play = section("Playground", "Change the properties and see the button in a real screen. The phone follows the Web / iOS / Android switch in the top bar.");
-      const studio = el("div", "studio");
-      const stage = el("div", "studio-stage");
-      const controls = el("div", "studio-controls");
-      studio.append(stage, controls);
-      play.append(studio);
+    fill(panes, api) {
+      lightReset();
 
-      const live = codeBlock(snippets, codeNotes, state.platform === "web" ? "web" : state.platform);
-      live.style.marginTop = "var(--space-4)";
-      play.append(live);
+      /* Hero: Figma properties on the left, the device on the right */
+      function segment(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(window.createButtonGroup({
+          kind: "segment",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+      function choice(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(window.createButtonGroup({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+      function renderProps() {
+        const sizes = state.platform === "web" ? [["xs", "XS"], ["sm", "S"], ["md", "M"], ["lg", "L"]] : [["sm", "S"], ["md", "M"], ["lg", "L"]];
+        if (state.platform !== "web" && state.size === "xs") state.size = "sm";
+        const amountRow = el("div", "studio-prop");
+        amountRow.append(el("span", "", "Show amount"));
+        amountRow.append(window.createChoice
+          ? window.createChoice({ kind: "switch", label: "Riyal sign and amount", checked: state.showAmount, onChange: () => { state.showAmount = !state.showAmount; draw(); } })
+          : el("span"));
+        api.props.replaceChildren(
+          choice("Variant", [["primary", "Primary"], ["ink", "Ink"], ["secondary", "Secondary"], ["quiet", "Quiet"], ["tonal", "Tonal"], ["ghost", "Ghost"], ["destructive", "Destructive"]], "variant"),
+          segment("Size", sizes, "size"),
+          segment("State", [["default", "Default"], ["loading", "Loading"], ["disabled", "Disabled"]], "status"),
+          amountRow,
+        );
+      }
 
-      const caption = {
-        web: "Web · Chrome · checkout card",
-        ios: "iPhone 16 Pro · iOS 26",
-        android: "Pixel 9 · Android 16 · 3-button nav",
-      };
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          window.createButtonGroup({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          window.createButtonGroup({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
 
       function draw() {
-        stage.replaceChildren(
-          device(state, (t, platform) => payButton(state, t, platform)),
-          el("div", "studio-cap", `${caption[state.platform]} · ${state.theme === "dark" ? "Dark" : "Light"} · ${state.lang === "ar" ? "Arabic RTL" : "English"}`)
-        );
-        sizeControl.setOptions(state.platform === "web" ? ["xs", "sm", "md", "lg"] : ["sm", "md", "lg"]);
-        if (state.platform !== "web" && state.size === "xs") {
-          state.size = "sm";
-          sizeControl.setValue("sm");
-        }
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, (t, platform) => payButton(state, t, platform)));
+        api.stage.replaceChildren(stageBar(), shot);
         live.refresh();
         codeTab.refresh();
       }
 
-      const variantControl = pills("Variant", [["primary", "Primary"], ["ink", "Ink"], ["secondary", "Secondary"], ["tonal", "Tonal"], ["ghost", "Ghost"], ["destructive", "Destructive"]], state.variant, (v) => { state.variant = v; draw(); });
-      const sizeControl = pills("Size", [["xs", "XS"], ["sm", "S"], ["md", "M"], ["lg", "L"]], state.size, (v) => { state.size = v; draw(); });
-      const stateControl = pills("State", [["default", "Default"], ["loading", "Loading"], ["disabled", "Disabled"]], state.status, (v) => { state.status = v; draw(); });
-      const langControl = pills("Language", [["en", "English"], ["ar", "العربية"]], state.lang, (v) => { state.lang = v; draw(); });
-      const finishControl = pills("Phone finish", [["green", "Hala green"], ["ink", "Ink"], ["mint", "Mint"]], state.finish, (v) => { state.finish = v; draw(); });
-      const amountWrap = el("div", "studio-control");
-      amountWrap.append(el("span", "", "Show amount"));
-      const amountToggle = window.createChoice
-        ? window.createChoice({ kind: "switch", label: "Riyal sign + amount", checked: state.showAmount, onChange: () => { state.showAmount = !state.showAmount; draw(); } })
-        : el("span");
-      amountWrap.append(amountToggle);
-      controls.append(variantControl, sizeControl, stateControl, amountWrap, langControl, finishControl,
-        el("p", "studio-note", "Web uses Medium where the phone uses Large. XS is web only."));
+      /* Overview */
+      const play = section("Code for this setup", "Follows the properties above. Web is the real API; iOS and Android are suggested.");
+      const live = codeBlock(snippets, codeNotes, state.platform === "web" ? "web" : state.platform);
+      play.append(live);
 
       const when = section("When to use");
-      const whenGrid = el("div", "studio-grid-2");
-      [["For the one main action", "Pay, Continue, Confirm. One primary button per screen or sheet."],
+      const rows = el("div", "studio-rows");
+      [["The one main action", "Pay, Continue, Confirm. One primary button per screen or sheet."],
         ["Where it goes", "Mobile: in the footer, full width, Large. Web: at the end of the form or dialog, Medium, primary on the right (left in Arabic)."],
-        ["Anatomy", "Container (pill) · Label · optional Amount (riyal sign + Hala Mono) · optional Icon · Loading spinner."],
-        ["Use something else", "Navigation → Link. Several equal choices → Button group. A step forward in onboarding → Arrow button."]].forEach(([h, p]) => {
-        const card = el("div", "studio-card");
-        card.append(el("h3", "", h), el("p", "", p));
-        whenGrid.append(card);
+        ["Anatomy", "Container (pill), label, optional amount (riyal sign and Hala Mono digits), optional icon, loading spinner."],
+        ["Use something else", "Navigation is a Link. Several equal choices are a Button group. A step forward in onboarding is an Arrow button."]].forEach(([h, p]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", p));
+        rows.append(row);
       });
-      when.append(whenGrid);
+      when.append(rows);
 
       const dodont = section("Do and don't");
       const ddGrid = el("div", "studio-grid-2");
       const doSample = el("div", "studio-dodont-sample");
-      doSample.append(payButton({ ...state, variant: "primary", size: "md", status: "default", showAmount: true }, { button: "Pay" }, "web"));
+      doSample.append(window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" }));
       const dontSample = el("div", "studio-dodont-sample");
       dontSample.append(window.createButton({ label: "Pay SAR 44.00", variant: "primary", size: "md" }));
       const doCard = el("div", "studio-dodont");
       doCard.append(doSample, el("b", "", "Do"), el("p", "", "Show the amount with the riyal sign inside the button when the user pays."));
       const dontCard = el("div", "studio-dodont");
       dontCard.dataset.kind = "dont";
-      dontCard.append(dontSample, el("b", "", "Don't"), el("p", "", "Don't write \"SAR\" as text, and don't put two primary buttons on one screen."));
+      dontCard.append(dontSample, el("b", "", "Don't"), el("p", "", "Don't write the currency as letters, and don't put two primary buttons on one screen."));
       ddGrid.append(doCard, dontCard);
       dodont.append(ddGrid);
-      panes.overview.append(play, when, dodont);
+      panes.overview.append(when, dodont, play);
 
       /* Usage: the existing detailed sections are already inside. Add a short intro. */
       const usageIntro = el("div", "wrap");
@@ -503,17 +563,17 @@
       panes.usage.prepend(usageIntro);
 
       /* Code */
-      const codeSection = section("Code", "The snippet follows the playground. Change a property in Overview and it changes here.");
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
       const codeTab = codeBlock(snippets, codeNotes, state.platform === "web" ? "web" : state.platform);
       codeSection.append(codeTab);
-      const propsSection = section("Figma → code properties", "One name everywhere: the Figma property is the code prop. Values in Figma win when they differ.");
+      const propsSection = section("Figma → code properties", "One name everywhere: the Figma property is the code prop.");
       propsSection.append(table(
         ["Figma property", "Values", "Default", "Web (createButton)", "iOS", "Android"],
         [
           ["Variant", "Primary, Ink, Secondary, Quiet, Tonal, Ghost, Destructive, Glass, Glass on media", "Primary", { text: "variant", code: true }, { text: "variant:", code: true }, { text: "variant =", code: true }],
-          ["Size", "XS, S, M, L", "L app · M web", { text: "size: xs | sm | md | lg", code: true }, { text: "size:", code: true }, { text: "size =", code: true }],
+          ["Size", "XS, S, M, L", "L app, M web", { text: "size: xs | sm | md | lg", code: true }, { text: "size:", code: true }, { text: "size =", code: true }],
           ["State", "Default, Hover, Pressed, Focus, Loading, Disabled", "Default", { text: "loading, disabled", code: true }, { text: ".disabled(), isLoading", code: true }, { text: "enabled, loading", code: true }],
-          ["Show amount", "On / Off", "Off", { text: "not built", className: "studio-bad" }, { text: "amount:", code: true }, { text: "amount =", code: true }],
+          ["Show amount", "On / Off", "Off", { text: "amount: \"44.00\"", code: true }, { text: "amount:", code: true }, { text: "amount =", code: true }],
           ["Label", "Text", "Button", { text: "label", code: true }, { text: "title", code: true }, { text: "text =", code: true }],
           ["Icon", "Leading / Trailing", "None", { text: "icon, iconPosition", code: true }, { text: "icon:", code: true }, { text: "icon =", code: true }],
         ]
@@ -521,58 +581,95 @@
       panes.code.append(codeSection, propsSection);
 
       /* Specs */
-      const specIntro = el("div");
-      if (window.createFeedback) {
-        specIntro.append(window.createFeedback({
-          kind: "alert",
-          tone: "warning",
-          style: "subtle",
-          title: "3 differences with Figma",
-          description: "Disabled is a grey fill in code, not the 45% fade. Show amount is not built. Quiet is a Figma variant but only an option (quiet: true) in code.",
-        }));
-      }
-
-      const specTable = section("Specs", "Figma values next to the code values. Figma wins when they differ.");
-      specTable.append(specIntro);
+      const specTable = section("Specs", "Figma values next to the code values. Figma is the source of truth.");
       specTable.append(table(
         ["Spec", "Figma", "Code", "Match"],
         [
-          ["Disabled look", "Faded to 45% (opacity/45), no shadow", { text: "grey fill --border-subtle", code: true }, { text: "✕ differs", className: "studio-bad" }],
-          ["Show amount", "On / Off, riyal sign + Hala Mono after the label", "not built", { text: "✕ missing", className: "studio-bad" }],
-          ["Quiet", "A Variant", { text: "quiet: true option", code: true }, { text: "✕ differs", className: "studio-bad" }],
-          ["Size L", "52 high · 16/600 · padding 28", { text: "52 · 16/600 · 28", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size M", "44 high · 15/600 · padding 22", { text: "44 · 15/600 · 22", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size S", "36 high · 13.5/500 · padding 14", { text: "36 · 13.5/500 · 14", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size XS", "28 high · 12.5/600 · padding 10, web only", { text: "28 · 12.5/600 · 10", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Disabled look", "Faded to 45% (opacity/45), no shadow", { text: "opacity: var(--opacity-disabled)", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Show amount", "On / Off, riyal sign + Hala Mono after the label", { text: "amount: \"44.00\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Quiet", "A Variant", { text: "variant: \"quiet\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size L", "52 high, 16/600, padding 28", { text: "52 · 16/600 · 28", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size M", "44 high, 15/600, padding 22", { text: "44 · 15/600 · 22", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size S", "36 high, 13.5/500, padding 14", { text: "36 · 13.5/500 · 14", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size XS", "28 high, 12.5/600, padding 10, web only", { text: "28 · 12.5/600 · 10", code: true }, { text: "✓", className: "studio-ok" }],
           ["Radius", "Pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
         ]
       ));
       panes.specs.append(specTable);
 
-      /* Accessibility */
-      const ax = section("Accessibility", "What the button must do for keyboard, screen reader and touch users.");
-      const axList = el("div", "studio-list");
-      [["Touch target", "At least 44 × 44 pt on iOS and 48 × 48 dp on Android. Small buttons keep a bigger hit area."],
-        ["Keyboard (web)", "Tab reaches it, Enter and Space press it. The focus ring is always visible."],
-        ["Screen readers", "Reads the label then the amount: \"Pay, 44 riyals\". Loading reads \"Paying, please wait\" and sets aria-busy."],
-        ["VoiceOver / TalkBack in Arabic", "\"ادفع، ٤٤ ريال\". The amount is read as riyals, never as \"SAR\"."],
-        ["Contrast", "White label on the green gradient passes 4.5:1. Disabled is exempt but still readable."],
-        ["Arabic", "The button and label mirror. The amount and the riyal sign never mirror."],
-        ["Icon only", "Always add an aria-label, for example \"Next step\"."]].forEach(([title, text]) => {
-        const row = el("div");
-        row.append(el("b", "", title), el("span", "", text));
-        axList.append(row);
-      });
-      ax.append(axList);
+      /* Accessibility: one visual card per rule, same layout in every card */
+      const ax = section("Accessibility", "What the button must do for touch, keyboard and screen reader users.");
+      const axGrid = el("div", "studio-ax");
+      function lum(hex) {
+        const c = hex.replace("#", "").match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      }
+      function ratio(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(1); }
+      function card(titleText, text, items) {
+        const figure = el("figure", "studio-ax-card");
+        const vis = el("div", "studio-ax-vis");
+        vis.style.setProperty("--n", items.length);
+        items.forEach(([node, label, value, tone]) => {
+          const spec = el("div", "studio-ax-spec");
+          const slot = el("div", "studio-ax-slot");
+          slot.append(node);
+          const note = el("div", "studio-ax-note");
+          note.append(el("span", "", label));
+          const val = el("b", "", value);
+          if (tone) val.dataset.tone = tone;
+          note.append(val);
+          spec.append(slot, note);
+          vis.append(spec);
+        });
+        const cap = el("figcaption");
+        cap.append(el("b", "", titleText), document.createTextNode(text));
+        figure.append(vis, cap);
+        axGrid.append(figure);
+      }
+      const target = (px) => {
+        const box = el("div", "studio-ax-target");
+        box.style.width = box.style.height = px;
+        box.append(window.createButton({ label: "More", icon: "more", iconOnly: true, variant: "secondary", size: "sm" }));
+        return box;
+      };
+      card("Touch target", "Even a Small button keeps a tap area of 44 pt on iOS and 48 dp on Android. The dashed box is the area a finger can hit.",
+        [[target("88px"), "iOS", "44 × 44 pt"], [target("96px"), "Android", "48 × 48 dp"]]);
+      card("Focus (web)", "Tab reaches the button and Enter or Space presses it. The focus ring is always visible and never removed.",
+        [[window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00", state: "focus" }), "Focus ring", "2 px, always visible"]]);
+      card("Screen readers", "The amount is read as riyals, never as letters. In Arabic: “ادفع، ٤٤ ريال، زر”. Loading sets aria-busy and says what is happening.",
+        [[window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" }), "VoiceOver reads", "“Pay, 44 riyals, button”"],
+          [window.createButton({ label: "Paying…", variant: "primary", size: "md", loading: true }), "While loading", "“Paying, please wait”"]]);
+      const gradient = getComputedStyle(document.documentElement).getPropertyValue("--gradient-primary");
+      const stops = gradient.match(/#[0-9a-fA-F]{6}/g) || [];
+      card("Contrast", "White label on both ends of the primary gradient, measured from the token. Button labels are 16 px or smaller, so they need 4.5 : 1.",
+        stops.map((hex, index) => {
+          const value = ratio("#FFFFFF", hex);
+          const ok = Number(value) >= 4.5;
+          const swatch = el("div", "studio-ax-swatch", "Pay");
+          swatch.style.background = hex;
+          return [swatch, `${index ? "Gradient end" : "Gradient start"} ${hex.toUpperCase()}`, `${value} : 1, ${ok ? "passes" : "below 4.5 : 1"}`, ok ? "pass" : "fail"];
+        }));
+      const arabic = el("div");
+      arabic.dir = "rtl";
+      arabic.lang = "ar";
+      arabic.append(window.createButton({ label: "ادفع", icon: "back", variant: "primary", size: "md", amount: "44.00", amountLabel: "ريال" }));
+      card("Arabic and RTL", "The button and its label mirror with the page. The amount and the riyal sign never mirror: 44.00 stays 44.00.",
+        [[window.createButton({ label: "Pay", icon: "back", variant: "primary", size: "md", amount: "44.00" }), "English", "Icon, label, amount"], [arabic, "العربية", "Mirrored, amount kept"]]);
+      card("Icon-only buttons", "Every icon-only button has a label for screen readers and a tooltip on web. Say what it does, not what it looks like.",
+        [["next", "Next step"], ["copy", "Copy IBAN"], ["more", "More actions"]].map(([icon, label]) =>
+          [window.createButton({ label, icon, iconOnly: true, variant: "secondary", size: "md", ariaLabel: label }), "aria-label", label]));
+      ax.append(axGrid);
       panes.accessibility.append(ax);
 
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
+      [["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow, Show amount is the amount option, and Quiet is a variant (quiet: true still works)."],
+        ["2026-12-14", "Docs", "New page layout: the component and its Figma properties at the top, a light or dark device, visual accessibility rules."],
+        ["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
         ["2026-12-08", "Figma", "Liquid Glass: one recipe for every glass surface (Glass/Control)."],
-        ["2026-11-17", "Figma", "Show amount: riyal sign + Mono digits after the label. Not in code yet."],
-        ["2026-11-08", "Figma", "Disabled: each variant fades to 45% with no shadow. Code still uses a grey fill."],
+        ["2026-11-17", "Figma", "Show amount: riyal sign + Mono digits after the label."],
+        ["2026-11-08", "Figma", "Disabled: each variant fades to 45% with no shadow."],
         ["2026-10-21", "Figma", "Glass and Glass on media variants."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -585,13 +682,16 @@
 
       document.addEventListener("docs:modes", (event) => {
         const { platform, theme } = event.detail;
+        const platformChanged = platform !== state.platform;
         state.platform = platform;
         state.theme = theme;
         live.setPlatform(platform);
         codeTab.setPlatform(platform);
+        if (platformChanged) renderProps();
         draw();
       });
 
+      renderProps();
       draw();
     },
   });

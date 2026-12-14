@@ -90,6 +90,7 @@
 }
 
 .studio-pane {
+  scroll-margin-top: var(--space-14);
   padding-top: var(--space-8);
 }
 
@@ -818,4 +819,307 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
+}
+
+/* ---------- Studio v2 (2026-12-14): the component leads ----------
+   White page, title and Figma properties on the left, the live device on a light grey card on the right. */
+.docs-scroll[data-theme]:has(.studio-page:not([hidden])) {
+  background: var(--surface-card);
+}
+
+.studio-page {
+  padding-top: var(--space-8);
+}
+
+.studio-head {
+  max-width: none;
+  padding-bottom: 0;
+}
+
+.studio-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 1.05fr);
+  align-items: stretch;
+  gap: var(--space-8);
+}
+
+.studio-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  max-width: 560px;
+}
+
+.studio-intro .studio-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 0;
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--text-secondary);
+}
+
+.studio-intro .studio-crumb a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studio-intro .studio-crumb .studio-updated {
+  margin-inline-start: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--status-success-tint);
+  color: var(--status-success-text);
+  font-size: var(--type-caption-size);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.studio-intro .studio-name {
+  margin: 0;
+  font-size: clamp(48px, 6vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.studio-intro .lede {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--text-secondary);
+}
+
+.studio-props {
+  display: grid;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.studio-prop {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.studio-prop > span {
+  font-size: var(--type-body-s-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+.studio-prop > :last-child {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.studio-intro .studio-links {
+  padding-top: 0;
+}
+
+.studio-stage-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 720px;
+  border-radius: var(--radius-2xl);
+  background: var(--surface-canvas);
+}
+
+.studio-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.studio-stage-name {
+  color: var(--text-label);
+  font-size: var(--type-caption-size);
+}
+
+.studio-stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.studio-stage-card .studio-stage {
+  min-height: 0;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.studio-page > .head + .studio-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: var(--space-8);
+  max-width: none;
+  background: var(--surface-card);
+}
+
+/* When to use: hairline rows instead of cards */
+.studio-rows {
+  display: grid;
+  border-top: var(--border-width) solid var(--border-strong);
+}
+
+.studio-rows > div {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-5) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+
+.studio-rows span {
+  color: var(--text-secondary);
+}
+
+.studio-page .studio-dodont,
+.studio-page .studio-card {
+  background: var(--surface-canvas);
+  box-shadow: none;
+}
+
+/* Accessibility: one grammar for every card */
+.studio-ax {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
+.studio-ax-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.studio-ax-vis {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--surface-canvas);
+}
+
+.studio-ax-spec {
+  display: grid;
+  grid-template-rows: 128px auto;
+  gap: var(--space-4);
+  justify-items: center;
+  text-align: center;
+}
+
+.studio-ax-slot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 128px;
+}
+
+.studio-ax-note {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-width: 220px;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.studio-ax-note span {
+  color: var(--text-label);
+  font-size: var(--type-caption-size);
+}
+
+.studio-ax-note b {
+  font-size: var(--type-body-s-size);
+  font-weight: var(--font-weight-medium);
+}
+
+.studio-ax-note b[data-tone="pass"] { color: var(--status-success-text); }
+.studio-ax-note b[data-tone="fail"] { color: var(--status-error-text); }
+
+.studio-ax-card figcaption {
+  max-width: 56ch;
+  color: var(--text-secondary);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.studio-ax-card figcaption b {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text-primary);
+  font-size: var(--type-body-m-size);
+}
+
+.studio-ax-target {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--status-info);
+  border-radius: var(--radius-l);
+  background: var(--status-info-tint);
+}
+
+/* Contrast swatch shows the raw gradient stop it measures; the white is the label colour on brand. */
+.studio-ax-swatch {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 72px;
+  border-radius: var(--radius-l);
+  color: var(--text-on-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 1100px) {
+  .studio-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-intro {
+    max-width: none;
+  }
+  .studio-stage-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .studio-prop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+  }
+  .studio-prop > :last-child {
+    overflow-x: auto;
+  }
+  .studio-ax {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+/* Variant has seven values, so it uses wrapping choice chips; here they read as labels, not amounts. */
+.studio-prop .button-group-choice {
+  height: var(--size-sm);
+  padding: 0 var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-s-size);
+}
+
+.studio-prop .button-group[data-kind="choice"] {
+  gap: var(--space-1);
 }

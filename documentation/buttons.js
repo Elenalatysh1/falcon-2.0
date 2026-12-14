@@ -30,7 +30,7 @@
     ["Pressed", "Darker, scales to 97%, shadow drops. On mobile this is the tap feedback."],
     ["Focus", "Keyboard only. 2 px green ring with a 3 px white gap."],
     ["Loading", "Label swaps to a spinner; width stays fixed so the layout does not jump. Not clickable."],
-    ["Disabled", "Gray fill, 4.5:1 label. Explain nearby why it is disabled."],
+    ["Disabled", "Fades to 45% with no shadow, as in Figma. Explain nearby why it is disabled."],
   ];
 
   const rules = [
