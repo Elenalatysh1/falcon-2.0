@@ -85,7 +85,6 @@
 
 .es-anatomy,
 .es-charts,
-.es-types,
 .es-notes,
 .es-widgets,
 .es-pages,
@@ -247,11 +246,6 @@
   line-height: var(--type-body-s-line);
 }
 
-.es-types {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 3 + var(--space-3)), 1fr));
-}
-
-.es-type-card,
 .es-note {
   display: flex;
   flex-direction: column;
@@ -261,10 +255,8 @@
   background: var(--surface-card);
 }
 
-.es-type-card strong,
 .es-note strong { font-size: var(--type-label-m-size); font-weight: var(--font-weight-semibold); }
 
-.es-type-card p,
 .es-note p {
   margin: 0;
   color: var(--text-tertiary);
@@ -883,3 +875,25 @@
 .es-sample .es-num { top: 50%; transform: translateY(-50%); }
 .es-axis,
 .es-col span { font-family: var(--font-sans); }
+
+/* The six kinds of empty state. */
+.es-kinds { padding: var(--space-2) var(--space-6); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text-primary); }
+.es-kind {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--space-14) minmax(0, 1.4fr) minmax(0, 1.6fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+.es-kind strong { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.es-kind-head { border-top: 0; color: var(--text-tertiary); font-size: var(--type-caption-size); }
+@media (max-width: 760px) {
+  .es-kinds { padding: var(--space-2) var(--space-4); }
+  .es-kind-head { display: none; }
+  .es-kind { grid-template-columns: minmax(0, 1fr) var(--space-14); }
+  .es-kind > :nth-child(n + 3) { grid-column: 1 / -1; }
+}

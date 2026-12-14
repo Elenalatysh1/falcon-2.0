@@ -4797,6 +4797,7 @@
           ["Inline text", "Label/Medium title, Body/Small body", code("--type-label-m-size, --type-body-s-size")],
           ["Page text", "Title/Medium title, Body/Regular body", code("--type-title-size, --type-body-m-size")],
           ["Action", "Inline: secondary 36. Page: primary 44", code("Button sm, md")],
+          ["Anatomy icon", "56 on a page, 40 inline", code("--icon-tile-feature, --icon-tile-nav")],
         ]
       ));
       panes.specs.append(specs);

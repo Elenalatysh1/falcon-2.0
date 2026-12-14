@@ -124,7 +124,7 @@
     });
     const legend = el("div", "es-legend");
     [
-      ["①", "Icon", "A neutral icon tile, 56 on a page and 40 inline. No illustrations of people or money."],
+      ["①", "Icon", "A neutral icon tile, larger on a page than inline. No illustrations of people or money."],
       ["②", "Title", "What is going on, in plain words: \"No transactions yet\"."],
       ["③", "Description", "One sentence: why it is empty or what happens next."],
       ["④", "Action", "One button that fixes it. Skip it if there is nothing to do."],
@@ -137,18 +137,30 @@
     });
     board.append(sample, legend);
 
-    const types = el("div", "es-types");
+    const types = el("div", "es-kinds");
+    types.setAttribute("role", "table");
+    const kindRow = (cells, head) => {
+      const node = el("div", head ? "es-kind es-kind-head" : "es-kind");
+      node.setAttribute("role", "row");
+      cells.forEach((cell) => {
+        const box = typeof cell === "string" ? el("span", "", cell) : cell;
+        box.setAttribute("role", head ? "columnheader" : "cell");
+        node.append(box);
+      });
+      types.append(node);
+    };
+    kindRow(["Type", "Icon", "When", "What to say"], true);
     [
-      ["First use", "Nothing created yet. Explain the value, offer the first step.", "neutral", "plus"],
-      ["No results", "Search or filters match nothing. Offer to clear them.", "neutral", "search"],
-      ["All done", "User cleared everything. Positive, no action needed.", "neutral", "check"],
-      ["Error", "Loading failed. Say it is safe and offer Retry.", "danger", "circle-alert"],
-      ["No access", "User lacks permission. Say who can grant it.", "warning", "lock"],
-      ["Offline", "No connection. Show cached data if possible.", "info", "wifi-off"],
-    ].forEach(([name, text, tone, glyph]) => {
-      const card = el("div", "es-type-card");
-      card.append(tile(glyph, tone, "es-mini"), el("strong", "", name), el("p", "", text));
-      types.append(card);
+      ["First use", "Nothing created yet.", "Explain the value, offer the first step.", "neutral", "plus"],
+      ["No results", "Search or filters match nothing.", "Offer to clear them.", "neutral", "search"],
+      ["All done", "User cleared everything.", "Positive, no action needed.", "neutral", "check"],
+      ["Error", "Loading failed.", "Say it is safe and offer Retry.", "danger", "circle-alert"],
+      ["No access", "User lacks permission.", "Say who can grant it.", "warning", "lock"],
+      ["Offline", "No connection.", "Show cached data if possible.", "info", "wifi-off"],
+    ].forEach(([name, when, say, tone, glyph]) => {
+      const preview = el("div", "");
+      preview.append(tile(glyph, tone, "es-mini"));
+      kindRow([el("strong", "", name), preview, when, say]);
     });
     root.append(board, types);
     return root;
