@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=it-1">
+  <link rel="stylesheet" href="../styles/foundations.css?v=fb-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../components/link/link.css?v=1">
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-4">
   <link rel="stylesheet" href="../components/selection/selection.css?v=se-3">
-  <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
+  <link rel="stylesheet" href="../components/feedback/feedback.css?v=fb-1">
   <link rel="stylesheet" href="../components/badges/badges.css?v=bd-1">
   <link rel="stylesheet" href="../components/inputs/inputs.css?v=dd-1">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=me-5">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="button-groups.css?v=grp-6">
   <link rel="stylesheet" href="selection.css?v=se-3">
   <link rel="stylesheet" href="dropdown.css?v=dd-3">
-  <link rel="stylesheet" href="feedback.css?v=ca-1">
+  <link rel="stylesheet" href="feedback.css?v=fb-1">
   <link rel="stylesheet" href="badges.css?v=bd-2">
   <link rel="stylesheet" href="avatars.css?v=av-1">
   <link rel="stylesheet" href="icon-tiles.css?v=it-3">
@@ -1472,6 +1472,7 @@
               </div>
               <div class="fb-cols" data-feedback="alert-cols"></div>
               <div class="fb-alerts" data-feedback="alerts"></div>
+              <div class="fb-panel" data-feedback="ar-alerts"></div>
             </section>
             <section class="wrap" id="feedback-compact">
               <div class="titles">
@@ -1486,6 +1487,7 @@
                 <span class="fb-kicker">Page banner · full width, above the page header</span>
                 <div data-feedback="banners"></div>
               </div>
+              <div class="fb-panel" data-feedback="ar-compact"></div>
             </section>
             <section class="wrap" id="feedback-notifications">
               <div class="titles">
@@ -1505,6 +1507,7 @@
                   <div class="fb-center" data-feedback="center"></div>
                 </div>
               </div>
+              <div class="fb-panel" data-feedback="ar-notifications"></div>
             </section>
             <section class="wrap" id="feedback-toasts">
               <div class="titles">
@@ -1526,11 +1529,16 @@
                 </div>
                 <div class="fb-static" data-feedback="toast-static"></div>
               </div>
+              <div class="fb-panel" data-feedback="ar-toasts"></div>
             </section>
             <section class="wrap" id="feedback-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile app · iOS and Android</h2>
                 <p class="sub type-body-m">Snackbars replace toasts: dark, one line, at the bottom of the screen, with an optional Undo. In-app banners slide in from the top for things that happen in the background.</p>
+              </div>
+              <div class="fb-panel">
+                <span class="fb-kicker">Snackbar types</span>
+                <div class="fb-snack-types" data-feedback="snack-types"></div>
               </div>
               <div class="fb-phones">
                 <div class="fb-panel">
@@ -1560,6 +1568,7 @@
                   <p class="fb-help">Tap a row to reveal Done. Tap again to clear it.</p>
                 </div>
               </div>
+              <div class="fb-panel" data-feedback="ar-mobile"></div>
             </section>
             <section class="wrap" id="feedback-actions">
               <div class="titles">
@@ -1567,20 +1576,6 @@
                 <p class="sub type-body-m">Buttons (Ink + Ghost) for a clear next step. Links for task cards that stay until the user acts or dismisses them.</p>
               </div>
               <div class="fb-cols" data-feedback="actions"></div>
-            </section>
-            <section class="wrap" id="feedback-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Everything mirrors: icon on the right, close and actions on the left, progress lines empty towards the left. Riyal sign stays left of the number; times and IBANs stay in Latin.</p>
-              </div>
-              <div class="fb-cols" data-feedback="arabic"></div>
-            </section>
-            <section class="wrap" id="feedback-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits for messages.</p>
-              </div>
-              <div class="fb-rules" data-feedback="rules"></div>
             </section>
           </main>
         </article>
@@ -4384,7 +4379,7 @@
   <script src="../components/link/link.js?v=1"></script>
   <script src="../components/button-groups/button-groups.js?v=grp-4"></script>
   <script src="../components/selection/selection.js?v=se-3"></script>
-  <script src="../components/feedback/feedback.js?v=me-5"></script>
+  <script src="../components/feedback/feedback.js?v=fb-1"></script>
   <script src="../components/badges/badges.js?v=bd-1"></script>
   <script src="../components/lists/lists.js?v=it-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
@@ -4417,7 +4412,7 @@
   <script src="specimens.js?v=grp-4"></script>
   <script src="button-groups.js?v=grp-4"></script>
   <script src="selection.js?v=se-3"></script>
-  <script src="feedback.js?v=ca-1"></script>
+  <script src="feedback.js?v=fb-1"></script>
   <script src="badges.js?v=bd-1"></script>
   <script src="avatars.js?v=av-1"></script>
   <script src="icon-tiles.js?v=it-1"></script>
@@ -4457,7 +4452,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=dv-2"></script>
+  <script src="studio.js?v=fb-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

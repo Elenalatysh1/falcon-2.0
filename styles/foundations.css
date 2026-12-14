@@ -126,6 +126,12 @@
   --status-warning-text: #7A4508;
   --status-warning-border: #F5D9A8;
   --status-warning-on-inverse: #F5B94A;
+  /* Figma status solid and strong tokens used by feedback; same value in Light and Dark. */
+  --status-success-solid: #0B8F6E;
+  --status-success-strong: #0A7559;
+  --status-info-solid: #2F5BD3;
+  --status-warning-strong: #B45309;
+  --ref-error-450: #E5484D;
   --status-error: #E02424;
   /* Figma status/error/solid: the same red in Light and Dark, for fills under white glyphs. */
   --status-error-solid: #E02424;

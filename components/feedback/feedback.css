@@ -1,12 +1,13 @@
 /* Alerts, notifications, toasts, and snackbars. Values come from styles/foundations.css. */
 
 .feedback {
-  --feedback-solid: var(--status-success);
-  --feedback-strong: var(--brand-700);
+  --feedback-solid: var(--status-success-solid);
+  --feedback-strong: var(--status-success-strong);
   --feedback-tint: var(--status-success-tint);
-  --feedback-fg: var(--status-success);
+  --feedback-fg: var(--status-success-solid);
   --feedback-text: var(--status-success-text);
   --feedback-border: var(--status-success-border);
+  --feedback-ink: var(--text-selected);
   position: relative;
   display: flex;
   gap: var(--space-3);
@@ -24,30 +25,33 @@
 }
 
 .feedback[data-tone="info"] {
-  --feedback-solid: var(--status-info);
-  --feedback-strong: var(--status-info);
+  --feedback-solid: var(--status-info-solid);
+  --feedback-strong: var(--status-info-strong);
   --feedback-tint: var(--status-info-tint);
-  --feedback-fg: var(--status-info);
+  --feedback-fg: var(--status-info-solid);
   --feedback-text: var(--status-info-text);
   --feedback-border: var(--status-info-border);
+  --feedback-ink: var(--status-info-text);
 }
 
 .feedback[data-tone="warning"] {
-  --feedback-solid: var(--status-warning-solid);
-  --feedback-strong: var(--status-warning);
+  --feedback-solid: var(--status-warning-strong);
+  --feedback-strong: var(--status-warning-strong);
   --feedback-tint: var(--status-warning-tint);
-  --feedback-fg: var(--status-warning);
+  --feedback-fg: var(--status-warning-strong);
   --feedback-text: var(--status-warning-text);
   --feedback-border: var(--status-warning-border);
+  --feedback-ink: var(--status-warning-text);
 }
 
 .feedback[data-tone="error"] {
-  --feedback-solid: var(--status-error);
-  --feedback-strong: var(--status-danger);
+  --feedback-solid: var(--status-error-solid);
+  --feedback-strong: var(--status-error-strong);
   --feedback-tint: var(--status-error-tint);
-  --feedback-fg: var(--status-danger);
+  --feedback-fg: var(--status-error-solid);
   --feedback-text: var(--status-error-text);
-  --feedback-border: var(--status-error-track);
+  --feedback-border: var(--status-error-border);
+  --feedback-ink: var(--status-error-text);
 }
 
 .feedback[data-tone="neutral"] {
@@ -57,6 +61,7 @@
   --feedback-fg: var(--text-primary);
   --feedback-text: var(--text-primary);
   --feedback-border: var(--border-default);
+  --feedback-ink: var(--text-primary);
 }
 
 .feedback-icon,
@@ -86,7 +91,7 @@
 }
 
 .feedback-title {
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-label-m-size);
   font-weight: var(--font-weight-semibold);
   line-height: var(--type-body-m-line);
   color: inherit;
@@ -98,7 +103,6 @@
 }
 
 .feedback-time {
-  font-family: var(--font-mono);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
   color: var(--text-disabled);
@@ -119,7 +123,7 @@
   margin-top: var(--space-1);
   padding: 0;
   color: var(--feedback-fg);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: var(--space-1);
 }
@@ -128,7 +132,7 @@
   width: var(--space-7);
   height: var(--space-7);
   margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-pill);
   color: currentColor;
   display: inline-flex;
   align-items: center;
@@ -154,18 +158,23 @@
 
 .feedback-progress {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: 0;
-  height: var(--border-width);
+  height: var(--space-0-5);
   width: 100%;
   transform-origin: left center;
   transform: scaleX(var(--feedback-progress, 1));
   background: var(--feedback-solid);
 }
 
+[dir="rtl"] .feedback-progress {
+  transform-origin: right center;
+}
+
 .feedback[data-kind="alert"] {
-  border-radius: var(--radius-control);
-  padding: var(--pad-row-y) var(--pad-row-y) var(--pad-row-y) var(--space-4);
+  border-radius: var(--radius-m);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4) var(--space-3);
 }
 
 .feedback[data-kind="alert"][data-style="outline"] {
@@ -183,14 +192,16 @@
   color: var(--text-on-brand);
 }
 
+/* Neutral filled is the inverse surface, so its text flips with the theme. */
+.feedback[data-kind="alert"][data-style="filled"][data-tone="neutral"],
+.feedback[data-kind="alert"][data-style="filled"][data-tone="neutral"] :is(.feedback-icon, .feedback-link, .feedback-close) {
+  color: var(--text-on-inverse);
+}
+
 .feedback[data-kind="alert"][data-style="filled"] .feedback-icon,
 .feedback[data-kind="alert"][data-style="filled"] .feedback-link,
 .feedback[data-kind="alert"][data-style="filled"] .feedback-close {
   color: var(--text-on-brand);
-}
-
-.feedback[data-kind="alert"][data-style="filled"] .feedback-desc {
-  color: color-mix(in srgb, var(--text-on-brand) 88%, transparent);
 }
 
 .feedback[data-kind="alert"][data-style="filled"] .feedback-close:hover {
@@ -206,10 +217,10 @@
 
 .feedback[data-kind="compact"] {
   align-items: center;
-  height: var(--size-md);
-  border-radius: var(--icon-tile-radius-default);
-  padding: 0 var(--pad-chip-x);
-  gap: var(--icon-gap-default);
+  min-height: var(--size-md);
+  border-radius: var(--radius-s);
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
 }
 
 .feedback[data-kind="compact"] .feedback-icon .hala-icon {
@@ -238,9 +249,11 @@
 
 .feedback[data-kind="banner"] {
   align-items: center;
-  border-radius: var(--radius-control);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-radius: var(--radius-m);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5) var(--space-3);
   font-size: var(--type-body-m-size);
+  color: var(--feedback-text);
 }
 
 .feedback[data-kind="banner"] .feedback-copy {
@@ -270,25 +283,26 @@
 }
 
 .feedback[data-kind="banner"][data-style="inverse"] .feedback-close {
-  color: var(--border-strong);
+  color: var(--text-on-inverse);
 }
 
 .feedback-pill {
   height: var(--size-sm);
   padding: 0 var(--pad-row-y);
-  border: 0;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--feedback-text);
-  color: var(--text-on-brand);
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
   font: inherit;
   font-size: var(--type-body-s-size);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   flex: none;
 }
 
 .feedback[data-kind="banner"][data-style="inverse"] .feedback-pill {
   background: var(--surface-card);
+  border-color: var(--border-button);
   color: var(--text-primary);
 }
 
@@ -298,13 +312,52 @@
   background: var(--surface-card);
   color: var(--text-primary);
   border-radius: var(--radius-l);
-  padding: var(--pad-row-y);
+  padding: var(--space-4);
   box-shadow: var(--shadow-2);
 }
 
 .feedback[data-kind="notification"] .feedback-close,
 .feedback[data-kind="toast"] .feedback-close {
-  color: var(--text-disabled);
+  color: var(--text-primary);
+}
+
+.feedback[data-kind="notification"] .feedback-well {
+  width: var(--icon-tile-nav);
+  height: var(--icon-tile-nav);
+  border-radius: var(--icon-tile-radius-nav);
+}
+
+.feedback[data-kind="notification"] .feedback-well .hala-icon {
+  width: var(--icon-nav);
+  height: var(--icon-nav);
+}
+
+.feedback-well {
+  color: var(--feedback-ink);
+}
+
+.feedback[data-kind="notification"] .feedback-avatar {
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+}
+
+.feedback-actions[data-actions="links"] {
+  align-items: center;
+  font-size: var(--type-caption-size);
+}
+
+.feedback-actions[data-actions="links"] .feedback-link {
+  margin-top: 0;
+  color: var(--feedback-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.feedback-actions[data-actions="links"] .feedback-link-quiet {
+  color: var(--text-secondary);
+}
+
+.feedback-sep {
+  color: var(--text-tertiary);
 }
 
 .feedback[data-kind="notification"] .feedback-desc,
@@ -321,13 +374,13 @@
 }
 
 .feedback-well {
-  border-radius: var(--icon-tile-radius-default);
+  border-radius: var(--radius-m);
 }
 
 .feedback-avatar {
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--status-info-tint), var(--status-info-border));
-  color: var(--status-info-text);
+  background: var(--avatar-tint-2);
+  color: var(--avatar-text-2);
   font-size: var(--type-body-s-size);
   font-weight: var(--font-weight-semibold);
 }
@@ -340,7 +393,9 @@
 }
 
 .feedback[data-kind="toast"] {
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  gap: var(--icon-gap-default);
   overflow: hidden;
   align-items: flex-start;
 }
@@ -361,7 +416,7 @@
 
 .feedback[data-loading="true"] .feedback-mark {
   background: transparent;
-  color: var(--status-success);
+  color: var(--status-success-solid);
 }
 
 .feedback[data-loading="true"] .feedback-mark .hala-icon {
@@ -375,7 +430,25 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* Figma toast: the action sits on the same line, at the end. */
+.feedback[data-kind="toast"] .feedback-copy {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+/* A toast with a description keeps title and action on the first line. */
+.feedback[data-kind="toast"] .feedback-desc {
+  order: 1;
+  flex-basis: 100%;
+}
+
 .feedback[data-kind="toast"] .feedback-link {
+  align-self: center;
+  white-space: nowrap;
+  text-decoration: none;
   margin-top: 0;
   color: var(--action-ghost-text);
 }
@@ -383,13 +456,19 @@
 .feedback[data-kind="snackbar"] {
   align-items: center;
   min-height: var(--size-control-mobile);
-  border-radius: var(--radius-control);
-  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius-m);
+  gap: var(--icon-gap-default);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4) var(--space-2);
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
   font-size: var(--type-body-m-size);
-  box-shadow: var(--shadow-4);
+  box-shadow: var(--shadow-3);
   overflow: hidden;
+}
+
+.feedback[data-kind="snackbar"] .feedback-title {
+  font-weight: var(--font-weight-regular);
 }
 
 .feedback[data-kind="snackbar"] .feedback-icon,
@@ -401,11 +480,15 @@
   background: var(--status-success-on-inverse);
 }
 
+.feedback[data-kind="snackbar"][data-tone="error"] .feedback-icon {
+  color: var(--ref-error-450);
+}
+
 .feedback-undo {
   height: var(--size-md);
   padding: 0 var(--space-3);
-  border-radius: var(--icon-tile-radius-default);
-  font-size: var(--type-body-m-size);
+  border-radius: var(--radius-s);
+  font-size: var(--type-label-m-size);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -414,7 +497,7 @@
   width: 100%;
   border: 0;
   border-radius: var(--radius-l);
-  padding: var(--pad-row-y);
+  padding: var(--space-3);
   background: var(--surface-card);
   color: var(--text-primary);
   cursor: pointer;
@@ -430,6 +513,7 @@
 }
 
 .feedback[data-kind="inbox"] {
+  border-radius: var(--radius-m);
   position: relative;
   z-index: 1;
   transition: transform var(--motion-standard) var(--ease-standard);
@@ -441,10 +525,18 @@
 
 .feedback[data-kind="inbox"] .feedback-desc {
   color: var(--text-tertiary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.feedback[data-kind="inbox"] .feedback-time {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-label-m-size);
 }
 
 .feedback[data-kind="inbox"][data-unread="false"] .feedback-title {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
 }
 
 .feedback-dot {

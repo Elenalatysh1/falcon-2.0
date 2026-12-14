@@ -64,6 +64,23 @@
     return node;
   }
 
+  /* "… SAR 46,000 …" drawn with the Riyal sign. */
+  function money(text) {
+    const parts = text.split(/SAR ([\d][\d,]*(?:\.\d+)?)/);
+    if (parts.length === 1 || !window.createAmount) return text;
+    const out = document.createDocumentFragment();
+    parts.forEach((part, index) => {
+      if (index % 2) {
+        const digits = part.replace(/,/g, "");
+        const node = window.createAmount(Number(digits), { size: "xs" });
+        node.querySelector(".list-digits").textContent = part;
+        node.setAttribute("aria-label", `${part} Saudi riyals`);
+        out.append(node);
+      } else if (part) out.append(part);
+    });
+    return out;
+  }
+
   function mount(name) {
     return page.querySelector(`[data-feedback="${name}"]`);
   }
@@ -101,10 +118,10 @@
   function fillTones() {
     const root = mount("tones");
     const swatch = {
-      success: ["--status-success", "--status-success-tint", "--status-success-border", "--status-success-text"],
-      info: ["--status-info", "--status-info-tint", "--status-info-border", "--status-info-text"],
-      warning: ["--status-warning-solid", "--status-warning-tint", "--status-warning-border", "--status-warning-text"],
-      error: ["--status-error", "--status-error-tint", "--status-error-track", "--status-error-text"],
+      success: ["--status-success-solid", "--status-success-tint", "--status-success-border", "--status-success-text"],
+      info: ["--status-info-solid", "--status-info-tint", "--status-info-border", "--status-info-text"],
+      warning: ["--status-warning-strong", "--status-warning-tint", "--status-warning-border", "--status-warning-text"],
+      error: ["--status-error-solid", "--status-error-tint", "--status-error-border", "--status-error-text"],
       neutral: ["--surface-inverse", "--surface-sunken", "--border-default", "--text-primary"],
     };
     tones.forEach((tone) => {
@@ -159,7 +176,7 @@
           tone,
           style,
           title: alerts[tone][0],
-          description: alerts[tone][1],
+          description: money(alerts[tone][1]),
           action: alerts[tone][2],
           dismissible: true,
           onDismiss: () => {
@@ -199,7 +216,7 @@
       tone: "warning",
       icon: "invoicing",
       title: "Your CR expires in 12 days.",
-      description: "Renew it on Wathq to keep transfers above SAR 50,000.",
+      description: money("Renew it on Wathq to keep transfers above SAR 50,000."),
       action: "Renew CR",
     }));
   }
@@ -210,7 +227,7 @@
       kind: "notification",
       tone: item.tone || "neutral",
       title: item.title,
-      description: item.desc,
+      description: money(item.desc),
       action: item.primary,
       secondary: item.secondary,
       time: item.time,
@@ -288,7 +305,7 @@
           kind: "inbox",
           tone,
           title,
-          description: desc,
+          description: money(desc),
           time,
           unread: !s.read[id],
           onActivate: () => {
@@ -327,11 +344,11 @@
         const node = createFeedback({
           kind: "toast",
           tone: item.tone,
-          title: item.title,
+          title: typeof item.title === "string" ? money(item.title) : item.title,
           description: item.description,
           action: item.action,
           loading: item.loading,
-          dismissible: true,
+          dismissible: item.tone === "error",
           onDismiss: () => {
             s.toasts = s.toasts.filter((toast) => toast.id !== item.id);
             syncToasts();
@@ -395,7 +412,7 @@
       ["Error · stays", "error", "Upload failed", "Retry"],
     ].forEach(([label, tone, title, action]) => {
       const item = el("div");
-      item.append(el("span", "fb-kicker", label), createFeedback({ kind: "toast", tone, title, action, dismissible: true }));
+      item.append(el("span", "fb-kicker", label), createFeedback({ kind: "toast", tone, title, action, dismissible: tone === "error" }));
       root.append(item);
     });
   }
@@ -475,7 +492,7 @@
       kind: "push",
       tone: "success",
       title,
-      description,
+      description: money(description),
       time: "now",
       avatar: "H",
     }));
@@ -526,7 +543,7 @@
         kind: "inbox",
         tone,
         title,
-        description: desc,
+        description: money(desc),
         time,
         unread: !read,
         onActivate: () => {
@@ -548,80 +565,62 @@
   function fillActions() {
     const root = mount("actions");
     if (!root) return;
+    const card = (options) => createFeedback({ kind: "notification", tone: "warning", title: "Approve 3 transfers", description: money("SAR 48,200 waiting for your approval since 9:12 am."), time: "now", dismissible: true, ...options });
     root.append(
-      createFeedback({
-        kind: "notification",
-        tone: "warning",
-        title: "Approve 3 transfers",
-        description: "SAR 48,200 waiting for your approval since 9:12 am.",
-        action: "Review",
-        secondary: "Later",
-        time: "now",
-      }),
-      createFeedback({
-        kind: "notification",
-        tone: "warning",
-        title: "Approve 3 transfers",
-        description: "SAR 48,200 waiting for your approval since 9:12 am.",
-        action: "Add details",
-        secondary: "Dismiss",
-        time: "now",
-      }),
+      card({ action: "Review", secondary: "Later" }),
+      card({ actions: "links", action: "Add details", secondary: "Dismiss" }),
+      card({ tone: "info", title: "VAT certificate expiring", description: "Upload the new certificate within 5 days to keep your limits.", time: "12m", actions: "links", action: "Add details", secondary: "Dismiss" }),
     );
+  }
+
+  /* One Arabic row under each group, mirrored. */
+  function arabic(name, ...nodes) {
+    const host = mount(name);
+    if (!host) return;
+    const { lines, rtl } = window.halaSpecimens;
+    const wrap = rtl(...nodes);
+    wrap.style.fontFamily = "var(--font-arabic)";
+    const row = lines([["Arabic", wrap]]);
+    row.classList.add("fb-arabic");
+    host.append(row);
   }
 
   function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
-    const wrap = el("div", "fb-alerts");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    wrap.style.fontFamily = "var(--font-arabic)";
-    wrap.append(
-      createFeedback({
-        kind: "alert",
-        tone: "warning",
-        title: "تجديد السجل",
-        description: "ينتهي سجلك التجاري خلال 12 يوماً. جدّده عبر واثق لتبقى التحويلات فوق 50,000 متاحة.",
-      }),
-      createFeedback({
-        kind: "alert",
-        tone: "error",
-        title: "فشل التحويل",
-        description: "رفض بنك المستفيد رقم الآيبان. لم يُخصم أي مبلغ من حسابك.",
-        action: "تعديل التحويل",
-      }),
-      createFeedback({
-        kind: "notification",
-        tone: "warning",
-        title: "اعتماد 3 تحويلات",
-        description: "بانتظار اعتمادك 48,200 منذ 9:12 ص.",
-        action: "مراجعة",
-        secondary: "لاحقاً",
-        time: "الآن",
-      }),
+    const make = createFeedback;
+    arabic("ar-alerts",
+      make({ kind: "alert", tone: "warning", title: "تجديد السجل", description: money("ينتهي سجلك التجاري خلال 12 يوماً. جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة."), dismissible: true }),
+      make({ kind: "alert", tone: "error", title: "فشل التحويل", description: "رفض بنك المستفيد رقم الآيبان. لم يُخصم أي مبلغ من حسابك.", action: "تعديل التحويل", dismissible: true }),
     );
-    root.append(wrap);
+    arabic("ar-compact",
+      make({ kind: "compact", tone: "info", title: "تصل التسوية غداً، 9 صباحاً", action: "تغيير" }),
+      make({ kind: "banner", tone: "warning", title: "ينتهي سجلك التجاري خلال 12 يوماً.", description: money("جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة."), action: "تجديد السجل", dismissible: true }),
+    );
+    const note = (options) => make({ kind: "notification", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار اعتمادك SAR 48,200 منذ 9:12 ص."), time: "الآن", dismissible: true, ...options });
+    arabic("ar-notifications",
+      note({ action: "مراجعة", secondary: "لاحقاً" }),
+      note({ actions: "links", action: "أضف التفاصيل", secondary: "تجاهل" }),
+    );
+    arabic("ar-toasts",
+      make({ kind: "toast", tone: "success", title: "تم تجميد البطاقة", action: "تراجع" }),
+    );
+    arabic("ar-mobile",
+      make({ kind: "snackbar", tone: "success", title: "تم حذف المستفيد", action: "تراجع" }),
+      make({ kind: "snackbar", tone: "success", title: money("تمت جدولة تحويل SAR 25,000 يوم الأحد 18 أكتوبر، 9:00 ص."), action: "عرض", icon: false }),
+      make({ kind: "push", tone: "success", title: "تم استلام دفعة", description: money("وصل SAR 1,250.00 من نقطة بيع العليا · الكاشير 1"), time: "الآن", avatar: "H" }),
+      make({ kind: "inbox", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار الاعتماد SAR 48,200 منذ 9:12 ص"), time: "10:24", unread: true }),
+    );
   }
 
-  function fillRules() {
-    const root = mount("rules");
-    [
-      ["Say what happened and what to do next: “Transfer failed. Edit the IBAN and try again.”", "Use a toast for something the user must act on. Use a notification or an inline alert."],
-      ["Let errors stay until the user closes them or fixes the cause.", "Make error messages disappear on a timer."],
-      ["Show at most 3 notifications or toasts at once; older ones move to the notification centre.", "Stack a snackbar on top of a bottom sheet or the keyboard; wait until it closes."],
-      ["Use role=\"alert\" for errors and role=\"status\" for everything else, so screen readers announce them.", "Rely on colour alone. Every tone has its own icon."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      root.append(card);
-    });
+  /* The four snackbar types. */
+  function fillSnackTypes() {
+    const root = mount("snack-types");
+    if (!root) return;
+    root.append(
+      createFeedback({ kind: "snackbar", tone: "success", title: "Card details copied" }),
+      createFeedback({ kind: "snackbar", tone: "success", title: "Beneficiary deleted", action: "Undo" }),
+      createFeedback({ kind: "snackbar", tone: "error", title: "No connection. Changes not saved.", action: "Retry" }),
+      createFeedback({ kind: "snackbar", tone: "success", title: money("Transfer of SAR 25,000 scheduled for Sunday 18 Oct, 9:00 am."), action: "View", icon: false }),
+    );
   }
 
   fillGuide();
@@ -641,7 +640,7 @@
   fillInbox();
   fillActions();
   fillArabic();
-  fillRules();
+  fillSnackTypes();
 
   mount("reset-alerts").append(button("Show closed alerts", "secondary", () => {
     s.hidden = {};

@@ -3869,3 +3869,268 @@
     },
   });
 })();
+
+/* Feedback */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createFeedback || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    tone: "success",
+    style: "subtle",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: {
+      title: "Transfers",
+      alert: { success: ["Payroll sent", "42 salaries are on their way."], info: ["Instant settlement", "Get POS sales in seconds."], warning: ["Daily limit close", "Limits reset at midnight."], error: ["Transfer failed", "The bank rejected the IBAN."], neutral: ["New statement", "September is ready."] },
+      action: "View",
+      compact: "CR verified",
+      toast: "Changes saved",
+      snack: "Copied",
+      push: ["New payment", "POS Olaya · counter 1"],
+      undo: "Undo",
+      now: "now",
+    },
+    ar: {
+      title: "التحويلات",
+      alert: { success: ["تم إرسال الرواتب", "42 راتباً في الطريق."], info: ["تسوية فورية", "مبيعاتك خلال ثوانٍ."], warning: ["اقتربت من الحد", "يُعاد ضبطه منتصف الليل."], error: ["فشل التحويل", "رفض البنك رقم الآيبان."], neutral: ["كشف جديد", "كشف سبتمبر جاهز."] },
+      action: "عرض",
+      compact: "تم التحقق من السجل",
+      toast: "تم حفظ التغييرات",
+      snack: "تم النسخ",
+      push: ["تم استلام دفعة", "نقطة بيع العليا · الكاشير 1"],
+      undo: "تراجع",
+      now: "الآن",
+    },
+  };
+
+  function field() {
+    const t = copy[state.lang];
+    const mobile = state.platform !== "web";
+    const screen = el("div", "fb-screen");
+    const [title, description] = t.alert[state.tone];
+    const tone = state.tone;
+    if (mobile) screen.append(window.createFeedback({ kind: "push", tone: "success", title: t.push[0], description: t.push[1], time: t.now, avatar: "H" }));
+    screen.append(window.createFeedback({ kind: "alert", tone, style: state.style, title, description, action: t.action, dismissible: true }));
+    /* Compact has no neutral variant in Figma. */
+    if (tone !== "neutral") screen.append(window.createFeedback({ kind: "compact", tone, title: t.compact }));
+    screen.append(mobile
+      ? window.createFeedback({ kind: "snackbar", tone: "success", title: t.snack, action: t.undo })
+      : window.createFeedback({ kind: "toast", tone: "success", title: t.toast, action: t.undo }));
+    return { title: t.title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const web = [
+      "createFeedback({",
+      '  kind: "alert",',
+      `  tone: "${state.tone}",`,
+      `  style: "${state.style}",`,
+      '  title: "Payroll sent",',
+      '  description: "42 salaries are on their way.",',
+      '  action: "View report",',
+      "  dismissible: true,",
+      "});",
+    ].join("\n");
+    const ios = `HalaInlineAlert("Payroll sent", message: "42 salaries are on their way.", tone: .${state.tone}, style: .${state.style})`;
+    const android = [
+      "HalaInlineAlert(",
+      '  title = "Payroll sent",',
+      '  message = "42 salaries are on their way.",',
+      `  tone = FeedbackTone.${Name(state.tone)},`,
+      `  style = AlertStyle.${Name(state.style)},`,
+      ")",
+    ].join("\n");
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/feedback/feedback.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Say what happened and what to do next: “Transfer failed. Edit the IBAN and try again.”", "Use a toast for something the user must act on. Use a notification or an inline alert."],
+    ["Let errors stay until the user closes them or fixes the cause.", "Make error messages disappear on a timer."],
+    ["Show at most 3 notifications or toasts at once; older ones move to the notification centre.", "Stack a snackbar on top of a bottom sheet or the keyboard; wait until it closes."],
+    ["Use role=\"alert\" for errors and role=\"status\" for everything else, so screen readers announce them.", "Rely on colour alone. Every tone has its own icon."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "feedback",
+    title: "Feedback",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=757-30608`,
+    source: `${REPO}/components/feedback`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Tone", [["success", "Success"], ["info", "Info"], ["warning", "Warning"], ["error", "Error"], ["neutral", "Neutral"]], "tone"),
+          prop("Alert style", [["subtle", "Subtle"], ["outline", "Outline"], ["filled", "Filled"]], "style"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Inline alert", "Something about this page or form: a problem, a limit, a requirement. It sits near the cause until fixed."],
+        ["Compact alert", "A short status inside a card or under a field. One line."],
+        ["Page banner", "Account-wide or system-wide: maintenance, expiring CR."],
+        ["Notification", "A task on web that needs action: approvals, documents, offline POS."],
+        ["Toast", "Confirms what the user just did, on web."],
+        ["Snackbar", "Confirmation on mobile, often with Undo."],
+        ["In-app banner", "Something that happened in the background, such as a payment received."],
+      ]));
+      const dodont = section("Do and don't", "Four habits for messages.");
+      dodont.id = "feedback-rules";
+      const ddList = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Inline alert", "Tone, Style", "Success, Info, Warning, Error, Neutral; Subtle, Outline, Filled", code('kind: "alert", tone, style')],
+          ["Inline alert", "Title, Description, Show action, Show close", "Text and on/off, with Arabic pairs", code("title, description, action, dismissible")],
+          ["Compact alert", "Tone, Show action", "Success, Info, Warning, Error", code('kind: "compact", tone, action')],
+          ["Page banner", "Style, Show close", "Warning, Inverse", code('kind: "banner", tone: "warning", style: "inverse"')],
+          ["Notification", "Type, Actions", "Warning, Info, Success, Error, Avatar; Buttons, Links", code('kind: "notification", tone or avatar, actions')],
+          ["Inbox row", "Tone, Read", "Four tones; Unread, Read", code('kind: "inbox", tone, unread')],
+          ["Toast", "Type", "Success, Action, Info, Error, Loading", code('kind: "toast", tone, action, loading')],
+          ["Snackbar", "Type", "Default, Action, Error, Multi-line", code('kind: "snackbar", action, tone: "error", icon: false (Multi-line)')],
+          ["In-app banner", "Title, Time, Description", "Text, with Arabic pairs", code('kind: "push", title, time, description')],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Inline alert", "radius/12, padding 12 and 16, gap 12", code("--radius-m, --space-3, --space-4")],
+          ["Alert title", "Label/Medium, status text", code("--type-label-m-size")],
+          ["Alert action", "Label/Small, status solid; Warning uses strong", code("--status-*-solid, --status-warning-strong")],
+          ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-brand")],
+          ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-s, --space-3, --space-2")],
+          ["Page banner", "radius/12, padding 12 and 20", code("--radius-m, --space-3, --space-5")],
+          ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--surface-inverse, --surface-card, --border-button")],
+          ["Notification", "radius/16, padding 16, Shadow/Floating", code("--radius-l, --space-4, --shadow-2")],
+          ["Notification icon tile", "40, radius/12, icon 22", code("--icon-tile-nav, --icon-tile-radius-nav, --icon-nav")],
+          ["Notification avatar", "38, avatar/tint-2", code("--size-avatar-sm, --avatar-tint-2")],
+          ["Inbox row", "radius/12, padding 12, tile 36", code("--radius-m, --space-3, --icon-tile-default")],
+          ["Toast", "radius/12, padding 12, gap 10, mark 22, line 2", code("--radius-m, --space-3, --icon-gap-default, --icon-nav, --space-0-5")],
+          ["Toast time", "4 s, 6 s with an action; errors stay", code("dur (docs demo)")],
+          ["Snackbar", "52 min, radius/12, background/inverse, Shadow/Overlay", code("--size-control-mobile, --radius-m, --surface-inverse, --shadow-3")],
+          ["Snackbar error icon", "error/450", code("--ref-error-450")],
+          ["In-app banner", "radius/16, border/quiet, Shadow/Floating", code("--radius-l, --border-subtle, --shadow-2")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What a message must do for everyone.");
+      ax.append(rowList([
+        ["Announcing", "Errors use role=\"alert\"; everything else uses role=\"status\"."],
+        ["Colour", "Every tone has its own icon, so colour is never the only signal."],
+        ["Timing", "Errors stay until closed. Hovering a toast pauses its timer."],
+        ["Arabic and RTL", "Everything mirrors: icon on the right, close and actions on the left, progress lines empty towards the left. The Riyal sign stays left of the number; times and IBANs stay in Latin."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Tone colours, radii, spacing, shadows and toast icons now follow Figma. Notifications can use links."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

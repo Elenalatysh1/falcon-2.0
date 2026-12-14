@@ -8,6 +8,7 @@
  *   style: "subtle" | "outline" | "filled" | "inverse",
  *   title, description, action, secondary, time, avatar, icon,
  *   loading, progress, unread, dismissible,
+ *   actions: "buttons" | "links"   (notification),
  *   onAction, onSecondary, onDismiss, onActivate
  * })
  */
@@ -60,7 +61,8 @@
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text instanceof Node) node.append(text);
+    else if (text != null) node.textContent = text;
     return node;
   }
 
@@ -88,6 +90,17 @@
     return button;
   }
 
+  /* Info toast: a bare "i" inside the filled circle, as in Figma. */
+  function letterI() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("hala-icon");
+    svg.innerHTML = '<path d="M12 11v7M12 6h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+    return svg;
+  }
+
   function createFeedback(options = {}) {
     const {
       kind = "alert",
@@ -104,6 +117,7 @@
       progress,
       unread = false,
       dismissible = false,
+      actions = "buttons",
       onAction,
       onSecondary,
       onDismiss,
@@ -122,8 +136,10 @@
       root.setAttribute("role", tone === "error" ? "alert" : "status");
     }
 
-    const glyphName = loading ? "refresh" : icon || (kind === "snackbar" ? "confirm" : toneIcon[tone]);
-    const glyph = drawIcon(glyphName);
+    const toastGlyph = { success: "confirm", error: "close" };
+    const glyphName = loading ? "refresh" : icon || (kind === "toast" ? toastGlyph[tone] : kind === "snackbar" ? (tone === "error" ? "error" : "success") : toneIcon[tone]);
+    let glyph = icon === false ? null : drawIcon(glyphName);
+    if (kind === "toast" && tone === "info" && !loading && !icon) glyph = letterI();
 
     if (kind === "toast") {
       const mark = el("span", "feedback-mark");
@@ -168,10 +184,23 @@
     }
 
     if (kind === "notification" && (action || secondary)) {
-      const actions = el("span", "feedback-actions");
-      if (action) actions.append(buttonAction(action, "ink", onAction));
-      if (secondary) actions.append(buttonAction(secondary, "ghost", onSecondary || onDismiss));
-      copy.append(actions);
+      const row = el("span", "feedback-actions");
+      if (actions === "links") {
+        row.dataset.actions = "links";
+        const link = (label, className, handler) => {
+          const node = el("button", className, label);
+          node.type = "button";
+          node.addEventListener("click", (event) => stop(event, handler));
+          return node;
+        };
+        if (action) row.append(link(action, "feedback-link", onAction));
+        if (action && secondary) row.append(el("span", "feedback-sep", "·"));
+        if (secondary) row.append(link(secondary, "feedback-link feedback-link-quiet", onSecondary || onDismiss));
+      } else {
+        if (action) row.append(buttonAction(action, "ink", onAction));
+        if (secondary) row.append(buttonAction(secondary, "ghost", onSecondary || onDismiss));
+      }
+      copy.append(row);
     }
 
     root.append(copy);
@@ -200,7 +229,7 @@
       root.append(close);
     }
 
-    if (kind === "toast" || kind === "snackbar") {
+    if ((kind === "toast" || kind === "snackbar") && tone !== "error" && !loading && icon !== false) {
       const bar = el("span", "feedback-progress");
       if (progress != null) root.style.setProperty("--feedback-progress", String(progress));
       root.append(bar);
