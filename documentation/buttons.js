@@ -8,7 +8,7 @@
     ["Large", "H 52 · 15/600 (16 on mobile and in Arabic) · px 28", "lg", "Mobile main actions, full width at the bottom of the screen."],
     ["Medium", "H 44 · 15/600 (16 on mobile and in Arabic) · px 20", "md", "Web forms, dialogs and onboarding."],
     ["Small", "H 36 · 14/500 (15 in Arabic) · px 14", "sm", "Dashboard toolbars and card headers."],
-    ["X-small", "H 28 · 13/600 · px 10", "xs", "Table rows and inline actions. Web only."],
+    ["X-small", "H 28 · 13/600 · px 10", "xs", "Table rows and inline actions. Web only: 28 high is below the 44/48 touch target on phones."],
   ];
 
   const variants = [
@@ -39,7 +39,7 @@
     [true, "On mobile, keep main actions at the bottom within thumb reach, full width."],
     [true, "The arrow button is only for moving between steps, and always has an aria-label."],
     [false, "Don't put two gradient buttons side by side."],
-    [false, "Don't use X-small on mobile; tap areas must be at least 44 × 44."],
+    [false, "Don't use X-small on mobile; tap areas must be at least 44 × 44 pt on iOS and 48 × 48 dp on Android."],
   ];
 
   function el(tag, className, text) {

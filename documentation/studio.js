@@ -695,7 +695,8 @@
         ["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
         ["2026-12-08", "Figma", "Liquid Glass: one recipe for every glass surface (Glass/Control)."],
         ["2026-11-17", "Figma", "Show amount: the Amount text after the label."],
-        ["2026-11-08", "Figma", "Disabled: fades to 45% with no shadow (Glass variants stay 100%)."]].forEach(([date, where, text]) => {
+        ["2026-11-08", "Figma", "Disabled: fades to 45% with no shadow (Glass variants stay 100%)."],
+        ["2026-10-21", "Figma", "Glass and Glass on media variants."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;
