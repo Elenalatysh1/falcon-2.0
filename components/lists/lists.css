@@ -78,7 +78,7 @@
 .list-avatar > .avatar-user { fill: currentColor; stroke: none; }
 .list-avatar > .avatar-user .avatar-user-head { fill: var(--text-primary); }
 .list-avatar > .avatar-user .avatar-user-body { fill: var(--text-secondary); }
-.list-avatar > .hala-icon { width: var(--icon-small); height: var(--icon-small); }
+.list-avatar > .hala-icon { width: var(--size-icon-small); height: var(--size-icon-small); }
 .list-avatar[data-size="xs"] > .hala-icon { width: var(--icon-badge-trend); height: var(--icon-badge-trend); }
 .list-avatar[data-size="s"] > .hala-icon { width: var(--icon-inline); height: var(--icon-inline); }
 .list-avatar[data-size="l"] > .hala-icon { width: var(--space-6); height: var(--space-6); }

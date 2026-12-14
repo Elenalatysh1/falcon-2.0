@@ -3328,7 +3328,7 @@
         [
           ["Avatar XS", "24, Label/2XSmall, icon 12", code("--size-avatar-xs, --type-overline-size, --icon-badge-trend")],
           ["Avatar S", "32, Label/XSmall, icon 16", code("--size-avatar-s, --type-caption-size, --icon-inline")],
-          ["Avatar M", "38, Label/Small, icon 18", code("--size-avatar-m, --type-body-s-size, --icon-small")],
+          ["Avatar M", "38, Label/Small, icon 18", code("--size-avatar-m, --type-body-s-size, --size-icon-small")],
           ["Avatar L", "56, Title/Small, icon 24", code("--size-avatar-l, --type-heading-m-size, --space-6")],
           ["Avatar XL", "64, Title/Medium, icon 28", code("--size-avatar-xl, --type-title-size, --icon-feature")],
           ["Tints", "avatar/tint and avatar/text 1 to 5", code("--avatar-tint-1…5, --avatar-text-1…5")],
