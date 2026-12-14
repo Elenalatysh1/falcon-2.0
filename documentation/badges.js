@@ -1,6 +1,6 @@
 (function () {
   const page = document.querySelector('[data-page="badges"]');
-  if (!page || !window.createBadge) return;
+  if (!page || !window.createBadge || !window.halaSpecimens) return;
 
   const statuses = [
     ["settled", "Settled", "Money is in the account"],
@@ -12,27 +12,36 @@
     ["frozen", "Frozen", "Card temporarily blocked"],
     ["draft", "Draft", "Saved, not submitted"],
     ["expired", "Expired", "Link or document no longer valid"],
+    ["active", "Active"],
+    ["cancelled", "Cancelled"],
   ];
+  /* Figma and Board Arabic labels. Refunded, Draft and Active use the words already in these docs. */
+  const arabic = {
+    settled: "مُسدَّد",
+    pending: "معلّق",
+    processing: "قيد المعالجة",
+    scheduled: "مجدول",
+    declined: "مرفوض",
+    refunded: "مُسترد",
+    frozen: "مُجمّد",
+    draft: "مسودة",
+    expired: "منتهي",
+    active: "نشطة",
+  };
   const sizes = [
-    ["lg", "Large", "H 28 · 13/600 · px 12", "Page headers, card details, mobile detail screens."],
-    ["md", "Medium", "H 24 · 12.5/600 · px 10", "Default. Lists, cards, plan options."],
-    ["sm", "Small", "H 20 · 11/600 · px 8", "Sidebar counts, mobile list rows, dense tables."],
-  ];
-  const styleNames = [
-    ["Subtle", "Default"],
-    ["Outline", "On tinted surfaces"],
-    ["Solid", "Detail headers, one per view"],
-    ["Dot", "Tables and dense lists"],
+    ["lg", "Large", "Page headers, card details, mobile detail screens."],
+    ["md", "Medium", "Default. Lists, cards, plan options."],
+    ["sm", "Small", "Sidebar counts, mobile list rows, dense tables."],
   ];
   const filters = [
     ["Status", "Settled"],
     ["Method", "mada"],
     ["Branch", "Olaya"],
-    ["Amount", "Over SAR 500"],
+    ["Amount", "Over ", "500"],
   ];
   const teams = [
     ["Marketing", "scheduled"],
-    ["Operations", "processing"],
+    ["Operations", "brand"],
     ["Finance", "info"],
     ["Sales", "warning"],
     ["Admin", "neutral"],
@@ -75,12 +84,7 @@
     chip: 0,
   };
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
+  const { el, lines, matrix, rtl } = window.halaSpecimens;
 
   function mount(name) {
     return page.querySelector(`[data-badges="${name}"]`);
@@ -98,56 +102,75 @@
     return createBadge(options);
   }
 
+  function sar() {
+    const node = el("span", "list-sar");
+    node.setAttribute("role", "img");
+    node.setAttribute("aria-label", "riyals");
+    return node;
+  }
+
+  /* "+ 86.25" or "184,320": sign, riyal sign, Hala Mono digits, always left to right. */
+  function money(value) {
+    const [sign, digits] = /^[+−]/.test(value) ? [value[0], value.slice(2)] : ["", value];
+    const node = el("span", "bd-money");
+    node.dir = "ltr";
+    node.append(sign, sar(), digits);
+    return node;
+  }
+
+  function sheet(name, rows) {
+    mount(name).replaceChildren(lines(rows));
+  }
+
+  function row(...items) {
+    const node = el("div", "spec-items");
+    items.forEach((item) => node.append(item));
+    return node;
+  }
+
+  function note(label, text) {
+    const head = el("span", "spec-row", label);
+    head.append(el("small", "", text));
+    return head;
+  }
+
+  function ar(...nodes) {
+    const wrap = rtl(...nodes);
+    wrap.classList.add("bd-arabic");
+    return wrap;
+  }
+
   function fillSizes() {
-    const root = mount("sizes");
-    root.replaceChildren();
-    sizes.forEach(([size, name, spec, use]) => {
-      const row = el("div", "bd-size");
-      const copy = el("div", "bd-name", name);
-      copy.append(el("span", "bd-spec", spec));
-      const samples = el("div", "bd-row");
-      samples.append(
-        badge({ tone: "settled", size, icon: "dot", label: "Settled" }),
-        badge({ tone: "pending", size, icon: true, label: "Pending" }),
-        badge({ variant: "feature", tone: "brand", size, label: "NEW" }),
-        badge({ variant: "count", tone: "ink", size, value: 12 }),
-      );
-      row.append(copy, samples, el("span", "bd-use", use));
-      root.append(row);
-    });
+    sheet("sizes", sizes.map(([size, name, use]) => [
+      note(name, use),
+      badge({ tone: "settled", size, icon: true, label: "Settled" }),
+      badge({ tone: "pending", size, icon: true, label: "Pending" }),
+      badge({ variant: "feature", tone: "brand", size, label: "NEW" }),
+      badge({ variant: "count", tone: "count", size, value: 4 }),
+      ar(badge({ tone: "settled", size, icon: true, label: arabic.settled }), badge({ tone: "pending", size, icon: true, label: arabic.pending })),
+    ]));
   }
 
   function fillStatuses() {
-    const cols = mount("status-cols");
-    cols.replaceChildren();
-    cols.append(el("span"));
-    styleNames.forEach(([name, use]) => {
-      const item = el("div");
-      item.append(el("span", "bd-kicker", name), el("p", "", use));
-      cols.append(item);
+    const styles = ["Subtle", "Outline", "Solid", "Dot"];
+    const grid = matrix(styles, statuses.map(([tone, name]) => [name, [tone, name]]), (style, [tone, name]) => {
+      const variant = style.toLowerCase();
+      const cell = el("span", "bd-cell");
+      cell.append(badge({ tone, variant, icon: variant !== "dot", label: name }));
+      return cell;
     });
-    const root = mount("statuses");
-    root.replaceChildren();
-    statuses.forEach(([tone, name, when]) => {
-      const row = el("div", "bd-status");
-      const copy = el("div", "bd-name", name);
-      copy.append(el("span", "", when));
-      row.append(copy);
-      ["subtle", "outline", "solid"].forEach((variant) => {
-        const cell = el("div");
-        cell.append(badge({ tone, variant, icon: true, label: name }));
-        row.append(cell);
-      });
-      const dot = el("div");
-      dot.append(badge({ tone, variant: "dot", label: name }));
-      row.append(dot);
-      root.append(row);
+    grid.querySelectorAll(".spec-row").forEach((head, index) => {
+      const when = statuses[index][2];
+      if (when) head.append(el("small", "", when));
     });
+    const inArabic = (variant) => statuses.filter(([tone]) => arabic[tone]).map(([tone]) => badge({ tone, variant, icon: variant !== "dot", label: arabic[tone] }));
+    mount("statuses").replaceChildren(grid, lines([
+      ["Arabic", ar(...inArabic("subtle"))],
+      ["Arabic, dot", ar(...inArabic("dot"))],
+    ]));
   }
 
   function fillCounters() {
-    const root = mount("counters");
-    root.replaceChildren();
     const bell = el("span", "bd-anchor");
     const bellIcon = icon("notifications");
     if (bellIcon) bell.append(bellIcon);
@@ -155,24 +178,39 @@
     const chat = el("span", "bd-anchor");
     const chatIcon = icon("chat");
     if (chatIcon) chat.append(chatIcon);
-    chat.append(badge({ variant: "presence", tone: "count" }));
+    chat.append(badge({ variant: "count", tone: "dot", ring: true }));
     const online = el("span", "bd-anchor", "AA");
     online.dataset.art = "info";
     online.append(badge({ variant: "presence", tone: "online", size: "lg" }));
     const offline = el("span", "bd-anchor", "OB");
     offline.dataset.art = "warm";
     offline.append(badge({ variant: "presence", tone: "offline", size: "lg" }));
-    const step = el("div", "bd-step");
     const fewer = createButton({ icon: "minus", iconOnly: true, variant: "secondary", size: "xs", ariaLabel: "Fewer" });
     const more = createButton({ icon: "add", iconOnly: true, variant: "secondary", size: "xs", ariaLabel: "More" });
     const big = createButton({ label: "120", variant: "secondary", size: "xs" });
-    fewer.addEventListener("click", () => { s.n = Math.max(0, s.n - 1); fillCounters(); fillTabs(); });
-    more.addEventListener("click", () => { s.n += 1; fillCounters(); fillTabs(); });
-    big.addEventListener("click", () => { s.n = 120; fillCounters(); fillTabs(); });
-    step.append(fewer, el("span", "bd-count", String(s.n)), more, big);
-    const marks = el("div", "bd-marks");
-    marks.append(bell, chat, online, offline, step);
-    root.append(marks);
+    const redraw = () => { fillCounters(); fillTabs(); };
+    fewer.addEventListener("click", () => { s.n = Math.max(0, s.n - 1); redraw(); });
+    more.addEventListener("click", () => { s.n += 1; redraw(); });
+    big.addEventListener("click", () => { s.n = 120; redraw(); });
+    const inverse = el("span", "bd-inverse");
+    inverse.append(badge({ variant: "count", tone: "inverse", value: 4 }));
+    const nav = el("div", "bd-nav");
+    nav.dataset.badges = "nav";
+    const tabs = el("div", "bd-tabs");
+    tabs.dataset.badges = "tabs";
+    sheet("counters", [
+      [note("Count", "Red. Over 99 shows 99+."), badge({ variant: "count", tone: "count", value: 4 }), badge({ variant: "count", tone: "count", value: 120 })],
+      ["Warning", badge({ variant: "count", tone: "warning", value: 12 })],
+      ["Neutral", badge({ variant: "count", tone: "neutral", value: 4 })],
+      ["Inverse", inverse],
+      [note("Dot", "Something new, without a number."), badge({ variant: "count", tone: "dot" })],
+      [note("On icons and avatars", "Count, new dot, online, offline."), bell, chat, online, offline],
+      ["Try the count", fewer, el("span", "bd-count", String(s.n)), more, big],
+      ["Sidebar", nav],
+      ["Tab bar", tabs],
+    ]);
+    fillNav();
+    fillTabs();
   }
 
   function fillNav() {
@@ -181,7 +219,7 @@
     [
       ["transfers", "Transfers", badge({ variant: "count", tone: "warning", size: "sm", value: 3 })],
       ["ecommerce", "eCommerce", badge({ variant: "feature", tone: "brand", label: "NEW" })],
-      ["cards", "Cards", badge({ variant: "presence", tone: "online", size: "sm" })],
+      ["cards", "Cards", badge({ variant: "count", tone: "dot" })],
     ].forEach(([name, label, mark], index) => {
       const row = el("div", "bd-nav-row");
       if (index === 1) row.dataset.on = "true";
@@ -208,40 +246,94 @@
     });
   }
 
+  function fillExtras() {
+    const feature = (tone, label) => badge({ variant: "feature", tone, label });
+    const verified = badge({ tone: "brand", icon: "confirm", label: "Verified" });
+    const company = el("div", "bd-company");
+    const who = el("div");
+    who.append(el("strong", "", "Khamis Arabia Trading Co"), el("span", "", "2346041544"));
+    company.append(who, badge({ variant: "frosted", tone: "neutral", label: "Approved" }));
+    const trend = (tone, arrow, label) => badge({ variant: "trend", tone, icon: arrow, label });
+    const kpi = el("div", "bd-amount");
+    kpi.append(money("184,320"), trend("up", "arrow-up-right", "12.4%"));
+    sheet("feature", [
+      ["Feature label", feature("brand", "NEW"), feature("info", "BETA"), feature("ink", "PRO")],
+      [note("Label badge", "Plan, card and status hints."),
+        badge({ tone: "brand", label: "Recommended" }),
+        badge({ tone: "up", label: "Save 20%" }),
+        badge({ tone: "ink", label: "Most popular" }),
+        badge({ tone: "gradient", label: "Included" }),
+        badge({ tone: "neutral", label: "Coming soon" }),
+        ar(badge({ tone: "brand", label: "موصى به" }))],
+      [note("Trend", "Against the previous period."), trend("up", "arrow-up-right", "12.4%"), trend("down", "arrow-down-right", "3.1%"), trend("flat", "minus", "0.0%"),
+        ar(trend("up", "arrow-up-right", "12.4%"), trend("down", "arrow-down-right", "3.1%"))],
+      [note("Trend tone", "Good or bad for the business."), trend("down", "arrow-up-right", "5.4%"), trend("up", "arrow-down-right", "6.0%"), trend("flat", "arrow-up-right", "3")],
+      ["POS sales, last 30 days", kpi],
+      [note("Verification", "Next to the name, never alone."),
+        verified,
+        badge({ tone: "warning", icon: "pending", label: "Verification pending" }),
+        badge({ tone: "error", icon: "expired", label: "Documents needed" }),
+        badge({ tone: "info", icon: "info", label: "Documents needed" }),
+        ar(badge({ tone: "brand", icon: "confirm", label: "موثّق" }))],
+      ["On a company card", company],
+    ]);
+  }
+
+  function filterTag(key, label, value, onDismiss) {
+    const tag = badge({ variant: "tag", key, label: label + (value || ""), dismissible: true, onDismiss });
+    if (value) {
+      tag.querySelector(".badge-value").replaceChildren(label, sar(), value);
+    }
+    return tag;
+  }
+
+  function art(kind, mark, number) {
+    const node = el("div", "bd-art");
+    node.dataset.art = kind;
+    node.append(mark, el("b", "", number));
+    return node;
+  }
+
   function fillTags() {
-    const root = mount("tags");
-    root.replaceChildren();
+    const tags = row();
     s.tags.forEach((index) => {
-      const [key, label] = filters[index];
-      root.append(badge({
-        variant: "tag",
-        key,
-        label,
-        dismissible: true,
-        onDismiss: () => {
-          s.tags = s.tags.filter((value) => value !== index);
-          fillTags();
-        },
+      const [key, label, value] = filters[index];
+      tags.append(filterTag(key, label, value, () => {
+        s.tags = s.tags.filter((item) => item !== index);
+        fillTags();
       }));
     });
-    if (s.tags.length) {
+    if (s.tags.length > 1) {
       const clear = el("button", "bd-clear", "Clear all");
       clear.type = "button";
       clear.addEventListener("click", () => { s.tags = []; fillTags(); });
-      root.append(clear);
-    } else {
-      root.append(el("span", "bd-muted", "No filters applied."));
+      tags.append(clear);
+    }
+    if (!s.tags.length) {
+      tags.append(el("span", "bd-muted", "No filters applied."));
+    }
+    if (s.tags.length < filters.length) {
       const restore = el("button", "bd-clear", "Restore");
       restore.type = "button";
       restore.addEventListener("click", () => { s.tags = [0, 1, 2, 3]; fillTags(); });
-      root.append(restore);
+      tags.append(restore);
     }
-  }
-
-  function fillTeams() {
-    const root = mount("teams");
-    root.replaceChildren();
-    teams.forEach(([label, tone]) => root.append(badge({ tone, label })));
+    const arabicTag = badge({ variant: "tag", key: "الحالة", label: arabic.settled, dismissible: true });
+    const cards = el("div", "bd-cards");
+    const arabicArt = art("brand", badge({ variant: "frosted", tone: "settled", icon: "dot", label: arabic.active }), "•••• 4417");
+    arabicArt.dir = "rtl";
+    arabicArt.lang = "ar";
+    cards.append(
+      art("brand", badge({ variant: "frosted", tone: "settled", icon: "dot", label: "Active" }), "•••• 4417"),
+      art("metal", badge({ variant: "frosted", tone: "frozen", icon: "dot", label: "Frozen", surface: "light" }), "•••• 2086"),
+      arabicArt,
+    );
+    arabicArt.querySelector("b").dir = "ltr";
+    sheet("tags", [
+      ["Applied filters", tags, ar(arabicTag)],
+      ["Team labels", ...teams.map(([label, tone]) => badge({ tone, label }))],
+      ["On card art", cards],
+    ]);
   }
 
   function fillTable() {
@@ -250,10 +342,11 @@
     rows.forEach(([merchant, time, method, amount, incoming], index) => {
       const tone = statuses[s.rowSt[index]][0];
       const name = statuses[s.rowSt[index]][1];
-      const row = el("div", "bd-table-row");
+      const line = el("div", "bd-table-row");
       const who = el("div", "bd-merchant");
       who.append(el("strong", "", merchant), el("span", "", time));
-      const amt = el("span", "bd-amt", amount);
+      const amt = el("span", "bd-amt");
+      amt.append(money(amount));
       if (incoming) amt.dataset.in = "true";
       const cycle = el("button", "bd-cycle");
       cycle.type = "button";
@@ -264,8 +357,8 @@
         fillTable();
         fillActivity();
       });
-      row.append(who, el("span", "bd-method", method), amt, cycle);
-      root.append(row);
+      line.append(who, el("span", "bd-method", method), amt, cycle);
+      root.append(line);
     });
   }
 
@@ -275,37 +368,120 @@
     rows.forEach(([merchant, time, , amount, incoming], index) => {
       const tone = statuses[s.rowSt[index]][0];
       const name = statuses[s.rowSt[index]][1];
-      const row = el("div", "bd-person");
-      row.append(el("span", "bd-anchor", initials(merchant)));
+      const line = el("div", "bd-person");
+      line.append(el("span", "bd-anchor", initials(merchant)));
       const copy = el("div", "bd-copy");
       copy.append(el("strong", "", merchant), el("span", "", time));
       const side = el("div", "bd-side");
       if (incoming) side.dataset.in = "true";
-      side.append(el("span", "", amount), badge({ tone, size: "sm", label: name }));
-      row.append(copy, side);
-      root.append(row);
+      side.append(money(amount), badge({ tone, size: "sm", label: name }));
+      line.append(copy, side);
+      root.append(line);
     });
   }
 
+  function fillContext() {
+    const table = el("div", "bd-box bd-wide");
+    const head = el("div", "bd-table-head");
+    ["Merchant", "Method", "Amount", "Status"].forEach((name) => head.append(el("span", "", name)));
+    const body = el("div");
+    body.dataset.badges = "table";
+    table.append(head, body);
+    const activity = el("div", "bd-box");
+    activity.dataset.badges = "activity";
+    sheet("context", [
+      [note("Web transactions table", "Click a status to change it."), table],
+      ["Mobile activity list", activity],
+    ]);
+    fillTable();
+    fillActivity();
+  }
+
+  function meta(key, value, mark) {
+    const line = el("div", "bd-meta-row");
+    const end = el("span", "", value ? `${value} ` : "");
+    end.append(mark);
+    line.append(el("span", "", key), end);
+    return line;
+  }
+
+  function cardRow(art, title, text, status, mark) {
+    const line = el("div", "bd-card-row");
+    const mini = el("span", "bd-mini");
+    mini.dataset.art = art;
+    const copy = el("div", "bd-card-copy");
+    const name = el("div");
+    name.append(el("strong", "", title));
+    if (mark) name.append(" ", mark);
+    copy.append(name, el("span", "", text));
+    line.append(mini, copy, status);
+    return line;
+  }
+
   function fillDetail() {
-    const root = mount("detail");
-    root.replaceChildren();
     const tone = detailTones[s.detail];
     const name = statuses.find((item) => item[0] === tone)[1];
-    root.append(badge({ tone, size: "lg", icon: true, label: name }));
+    mount("detail").replaceChildren(badge({ tone, size: "lg", icon: true, label: name }));
     const picks = mount("detail-picks");
     picks.replaceChildren();
     ["Settled", "Pending", "Declined", "Refunded"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: "secondary",
-        size: "xs",
-        role: "chip",
-        selected: s.detail === index,
-      });
+      const button = createButton({ label, variant: "secondary", size: "xs", role: "chip", selected: s.detail === index });
       button.addEventListener("click", () => { s.detail = index; fillDetail(); });
       picks.append(button);
     });
+  }
+
+  function fillMobile() {
+    const detail = el("div", "bd-box");
+    const hero = el("div", "bd-hero");
+    const amount = el("span", "bd-amount");
+    amount.append(money("− 1,249.00"));
+    const mark = el("span");
+    mark.dataset.badges = "detail";
+    hero.append(el("span", "bd-anchor", "JB"), el("span", "", "Jarir Bookstore"), amount, mark);
+    const list = el("div", "bd-meta");
+    list.append(
+      meta("Card", "Visa •• 4417", badge({ tone: "info", size: "sm", label: "Virtual" })),
+      meta("Spent by", "Omar Bakr", badge({ tone: "scheduled", size: "sm", label: "Marketing" })),
+      meta("Receipt", "", badge({ tone: "warning", size: "sm", label: "Missing" })),
+    );
+    const picks = el("div", "spec-items");
+    picks.dataset.badges = "detail-picks";
+    detail.append(hero, list, picks);
+
+    const filtered = el("div", "bd-box");
+    const chipRow = el("div", "bd-chips");
+    chipRow.dataset.badges = "chips";
+    const shown = el("div");
+    shown.dataset.badges = "filtered";
+    filtered.append(chipRow, shown);
+
+    const cards = el("div", "bd-box");
+    const dot = (tone, label) => badge({ variant: "dot", tone, size: "sm", label });
+    const profile = el("div", "bd-profile");
+    const face = el("span", "bd-anchor", "AA");
+    face.dataset.art = "info";
+    face.append(badge({ variant: "presence", tone: "verified" }));
+    const copy = el("div", "bd-copy");
+    const title = el("div", "spec-items");
+    title.append(el("strong", "", "Abdulaziz Ali"), badge({ variant: "feature", tone: "ink", size: "sm", label: "PRO" }));
+    copy.append(title, el("span", "", "Verified account"));
+    profile.append(face, copy);
+    cards.append(
+      cardRow("brand", "Marketing team", "•• 4417 · Virtual", dot("settled", "Active")),
+      cardRow("metal", "Travel", "•• 2086 · Physical", dot("frozen", "Frozen")),
+      cardRow("ink", "Subscriptions", "•• 9120 · Virtual", dot("pending", "Expires soon"), badge({ variant: "feature", tone: "brand", size: "sm", label: "NEW" })),
+      profile,
+    );
+
+    sheet("mobile", [
+      ["Transaction detail, large", detail],
+      ["Filter chips with counts", filtered],
+      ["Cards list", cards],
+    ]);
+    fillDetail();
+    fillChips();
+    fillFiltered();
   }
 
   function syncChipFade(root) {
@@ -373,81 +549,17 @@
       copy.append(el("strong", "", merchant), el("span", "", time));
       const side = el("div", "bd-side");
       if (incoming) side.dataset.in = "true";
-      side.append(el("span", "", amount), badge({ tone, size: "sm", label: name }));
+      side.append(money(amount), badge({ tone, size: "sm", label: name }));
       row.append(copy, side);
       root.append(row);
     });
   }
 
-  function fillRules() {
-    const root = mount("rules");
-    [
-      ["One colour per status everywhere: Settled is always green, Pending always amber.", "Make badges clickable. If it does something, it’s a chip or button."],
-      ["Pair colour with an icon or dot so the status reads without colour.", "Put more than two badges next to one title."],
-      ["Keep labels to one or two words. Put details in a tooltip or the detail screen.", "Show counts over 99. Write 99+ instead."],
-      ["Use red counters only for items that need action; use a dot for new.", "Use a red counter just to say something is new."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      root.append(card);
-    });
-  }
-
-  function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
-    const wrap = el("div", "bd-row");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    wrap.style.fontFamily = "var(--font-arabic)";
-    wrap.append(
-      badge({ tone: "settled", icon: true, label: "مكتمل" }),
-      badge({ tone: "pending", icon: true, label: "قيد الانتظار" }),
-      badge({ variant: "trend", tone: "up", icon: true, label: "12.4%" }),
-      badge({ tone: "brand", icon: true, label: "موثّق" }),
-    );
-    root.append(wrap);
-  }
-
-  function fillExtras() {
-    const trends = mount("trends");
-    [["up", "12.4%"], ["down", "3.1%"], ["flat", "0.0%"]].forEach(([tone, label]) => {
-      trends.append(badge({ variant: "trend", tone, icon: true, label }));
-    });
-    mount("kpi-trend").append(badge({ variant: "trend", tone: "up", size: "sm", icon: true, label: "12.4%" }));
-    const verified = badge({ tone: "brand", icon: true, label: "Verified" });
-    verified.dataset.seal = "true";
-    const verify = mount("verify");
-    verify.append(
-      verified,
-      badge({ tone: "warning", label: "Verification pending" }),
-      badge({ tone: "error", label: "Documents needed" }),
-    );
-    mount("art-active").replaceWith(badge({ variant: "frosted", tone: "settled", icon: "dot", label: "Active" }));
-    mount("art-frozen").replaceWith(badge({ variant: "frosted", tone: "frozen", icon: true, label: "Frozen", surface: "light" }));
-    const profile = mount("profile");
-    if (profile) profile.append(badge({ variant: "presence", tone: "verified" }));
-  }
-
-  fillExtras();
   fillSizes();
   fillStatuses();
   fillCounters();
-  fillNav();
-  fillTabs();
+  fillExtras();
   fillTags();
-  fillTeams();
-  fillTable();
-  fillActivity();
-  fillDetail();
-  fillChips();
-  fillFiltered();
-  fillArabic();
-  fillRules();
+  fillContext();
+  fillMobile();
 })();

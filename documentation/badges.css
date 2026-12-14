@@ -1,133 +1,77 @@
-[data-page="badges"] .bd-panel,
-[data-page="badges"] .bd-sheet,
-[data-page="badges"] .bd-rule {
+/* Badges page. Rows come from specimens.css; the badge from components/badges. */
+
+[data-page="badges"] .bd-sheet {
   background: var(--surface-card);
   border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-0);
-}
-
-[data-page="badges"] .bd-panel {
   padding: var(--pad-card-y) var(--pad-card-x);
   display: flex;
   flex-direction: column;
-  gap: var(--pad-row-y);
+  gap: var(--space-6);
+  min-width: 0;
 }
 
-[data-page="badges"] .bd-sheet {
-  padding: var(--space-2) var(--pad-card-x);
+[data-page="badges"] .spec-row small {
+  text-align: start;
 }
 
-[data-page="badges"] .bd-kicker {
-  font-family: var(--type-overline-family);
-  font-size: var(--type-overline-size);
-  font-weight: var(--type-overline-weight);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: var(--type-overline-transform);
-  color: var(--docs-text-tertiary);
+[data-page="badges"] [data-badges="context"] .spec-lines > .spec-row,
+[data-page="badges"] [data-badges="mobile"] .spec-lines > .spec-row {
+  align-self: start;
+  padding-top: var(--space-3);
 }
 
-[data-page="badges"] .bd-live {
-  font-family: var(--font-mono);
-  font-size: var(--type-badge-feature-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  padding: var(--gap-input-label) var(--space-2);
-  border-radius: var(--radius-badge);
-  background: var(--action-soft);
-  color: var(--text-selected);
+[data-page="badges"] .spec-lines > .spec-items > .bd-arabic {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+  font-family: var(--font-arabic);
 }
 
-[data-page="badges"] .bd-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
+[data-page="badges"] [data-badges="statuses"] .spec-lines > .spec-items > .bd-arabic {
+  flex: 1;
 }
 
-[data-page="badges"] .bd-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+[data-page="badges"] .bd-cell {
+  display: inline-flex;
+  justify-self: start;
 }
 
-[data-page="badges"] .bd-split,
-[data-page="badges"] .bd-grid,
-[data-page="badges"] .bd-phones,
-[data-page="badges"] .bd-rules {
-  display: grid;
-  gap: var(--space-3);
+[data-page="badges"] [data-badges="statuses"] .spec-matrix {
+  justify-items: start;
 }
 
-[data-page="badges"] .bd-split {
-  grid-template-columns: minmax(0, 1.4fr) minmax(var(--layout-sidebar), 1fr);
-  align-items: start;
-}
-
-[data-page="badges"] .bd-grid,
-[data-page="badges"] .bd-phones,
-[data-page="badges"] .bd-rules {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5), 1fr));
-}
-
-[data-page="badges"] .bd-size,
-[data-page="badges"] .bd-status {
-  display: grid;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-5) 0;
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-[data-page="badges"] .bd-size:first-child,
-[data-page="badges"] .bd-status:first-child {
-  border-top-color: transparent;
-}
-
-[data-page="badges"] .bd-size {
-  grid-template-columns: minmax(calc(var(--space-14) * 2 + var(--space-7)), calc(var(--space-14) * 3 + var(--space-3))) minmax(0, 1fr) minmax(0, calc(var(--space-14) * 4 + var(--space-8)));
-}
-
-[data-page="badges"] .bd-status,
-[data-page="badges"] .bd-cols {
-  grid-template-columns: minmax(calc(var(--space-14) * 3), calc(var(--space-14) * 4)) repeat(4, minmax(0, 1fr));
-}
-
-[data-page="badges"] .bd-cols {
-  display: grid;
-  gap: var(--space-3);
-  padding: 0 var(--pad-card-x);
-  margin-bottom: var(--space-3);
-}
-
-[data-page="badges"] .bd-name {
+[data-page="badges"] .bd-box {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-input-label);
-  font-weight: var(--font-weight-semibold);
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--space-14) * 7);
+  min-width: 0;
 }
 
-[data-page="badges"] .bd-name span,
-[data-page="badges"] .bd-use,
-[data-page="badges"] .bd-cols p,
-[data-page="badges"] .bd-help {
-  color: var(--docs-text-tertiary);
-  font-weight: var(--font-weight-regular);
-  font-size: var(--docs-type-caption-size);
-  line-height: var(--type-caption-line);
+[data-page="badges"] .bd-box.bd-wide {
+  max-width: calc(var(--space-14) * 11);
+  gap: 0;
 }
 
-[data-page="badges"] .bd-spec {
+[data-page="badges"] .bd-inverse {
+  display: inline-flex;
+  padding: var(--space-2);
+  border-radius: var(--radius-m);
+  background: var(--surface-inverse);
+}
+
+[data-page="badges"] .bd-money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
   font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-regular);
-  color: var(--docs-text-tertiary);
+  white-space: nowrap;
 }
 
-[data-page="badges"] .bd-use {
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+[data-page="badges"] .bd-company,
+[data-page="badges"] .bd-cards {
+  width: 100%;
+  max-width: calc(var(--space-14) * 7);
 }
 
 [data-page="badges"] .bd-anchor {
@@ -159,13 +103,6 @@
   color: var(--status-warning-text);
 }
 
-[data-page="badges"] .bd-marks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-7);
-}
-
 [data-page="badges"] .bd-anchor .badge[data-variant="count"] {
   position: absolute;
   top: calc(var(--space-1) * -1);
@@ -193,27 +130,12 @@
   bottom: calc(var(--space-1) * -1);
 }
 
-[data-page="badges"] .bd-step {
-  display: flex;
-  align-items: center;
-  gap: var(--icon-gap-inline);
-  margin-left: auto;
-}
-
 [data-page="badges"] .bd-count {
   min-width: var(--size-switch-sm);
   text-align: center;
   font-family: var(--font-mono);
   font-size: var(--docs-type-body-s-size);
   font-weight: var(--font-weight-medium);
-}
-
-[data-page="badges"] .bd-captions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  color: var(--docs-text-tertiary);
-  font-size: var(--docs-type-caption-size);
 }
 
 [data-page="badges"] .bd-nav {
@@ -292,11 +214,6 @@
   font-size: var(--type-heading-l-size);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--type-heading-l-tracking);
-}
-
-[data-page="badges"] .bd-kpi {
-  color: var(--docs-text-tertiary);
-  font-size: var(--docs-type-caption-size);
 }
 
 [data-page="badges"] .bd-company {
@@ -537,10 +454,6 @@
   gap: var(--gap-button-icon);
 }
 
-[data-page="badges"] .bd-panel:has(> .bd-chips) {
-  min-width: 0;
-}
-
 [data-page="badges"] .bd-chips {
   --chip-fade: var(--space-8);
   display: flex;
@@ -699,51 +612,93 @@
   font-size: var(--docs-type-body-s-size);
 }
 
-[data-page="badges"] .bd-rules {
-  align-items: stretch;
-}
-
-[data-page="badges"] .bd-rule {
-  border-radius: var(--radius-xl);
-  padding: var(--space-4) var(--space-5);
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  line-height: var(--type-body-m-line);
-}
-
-[data-page="badges"] .bd-mark {
-  width: var(--size-badge-feature);
-  height: var(--size-badge-feature);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-[data-page="badges"] .bd-mark .hala-icon {
-  width: var(--icon-badge-trend);
-  height: var(--icon-badge-trend);
-}
-
-[data-page="badges"] .bd-mark[data-ok="true"] {
-  background: var(--status-success-tint);
-  color: var(--text-selected);
-}
-
-[data-page="badges"] .bd-mark[data-ok="false"] {
-  background: var(--status-error-tint);
-  color: var(--status-danger);
-}
-
 @media (max-width: 900px) {
-  [data-page="badges"] .bd-size,
-  [data-page="badges"] .bd-status,
-  [data-page="badges"] .bd-cols,
-  [data-page="badges"] .bd-split,
   [data-page="badges"] .bd-table-head,
-  [data-page="badges"] .bd-table-row {
+[data-page="badges"] .bd-table-row {
     grid-template-columns: 1fr;
   }
+}
+
+[data-page="badges"] .bd-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+[data-page="badges"] .bd-screen-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) 0 var(--space-2);
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: var(--font-weight-bold);
+}
+
+[data-page="badges"] .bd-dd {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+[data-page="badges"] .bd-dd-item {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+[data-page="badges"] .bd-dd-mark {
+  color: var(--status-success);
+  font-weight: var(--font-weight-bold);
+}
+
+[data-page="badges"] .bd-dd-mark[data-ok="false"] {
+  color: var(--status-error);
+}
+
+@media (max-width: 760px) {
+  [data-page="badges"] .bd-dd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-page="badges"] .bd-anchor .badge[data-tone="dot"] {
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+[data-page="badges"] .spec-items > .bd-nav,
+[data-page="badges"] .spec-items > .bd-tabs {
+  width: 100%;
+  max-width: calc(var(--space-14) * 5);
+}
+
+[data-page="badges"] [data-badges="tags"] .bd-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: calc(var(--space-14) * 11);
+}
+
+[data-page="badges"] .badge-value .list-sar {
+  margin-inline-end: var(--space-1);
+}
+
+[data-page="badges"] .bd-table-head,
+[data-page="badges"] .bd-table-row {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.3fr) calc(var(--space-14) * 2 + var(--space-2));
+}
+
+@media (max-width: 760px) {
+  [data-page="badges"] [data-badges="tags"] .bd-cards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+[data-page="badges"] .bd-table-head,
+[data-page="badges"] .bd-merchant span {
+  font-family: var(--font-sans);
+  font-size: var(--docs-type-caption-size);
+  letter-spacing: normal;
 }

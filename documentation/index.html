@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=fg-4">
+  <link rel="stylesheet" href="../styles/foundations.css?v=bd-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-4">
   <link rel="stylesheet" href="../components/selection/selection.css?v=se-3">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
-  <link rel="stylesheet" href="../components/badges/badges.css?v=me-5">
+  <link rel="stylesheet" href="../components/badges/badges.css?v=bd-1">
   <link rel="stylesheet" href="../components/inputs/inputs.css?v=dd-1">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=me-5">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=me-5">
@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="selection.css?v=se-3">
   <link rel="stylesheet" href="dropdown.css?v=dd-3">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
-  <link rel="stylesheet" href="badges.css?v=me-5">
+  <link rel="stylesheet" href="badges.css?v=bd-1">
   <link rel="stylesheet" href="inputs.css?v=in-1">
   <link rel="stylesheet" href="accordions.css?v=me-5">
   <link rel="stylesheet" href="dividers.css?v=ca-1">
@@ -1586,22 +1586,21 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Badges</h1>
-            <p class="lede type-body-l">Small labels for status, counts, trends and features. They are not buttons: badges don't react on hover unless they are removable tags. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Small labels for status, counts and categories. One color per status, always with an icon or dot. Badges are never clickable.</p>
           </header>
           <main>
             <section class="wrap" id="badges-sizes">
               <div class="titles">
                 <h2 class="doc-h2">Sizes</h2>
-                <p class="sub type-body-m">Always pill-shaped. Text is sentence case, except the short feature labels (NEW, BETA), which use IBM Plex Mono caps.</p>
+                <p class="sub type-body-m">Pill-shaped and sentence case, except the feature labels (NEW, BETA, PRO): short caps with a small radius.</p>
               </div>
               <div class="bd-sheet" data-badges="sizes"></div>
             </section>
             <section class="wrap" id="badges-status">
               <div class="titles">
                 <h2 class="doc-h2">Status badges</h2>
-                <p class="sub type-body-m">One fixed color per status across web and mobile. Each status has its own icon or dot, so color is never the only signal.</p>
+                <p class="sub type-body-m">One fixed color per status across web and mobile. Each status has its own icon or dot, so color is never the only signal. Subtle by default, Outline on tinted surfaces, Solid once per view, Dot in tables.</p>
               </div>
-              <div class="bd-cols" data-badges="status-cols"></div>
               <div class="bd-sheet" data-badges="statuses"></div>
             </section>
             <section class="wrap" id="badges-counts">
@@ -1609,198 +1608,35 @@
                 <h2 class="doc-h2">Counters and dots</h2>
                 <p class="sub type-body-m">Counts show how many items need attention. Over 99 shows 99+. A dot means something new, without a number.</p>
               </div>
-              <div class="bd-grid">
-                <div class="bd-panel">
-                  <div class="bd-title">
-                    <span class="bd-kicker">On icons and avatars</span>
-                    <span class="bd-live">Live</span>
-                  </div>
-                  <div data-badges="counters"></div>
-                  <div class="bd-captions">
-                    <span>Count · red</span>
-                    <span>New · dot</span>
-                    <span>Online</span>
-                    <span>Offline</span>
-                  </div>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">In navigation · sidebar and tab bar</span>
-                  <div class="bd-nav" data-badges="nav"></div>
-                  <div class="bd-tabs" data-badges="tabs"></div>
-                </div>
-              </div>
+              <div class="bd-sheet" data-badges="counters"></div>
             </section>
             <section class="wrap" id="badges-feature">
               <div class="titles">
                 <h2 class="doc-h2">Feature, trend and verification</h2>
                 <p class="sub type-body-m">Feature labels promote; trends compare with the previous period; verification shows trust.</p>
               </div>
-              <div class="bd-grid">
-                <div class="bd-panel">
-                  <span class="bd-kicker">Feature labels</span>
-                  <div class="bd-row">
-                    <span class="badge" data-variant="feature" data-tone="brand">NEW</span>
-                    <span class="badge" data-variant="feature" data-tone="info">BETA</span>
-                    <span class="badge" data-variant="feature" data-tone="ink">PRO</span>
-                    <span class="badge" data-tone="brand">Recommended</span>
-                    <span class="badge" data-tone="brand">Save 20%</span>
-                    <span class="badge" data-variant="solid" data-tone="ink">Most popular</span>
-                    <span class="badge" data-variant="solid" data-tone="gradient">Included</span>
-                    <span class="badge" data-tone="neutral">Coming soon</span>
-                  </div>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">Trends · dashboard KPIs</span>
-                  <div class="bd-row" data-badges="trends"></div>
-                  <div class="bd-amount">SAR 184,320 <span data-badges="kpi-trend"></span></div>
-                  <span class="bd-kpi">POS sales · vs last 30 days</span>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">Verification</span>
-                  <div class="bd-row" data-badges="verify"></div>
-                  <div class="bd-company">
-                    <div>
-                      <strong>Khamis Arabia Trading Co</strong>
-                      <span>2346041544</span>
-                    </div>
-                    <span class="badge" data-variant="frosted" data-tone="neutral">Approved</span>
-                  </div>
-                </div>
-              </div>
+              <div class="bd-sheet" data-badges="feature"></div>
             </section>
             <section class="wrap" id="badges-tags">
               <div class="titles">
                 <h2 class="doc-h2">Tags and badges on cards</h2>
                 <p class="sub type-body-m">Tags can be removed (applied filters, team labels). On card art, badges use frosted white so they read on any color.</p>
               </div>
-              <div class="bd-grid">
-                <div class="bd-panel">
-                  <div class="bd-title">
-                    <span class="bd-kicker">Removable tags · applied filters</span>
-                    <span class="bd-live">Live</span>
-                  </div>
-                  <div class="bd-row" data-badges="tags"></div>
-                  <span class="bd-kicker">Team labels</span>
-                  <div class="bd-row" data-badges="teams"></div>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">On card art</span>
-                  <div class="bd-cards">
-                    <div class="bd-art" data-art="brand">
-                      <span data-badges="art-active"></span>
-                      <b>•••• 4417</b>
-                    </div>
-                    <div class="bd-art" data-art="metal">
-                      <span data-badges="art-frozen"></span>
-                      <b>•••• 2086</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div class="bd-sheet" data-badges="tags"></div>
             </section>
             <section class="wrap" id="badges-context">
               <div class="titles">
                 <h2 class="doc-h2">In context · web and mobile</h2>
                 <p class="sub type-body-m">Tables use the dot style to keep rows calm; mobile lists use the subtle badge under the amount.</p>
               </div>
-              <div class="bd-split">
-                <div class="bd-panel">
-                  <div class="bd-title">
-                    <span class="bd-kicker">Web · transactions table</span>
-                    <span class="bd-live">Live · click a status</span>
-                  </div>
-                  <div class="bd-table-head">
-                    <span>Merchant</span>
-                    <span>Method</span>
-                    <span>Amount</span>
-                    <span>Status</span>
-                  </div>
-                  <div data-badges="table"></div>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">Mobile · activity list</span>
-                  <div data-badges="activity"></div>
-                </div>
-              </div>
+              <div class="bd-sheet" data-badges="context"></div>
             </section>
             <section class="wrap" id="badges-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile app · iOS and Android</h2>
                 <p class="sub type-body-m">Same badges, sized for touch screens: Large on detail screens, Small in list rows. Filter chips carry their own count.</p>
               </div>
-              <div class="bd-phones">
-                <div class="bd-panel">
-                  <span class="bd-kicker">Transaction detail · large</span>
-                  <div class="bd-hero">
-                    <span class="bd-anchor">JB</span>
-                    <span>Jarir Bookstore</span>
-                    <span class="bd-amount">− 1,249.00 <span>SAR</span></span>
-                    <span data-badges="detail"></span>
-                  </div>
-                  <div class="bd-meta">
-                    <div class="bd-meta-row"><span>Card</span><span>Visa •• 4417 <span class="badge" data-tone="info" data-size="sm">Virtual</span></span></div>
-                    <div class="bd-meta-row"><span>Spent by</span><span>Omar Bakr <span class="badge" data-tone="scheduled" data-size="sm">Marketing</span></span></div>
-                    <div class="bd-meta-row"><span>Receipt</span><span class="badge" data-tone="warning" data-size="sm">Missing</span></div>
-                  </div>
-                  <div class="bd-row" data-badges="detail-picks"></div>
-                </div>
-                <div class="bd-panel">
-                  <div class="bd-title">
-                    <span class="bd-kicker">Filter chips with counts</span>
-                    <span class="bd-live">Live</span>
-                  </div>
-                  <div class="bd-chips" data-badges="chips"></div>
-                  <div data-badges="filtered"></div>
-                </div>
-                <div class="bd-panel">
-                  <span class="bd-kicker">Cards list</span>
-                  <div class="bd-card-row">
-                    <span class="bd-mini" data-art="brand"></span>
-                    <div class="bd-card-copy">
-                      <div><strong>Marketing team</strong></div>
-                      <span>•• 4417 · Virtual</span>
-                    </div>
-                    <span class="badge" data-variant="dot" data-tone="settled" data-size="sm">Active</span>
-                  </div>
-                  <div class="bd-card-row">
-                    <span class="bd-mini" data-art="metal"></span>
-                    <div class="bd-card-copy">
-                      <div><strong>Travel</strong></div>
-                      <span>•• 2086 · Physical</span>
-                    </div>
-                    <span class="badge" data-variant="dot" data-tone="frozen" data-size="sm">Frozen</span>
-                  </div>
-                  <div class="bd-card-row">
-                    <span class="bd-mini" data-art="ink"></span>
-                    <div class="bd-card-copy">
-                      <div><strong>Subscriptions</strong> <span class="badge" data-variant="feature" data-tone="brand" data-size="sm">NEW</span></div>
-                      <span>•• 9120 · Virtual</span>
-                    </div>
-                    <span class="badge" data-variant="dot" data-tone="pending" data-size="sm">Expires soon</span>
-                  </div>
-                  <div class="bd-profile">
-                    <span class="bd-anchor" data-art="info" data-badges="profile">AA</span>
-                    <div class="bd-copy">
-                      <div class="bd-row"><strong>Abdulaziz Ali</strong> <span class="badge" data-variant="feature" data-tone="ink" data-size="sm">PRO</span></div>
-                      <span>Verified account</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="badges-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Every badge set with text has a Direction property. RTL puts the icon or dot on the right, mirrors trend arrows, and uses the Arabic Web type sizes. Amounts keep the Riyal sign on the left.</p>
-              </div>
-              <div data-badges="arabic"></div>
-            </section>
-            <section class="wrap" id="badges-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep badges readable and honest.</p>
-              </div>
-              <div class="bd-rules" data-badges="rules"></div>
+              <div class="bd-sheet" data-badges="mobile"></div>
             </section>
           </main>
         </article>
@@ -4575,7 +4411,7 @@
   <script src="../components/button-groups/button-groups.js?v=grp-4"></script>
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
-  <script src="../components/badges/badges.js?v=me-5"></script>
+  <script src="../components/badges/badges.js?v=bd-1"></script>
   <script src="../components/lists/lists.js?v=na-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
@@ -4608,7 +4444,7 @@
   <script src="button-groups.js?v=grp-4"></script>
   <script src="selection.js?v=se-3"></script>
   <script src="feedback.js?v=ca-1"></script>
-  <script src="badges.js?v=na-1"></script>
+  <script src="badges.js?v=bd-1"></script>
   <script src="avatars.js?v=na-2"></script>
   <script src="icon-tiles.js?v=na-2"></script>
   <script src="amounts.js?v=na-2"></script>
@@ -4647,7 +4483,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=tb-5"></script>
+  <script src="studio.js?v=bd-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

@@ -151,6 +151,8 @@
   --status-neutral-text: #2E403B;
   --status-neutral-border: #DDE4E1;
   --status-draft-solid: #5E7770;
+  --status-error-strong: #C81E1E;
+  --status-info-strong: #2F5BD3;
   --status-frozen-tint: var(--status-info-tint);
   --status-frozen-text: var(--status-info-text);
   --status-frozen-border: var(--status-info-border);

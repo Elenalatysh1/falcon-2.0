@@ -2845,3 +2845,280 @@
     },
   });
 })();
+
+/* ---------- Badges ---------- */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createBadge || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    status: "settled",
+    style: "subtle",
+    size: "md",
+    icon: "on",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Status, English, Arabic. Cancelled has no Arabic word yet, so it is English only. */
+  const statuses = [
+    ["settled", "Settled", "مُسدَّد"],
+    ["pending", "Pending", "معلّق"],
+    ["processing", "Processing", "قيد المعالجة"],
+    ["scheduled", "Scheduled", "مجدول"],
+    ["declined", "Declined", "مرفوض"],
+    ["refunded", "Refunded", "مُسترد"],
+    ["frozen", "Frozen", "مُجمّد"],
+    ["draft", "Draft", "مسودة"],
+    ["expired", "Expired", "منتهي"],
+    ["active", "Active", "نشطة"],
+    ["cancelled", "Cancelled", ""],
+  ];
+  const copy = {
+    en: { title: "Transaction", merchant: "Merchant", name: "Jarir Bookstore", card: "Card", date: "Date", when: "Today, 11:08" },
+    ar: { title: "العملية", merchant: "التاجر", name: "مكتبة جرير", card: "البطاقة", date: "التاريخ", when: "اليوم، 11:08" },
+  };
+
+  const current = (lang) => statuses.find((item) => item[0] === state.status)[lang === "ar" ? 2 : 1];
+
+  function badge() {
+    const variant = state.style;
+    return window.createBadge({
+      tone: state.status,
+      variant,
+      size: state.size,
+      icon: variant !== "dot" && state.icon === "on",
+      label: current(state.lang),
+    });
+  }
+
+  function field() {
+    const t = copy[state.lang];
+    const screen = el("div", "bd-screen");
+    const hero = el("div", "bd-screen-hero");
+    hero.append(amount("1,249.00"), badge());
+    const box = el("div", "studio-box");
+    [[t.merchant, t.name], [t.card, "Visa •• 4417"], [t.date, t.when]].forEach(([name, value]) => {
+      const row = el("div", "studio-row");
+      row.append(el("span", "", name), el("span", "", value));
+      box.append(row);
+    });
+    screen.append(hero, box);
+    return { title: t.title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const label = current("en");
+    const icon = state.style !== "dot" && state.icon === "on";
+    const size = { lg: "large", md: "medium", sm: "small" }[state.size];
+    const web = ["const badge = createBadge({", `  tone: "${state.status}",`, `  variant: "${state.style}",`, `  size: "${state.size}",`, `  icon: ${icon},`, `  label: "${label}",`, "});"].join("\n");
+    const ios = `HalaStatusBadge("${label}", status: .${state.status},\n                style: .${state.style}, size: .${size}, showIcon: ${icon})`;
+    const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const android = `HalaStatusBadge(\n  label = "${label}",\n  status = BadgeStatus.${Name(state.status)},\n  style = BadgeStyle.${Name(state.style)},\n  size = BadgeSize.${Name(size)},\n  showIcon = ${icon},\n)`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/badges/badges.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["One colour per status everywhere: Settled is always green, Pending always amber.", "Make badges clickable. If it does something, it’s a chip or button."],
+    ["Pair colour with an icon or dot so the status reads without colour.", "Put more than two badges next to one title."],
+    ["Keep labels to one or two words. Put details in a tooltip or the detail screen.", "Show counts over 99. Write 99+ instead."],
+    ["Use red counters only for items that need action; use a dot for new.", "Use a red counter just to say something is new."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "badges",
+    title: "Badges",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4120-1094`,
+    source: `${REPO}/components/badges`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Status", statuses.filter((item) => state.lang === "en" || item[2]).map((item) => [item[0], item[1]]), "status"),
+          prop("Style", [["subtle", "Subtle"], ["outline", "Outline"], ["solid", "Solid"], ["dot", "Dot"]], "style"),
+          prop("Size", [["lg", "L"], ["md", "M"], ["sm", "S"]], "size"),
+          prop("Show icon", [["on", "On"], ["off", "Off"]], "icon"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => {
+            state.lang = value;
+            if (value === "ar" && !current("ar")) state.status = "settled";
+            props();
+            draw();
+          } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Status badge", "One fixed colour per status. Subtle by default, Outline on tinted surfaces, Solid once per view, Dot in tables."],
+        ["Counter", "Red only when action is needed. Dot means new, without a number. Ring on icons and avatars."],
+        ["Feature label", "NEW, BETA or PRO. One per item."],
+        ["Label badge", "Plan, card and status hints. Never use these colours to mean settled or declined."],
+        ["Trend", "A change against the previous period."],
+        ["Verification badge", "Next to the name, never alone."],
+        ["Frosted badge", "On card art and hero gradients."],
+        ["Tag", "Removable filters and labels. Add Clear all when there are two or more."],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep badges readable and honest.");
+      dodont.id = "badges-rules";
+      const list = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Status badge", "Label", "Text (Arabic pair)", code("label")],
+          ["Status badge", "Status", statuses.map((item) => item[1]).join(", "), code("tone")],
+          ["Status badge", "Style", "Subtle, Outline, Solid, Dot", code("variant")],
+          ["Status badge", "Size", "L, M, S", code('size: "lg" | "md" | "sm"')],
+          ["Status badge", "Show icon", "On, Off", code("icon")],
+          ["Counter", "Count, Tone, Size, Ring", "Count, Warning, Neutral, Inverse, Dot", code('variant: "count", value, tone, size, ring')],
+          ["Presence", "Status, Size", "Online, Offline, Verified", code('variant: "presence", tone, size')],
+          ["Feature label", "Label, Tone, Size", "Brand, Info, Ink", code('variant: "feature", tone, size')],
+          ["Label badge", "Label, Tone, Size", "Brand, Up, Ink, Gradient, Neutral, Info, Warning, Scheduled", code("tone, size, label")],
+          ["Trend", "Value, Trend, Tone", "Up, Down, Flat; Positive, Negative, Neutral", code('variant: "trend", icon (arrow), tone: "up" | "down" | "flat"')],
+          ["Verification badge", "Label, State", "Verified, Pending, Needed, New", code("tone, icon, label")],
+          ["Frosted badge", "Label, Surface, Show pip", "Dark, Light", code('variant: "frosted", surface, icon: "dot"')],
+          ["Tag", "Key, Value", "Text (Arabic pair)", code('variant: "tag", key, label, dismissible')],
+          ["All with text", "Direction", "LTR, RTL", code("dir and lang on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Status badge L", "28 high, sides 12, icon 14, Label/XSmall", code("--size-badge-lg, --space-3, --icon-badge-lg, --type-badge-lg-size")],
+          ["Status badge M", "24 high, sides 10, icon 13, Label/XSmall", code("--size-badge, --pad-badge-x, --icon-badge, --type-caption-size")],
+          ["Status badge S", "20 high, sides 8, icon 11, Label/2XSmall", code("--size-badge-sm, --space-2, --icon-badge-sm, --type-overline-size")],
+          ["Icon gap and shape", "gap 6, pill", code("--icon-gap-inline, --radius-pill")],
+          ["Dot style", "dot 8 with a 4 tint ring, gap 8, Label/Small", code("--space-2, --space-1, --gap-button-icon, --type-body-s-size")],
+          ["Solid fill", "status/*/strong or solid", code("--status-error-strong, --status-info-strong, --status-warning-solid, --status-neutral-solid")],
+          ["Counter", "28, 24, 20; sides 4; Label/XSmall; dot 6; ring 2", code("--size-badge-lg, --size-badge, --size-badge-sm, --space-1, --size-badge-dot, --border-width-emphasis")],
+          ["Presence", "8, 10, 12; verified 18", code("--space-2, --size-presence, --space-3, --size-check")],
+          ["Feature label", "radius 8, Overline/Regular", code("--radius-s, --type-overline-size")],
+          ["Trend", "24 high, sides 8, gap 2, arrow 12, Number/Medium", code("--size-badge, --space-2, --gap-input-label, --icon-badge-trend, --type-amount-m-size")],
+          ["Tag", "32 high, start 12, end 4, gap 4, remove 28, icon 16", code("--size-sm, --space-3, --space-1, --space-7, --icon-inline")],
+          ["Frosted badge", "24 high, sides 8, white 18% and 25% on dark, 60% and 70% on light, pip 6", code("--size-badge, --space-2, --text-on-brand, --size-badge-dot")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const platforms = section("Platforms", "What each platform announces.");
+      platforms.append(table(
+        ["Platform", "Text", "Counter"],
+        [
+          ["Web", "Read as text. A badge has no role and takes no focus.", "Name the count in the control it sits on, for example “Inbox, 4 new”."],
+          ["iOS", "VoiceOver reads the status with its row.", "Use an accessibility value such as “4 new”."],
+          ["Android", "TalkBack reads the status with its row.", "Use a contentDescription such as “4 new”."],
+        ]
+      ));
+      const ax = section("Accessibility", "What a badge must do for people who cannot rely on colour.");
+      ax.append(rowList([
+        ["Colour", "Each status has its own icon or dot, so colour is never the only signal."],
+        ["Not clickable", "A badge never does something on tap. Use a chip or button. The only control is the remove button of a tag, named after its value."],
+        ["Arabic and RTL", "The icon or dot sits on the right, trend arrows mirror, and amounts keep the Riyal sign on the left."],
+      ]));
+      panes.accessibility.append(ax, platforms);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Badge colours, type and sizes now follow Figma."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

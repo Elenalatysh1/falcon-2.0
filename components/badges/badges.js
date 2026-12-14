@@ -9,7 +9,8 @@
  *
  * variant: subtle | outline | solid | dot | feature | trend | count | presence | tag | frosted
  * tone: settled | pending | processing | scheduled | declined | refunded | frozen | draft | expired
- *       brand | info | warning | error | neutral | ink | gradient | count | online | offline | up | down | flat
+ *       active | cancelled
+ *       brand | info | warning | error | neutral | ink | gradient | count | dot | online | offline | up | down | flat
  * size: lg | md | sm
  */
 (function () {
@@ -42,6 +43,8 @@
     frozen: "freeze",
     draft: "edit",
     expired: "expired",
+    active: "confirm",
+    cancelled: "error",
     up: "arrow-up-right",
     down: "arrow-down-right",
     flat: "minus",
@@ -66,6 +69,29 @@
     svg.dataset.icon = kebab;
     svg.style.strokeWidth = "var(--icon-stroke)";
     svg.setAttribute("aria-hidden", "true");
+    return svg;
+  }
+
+  /* The trend arrows are drawn in the Figma component (12 box, 1.5 stroke); they are not library icons. */
+  const trendPaths = {
+    "arrow-up-right": "M3.5 3.5H8.5V8.5M8.5 3.5L3.5 8.5",
+    "arrow-down-right": "M3.5 3.5L8.5 8.5V3.5M8.5 8.5H3.5",
+    minus: "M2.5 6H9.5",
+  };
+
+  function drawTrend(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 12 12");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("hala-icon");
+    svg.dataset.icon = name;
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", trendPaths[name]);
+    svg.append(path);
     return svg;
   }
 
@@ -103,6 +129,7 @@
     if (surface) node.dataset.surface = surface;
 
     if (variant === "count") {
+      if (tone === "dot") return node;
       const count = Number(value) || 0;
       node.textContent = count > 99 ? "99+" : String(count);
       return node;
@@ -125,7 +152,7 @@
       node.append(pip());
     } else if (icon) {
       const name = icon === true ? toneIcon[tone] : icon;
-      const glyph = drawIcon(name);
+      const glyph = variant === "trend" && trendPaths[name] ? drawTrend(name) : drawIcon(name);
       if (glyph) node.append(glyph);
     }
 
