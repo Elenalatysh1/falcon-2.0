@@ -57,18 +57,27 @@
     ar: { title: "مراجعة الدفع", pay: "المبلغ", to: "إلى", card: "البطاقة", fee: "الرسوم", button: "ادفع", hint: "مؤمّن بواسطة هلا", cancel: "إلغاء", merchant: "البيك · العليا" },
   };
 
-  function device(state, makeButton) {
+  /* content: optional. (platform) => { title, address, node, foot } replaces the payment screen. */
+  function device(state, makeButton, content) {
     const t = copy[state.lang];
     const dir = state.lang === "ar" ? "rtl" : "ltr";
     if (state.platform === "web") {
       const frame = el("div", "studio-browser");
       const bar = el("div", "studio-browser-bar");
-      bar.append(el("i"), el("i"), el("i"), el("span", "", "pay.hala.com/checkout"));
+      const custom = content && content("web");
+      bar.append(el("i"), el("i"), el("i"), el("span", "", custom ? custom.address : "pay.hala.com/checkout"));
       const page = el("div", "studio-browser-page");
       page.dataset.theme = state.theme;
       page.dir = dir;
       page.lang = state.lang;
       const box = el("div", "studio-box");
+      if (custom) {
+        box.append(el("h4", "", custom.title), custom.node);
+        if (custom.foot) box.append(custom.foot);
+        page.append(box);
+        frame.append(bar, page);
+        return frame;
+      }
       box.append(el("h4", "", t.title));
       const to = el("div", "studio-row");
       to.append(el("span", "", t.to), el("span", "", t.merchant));
@@ -93,9 +102,10 @@
     const bars = el("span", "studio-bars");
     bars.append(el("i"), el("i"));
     status.append(el("span", "", ios ? "9:41" : "12:30"), bars);
+    const custom = content && content(state.platform);
     const appbar = el("div", "studio-appbar");
     const back = window.createButton({ label: "Back", icon: "back", iconOnly: true, variant: ios ? "glass" : "ghost", size: "sm" });
-    appbar.append(back, el("strong", "", t.title));
+    appbar.append(back, el("strong", "", custom ? custom.title : t.title));
     if (ios) {
       const more = window.createButton({ label: "More", icon: "more", iconOnly: true, variant: "glass", size: "sm" });
       appbar.append(more);
@@ -112,9 +122,11 @@
       row.append(el("span", "", label), value);
       box.append(row);
     });
-    body.append(hero, box);
+    if (custom) body.append(custom.node);
+    else body.append(hero, box);
     const foot = el("div", "studio-foot");
-    foot.append(el("div", "studio-hint", t.hint), makeButton(t, state.platform));
+    if (!custom) foot.append(el("div", "studio-hint", t.hint), makeButton(t, state.platform));
+    else if (custom.foot) foot.append(custom.foot);
     screen.append(status, appbar, body, foot);
     if (ios) {
       const home = el("div", "studio-home");
@@ -715,6 +727,486 @@
         state.theme = theme;
         codeTab.setPlatform(platform);
         if (platformChanged) renderProps();
+        draw();
+      });
+
+      renderProps();
+      draw();
+    },
+  });
+})();
+
+/* ---------- Button groups ---------- */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createButtonGroup || !window.createTabs || !window.createButton) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    type: "segment",
+    size: "md",
+    count: "3",
+    status: "default",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const types = [["segment", "Segmented"], ["choice", "Single choice"], ["filter", "Filter"], ["icon", "Icon toggle"], ["attached", "Attached"], ["split", "Split"], ["pair", "Action pair"]];
+
+  const words = {
+    en: {
+      views: ["Day", "Week", "Month", "Year"],
+      amounts: ["5k", "10k", "25k", "50k"],
+      methods: ["mada", "Visa", "Apple Pay", "STC Pay"],
+      chart: ["Bar chart", "Line chart", "Table"],
+      edit: "Edit", duplicate: "Duplicate", remove: "Delete",
+      exportLabel: "Export", more: "More export formats", statement: "Export statement",
+      confirm: "Confirm transfer", cancel: "Cancel",
+      title: { segment: "Activity", choice: "Card limit", filter: "Payment methods", icon: "Spending", attached: "Transfer", split: "Statement", pair: "Review transfer" },
+      to: "To", amount: "Amount", merchant: "Nour Trading",
+    },
+    ar: {
+      views: ["يوم", "أسبوع", "شهر", "سنة"],
+      amounts: ["5 آلاف", "10 آلاف", "25 ألف", "50 ألف"],
+      methods: ["مدى", "Visa", "Apple Pay", "STC Pay"],
+      chart: ["مخطط أعمدة", "مخطط خطي", "جدول"],
+      edit: "تعديل", duplicate: "تكرار", remove: "حذف",
+      exportLabel: "تصدير", more: "صيغ تصدير أخرى", statement: "تصدير الكشف",
+      confirm: "تأكيد التحويل", cancel: "إلغاء",
+      title: { segment: "النشاط", choice: "حد البطاقة", filter: "طرق الدفع", icon: "المصروفات", attached: "التحويل", split: "كشف الحساب", pair: "مراجعة التحويل" },
+      to: "إلى", amount: "المبلغ", merchant: "نور للتجارة",
+    },
+  };
+
+  const sizeFor = () => (state.size === "block" ? { block: true } : { size: state.size });
+
+  function sample(platform) {
+    const w = words[state.lang];
+    const mobile = platform !== "web";
+    if (state.type === "segment") {
+      const options = w.views.slice(0, Number(state.count));
+      return group({ kind: "segment", ...sizeFor(), label: w.title.segment, options, value: options[0], state: state.status === "default" ? "" : state.status });
+    }
+    if (state.type === "choice") {
+      return group({ kind: "choice", label: w.title.choice, options: w.amounts.map((label, i) => ({ label, value: String(i) })), value: "1" });
+    }
+    if (state.type === "filter") {
+      return group({ kind: "filter", label: w.title.filter, options: w.methods, value: w.methods.slice(0, 2) });
+    }
+    if (state.type === "icon") {
+      return group({ kind: "icon", label: w.title.icon, value: "0", options: ["bar-chart", "line-chart", "category"].map((icon, i) => ({ label: w.chart[i], value: String(i), icon })) });
+    }
+    if (state.type === "attached") {
+      return group({ kind: "attached", label: w.title.attached, options: [{ label: w.edit }, { label: w.duplicate }, { label: w.remove, tone: "danger" }] });
+    }
+    if (state.type === "split") {
+      return group({
+        kind: "split",
+        label: w.statement,
+        action: w.exportLabel,
+        value: "PDF",
+        menuLabel: w.more,
+        size: mobile ? "lg" : "md",
+        block: mobile,
+        presentation: mobile ? "sheet" : "menu",
+        cancelLabel: w.cancel,
+        options: [{ label: "PDF", value: "PDF" }, { label: "CSV", value: "CSV" }, { label: "MT940", value: "MT940" }],
+      });
+    }
+    return group({
+      kind: "pair",
+      layout: mobile ? "stack" : "row",
+      label: w.title.pair,
+      options: mobile
+        ? [{ label: w.confirm, variant: "primary" }, { label: w.cancel, variant: "ghost" }]
+        : [{ label: w.cancel, variant: "secondary" }, { label: w.confirm, variant: "primary" }],
+    });
+  }
+
+  /* What the device shows: the group inside a screen. Action pairs sit in the footer. */
+  function screen(platform) {
+    const w = words[state.lang];
+    const node = el("div");
+    node.dataset.slot = "group";
+    const summary = el("div", "studio-box");
+    const row = el("div", "studio-row");
+    row.append(el("span", "", w.to), el("span", "", w.merchant));
+    const value = el("div", "studio-row");
+    value.append(el("span", "", w.amount), amount("25,000.00"));
+    summary.append(row, value);
+    const built = sample(platform);
+    const pair = state.type === "pair";
+    if (pair) node.append(summary);
+    else node.append(built);
+    return {
+      title: w.title[state.type],
+      address: "app.hala.com",
+      node,
+      foot: pair ? built : null,
+    };
+  }
+
+  /* ---------- Code ---------- */
+
+  function webCode() {
+    const s = state;
+    const lines = {
+      segment: [
+        "const range = createButtonGroup({",
+        '  kind: "segment",',
+        s.size === "block" ? "  block: true, // full width, 44 high" : `  size: "${s.size}",`,
+        '  label: "Chart range",',
+        `  options: [${["\"Day\"", "\"Week\"", "\"Month\"", "\"Year\""].slice(0, Number(s.count)).join(", ")}],`,
+        '  value: "Day",',
+        s.status === "disabled" ? "  disabled: true," : null,
+        "  onChange: (value) => showRange(value),",
+        "});",
+      ],
+      choice: [
+        "const limit = createButtonGroup({",
+        '  kind: "choice",',
+        '  label: "Monthly card limit",',
+        '  options: ["5k", "10k", "25k", "50k"],',
+        '  value: "10k",',
+        "  onChange: (value) => setLimit(value),",
+        "});",
+      ],
+      filter: [
+        "const methods = createButtonGroup({",
+        '  kind: "filter",',
+        '  label: "Payment methods",',
+        '  options: ["mada", "Visa", "Apple Pay"],',
+        '  value: ["mada", "Visa"],',
+        "  onChange: (values) => filterBy(values),",
+        "});",
+      ],
+      icon: [
+        "const view = createButtonGroup({",
+        '  kind: "icon",',
+        '  label: "Chart view",',
+        "  options: [",
+        '    { label: "Bar chart", value: "bar", icon: "bar-chart" },',
+        '    { label: "Line chart", value: "line", icon: "line-chart" },',
+        "  ],",
+        '  value: "bar",',
+        "  onChange: (value) => showView(value),",
+        "});",
+      ],
+      attached: [
+        "const tools = createButtonGroup({",
+        '  kind: "attached", // shape: "tile" for the 12 radius',
+        '  label: "Transfer actions",',
+        "  options: [",
+        '    { label: "Edit", icon: "edit" },',
+        '    { label: "Delete", icon: "delete", tone: "danger" },',
+        "  ],",
+        "  onAction: (value) => run(value),",
+        "});",
+      ],
+      split: [
+        "const download = createButtonGroup({",
+        '  kind: "split",',
+        '  variant: "primary", // or "secondary"',
+        '  size: "md", // "lg" on mobile',
+        s.platform === "web" ? null : '  presentation: "sheet", // action sheet on mobile',
+        '  label: "Export statement",',
+        '  action: "Export",',
+        '  menuLabel: "More export formats",',
+        '  options: ["PDF", "CSV", "MT940"],',
+        "  onAction: (format) => exportAs(format),",
+        "});",
+      ],
+      pair: [
+        "const actions = createButtonGroup({",
+        '  kind: "pair",',
+        s.platform === "web" ? null : '  layout: "stack", // mobile: primary on top',
+        '  label: "Form actions",',
+        "  options: [",
+        s.platform === "web" ? '    { label: "Cancel", variant: "secondary" },' : '    { label: "Confirm transfer", variant: "primary" },',
+        s.platform === "web" ? '    { label: "Save changes", variant: "primary" },' : '    { label: "Cancel", variant: "ghost" },',
+        "  ],",
+        "  onAction: (value) => run(value),",
+        "});",
+      ],
+    };
+    return lines[s.type].filter(Boolean).join("\n");
+  }
+
+  function snippets() {
+    const s = state;
+    const views = ["Day", "Week", "Month", "Year"].slice(0, Number(s.count)).map((v) => `"${v}"`).join(", ");
+    const iosSize = { sm: "s", md: "m", lg: "l", block: "block" }[s.size];
+    const androidSize = { sm: "S", md: "M", lg: "L", block: "Block" }[s.size];
+    const ios = {
+      segment: `HalaSegmentedControl([${views}],\n  selection: $range,\n  size: .${iosSize}\n)${s.status === "disabled" ? "\n.disabled(true)" : ""}`,
+      choice: 'HalaChoiceChips(["5k", "10k", "25k", "50k"],\n  selection: $limit\n)',
+      filter: 'HalaFilterChips(["mada", "Visa", "Apple Pay"],\n  selection: $methods\n)',
+      icon: "HalaIconToggle([.barChart, .lineChart],\n  selection: $view\n)",
+      attached: 'HalaAttachedButtons([\n  .init("Edit", icon: .edit),\n  .init("Delete", icon: .delete, tone: .danger)\n])',
+      split: 'HalaSplitButton("Export",\n  variant: .primary,\n  options: ["PDF", "CSV", "MT940"]\n) { format in\n  export(format)\n}',
+      pair: 'HalaActionPair(\n  primary: "Confirm transfer",\n  secondary: "Cancel",\n  layout: .stack\n)',
+    };
+    const android = {
+      segment: `HalaSegmentedControl(\n  options = listOf(${views}),\n  selected = range,\n  size = HalaSegmentSize.${androidSize},\n  enabled = ${s.status === "disabled" ? "false" : "true"},\n  onSelect = { range = it }\n)`,
+      choice: 'HalaChoiceChips(\n  options = listOf("5k", "10k", "25k", "50k"),\n  selected = limit,\n  onSelect = { limit = it }\n)',
+      filter: 'HalaFilterChips(\n  options = listOf("mada", "Visa", "Apple Pay"),\n  selected = methods,\n  onChange = { methods = it }\n)',
+      icon: "HalaIconToggle(\n  options = listOf(BarChart, LineChart),\n  selected = view,\n  onSelect = { view = it }\n)",
+      attached: 'HalaAttachedButtons(\n  actions = listOf(\n    HalaAction("Edit", icon = Edit),\n    HalaAction("Delete", icon = Delete, danger = true)\n  )\n)',
+      split: 'HalaSplitButton(\n  text = "Export",\n  variant = HalaButtonVariant.Primary,\n  options = listOf("PDF", "CSV", "MT940"),\n  onClick = { format -> export(format) }\n)',
+      pair: 'HalaActionPair(\n  primary = "Confirm transfer",\n  secondary = "Cancel",\n  layout = HalaPairLayout.Stack\n)',
+    };
+    return { web: webCode(), ios: ios[s.type], android: android[s.type] };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/button-groups/button-groups.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Use / Don't, from the Figma Board. */
+  const rules = [
+    [true, "Keep labels short and parallel: \u201cDay \u00b7 Week \u00b7 Month\u201d."],
+    [false, "Don't use a segmented control for actions; it only switches views."],
+    [true, "Keep segments in one group the same width."],
+    [false, "Don't put more than 5 segments; use tabs or a dropdown."],
+    [true, "Use one primary per group at most. Everything else is outline or text."],
+    [false, "Don't mix gradient and outline buttons inside one attached group."],
+    [true, "Show the selected count on filter chips and a way to clear them."],
+    [false, "Don't place Cancel on the right on web, or first at the bottom on mobile."],
+  ];
+
+  build({
+    page: "button-groups",
+    title: "Button groups",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=244-27`,
+    source: `${REPO}/components/button-groups`,
+    fill(panes, api) {
+      lightReset();
+
+      function control(label, kind, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind,
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => {
+            state[key] = value;
+            if (key === "type") renderProps();
+            draw();
+          },
+        }));
+        return row;
+      }
+
+      function renderProps() {
+        const rows = [control("Group", "choice", types, "type")];
+        if (state.type === "segment") {
+          rows.push(
+            control("Size", "segment", [["sm", "S"], ["md", "M"], ["lg", "L"], ["block", "Full width"]], "size"),
+            control("Count", "segment", [["2", "2"], ["3", "3"], ["4", "4"]], "count"),
+            control("State", "choice", [["default", "Default"], ["hover", "Hover"], ["focus", "Focus"], ["pressed", "Pressed"], ["disabled", "Disabled"]], "status"),
+          );
+        }
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "\u0627\u0644\u0639\u0631\u0628\u064a\u0629" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, screen));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      /* Overview: when to use, then the one Do and don't. */
+      const when = section("When to use");
+      const rows = el("div", "studio-rows");
+      [["Switch views", "Segmented control. Views of the same content, one always selected, applied at once."],
+        ["Pick a value or filters", "Single-choice chips for one value from a short set. Filter chips for any number, including none."],
+        ["Actions on one object", "Attached buttons for up to 3 labelled actions (5 icon-only). A split button for a main action with alternatives."],
+        ["End of a form", "Action pair. Web: primary on the right (left in Arabic). Mobile: stacked, primary on top."],
+        ["Use something else", "Many views or pages are Tabs. The bottom bar of a whole screen is Action bar."]].forEach(([h, p]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", p));
+        rows.append(row);
+      });
+      when.append(rows);
+
+      const dodont = section("Do and don't");
+      dodont.id = "button-groups-rules";
+      const grid = el("div", "studio-grid-2");
+      const card = (ok, text, node) => {
+        const figure = el("div", "studio-dodont");
+        if (!ok) figure.dataset.kind = "dont";
+        const shot = el("div", "studio-dodont-sample");
+        shot.append(node);
+        figure.append(shot, el("b", "", ok ? "Do" : "Don't"), el("p", "", text));
+        return figure;
+      };
+      grid.append(
+        card(true, rules[0][1], group({ kind: "segment", size: "sm", label: "Do", options: ["Day", "Week", "Month"], value: "Day" })),
+        card(false, rules[1][1], group({ kind: "segment", size: "sm", label: "Don't", options: ["Edit", "Delete"], value: "Edit" })),
+      );
+      dodont.append(grid);
+      const list = el("div", "grp-rules");
+      rules.slice(2).forEach(([ok, text]) => {
+        const item = el("div", "grp-rule");
+        const mark = el("span", "grp-mark", ok ? "\u2713" : "\u2715");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        item.append(mark, el("span", "", text));
+        list.append(item);
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      /* Code */
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const props = section("Figma \u2192 code properties", "Every Figma property and the code that sets it.");
+      const code = (text) => ({ text, code: true });
+      props.append(table(
+        ["Figma component", "Property", "Values", "Web (createButtonGroup)"],
+        [
+          ["Segmented control", "Size", "Block, S, M, L", code('block: true, size: "sm" | "md" | "lg"')],
+          ["Segmented control", "Count", "2, 3, 4", code("options")],
+          ["Segmented control", "State", "Default, Hover, Focus, Pressed, Disabled", code("disabled (other states come from the browser)")],
+          ["Choice chip group", "Selected, Label", "One chip", code('kind: "choice", value, options')],
+          ["Filter chip group", "Selected", "Any number", code('kind: "filter", value: []')],
+          ["Icon toggle group", "Count", "2, 3", code('kind: "icon", options[].icon')],
+          ["Attached buttons", "Shape, Type", "Pill, Tile \u00b7 Actions, Pager", code('shape: "tile", options[].inert')],
+          ["Split button", "Variant, Size", "Primary, Secondary \u00b7 M, L", code("variant, size")],
+          ["Split button", "State", "Default, Open", code("opens from the chevron")],
+          ["Split button", "Label, Label (Arabic)", "Text", code("action")],
+          ["Action sheet", "Options", "List", code('presentation: "sheet"')],
+          ["Action pair", "Type", "Form, Destructive, Approval, Multi-step, Mobile", code('options[].variant, layout: "stack"')],
+          ["Action pair", "Second button", "Text, Full width", code('variant: "ghost" | "secondary"')],
+          ["All", "Direction", "LTR, RTL", code("dir on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, props);
+
+      /* Specs */
+      const sizes = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      sizes.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-1, --radius-pill, --surface-pressed")],
+          ["Segment S", "72 \u00d7 32, Label/XSmall 13 SemiBold", code("--size-segment-sm, --size-sm")],
+          ["Segment M", "104 \u00d7 40, Label/Small 14 Medium", code("--size-segment-md, --size-md")],
+          ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold", code("--size-segment-lg, --space-12")],
+          ["Segment full width", "44 high, equal widths, Label/Medium 15 SemiBold", code("--target-web")],
+          ["Choice chip", "40 high, padding 16, border/button 1.5, gap 8", code("--size-md, --space-4, --border-check, --space-2")],
+          ["Filter chip", "36 high, padding 14, selected fill and Action/Primary border", code("--icon-tile-default, --surface-selected")],
+          ["Icon toggle", "tile 40 \u00d7 36, radius 8; group padding 4, gap 2, radius 12", code("--size-md, --radius-s, --radius-m")],
+          ["Attached", "46 high, radius/pill (Tile 12), border/button 1, items 44", code("--border-control, --radius-pill, --radius-m")],
+          ["Split", "M 44 (padding 20, chevron 44), L 52 (padding 28, chevron 56)", code("--button-height, --space-14")],
+          ["Split menu", "240 wide, padding 6, radius 12, Shadow/Floating", code("--icon-gap-inline, --radius-m, --shadow-2")],
+          ["Action sheet", "options radius 20, rows 52, gap 8", code("--radius-xl, --size-control-mobile, --space-2")],
+          ["Action pair (web)", "gap 10, Button M 44", code("--icon-gap-default")],
+          ["Action pair (mobile)", "primary L 52, text button 48; full width gap 12; 16 side margins, above the home indicator", code("--space-12, --space-3")],
+        ]
+      ));
+      const states = section("Segment states", "What changes on each state of one segment.");
+      states.append(table(
+        ["State", "Fill", "Text", "Code"],
+        [
+          ["Default", "none", "text/tertiary", code("--text-tertiary")],
+          ["Selected", "background/primary + Shadow/Raised", "text/primary", code("--surface-card, --shadow-1, --text-primary")],
+          ["Hover (web)", "background/primary at 55%", "text/primary", code("color-mix of --surface-card 55%")],
+          ["Pressed", "background/primary at 80%", "text/primary", code("color-mix of --surface-card 80%")],
+          ["Focus", "Focus/Ring", "text/primary", code("--focus-ring, offset --space-1")],
+          ["Disabled (whole group)", "opacity/45", "unchanged", code("--opacity-disabled")],
+        ]
+      ));
+      panes.specs.append(sizes, states);
+
+      /* Accessibility */
+      const ax = section("Accessibility", "What the groups must do for touch, keyboard and screen reader users.");
+      const axGrid = el("div", "studio-ax");
+      const axCard = (titleText, text, items) => {
+        const figure = el("figure", "studio-ax-card");
+        const vis = el("div", "studio-ax-vis");
+        vis.style.setProperty("--n", items.length);
+        items.forEach(([node, label, value]) => {
+          const spec = el("div", "studio-ax-spec");
+          const slot = el("div", "studio-ax-slot");
+          slot.append(node);
+          const note = el("div", "studio-ax-note");
+          note.append(el("span", "", label), el("b", "", value));
+          spec.append(slot, note);
+          vis.append(spec);
+        });
+        const cap = el("figcaption");
+        cap.append(el("b", "", titleText), document.createTextNode(text));
+        figure.append(vis, cap);
+        axGrid.append(figure);
+      };
+      const two = (value, extra = {}) => group({ kind: "segment", size: "sm", label: "Range", options: ["Day", "Week"], value, ...extra });
+      axCard("Keyboard", "Tab moves to the group once. Arrow keys move inside segmented controls and choice chips, and select as they move.",
+        [[two("Day", { state: "focus" }), "Focus ring", "2 px, always visible"]]);
+      axCard("Screen readers", "Every group has a label. Segmented controls are tab lists, single-choice chips are radio groups, and filter chips are pressed buttons.",
+        [[group({ kind: "filter", label: "Payment methods", options: ["mada", "Visa"], value: ["mada"] }), "Filter chip", "aria-pressed"]]);
+      axCard("Icon-only", "Every icon-only button has a tooltip and an aria-label that says what it does.",
+        [[group({ kind: "icon", label: "Chart view", value: "bar", options: [{ label: "Bar chart", value: "bar", icon: "bar-chart" }, { label: "Line chart", value: "line", icon: "line-chart" }] }), "aria-label", "Bar chart"]]);
+      axCard("Split button", "The chevron is its own button with a label, says whether it is open, and Escape closes the menu or sheet.",
+        [[group({ kind: "split", label: "Export statement", action: "Export", value: "PDF", menuLabel: "More export formats", options: ["PDF", "CSV"] }), "Chevron", "aria-expanded"]]);
+      axCard("Touch target", "Small and Medium segments are under 44 high. In the app use the full-width segmented control, which is 44.",
+        [[two("Week", { size: "lg" }), "Large", "48 high"]]);
+      axCard("Arabic and RTL", "Order mirrors with the page and web primary moves to the left. Amounts and the riyal sign never mirror, and the pager keeps its arrows in place.",
+        [[(() => {
+          const node = el("div");
+          node.dir = "rtl";
+          node.lang = "ar";
+          node.append(group({ kind: "segment", size: "sm", label: "المدى", options: ["يوم", "أسبوع"], value: "يوم" }));
+          return node;
+        })(), "العربية", "Mirrored"]]);
+      ax.append(axGrid);
+      panes.accessibility.append(ax);
+
+      /* Changelog */
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "The groups now match Figma: segment type per size, focus ring, filter chips selected style, icon toggle tiles, split menu and action sheet, and action pair spacing."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, specimen tables with Arabic inside each group, and an In context section."],
+        ["2026-10-22", "Docs", "Arabic RTL section from Figma; Arabic amount chips use the Arabic font."],
+        ["2026-10-15", "Code", "Component added."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
         draw();
       });
 

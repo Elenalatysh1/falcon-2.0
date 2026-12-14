@@ -1,100 +1,30 @@
-/* Button groups chapter. Controls come from components/button-groups. */
+/* Button groups chapter. Controls come from components/button-groups; layouts from specimens.css. */
 
-[data-page="button-groups"] .grp-sheet,
 [data-page="button-groups"] .grp-panel,
-[data-page="button-groups"] .grp-guide-card,
-[data-page="button-groups"] .grp-state,
-[data-page="button-groups"] .grp-rule {
+[data-page="button-groups"] .grp-guide-card {
   background: var(--surface-card);
 }
 
-[data-page="button-groups"] .grp-sheet,
 [data-page="button-groups"] .grp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--pad-card-y) var(--pad-card-x);
   border-radius: var(--radius-2xl);
 }
 
-[data-page="button-groups"] .grp-sheet {
-  padding: var(--space-2) var(--pad-card-x);
-}
-
-[data-page="button-groups"] .grp-size {
-  display: grid;
-  grid-template-columns: minmax(calc(var(--space-14) * 2 + var(--space-7)), calc(var(--space-14) * 3 + var(--space-3))) minmax(0, 1fr) minmax(0, calc(var(--space-14) * 4 + var(--space-4)));
-  gap: var(--space-6);
-  align-items: center;
-  padding: var(--space-5) 0;
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-[data-page="button-groups"] .grp-size:first-child {
-  border-top-color: transparent;
-}
-
-[data-page="button-groups"] .grp-name {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-input-label);
-  font-size: var(--type-body-m-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-[data-page="button-groups"] .grp-spec {
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-regular);
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="button-groups"] .grp-use,
-[data-page="button-groups"] .grp-quiet {
-  font-size: var(--type-hint-size);
-  line-height: var(--type-hint-line);
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="button-groups"] .grp-sample {
-  min-width: 0;
-  overflow-x: auto;
-}
-
-[data-page="button-groups"] .grp-states,
 [data-page="button-groups"] .grp-guide,
-[data-page="button-groups"] .grp-grid,
-[data-page="button-groups"] .grp-rules {
+[data-page="button-groups"] .grp-grid {
   display: grid;
   gap: var(--space-3);
-}
-
-[data-page="button-groups"] .grp-states {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 3 + var(--space-2)), 1fr));
-  gap: var(--icon-gap-default);
-}
-
-[data-page="button-groups"] .grp-state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--icon-gap-default);
-  padding: var(--pad-row-y);
-  border-radius: var(--radius-l);
-}
-
-[data-page="button-groups"] .grp-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="button-groups"] .grp-guide {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 3 + var(--space-12) + var(--space-1)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 4), 1fr));
+  align-items: start;
 }
 
 [data-page="button-groups"] .grp-guide-card {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: var(--icon-gap-inline);
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-xl);
@@ -107,70 +37,29 @@
 
 [data-page="button-groups"] .grp-guide-card p {
   margin: 0;
-  font-size: var(--type-hint-size);
-  line-height: var(--type-hint-line);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
   color: var(--docs-text-tertiary);
 }
 
 [data-page="button-groups"] .grp-example {
   margin-top: auto;
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
+  font-size: var(--docs-type-caption-size);
   color: var(--action-primary);
 }
 
-[data-page="button-groups"] .grp-grid {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 6 + var(--space-1)), 1fr));
-  align-items: start;
+[data-page="button-groups"] .grp-quiet {
+  font-size: var(--type-body-s-size);
+  color: var(--docs-text-tertiary);
 }
 
-[data-page="button-groups"] .grp-panel {
+[data-page="button-groups"] .grp-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--pad-row-y);
-  padding: var(--space-5) var(--space-6);
-}
-
-[data-page="button-groups"] .grp-panel[data-gap="loose"] {
-  gap: var(--space-4);
-}
-
-[data-page="button-groups"] .grp-panel[data-tall="true"] {
-  min-height: calc(var(--space-14) * 5);
-}
-
-[data-page="button-groups"] .grp-panel[data-tall="true"] > .grp-hint {
-  margin-top: auto;
-}
-
-[data-page="button-groups"] .grp-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: var(--space-3);
-}
-
-[data-page="button-groups"] .grp-live {
-  flex: none;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-badge);
-  background: var(--action-soft);
-  color: var(--action-primary);
-  font-family: var(--font-mono);
-  font-size: var(--type-badge-feature-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-}
-
-[data-page="button-groups"] .grp-limit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--icon-gap-inline) 0;
+  width: 100%;
+  min-width: 0;
 }
 
 [data-page="button-groups"] .grp-amount {
@@ -182,17 +71,11 @@
   white-space: nowrap;
 }
 
-[data-page="button-groups"] .grp-icon-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 [data-page="button-groups"] .grp-chart {
   display: flex;
   align-items: flex-end;
   gap: var(--icon-gap-inline);
+  width: 100%;
   height: calc(var(--space-14) + var(--space-8) + var(--space-2));
   padding: var(--icon-gap-default);
   border-radius: var(--radius-control);
@@ -220,53 +103,13 @@
   background: var(--status-neutral-border);
 }
 
-[data-page="button-groups"] .grp-hint {
-  font-size: var(--docs-type-caption-size);
-  line-height: var(--type-caption-line);
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="button-groups"] .grp-splits {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-[data-page="button-groups"] .grp-pair-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pad-row-y);
-}
-
-[data-page="button-groups"] .grp-pair {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--pad-row-y) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--surface-subtle);
-}
-
-[data-page="button-groups"] .grp-pair > span {
-  flex: 1;
-  min-width: calc(var(--space-14) * 2 + var(--space-7));
-  font-size: var(--type-hint-size);
-  color: var(--text-secondary);
-}
-
-[data-page="button-groups"] .grp-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
+/* Phone frame: the block segment, the action sheet and the in-context form. */
 [data-page="button-groups"] .grp-phone {
   display: flex;
   flex-direction: column;
   gap: var(--icon-gap-default);
+  width: 100%;
+  max-width: calc(var(--space-14) * 7);
   padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-sheet);
   background: var(--surface-subtle);
@@ -275,20 +118,16 @@
 [data-page="button-groups"] .grp-phone[data-frame="sheet"] {
   position: relative;
   overflow: hidden;
-  height: calc(var(--space-14) * 5 + var(--space-5));
+  height: calc(var(--space-14) * 6);
 }
 
-[data-page="button-groups"] .grp-phone[data-frame="sheet"] [data-button-groups="sheet"] {
+[data-page="button-groups"] .grp-phone[data-frame="sheet"] > [data-slot] {
   margin-top: auto;
 }
 
 [data-page="button-groups"] .grp-phone-title {
   font-size: var(--type-heading-m-size);
   font-weight: var(--font-weight-bold);
-}
-
-[data-page="button-groups"] .grp-phone-title[data-size="l"] {
-  font-size: var(--type-title-size);
 }
 
 [data-page="button-groups"] .grp-summary,
@@ -317,14 +156,6 @@
   color: var(--docs-text-tertiary);
 }
 
-[data-page="button-groups"] .grp-mono {
-  font-family: var(--font-mono);
-}
-
-[data-page="button-groups"] .grp-spacer {
-  height: var(--space-6);
-}
-
 [data-page="button-groups"] .grp-note {
   display: flex;
   flex-direction: column;
@@ -342,18 +173,43 @@
   color: var(--docs-text-tertiary);
 }
 
+/* In context */
+[data-page="button-groups"] .grp-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 6)), 1fr));
+}
+
+[data-page="button-groups"] .grp-grid > [data-span="full"] {
+  grid-column: 1 / -1;
+}
+
+[data-page="button-groups"] .grp-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-page="button-groups"] .grp-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
 [data-page="button-groups"] .grp-rules {
+  display: grid;
+  gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5), 1fr));
+  margin-top: var(--space-4);
 }
 
 [data-page="button-groups"] .grp-rule {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  font-size: var(--type-compact-size);
-  line-height: var(--type-compact-line);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
 }
 
 [data-page="button-groups"] .grp-mark {
@@ -378,10 +234,37 @@
   color: var(--status-danger);
 }
 
-@media (max-width: 900px) {
-  [data-page="button-groups"] .grp-size,
-  [data-page="button-groups"] .grp-columns {
-    grid-template-columns: 1fr;
+/* Code and Figma property controls in the hero */
+[data-page="button-groups"] .studio-screen [data-slot="group"],
+[data-page="button-groups"] .studio-browser-page [data-slot="group"] {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+[data-page="button-groups"] [data-slot="group"]:has(> .button-group:is([data-kind="segment"], [data-kind="attached"])) {
+  overflow-x: auto;
+}
+
+[data-page="button-groups"] .grp-context > .button-group[data-kind="segment"],
+[data-page="button-groups"] .grp-context > .spec-items {
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  [data-page="button-groups"] .grp-panel {
+    padding: var(--space-4);
+  }
+  /* Phone frames use the panel's side padding, so three segments keep their labels. */
+  [data-page="button-groups"] .grp-phone {
+    box-sizing: border-box;
+    flex: none;
+    width: calc(100% + (var(--space-4) * 2));
+    max-width: none;
+    margin-inline: calc(var(--space-4) * -1);
+    padding: var(--space-4) var(--space-3);
   }
 }
 
@@ -389,18 +272,4 @@
   [data-page="button-groups"] .grp-bar {
     transition: none;
   }
-}
-
-[data-page="button-groups"] .grp-rtl {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-5);
-}
-
-[data-page="button-groups"] .grp-rtl-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
 }

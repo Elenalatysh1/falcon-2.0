@@ -1,0 +1,74 @@
+/* Specimen layouts: see specimens.js. Every value is a token. */
+.spec-matrix {
+  display: grid;
+  grid-template-columns: max-content repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  column-gap: var(--space-6);
+  row-gap: var(--space-5);
+}
+
+.spec-matrix-head,
+.spec-row {
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--docs-text-tertiary);
+}
+
+.spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-self: start;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.spec-row small {
+  color: var(--docs-text-tertiary);
+  font-size: var(--docs-type-caption-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.spec-lines {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--space-14) * 4)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-8);
+  row-gap: var(--space-6);
+}
+
+.spec-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.spec-lines > .spec-items > .spec-items[dir="rtl"] {
+  flex: 1;
+}
+
+/* Segmented and attached groups keep their Figma size and scroll when the row is narrower. */
+.spec-items:has(> .button-group:is([data-kind="segment"], [data-kind="attached"])),
+.spec-items:has(> .spec-items > .button-group:is([data-kind="segment"], [data-kind="attached"])) {
+  overflow-x: auto;
+  padding: var(--space-2);
+  margin: calc(var(--space-2) * -1);
+}
+
+@media (max-width: 760px) {
+  .spec-lines {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+  .spec-matrix {
+    grid-template-columns: max-content repeat(var(--cols), max-content);
+    overflow-x: auto;
+    justify-items: start;
+  }
+  .spec-matrix-head {
+    white-space: nowrap;
+  }
+}

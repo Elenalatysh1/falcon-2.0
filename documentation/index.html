@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="illustrations.css?v=me-5">
   <link rel="stylesheet" href="../components/button/button.css?v=figma-4">
   <link rel="stylesheet" href="../components/link/link.css?v=1">
-  <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=hover-1">
+  <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-1">
   <link rel="stylesheet" href="../components/selection/selection.css?v=ca-1">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
   <link rel="stylesheet" href="../components/badges/badges.css?v=me-5">
@@ -43,7 +43,8 @@
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
-  <link rel="stylesheet" href="button-groups.css?v=me-5">
+  <link rel="stylesheet" href="specimens.css?v=grp-1">
+  <link rel="stylesheet" href="button-groups.css?v=grp-1">
   <link rel="stylesheet" href="selection.css?v=ca-1">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=me-5">
@@ -1202,13 +1203,13 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Button groups</h1>
-            <p class="lede type-body-l">Related buttons shown together: switching views, picking one or several options, and pairing actions. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">Related buttons shown together: switching views, picking one or several options, and pairing actions.</p>
           </header>
           <main>
             <section class="wrap" id="button-groups-guide">
               <div class="titles">
                 <h2 class="doc-h2">Which group to use</h2>
-                <p class="sub type-body-m">They look alike but behave differently. Choose by what a tap does.</p>
+                <p class="sub type-body-m">They look alike but behave differently, so choose by what a tap does.</p>
               </div>
               <div class="grp-guide" data-button-groups="guide"></div>
             </section>
@@ -1216,150 +1217,50 @@
             <section class="wrap" id="button-groups-segment">
               <div class="titles">
                 <h2 class="doc-h2">Segmented control</h2>
-                <p class="sub type-body-m">Pick one of 2–5 views of the same content. The selected segment is a white pill that slides on a mint-gray track. It switches immediately; there is no Apply.</p>
+                <p class="sub type-body-m">Pick one of 2–5 views of the same content, and it switches immediately with no Apply.</p>
               </div>
-              <div class="grp-sheet" data-button-groups="sizes"></div>
-              <div class="grp-states" data-button-groups="states"></div>
+              <div class="grp-panel" data-button-groups="segment"></div>
+              <div class="grp-panel" data-button-groups="states"></div>
             </section>
 
             <section class="wrap" id="button-groups-chips">
               <div class="titles">
                 <h2 class="doc-h2">Toggle and chip groups</h2>
-                <p class="sub type-body-m">For choosing values, not views. Chips wrap onto new lines; toggles stay on one line.</p>
+                <p class="sub type-body-m">For choosing values, not views: chips wrap onto new lines and toggles stay on one line.</p>
               </div>
-              <div class="grp-grid">
-                <div class="grp-panel">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Single choice · amount chips</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <div class="grp-limit">
-                    <span class="grp-quiet">Monthly card limit</span>
-                    <span class="grp-amount" data-button-groups="amount-value">SAR 10,000</span>
-                  </div>
-                  <div data-button-groups="amounts"></div>
-                </div>
-                <div class="grp-panel">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Multi choice · filter chips</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <span class="grp-quiet">Payment methods · <span data-button-groups="filter-count">2 selected</span></span>
-                  <div data-button-groups="filters"></div>
-                </div>
-                <div class="grp-panel">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Icon toggles · view and chart</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <div class="grp-icon-row">
-                    <div data-button-groups="views"></div>
-                    <span class="grp-quiet" data-button-groups="view-label">Bar chart</span>
-                  </div>
-                  <div class="grp-chart" data-button-groups="chart" data-view="bar"></div>
-                  <span class="grp-hint">Icon-only groups always have a tooltip and aria-label.</span>
-                </div>
-              </div>
+              <div class="grp-panel" data-button-groups="chips"></div>
             </section>
 
             <section class="wrap" id="button-groups-attached">
               <div class="titles">
                 <h2 class="doc-h2">Attached buttons and split button</h2>
-                <p class="sub type-body-m">Outline buttons that share borders. Use them in toolbars and table headers. A split button puts the main action and its alternatives in one control.</p>
+                <p class="sub type-body-m">Attached buttons share borders for toolbars, and a split button puts the main action and its alternatives in one control.</p>
               </div>
-              <div class="grp-grid">
-                <div class="grp-panel" data-gap="loose">
-                  <span class="grp-kicker">Attached · toolbar</span>
-                  <div data-button-groups="toolbar"></div>
-                  <div data-button-groups="pager"></div>
-                  <span class="grp-hint">Max 3 buttons with labels, 5 icon-only. Destructive is last and red. More than that: use a "More" menu.</span>
-                </div>
-                <div class="grp-panel" data-gap="loose" data-tall="true">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Split button · export</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <div class="grp-splits" data-button-groups="split"></div>
-                  <span class="grp-hint" data-button-groups="split-message"></span>
-                </div>
-              </div>
+              <div class="grp-panel" data-button-groups="attached"></div>
             </section>
 
             <section class="wrap" id="button-groups-pairs">
               <div class="titles">
                 <h2 class="doc-h2">Action pairs · web and mobile</h2>
-                <p class="sub type-body-m">On web the primary is on the right, where the eye ends. On mobile the buttons stack full width with the primary on top, within thumb reach.</p>
+                <p class="sub type-body-m">On web the primary sits on the right; on mobile the buttons stack full width with the primary on top.</p>
               </div>
-              <div class="grp-columns">
-                <div class="grp-panel">
-                  <span class="grp-kicker">Web · dialog, drawer, form footer</span>
-                  <div class="grp-pair-list" data-button-groups="pairs"></div>
-                </div>
-                <div class="grp-panel">
-                  <span class="grp-kicker">Mobile · bottom of screen</span>
-                  <div class="grp-phone">
-                    <span class="grp-phone-title">Review transfer</span>
-                    <div class="grp-summary">
-                      <div class="grp-summary-row"><span>To</span><span>Nour Trading</span></div>
-                      <div class="grp-summary-row"><span>Amount</span><span class="grp-mono">25,000.00</span></div>
-                    </div>
-                    <span class="grp-spacer" aria-hidden="true"></span>
-                    <div data-button-groups="mobile-pair"></div>
-                  </div>
-                  <span class="grp-hint">Primary 52 pt, secondary as a 48 pt text button. Gap 10 pt. 16 pt side margins, above the home indicator.</span>
-                </div>
-              </div>
+              <div class="grp-panel" data-button-groups="pairs"></div>
             </section>
 
             <section class="wrap" id="button-groups-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · segmented and split</h2>
-                <p class="sub type-body-m">Segments fill the width with equal sizes. On mobile, a split button's extra options open in an action sheet.</p>
+                <p class="sub type-body-m">Segments fill the width with equal sizes, and a split button’s extra options open in an action sheet.</p>
               </div>
-              <div class="grp-grid">
-                <div class="grp-panel">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Full-width segmented</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <div class="grp-phone">
-                    <span class="grp-phone-title" data-size="l">New transfer</span>
-                    <div data-button-groups="mobile-segment"></div>
-                    <div class="grp-note">
-                      <strong data-button-groups="transfer-title">To any Saudi bank</strong>
-                      <span data-button-groups="transfer-copy">Arrives within minutes via sarie.</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="grp-panel">
-                  <div class="grp-title">
-                    <span class="grp-kicker">Split → action sheet</span>
-                    <span class="grp-live">Live</span>
-                  </div>
-                  <div class="grp-phone" data-frame="sheet">
-                    <span class="grp-phone-title" data-size="l">Statement</span>
-                    <span class="grp-quiet">September 2026 · Main account</span>
-                    <div data-button-groups="sheet"></div>
-                  </div>
-                </div>
-              </div>
+              <div class="grp-panel" data-button-groups="mobile"></div>
             </section>
 
-            <section class="wrap" id="button-groups-arabic">
+            <section class="wrap" id="button-groups-context">
               <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Every group has a right-to-left version. RTL reverses the order so the first item starts on the right, puts the web primary on the left, and uses the Arabic type sizes. The pager keeps its arrows in place.</p>
+                <h2 class="doc-h2">In context</h2>
+                <p class="sub type-body-m">Where each group sits on a real screen: table toolbar, drawer footer and phone form.</p>
               </div>
-              <div class="grp-panel" data-gap="loose">
-                <div class="grp-rtl" dir="rtl" lang="ar" data-button-groups="arabic"></div>
-              </div>
-            </section>
-
-            <section class="wrap" id="button-groups-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-              </div>
-              <div class="grp-rules" data-button-groups="rules"></div>
+              <div class="grp-grid" data-button-groups="context"></div>
             </section>
           </main>
         </article>
@@ -4785,7 +4686,7 @@
   <script src="logo.js?v=me-5"></script>
   <script src="../components/button/button.js?v=figma-4"></script>
   <script src="../components/link/link.js?v=1"></script>
-  <script src="../components/button-groups/button-groups.js?v=me-5"></script>
+  <script src="../components/button-groups/button-groups.js?v=grp-1"></script>
   <script src="../components/selection/selection.js?v=ca-1"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
   <script src="../components/badges/badges.js?v=me-5"></script>
@@ -4817,7 +4718,8 @@
   <script src="../components/tabs/tabs.js?v=me-5"></script>
   <script src="../components/navigation/navigation.js?v=me-5"></script>
   <script src="buttons.js?v=figma-7"></script>
-  <script src="button-groups.js?v=me-5"></script>
+  <script src="specimens.js?v=grp-1"></script>
+  <script src="button-groups.js?v=grp-1"></script>
   <script src="selection.js?v=ca-1"></script>
   <script src="feedback.js?v=ca-1"></script>
   <script src="badges.js?v=na-1"></script>
@@ -4859,7 +4761,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=st-12"></script>
+  <script src="studio.js?v=st-13"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

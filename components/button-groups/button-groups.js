@@ -4,7 +4,7 @@
  * createButtonGroup({
  *   kind: "segment" | "choice" | "filter" | "icon" | "attached" | "split" | "pair",
  *   label, options, value, size, variant, layout, shape, align,
- *   block, disabled, state, action, presentation, commit, menuLabel,
+ *   block, disabled, state, action, presentation, commit, menuLabel, cancelLabel,
  *   onChange, onAction
  * })
  *
@@ -235,7 +235,6 @@
           size: "sm",
           role: "filter",
           selected: on,
-          icon: on ? "confirm" : "",
         });
         button.dataset.value = item.value;
         button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -310,6 +309,8 @@
     const group = el("div", "button-group");
     group.dataset.kind = "attached";
     if (options.shape) group.dataset.shape = options.shape;
+    /* Figma: the pager keeps its arrows in place in right-to-left. */
+    if (items.some((item) => item.inert)) group.dir = "ltr";
     nameGroup(group, "group", options.label);
     items.forEach((item) => {
       if (item.inert) {
@@ -319,7 +320,7 @@
       const button = window.createButton({
         label: item.iconOnly ? "" : item.label,
         variant: item.variant || "secondary",
-        size: item.size || (item.iconOnly ? "sm" : "md"),
+        size: item.size || "md",
         icon: iconName(item.icon),
         iconOnly: !!item.iconOnly,
         ariaLabel: item.ariaLabel || (item.iconOnly ? item.label : ""),
@@ -406,8 +407,7 @@
 
     if (presentation === "sheet") {
       sheetGroup.append(...entries);
-      const cancel = el("button", "button-group-cancel", "Cancel");
-      cancel.type = "button";
+      const cancel = window.createButton({ label: options.cancelLabel || "Cancel", variant: "secondary", size: "lg", block: true });
       cancel.addEventListener("click", () => {
         setOpen(false);
         chevron.focus();
@@ -528,12 +528,14 @@
     const group = el("div", "button-group");
     group.dataset.kind = "pair";
     group.dataset.layout = layout;
+    /* Figma "Second button": a quiet text button (default) or a full-width secondary. */
+    if (layout === "stack" && items.some((item) => item.variant === "secondary")) group.dataset.second = "full";
     nameGroup(group, "group", options.label);
     items.forEach((item) => {
       const button = window.createButton({
         label: item.label,
         variant: item.variant || "secondary",
-        size: item.size || "md",
+        size: item.size || (layout === "stack" ? "lg" : "md"),
         block: layout === "stack",
       });
       group.append(button);
