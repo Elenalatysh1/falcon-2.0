@@ -108,7 +108,7 @@
   function fillArrows() {
     const shapes = mount("arrow-shapes");
     [
-      ["Wide 120×54\nweb onboarding", { shape: "wide", size: "lg" }],
+      ["Wide 120×52\nweb onboarding", { shape: "wide", size: "lg" }],
       ["56 · mobile", { size: "lg", touch: true }],
       ["44 · web", { size: "md" }],
       ["36 · compact", { size: "sm" }],
