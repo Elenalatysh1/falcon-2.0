@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=bd-2">
+  <link rel="stylesheet" href="../styles/foundations.css?v=av-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../components/loading/loading.css?v=me-5">
   <link rel="stylesheet" href="../components/progress/progress.css?v=me-5">
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=me-7">
-  <link rel="stylesheet" href="../components/money/money-entry.css?v=me-5">
+  <link rel="stylesheet" href="../components/money/money-entry.css?v=av-1">
   <link rel="stylesheet" href="../components/balance/balance.css?v=br-1">
   <link rel="stylesheet" href="../components/qr/qr.css?v=qr-1">
   <link rel="stylesheet" href="../components/charts/charts.css?v=ch-5">
@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=me-5">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=me-5">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
-  <link rel="stylesheet" href="../components/lists/lists.css?v=na-2">
+  <link rel="stylesheet" href="../components/lists/lists.css?v=av-1">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="dropdown.css?v=dd-3">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=bd-2">
+  <link rel="stylesheet" href="avatars.css?v=av-1">
   <link rel="stylesheet" href="inputs.css?v=in-1">
   <link rel="stylesheet" href="accordions.css?v=me-5">
   <link rel="stylesheet" href="dividers.css?v=ca-1">
@@ -71,7 +72,7 @@
   <link rel="stylesheet" href="empty-states.css?v=me-5">
   <link rel="stylesheet" href="navigation.css?v=me-5">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
-  <link rel="stylesheet" href="lists.css?v=me-5">
+  <link rel="stylesheet" href="lists.css?v=av-1">
   <link rel="stylesheet" href="next-align.css?v=na-2">
   <link rel="stylesheet" href="workflows.css?v=me-5">
   <link rel="stylesheet" href="fintech.css?v=me-5">
@@ -3026,50 +3027,57 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Avatars</h1>
-            <p class="lede type-body-l">People and companies get a face: avatars in rows, menus and headers, and the recipient strip for picking who to pay. Same components on web and mobile. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">People and companies get a face: avatars in rows, menus and headers, and the recipient strip for picking who to pay. Same components on web and mobile.</p>
           </header>
           <main>
-            <section class="wrap" id="avatars-live">
+            <section class="wrap" id="avatars-activity">
               <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
+                <h2 class="doc-h2">Activity rows</h2>
                 <p class="sub type-body-m">Avatars in activity rows: M in lists, one stable tint per person or company, a status and an amount on the end.</p>
               </div>
-              <div data-av="live"></div>
+              <div class="av-sheet" data-avatars="activity"></div>
+            </section>
+            <section class="wrap" id="avatars-types">
+              <div class="titles">
+                <h2 class="doc-h2">Types and tints</h2>
+                <p class="sub type-body-m">Initials and icons take one of five tints, a tint never means a status. Image is a photo placeholder and Logo is a company mark on white.</p>
+              </div>
+              <div class="av-sheet" data-avatars="types"></div>
             </section>
             <section class="wrap" id="avatars-sizes">
               <div class="titles">
-                <h2 class="doc-h2">Anatomy and sizes</h2>
-                <p class="sub type-body-m">Five sizes from size/avatar-*. M (38) is the default and matches the repo avatar-sm.</p>
+                <h2 class="doc-h2">Sizes</h2>
+                <p class="sub type-body-m">Pick the size from the row height: S in rows, M by default, L in pickers.</p>
               </div>
-              <div class="av-grid" data-av="sizes"></div>
+              <div class="av-sheet" data-avatars="sizes"></div>
+            </section>
+            <section class="wrap" id="avatars-badges">
+              <div class="titles">
+                <h2 class="doc-h2">Badges on avatars</h2>
+                <p class="sub type-body-m">Presence, a count or the selected check. The badge stays bottom right in both languages.</p>
+              </div>
+              <div class="av-sheet" data-avatars="badges"></div>
             </section>
             <section class="wrap" id="avatars-strip">
               <div class="titles">
                 <h2 class="doc-h2">Recipient strip</h2>
-                <p class="sub type-body-m">A 44/48 tap area and one selected item. Use a list with checkboxes for several recipients.</p>
+                <p class="sub type-body-m">New first, then recent recipients, one selected at a time. The IBAN shows below once one is picked. Use a list with checkboxes for several recipients.</p>
               </div>
-              <div data-av="strip"></div>
+              <div class="av-sheet" data-avatars="strip"></div>
+            </section>
+            <section class="wrap" id="avatars-states">
+              <div class="titles">
+                <h2 class="doc-h2">Recipient item states</h2>
+                <p class="sub type-body-m">Web hover and keyboard focus, and mobile pressed, selected and disabled.</p>
+              </div>
+              <div class="av-sheet" data-avatars="states"></div>
             </section>
             <section class="wrap" id="avatars-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Same avatars in edge-to-edge activity rows. M is the default size; the tap area is the whole row.</p>
+                <p class="sub type-body-m">Same avatars in edge-to-edge activity rows. M is the default size and the tap area is the whole row.</p>
               </div>
-              <div data-av="mobile"></div>
-            </section>
-            <section class="wrap" id="avatars-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Rows and strips mirror: the avatar sits on the right and New comes first from the right. Avatars themselves have no direction.</p>
-              </div>
-              <div data-av="arabic"></div>
-            </section>
-            <section class="wrap" id="avatars-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep avatars and the recipient strip clear.</p>
-              </div>
-              <div data-av="rules"></div>
+              <div class="av-sheet" data-avatars="mobile"></div>
             </section>
           </main>
         </article>
@@ -4412,7 +4420,7 @@
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
   <script src="../components/badges/badges.js?v=bd-1"></script>
-  <script src="../components/lists/lists.js?v=na-1"></script>
+  <script src="../components/lists/lists.js?v=av-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
@@ -4430,7 +4438,7 @@
   <script src="../components/loading/loading.js?v=me-5"></script>
   <script src="../components/progress/progress.js?v=me-5"></script>
   <script src="../components/cards/payment-cards.js?v=me-8"></script>
-  <script src="../components/money/money-entry.js?v=me-5"></script>
+  <script src="../components/money/money-entry.js?v=av-1"></script>
   <script src="../components/balance/balance.js?v=br-1"></script>
   <script src="../components/qr/encode.js?v=qr-1"></script>
   <script src="../components/qr/qr.js?v=qr-1"></script>
@@ -4445,7 +4453,7 @@
   <script src="selection.js?v=se-3"></script>
   <script src="feedback.js?v=ca-1"></script>
   <script src="badges.js?v=bd-1"></script>
-  <script src="avatars.js?v=na-2"></script>
+  <script src="avatars.js?v=av-1"></script>
   <script src="icon-tiles.js?v=na-2"></script>
   <script src="amounts.js?v=na-2"></script>
   <script src="inputs.js?v=in-2"></script>
@@ -4483,7 +4491,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=bd-1"></script>
+  <script src="studio.js?v=av-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

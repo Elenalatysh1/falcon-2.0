@@ -237,12 +237,57 @@
     return list;
   }
 
+  /* Person glyph drawn from the Figma "icon / Users / user" paths (two tone: head primary, body secondary).
+     The vendored icon set only has the multi-person glyphs. */
+  const PERSON = [
+    ["avatar-user-head", "M11.9066 5.24963C11.9064 3.64472 10.6046 2.34375 8.99963 2.34375C7.39485 2.34395 6.09395 3.64485 6.09375 5.24963C6.09375 6.85459 7.39472 8.15642 8.99963 8.15662C10.6047 8.15662 11.9066 6.85471 11.9066 5.24963ZM13.5941 5.24963C13.5941 7.78669 11.5367 9.84412 8.99963 9.84412C6.46274 9.84392 4.40625 7.78657 4.40625 5.24963C4.40645 2.71287 6.46287 0.656448 8.99963 0.65625C11.5366 0.65625 13.5939 2.71274 13.5941 5.24963Z"],
+    ["avatar-user-body", "M14.5986 16.5004C14.5986 14.2176 12.2593 12.0938 9 12.0938C5.74079 12.0938 3.40137 14.2176 3.40137 16.5004C3.40117 16.9662 3.02349 17.3441 2.55762 17.3441C2.09175 17.3441 1.71407 16.9662 1.71387 16.5004C1.71387 12.9782 5.14931 10.4063 9 10.4062C12.8507 10.4062 16.2861 12.9782 16.2861 16.5004C16.2859 16.9662 15.9083 17.3441 15.4424 17.3441C14.9766 17.344 14.5988 16.9661 14.5986 16.5004Z"],
+  ];
+
+  function personGlyph() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 18 18");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("hala-icon", "avatar-user");
+    PERSON.forEach(([name, d]) => {
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("class", name);
+      path.setAttribute("d", d);
+      svg.append(path);
+    });
+    return svg;
+  }
+
+  /* type: "initials" (default) | "icon" | "image" (photo placeholder) | "logo" (company mark).
+     badge: "online" | "offline" | "selected" | a number. The badge stays bottom right in both languages. */
   function createAvatar(options = {}) {
-    const node = el("span", "list-avatar", options.initials || "");
-    node.dataset.tone = String(options.tone || 1);
+    const type = options.type || "initials";
+    const node = el("span", "list-avatar", type === "initials" ? options.initials || "" : "");
+    node.dataset.tone = type === "logo" ? "none" : String(options.tone || (type === "image" ? 5 : 1));
+    if (type !== "initials") {
+      node.dataset.type = type;
+      const glyph = type === "logo" ? icon("landmark") : personGlyph();
+      if (glyph) node.append(glyph);
+    }
     if (options.size) node.dataset.size = options.size;
-    node.setAttribute("aria-hidden", "true");
-    if (options.label) node.setAttribute("aria-label", options.label);
+    const badge = options.badge;
+    if (badge === "selected") {
+      const mark = el("span", "list-avatar-check");
+      const glyph = icon("check");
+      if (glyph) mark.append(glyph);
+      node.append(mark);
+    } else if (window.createBadge && typeof badge === "number") {
+      node.append(window.createBadge({ variant: "count", tone: "count", size: "sm", value: badge, ring: true }));
+    } else if (window.createBadge && (badge === "online" || badge === "offline")) {
+      node.append(window.createBadge({ variant: "presence", tone: badge, size: "sm" }));
+    }
+    if (options.label) {
+      node.setAttribute("role", "img");
+      node.setAttribute("aria-label", options.label);
+    } else {
+      node.setAttribute("aria-hidden", "true");
+    }
     return node;
   }
 

@@ -248,7 +248,7 @@ button.me-key:active:not(:disabled),
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--icon-gap-inline);
   inline-size: var(--width-recipient);
   margin: 0;
   padding: var(--space-1) 0;
@@ -266,8 +266,24 @@ button.me-key:active:not(:disabled),
 
 .me-recipient:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
 }
+
+.me-recipient[data-state] { pointer-events: none; }
+
+.me-recipient:hover .me-ring,
+.me-recipient[data-state="hover"] .me-ring { background: var(--surface-hover); }
+
+.me-recipient:active .me-ring,
+.me-recipient[data-state="pressed"] .me-ring { background: var(--surface-pressed); }
+
+.me-recipient:focus-visible .me-ring,
+.me-recipient[data-state="focus"] .me-ring { border-color: var(--text-primary); }
+
+.me-recipient:disabled,
+.me-recipient[data-state="disabled"] { color: var(--text-disabled); cursor: default; }
+
+.me-recipient:disabled :is(.me-avatar, .me-new),
+.me-recipient[data-state="disabled"] :is(.me-avatar, .me-new) { opacity: var(--opacity-disabled); }
 
 .me-ring {
   position: relative;
@@ -291,8 +307,8 @@ button.me-key:active:not(:disabled),
   block-size: var(--size-recipient);
   box-sizing: border-box;
   border-radius: var(--radius-pill);
-  font-size: var(--type-body-m-size);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-heading-m-size);
+  font-weight: var(--font-weight-bold);
 }
 
 .me-new {
@@ -304,11 +320,13 @@ button.me-key:active:not(:disabled),
 .me-avatar[data-tone="2"] { background: var(--avatar-tint-2); color: var(--avatar-text-2); }
 .me-avatar[data-tone="3"] { background: var(--avatar-tint-3); color: var(--avatar-text-3); }
 .me-avatar[data-tone="4"] { background: var(--avatar-tint-4); color: var(--avatar-text-4); }
+.me-avatar[data-tone="5"] { background: var(--avatar-tint-5); color: var(--avatar-text-5); }
+.me-new .hala-icon { width: var(--icon-nav); height: var(--icon-nav); color: var(--text-secondary); }
 
 .me-check {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-end: 0;
+  right: 0;
   display: none;
   place-items: center;
   inline-size: var(--size-recipient-check);

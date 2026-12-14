@@ -3122,3 +3122,270 @@
     },
   });
 })();
+
+/* Avatars */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createAvatar || !window.createList || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    type: "initials",
+    size: "xl",
+    tone: "1",
+    badge: "off",
+    mark: "online",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: {
+      title: "Beneficiary", initials: "AB", name: "Al Baik · Olaya", sub: "Al Rajhi · SA44 2000 •••• 8812",
+      rows: [["Last paid", "Today, 12:41"], ["Purpose", "Supplier invoice"]],
+      recent: [["JB", 2, "Jarir Bookstore", "Today, 11:08"], ["NT", 3, "Nour Trading", "Today, 09:30"]],
+      online: "online", count: "4 new", selected: "selected",
+    },
+    ar: {
+      title: "المستفيد", initials: "ب", name: "البيك · العليا", sub: "الراجحي · SA44 2000 •••• 8812",
+      rows: [["آخر دفعة", "اليوم، 12:41"], ["الغرض", "فاتورة مورّد"]],
+      recent: [["ج", 2, "جرير", "اليوم، 11:08"], ["ن", 3, "نور للتجارة", "اليوم، 09:30"]],
+      online: "متصل", count: "4 جديدة", selected: "محدد",
+    },
+  };
+
+  const badgeValue = () => (state.badge === "off" ? undefined : state.mark === "count" ? 4 : state.mark === "selected" ? "selected" : "online");
+
+  function options() {
+    const t = copy[state.lang];
+    const value = badgeValue();
+    const note = value === undefined ? "" : `, ${value === 4 ? t.count : value === "selected" ? t.selected : t.online}`;
+    return { type: state.type, size: state.size, tone: Number(state.tone), initials: t.initials, badge: value, label: `${t.name}${note}` };
+  }
+
+  function field() {
+    const t = copy[state.lang];
+    const screen = el("div", "av-screen");
+    const hero = el("div", "av-screen-hero");
+    hero.append(window.createAvatar(options()), el("b", "", t.name), el("span", "av-screen-sub", t.sub));
+    const box = el("div", "studio-box");
+    t.rows.forEach(([name, value]) => {
+      const row = el("div", "studio-row");
+      row.append(el("span", "", name), el("span", "", value));
+      box.append(row);
+    });
+    const recent = window.createList({
+      items: t.recent.map(([initials, tone, title, subtitle]) => window.createListItem({ title, subtitle, leading: { initials, tone }, trailing: "none" })),
+    });
+    screen.append(hero, box, recent);
+    return { title: t.title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const tinted = state.type === "initials" || state.type === "icon";
+    const value = badgeValue();
+    const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const web = ["const avatar = createAvatar({", `  type: "${state.type}",`,
+      state.type === "initials" ? `  initials: "AB",` : null,
+      `  size: "${state.size}",`,
+      tinted ? `  tone: ${state.tone},` : null,
+      value !== undefined ? `  badge: ${typeof value === "number" ? value : `"${value}"`},` : null,
+      "});"].filter(Boolean).join("\n");
+    const iosArgs = [state.type === "initials" ? `"AB"` : null, `type: .${state.type}`, `size: .${state.size}`, tinted ? `tone: ${state.tone}` : null, value !== undefined ? `badge: ${typeof value === "number" ? `.count(${value})` : `.${value}`}` : null].filter(Boolean);
+    const ios = `HalaAvatar(${iosArgs.join(", ")})`;
+    const androidArgs = [state.type === "initials" ? `initials = "AB"` : null, `type = AvatarType.${Name(state.type)}`, `size = AvatarSize.${state.size.toUpperCase()}`, tinted ? `tone = ${state.tone}` : null, value !== undefined ? `badge = ${typeof value === "number" ? `AvatarBadge.Count(${value})` : `AvatarBadge.${Name(value)}`}` : null].filter(Boolean);
+    const android = `HalaAvatar(\n  ${androidArgs.join(",\n  ")},\n)`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/lists/lists.js. The recipient strip is createRecipientStrip from components/money/money-entry.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Keep one avatar tint per person or company across every screen.", "Use avatar tints to signal status — that is the Status badge’s job."],
+    ["Use initials from the name the user sees (two letters, Latin or Arabic).", "Mix photos and initials in the same list without a reason."],
+    ["Give the recipient strip a 44/48 tap area and one selected item.", "Select several recipients in the strip; use a list with checkboxes instead."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "avatars",
+    title: "Avatars",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4245-27443`,
+    source: `${REPO}/components/lists`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; if (key === "type" || key === "badge") props(); draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        const tinted = state.type === "initials" || state.type === "icon";
+        const rows = [
+          prop("Type", [["initials", "Initials"], ["icon", "Icon"], ["image", "Image"], ["logo", "Logo"]], "type"),
+          prop("Size", [["xs", "XS"], ["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]], "size"),
+        ];
+        if (tinted) rows.push(prop("Tone", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], "tone"));
+        rows.push(prop("Show badge", [["on", "On"], ["off", "Off"]], "badge"));
+        if (state.badge === "on") rows.push(prop("Badge", [["online", "Presence"], ["count", "Counter"], ["selected", "Selected"]], "mark"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Avatar", "A person, company or merchant needs a face in a row, picker or header. Web: table rows, account menu, approver lists. Mobile: list rows, recipient strip, receipt header."],
+        ["Size", "Pick it from the row height: S in rows, M by default, L in pickers."],
+        ["Tint", "Initials use one tint per person, kept stable."],
+        ["Badge", "Turn on Show badge for presence or selected."],
+        ["Recipient item", "Someone picks who to pay from saved beneficiaries. Most recent first, New at the start, one selected at a time, names on one line. On web, full pickers use a Menu option with an avatar."],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep avatars and the recipient strip clear.");
+      dodont.id = "avatars-rules";
+      const list = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Avatar", "Type", "Initials, Icon, Image, Logo", code('type: "initials" | "icon" | "image" | "logo"')],
+          ["Avatar", "Initials", "Text", code("initials")],
+          ["Avatar", "Size", "XS, S, M, L, XL", code('size: "xs" | "s" | "m" | "l" | "xl"')],
+          ["Avatar", "Tone", "1, 2, 3, 4, 5, None", code("tone (None is set by type logo)")],
+          ["Avatar", "Show badge, Badge", "Presence, Counter, Selected", code('badge: "online" | "offline" | number | "selected"')],
+          ["Recipient item", "Name", "Text (Arabic pair)", code("name, nameAr")],
+          ["Recipient item", "Kind", "Contact, New", code('kind: "contact" | "new"')],
+          ["Recipient item", "State", "Default, Hover, Pressed, Selected, Focus, Disabled", code("selected on the strip; the rest come from the browser")],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Avatar XS", "24, Label/2XSmall, icon 12", code("--size-avatar-xs, --type-overline-size, --icon-badge-trend")],
+          ["Avatar S", "32, Label/XSmall, icon 16", code("--size-avatar-s, --type-caption-size, --icon-inline")],
+          ["Avatar M", "38, Label/Small, icon 18", code("--size-avatar-m, --type-body-s-size, --icon-small")],
+          ["Avatar L", "56, Title/Small, icon 24", code("--size-avatar-l, --type-heading-m-size, --space-6")],
+          ["Avatar XL", "64, Title/Medium, icon 28", code("--size-avatar-xl, --type-title-size, --icon-feature")],
+          ["Tints", "avatar/tint and avatar/text 1 to 5", code("--avatar-tint-1…5, --avatar-text-1…5")],
+          ["Logo", "white, 1 border, primary icon", code("--surface-card, --border-default, --text-primary")],
+          ["Selected badge", "18, green, 2 white ring, check 12", code("--size-check, --text-selected, --border-width-emphasis")],
+          ["Recipient item", "76 wide, ring 64, avatar 56, gap 6, Label/XSmall", code("--width-recipient, --size-recipient-ring, --size-recipient, --icon-gap-inline")],
+          ["Recipient states", "Hover and Pressed fill the ring; Selected ring 2 green; Focus ring 2 ink", code("--surface-hover, --surface-pressed, --text-selected, --text-primary")],
+          ["New", "dashed 1.5 border, plus 22", code("--border-width-step, --border-strong, --icon-nav")],
+          ["Disabled", "avatar faded, name disabled", code("--opacity-disabled, --text-disabled")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const platforms = section("Platforms", "Touch area and what each platform announces.");
+      platforms.append(table(
+        ["Platform", "Avatar", "Recipient item"],
+        [
+          ["Web", "Decorative next to the name. Give a label when it stands alone.", "Radio group; arrow keys move the selection."],
+          ["iOS", "Hidden from VoiceOver when the row already says the name.", "44 touch area or more."],
+          ["Android", "No contentDescription when the row already says the name.", "48 touch area or more."],
+        ]
+      ));
+      const ax = section("Accessibility", "What avatars must do for everyone.");
+      ax.append(rowList([
+        ["Name", "An avatar never replaces the name. Keep the name next to it."],
+        ["Colour", "Tints are decoration and never mean a status."],
+        ["Badge", "Say what the badge means in the label, for example “online” or “4 new”."],
+        ["Arabic and RTL", "Rows and strips mirror and New comes first from the right. The badge stays bottom right."],
+      ]));
+      panes.accessibility.append(ax, platforms);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Avatar types, sizes, badges and Recipient item states now follow Figma."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

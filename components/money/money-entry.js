@@ -268,6 +268,39 @@
     return pad;
   }
 
+  /* Figma "Recipient item": kind "contact" | "new". state: "hover" | "pressed" | "selected" | "focus" | "disabled"
+     renders an inert specimen. */
+  function createRecipientItem({ kind = "contact", initials, tone = 1, name, state } = {}) {
+    const item = el("button", "me-recipient");
+    item.type = "button";
+    const ring = el("span", "me-ring");
+    let face;
+    if (kind === "new") {
+      item.dataset.kind = "new";
+      face = el("span", "me-new");
+      const plus = icon("add", "default");
+      if (plus) face.append(plus);
+    } else {
+      face = el("span", "me-avatar", initials);
+      face.dataset.tone = String(tone);
+      face.setAttribute("aria-hidden", "true");
+    }
+    ring.append(face);
+    if (kind !== "new" || state === "selected") {
+      const check = el("span", "me-check");
+      const mark = icon("check", "inline");
+      if (mark) check.append(mark);
+      ring.append(check);
+    }
+    item.append(ring, el("span", "me-recipient-name", name));
+    if (state) {
+      item.dataset.state = state;
+      item.tabIndex = -1;
+      if (state === "selected") item.dataset.selected = "true";
+    }
+    return item;
+  }
+
   function createRecipientStrip(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = copyFor(lang);
@@ -287,32 +320,18 @@
     const account = el("p", "me-strip-account");
     account.setAttribute("aria-live", "polite");
 
-    const add = el("button", "me-recipient");
-    add.type = "button";
-    add.dataset.kind = "new";
+    const add = createRecipientItem({ kind: "new", name: copy.add });
     add.setAttribute("aria-label", copy.addLabel);
-    const addRing = el("span", "me-ring");
-    const addDisc = el("span", "me-new");
-    const plus = icon("add", "default");
-    if (plus) addDisc.append(plus);
-    addRing.append(addDisc);
-    add.append(addRing, el("span", "me-recipient-name", copy.add));
     if (options.onNew) add.addEventListener("click", options.onNew);
     list.append(add, group);
 
     const items = recipients.map((recipient, index) => {
-      const item = el("button", "me-recipient");
-      item.type = "button";
+      const item = createRecipientItem({
+        initials: recipient.initials,
+        tone: recipient.tone || (index % 4) + 1,
+        name: lang === "ar" ? recipient.nameAr || recipient.name : recipient.name,
+      });
       item.setAttribute("role", "radio");
-      const ring = el("span", "me-ring");
-      const avatar = el("span", "me-avatar", recipient.initials);
-      avatar.dataset.tone = String(recipient.tone || (index % 4) + 1);
-      avatar.setAttribute("aria-hidden", "true");
-      const check = el("span", "me-check");
-      const mark = icon("check", "inline");
-      if (mark) check.append(mark);
-      ring.append(avatar, check);
-      item.append(ring, el("span", "me-recipient-name", lang === "ar" ? recipient.nameAr || recipient.name : recipient.name));
       item.addEventListener("click", () => pick(index, false));
       item.addEventListener("keydown", (event) => {
         const rtl = root.dir === "rtl";
@@ -358,5 +377,6 @@
   window.createKeypad = createKeypad;
   window.createKey = createKey;
   window.createRecipientStrip = createRecipientStrip;
+  window.createRecipientItem = createRecipientItem;
   window.formatMoney = money;
 })();
