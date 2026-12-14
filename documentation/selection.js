@@ -15,19 +15,13 @@
     biz: 1,
     plan: 1,
     tiles: { pos: true, ecom: true },
-    segL: 0,
-    segS: 1,
-    choice: 1,
-    filters: { Settled: true, mada: true },
     mTg: { online: true, nfc: true, intl: false, freeze: false, push: true, email: false },
     mLoad: null,
     mToast: "",
     mPrev: null,
     mSheet: true,
     mSch: "daily",
-    mSeg: 0,
     mCard: 0,
-    mLim: 1,
     mSt: { Settled: true },
     mBr: { Olaya: true, "Al Malqa": true },
   };
@@ -192,18 +186,19 @@
       fillTerms();
     });
     root.append(button);
-    const inline = el("div", "sel-inline");
-    inline.append(el("span", "sel-kicker", "Inline · apply to all CRs"));
-    inline.append(createChoice({
+  }
+
+  function fillApply() {
+    const root = mount("apply");
+    root.replaceChildren(createChoice({
       kind: "checkbox",
       label: "Apply this information to all CRs",
       checked: s.apply,
       onChange: () => {
         s.apply = !s.apply;
-        fillTerms();
+        fillApply();
       },
     }));
-    root.append(inline);
   }
 
   function fillRadios() {
@@ -302,7 +297,6 @@
     const root = mount("confirm");
     root.replaceChildren();
     if (!s.confirm) {
-      root.append(el("span", "sel-kicker", "Behaviour"));
       root.append(el("p", "sel-help", "“International” waits for the server. “Freeze all cards” asks to confirm before switching. “ATM withdrawals” is locked by the account admin."));
       return;
     }
@@ -326,16 +320,8 @@
   }
 
   function fillSwitchSizes() {
-    const root = mount("switch-sizes");
-    [
-      ["lg", "Large, mobile"],
-      ["md", "Medium, web"],
-      ["sm", "Small, tables"],
-    ].forEach(([size, label]) => {
-      const row = el("div", "sel-size");
-      row.append(createChoice({ kind: "switch", bare: true, checked: true, size: size === "md" ? "" : size }));
-      row.append(el("span", "", label));
-      root.append(row);
+    ["lg", "md", "sm"].forEach((size) => {
+      mount(`switch-${size}`).append(createChoice({ kind: "switch", bare: true, checked: true, size: size === "md" ? "" : size }));
     });
   }
 
@@ -572,62 +558,26 @@
   function fillMobileCards() {
     const root = mount("mobile-cards");
     root.replaceChildren();
-    const track = el("div", "sel-track");
-    ["Virtual", "Physical"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: "ghost",
-        size: "sm",
-        role: "segment",
-        selected: s.mSeg === index,
-      });
-      button.addEventListener("click", () => {
-        s.mSeg = index;
-        s.mCard = 0;
-        fillMobileCards();
-      });
-      track.append(button);
-    });
-    root.append(track);
-    const cards = s.mSeg === 0
-      ? [["Virtual", "Ready in seconds · online only", ""], ["Virtual · single use", "New number after each payment", "soft"], ["Subscriptions", "Locked to one merchant", "approved"]]
-      : [["Physical · Mint", "Delivered in 3–5 days", "soft"], ["Physical · Ink", "Metal finish", "ink"], ["Physical · Emerald", "Delivered in 3–5 days", ""]];
-    cards.forEach(([name, sub, art], index) => {
+    root.append(el("span", "sel-kicker", "Card type"));
+    [
+      ["Virtual", "Ready in seconds", ""],
+      ["Physical", "Delivered in 3 days", "25"],
+    ].forEach(([name, sub, price], index) => {
       const card = el("button", "sel-plan");
       card.type = "button";
       card.setAttribute("role", "radio");
       card.setAttribute("aria-checked", s.mCard === index ? "true" : "false");
-      const picture = el("span", "sel-art");
-      if (art) picture.dataset.art = art;
-      picture.style.height = "var(--space-10)";
-      picture.style.width = "var(--space-14)";
-      picture.style.borderRadius = "var(--radius-s)";
-      picture.style.flex = "none";
       const copy = el("span", "choice-copy");
       copy.append(el("strong", "", name), el("span", "", sub));
-      card.append(picture, copy, createChoice({ kind: "radio", visual: true, checked: s.mCard === index }));
+      const cost = el("span", "sel-price");
+      if (price) cost.append(money(price, "strong"), el("span", "", "one-time"));
+      else cost.append(el("span", "", "Free"));
+      card.append(createChoice({ kind: "radio", visual: true, checked: s.mCard === index }), copy, cost);
       card.addEventListener("click", () => {
         s.mCard = index;
         fillMobileCards();
       });
       root.append(card);
-    });
-  }
-
-  function fillLimits() {
-    const root = mount("limits");
-    root.replaceChildren();
-    ["5,000", "10,000", "25,000", "Custom"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: s.mLim === index ? "ink" : "secondary",
-        size: "sm",
-      });
-      button.addEventListener("click", () => {
-        s.mLim = index;
-        fillLimits();
-      });
-      root.append(button);
     });
   }
 
@@ -761,30 +711,25 @@
   }
 
   function fillArabic() {
-    const panel = (name) => {
-      const node = el("div", "sel-arabic sel-list");
+    const panel = (name, className = "") => {
+      const host = mount(name);
+      const node = el("div", `spec-items sel-arabic ${className}`.trim());
       node.dir = "rtl";
       node.lang = "ar";
-      const host = mount(name);
-      if (host) host.append(node);
+      host.append(node);
       return node;
     };
 
     panel("ar-checkbox").append(createChoice({ kind: "checkbox", label: "جميع الأجهزة", sub: "2 من 4", mixed: true, checked: true }));
     panel("ar-radio").append(createChoice({ kind: "radio", label: "يومي", sub: "يوم العمل التالي", checked: true }));
-    panel("ar-toggle").append(
+    panel("ar-toggle", "sel-list sel-w").append(
       createChoice({ kind: "switch", label: "المدفوعات الإلكترونية", sub: "المواقع والتطبيقات", checked: true }),
       createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولًا", danger: true }),
     );
+    fillCardText(panel("ar-cards", "sel-states"), true);
+    fillSizeRows(panel("ar-sizes", "sel-list"), ["صغير", "وسط", "كبير"]);
 
-    const cards = panel("ar-cards");
-    cards.classList.add("sel-states");
-    fillCardText(cards, true);
-    fillSizeRows(panel("ar-sizes"), ["صغير", "وسط", "كبير"]);
-
-    const tiles = panel("ar-nav");
-    tiles.classList.add("sel-tiles", "sel-nav-grid");
-    tiles.classList.remove("sel-list");
+    const tiles = panel("ar-nav", "sel-tiles sel-nav-grid");
     [
       ["pos", "نقاط البيع", "12 جهازاً"],
       ["cards", "البطاقات", "3 نشطة"],
@@ -802,6 +747,7 @@
   fillSpecs();
   fillTree();
   fillTerms();
+  fillApply();
   fillRadios();
   fillInline();
   fillPay();
@@ -816,7 +762,6 @@
   fillMobileToggles();
   fillSheet();
   fillMobileCards();
-  fillLimits();
   fillStatus();
   fillBranches();
   fillResults();

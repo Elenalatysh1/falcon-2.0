@@ -264,6 +264,11 @@
   border-color: var(--status-error);
 }
 
+.choice[data-kind="checkbox"][data-error="true"][data-mixed="true"] .choice-box {
+  background: var(--status-error);
+  border-color: var(--status-error);
+}
+
 .choice[data-kind="radio"][data-error="true"] .choice-box {
   background: var(--status-error-tint);
 }
@@ -299,6 +304,12 @@
 
 .choice[data-disabled="true"][data-checked="true"] .choice-box,
 .choice:disabled[data-checked="true"] .choice-box {
+  background: var(--border-control);
+  border-color: var(--border-control);
+}
+
+.choice[data-kind="checkbox"][data-disabled="true"][data-mixed="true"] .choice-box,
+.choice[data-kind="checkbox"]:disabled[data-mixed="true"] .choice-box {
   background: var(--border-control);
   border-color: var(--border-control);
 }

@@ -186,7 +186,7 @@
 
 [data-page="selection"] .sel-list .choice[data-kind="switch"] .choice-box {
   order: 2;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 [data-page="selection"] .sel-kids {
@@ -620,4 +620,55 @@
 
 [data-page="selection"] .sel-screen .sel-plan .choice-copy strong {
   white-space: nowrap;
+}
+
+/* Usage rows: one label per row (specimens.css .spec-lines), Arabic in the same column. */
+[data-page="selection"] .sel-lines {
+  padding: var(--space-4) 0;
+}
+
+[data-page="selection"] .sel-lines .sel-w {
+  width: 100%;
+  max-width: calc(var(--space-14) * 8);
+}
+
+[data-page="selection"] .sel-lines .sel-grow,
+[data-page="selection"] .sel-lines .sel-states,
+[data-page="selection"] .sel-lines .sel-photos {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-page="selection"] .sel-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+[data-page="selection"] .sel-lines .spec-items.sel-states,
+[data-page="selection"] .sel-lines .spec-items.sel-tiles {
+  display: grid;
+}
+
+[data-page="selection"] .sel-lines .spec-items.sel-list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+}
+
+[data-page="selection"] .sel-lines .sel-device {
+  align-items: flex-start;
+}
+
+[data-page="selection"] .sel-lines .sel-grow > .spec-items {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+[data-page="selection"] .sel-lines .sel-stack > .spec-items > .spec-items.sel-list {
+  flex: 1;
 }
