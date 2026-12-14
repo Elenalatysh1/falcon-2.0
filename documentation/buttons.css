@@ -271,3 +271,69 @@
   justify-content: flex-start;
   gap: var(--space-6);
 }
+
+/* Specimen matrix: column and row labels once, components in the cells. */
+[data-page="button"] .btn-matrix {
+  display: grid;
+  grid-template-columns: max-content repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  column-gap: var(--space-6);
+  row-gap: var(--space-5);
+}
+
+[data-page="button"] .btn-matrix + .btn-matrix {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+[data-page="button"] .btn-matrix-head,
+[data-page="button"] .btn-matrix-row {
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--docs-text-tertiary);
+}
+
+[data-page="button"] .btn-matrix-row {
+  justify-self: start;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Label once on the left, components on the right. */
+[data-page="button"] .btn-lines {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-8);
+  row-gap: var(--space-6);
+}
+
+[data-page="button"] .btn-lines > .btn-row[dir="rtl"] {
+  justify-content: flex-end;
+}
+
+/* Column heads read like the matrix heads: sentence case, no mono. */
+[data-page="button"] .btn-state-head span {
+  font-family: inherit;
+  font-size: var(--docs-type-body-s-size);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (max-width: 760px) {
+  [data-page="button"] .btn-lines {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+  [data-page="button"] .btn-matrix {
+    grid-template-columns: max-content repeat(var(--cols), max-content);
+    overflow-x: auto;
+    justify-items: start;
+  }
+  [data-page="button"] .btn-matrix-head {
+    white-space: nowrap;
+  }
+}

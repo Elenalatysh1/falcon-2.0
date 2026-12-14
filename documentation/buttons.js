@@ -56,20 +56,44 @@
     return page.querySelector(`[data-button="${name}"]`);
   }
 
-  function fillSizes() {
-    const root = mount("sizes");
-    sizes.forEach(([name, spec, size, use]) => {
-      const row = el("div", "btn-size");
-      const title = el("div", "btn-name");
-      title.append(el("span", "", name), el("span", "btn-spec", spec));
-      const samples = el("div", "btn-row");
-      samples.append(createButton({ label: "Continue", variant: "primary", size }));
-      samples.append(createButton({ label: "Export", variant: "secondary", size, icon: "download" }));
-      samples.append(createButton({ label: "Next", variant: "tonal", size, icon: "forward", iconPosition: "trailing" }));
-      samples.append(createButton({ variant: "ink", size, icon: "forward", iconOnly: true, ariaLabel: "Next" }));
-      row.append(title, samples, el("span", "btn-use", use));
-      root.append(row);
+  /* Two-column list: the label once on the left, the components on the right. */
+  function lines(rows) {
+    const list = el("div", "btn-lines");
+    rows.forEach(([label, ...items]) => {
+      const ready = items.length === 1 && items[0].classList && items[0].classList.contains("btn-row");
+      const row = ready ? items[0] : el("div", "btn-row");
+      if (!ready) items.forEach((item) => row.append(item));
+      list.append(el("span", "btn-matrix-row", label), row);
     });
+    return list;
+  }
+
+  function rtl(...nodes) {
+    const wrap = el("div", "btn-row");
+    wrap.dir = "rtl";
+    wrap.lang = "ar";
+    nodes.forEach((node) => wrap.append(node));
+    return wrap;
+  }
+
+  function fillSizes() {
+    const sizeCols = [["Large · 52", "lg"], ["Medium · 44", "md"], ["Small · 36", "sm"], ["X-small · 28", "xs"]];
+    const root = mount("sizes");
+    const grid = el("div", "btn-matrix");
+    grid.style.setProperty("--cols", sizeCols.length);
+    grid.append(el("span"));
+    sizeCols.forEach(([name]) => grid.append(el("span", "btn-matrix-head", name)));
+    [
+      ["Label", (size) => createButton({ label: "Continue", variant: "primary", size })],
+      ["Leading icon", (size) => createButton({ label: "Export", variant: "secondary", size, icon: "download" })],
+      ["Trailing icon", (size) => createButton({ label: "Next", variant: "tonal", size, icon: "forward", iconPosition: "trailing" })],
+      ["Icon only", (size) => createButton({ variant: "ink", size, icon: "forward", iconOnly: true, ariaLabel: "Next" })],
+      ["Arabic", (size) => rtl(createButton({ label: "التالي", variant: "tonal", size, icon: "forward", iconPosition: "trailing" }))],
+    ].forEach(([label, make]) => {
+      grid.append(el("span", "btn-matrix-row", label));
+      sizeCols.forEach(([, size]) => grid.append(make(size)));
+    });
+    root.append(grid);
   }
 
   function fillVariants() {
@@ -108,109 +132,116 @@
     });
   }
 
+
   function fillArrows() {
-    /* Figma Arrow button section: the Arrow button (120 × 52) and Icon button sizes L, M, S. */
-    const shapes = mount("arrow-shapes");
-    [
-      ["Wide 120 × 52\nweb onboarding", { shape: "wide", size: "lg" }],
-      ["L 52", { size: "lg" }],
-      ["M 44", { size: "md" }],
-      ["S 36", { size: "sm" }],
-    ].forEach(([label, options]) => {
-      const item = el("div", "btn-arrow");
-      item.append(createButton({ variant: "primary", icon: "forward", iconOnly: true, ariaLabel: "Next step", ...options }));
-      item.append(el("span", "btn-caption", label));
-      shapes.append(item);
-    });
-
-    const directions = mount("arrow-variants");
-    [["Primary", "primary"], ["Ink", "ink"], ["Tonal", "tonal"], ["Secondary", "secondary"], ["Quiet", "quiet"]].forEach(([label, variant]) => {
-      const item = el("div", "btn-arrow");
-      item.append(createButton({ variant, size: "lg", icon: "forward", iconOnly: true, ariaLabel: "Next step" }));
-      item.append(el("span", "btn-caption", label));
-      directions.append(item);
-    });
-
-    /* Arrow button states in Figma: Default, Hover, Pressed, Focus, Disabled (no Loading). */
-    const arrowStates = mount("arrow-states");
-    ["Default", "Hover", "Pressed", "Focus", "Disabled"].forEach((name) => {
-      const key = name.toLowerCase();
-      const item = el("div", "btn-arrow");
-      const button = createButton({
-        variant: "primary",
-        size: "lg",
-        shape: "wide",
-        icon: "forward",
-        iconOnly: true,
-        ariaLabel: "Next step",
-        state: key === "hover" || key === "pressed" || key === "focus" ? key : "",
-        disabled: key === "disabled",
-      });
-      button.tabIndex = -1;
-      item.append(button, el("span", "kicker quiet", name));
-      arrowStates.append(item);
-    });
-  }
-
-  function fillToolbar() {
-    const root = mount("toolbar");
+    const root = mount("arrow");
     root.append(
-      createButton({ label: "Filter", variant: "secondary", size: "sm" }),
-      createButton({ label: "1 – 14 Oct", variant: "secondary", size: "sm", icon: "calendar", trailingIcon: "expand" }),
-      createButton({ label: "Export", variant: "secondary", size: "sm", icon: "download" }),
-      createButton({ label: "New transfer", variant: "ink", size: "sm", icon: "add" })
+      matrix(["Default", "Hover", "Pressed", "Focus", "Disabled"], [["Arrow button", ""]], (name) => {
+        const key = name.toLowerCase();
+        const button = createButton({
+          variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: "Next step",
+          state: ["hover", "pressed", "focus"].includes(key) ? key : "", disabled: key === "disabled",
+        });
+        button.tabIndex = -1;
+        return button;
+      }),
+      matrix(["Primary", "Ink", "Tonal", "Secondary", "Quiet"], [["Icon button · L", ""]], (name) =>
+        createButton({ variant: name.toLowerCase(), size: "lg", icon: "forward", iconOnly: true, ariaLabel: "Next step" })),
+      matrix(["L · 52", "M · 44", "S · 36"], [["Icon button sizes", ""]], (name) =>
+        createButton({ variant: "primary", size: { "L · 52": "lg", "M · 44": "md", "S · 36": "sm" }[name], icon: "forward", iconOnly: true, ariaLabel: "Next step" })),
+      lines([["Arabic", rtl(
+        createButton({ variant: "secondary", size: "lg", shape: "wide", icon: "back", iconOnly: true, ariaLabel: "رجوع" }),
+        createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: "الخطوة التالية" }))]])
     );
   }
 
-  function fillInline() {
-    const root = mount("inline");
-    root.append(
-      createButton({ label: "Approve", variant: "tonal", size: "xs" }),
-      createButton({ label: "Review", variant: "secondary", size: "xs" }),
-      createButton({ label: "Reject", variant: "destructive", size: "xs" }),
-      createButton({ label: "View all", variant: "ghost", size: "xs", icon: "next", iconPosition: "trailing" })
-    );
+  function chips() {
+    const row = el("div", "btn-row");
+    function paint() {
+      row.replaceChildren();
+      ["Settled", "Pending", "Refunds", "mada"].forEach((label) => {
+        const button = createButton({ label, variant: "secondary", size: "xs", role: "chip", selected: !!state.chips[label] });
+        button.addEventListener("click", () => { state.chips[label] = !state.chips[label]; paint(); });
+        row.append(button);
+      });
+    }
+    paint();
+    return row;
   }
 
-  function fillIconButtons() {
-    const root = mount("icon-buttons");
-    [
-      ["More", "more", { quiet: true }],
-      ["Refresh", "refresh", {}],
-      ["Download", "download", { variant: "secondary" }],
-      ["Expand", "expand", {}],
-      ["Close", "close", {}],
-    ].forEach(([label, icon, options]) => {
-      root.append(createButton({
-        variant: "ghost",
-        size: "sm",
-        shape: "tile",
-        icon,
-        iconOnly: true,
-        ariaLabel: label,
-        ...options,
-      }));
-    });
+  function amounts() {
+    const row = el("div", "btn-row");
+    function paint() {
+      row.replaceChildren();
+      ["5,000", "10,000", "25,000"].forEach((label, index) => {
+        const button = createButton({ label, variant: "ghost", size: "sm", role: "amount", selected: state.amount === index });
+        button.addEventListener("click", () => { state.amount = index; paint(); });
+        row.append(button);
+      });
+    }
+    paint();
+    return row;
   }
 
-  function fillChips() {
-    const root = mount("chips");
-    root.replaceChildren();
-    ["Settled", "Pending", "Refunds", "mada"].forEach((label) => {
-      const on = !!state.chips[label];
-      const button = createButton({
-        label,
-        variant: "secondary",
-        size: "xs",
-        role: "chip",
-        selected: on,
-      });
-      button.addEventListener("click", () => {
-        state.chips[label] = !state.chips[label];
-        fillChips();
-      });
-      root.append(button);
-    });
+  function fillWeb() {
+    const tile = (label, icon, extra = {}) => createButton({ variant: "ghost", size: "sm", shape: "tile", icon, iconOnly: true, ariaLabel: label, ...extra });
+    mount("web").append(lines([
+      ["Toolbar · S 36",
+        createButton({ label: "Filter", variant: "secondary", size: "sm" }),
+        createButton({ label: "1 – 14 Oct", variant: "secondary", size: "sm", icon: "calendar", trailingIcon: "expand" }),
+        createButton({ label: "Export", variant: "secondary", size: "sm", icon: "download" }),
+        createButton({ label: "New transfer", variant: "ink", size: "sm", icon: "add" })],
+      ["Table row · XS 28",
+        createButton({ label: "Approve", variant: "tonal", size: "xs" }),
+        createButton({ label: "Review", variant: "secondary", size: "xs" }),
+        createButton({ label: "Reject", variant: "destructive", size: "xs" }),
+        createButton({ label: "View all", variant: "ghost", size: "xs", icon: "next", iconPosition: "trailing" })],
+      ["Icon buttons · 32",
+        tile("More", "more", { quiet: true }), tile("Refresh", "refresh"), tile("Download", "download", { variant: "secondary" }),
+        tile("Expand", "expand"), tile("Close", "close")],
+      ["Chips · 28", chips()],
+      ["Chips · Arabic", rtl(...[["مُسدَّد", true], ["معلّق", false], ["مسترد", false], ["مدى", false]]
+        .map(([label, selected]) => createButton({ label, variant: "secondary", size: "xs", role: "chip", selected })))],
+    ]));
+  }
+
+  function fillMobile() {
+    const round = (label, icon) => createButton({ variant: "ghost", size: "md", shape: "round", icon, iconOnly: true, ariaLabel: label });
+    mount("mobile").append(lines([
+      ["Quick actions · 56", ...[["Transfer", "transfers", "primary"], ["Pay bills", "file", "tonal"], ["Top up", "add", "tonal"], ["More", "more", "tonal"]]
+        .map(([label, icon, variant]) => quick(label, icon, variant))],
+      ["Quick actions · Arabic", rtl(...[["تحويل", "transfers", "primary"], ["الفواتير", "file", "tonal"], ["شحن", "add", "tonal"], ["المزيد", "more", "tonal"]]
+        .map(([label, icon, variant]) => quick(label, icon, variant)))],
+      ["Top bar · 40", round("Back", "previous"), round("Close", "close"), round("Notifications", "notifications"),
+        createButton({ label: "Done", variant: "ghost", size: "sm" })],
+      ["Amount chips · 36", amounts()],
+      ["Inline · S 36",
+        createButton({ label: "Copy IBAN", variant: "tonal", size: "sm", icon: "copy" }),
+        createButton({ label: "Share", variant: "secondary", size: "sm", icon: "share" }),
+        createButton({ label: "See all", variant: "ghost", size: "sm" })],
+    ]));
+  }
+
+  function fillLinks() {
+    if (!window.createLink) return;
+    const sentence = el("p", "btn-help");
+    sentence.append("Your card was frozen on 12 Oct. ", window.createLink({ label: "View details" }));
+    mount("link").append(lines([
+      ["Link · S 14", window.createLink({ label: "View details" })],
+      ["Arabic", rtl(window.createLink({ label: "عرض التفاصيل" }))],
+      ["Inside a sentence", sentence],
+      ["Standalone · Ghost", createButton({ label: "View details", variant: "ghost", size: "lg" })],
+    ]));
+  }
+
+  function fillMenuChips() {
+    const chip = (extra) => createButton({ label: "Business", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand", ...extra });
+    mount("menu-chips").append(matrix(["Default", "Hover", "Selected", "Arabic"], [["Chip with chevron", ""]], (name) => {
+      if (name === "Hover") return chip({ state: "hover" });
+      if (name === "Selected") return chip({ label: "Last 30 days", selected: true });
+      if (name === "Arabic") return rtl(chip({ label: "الأعمال" }));
+      return chip({});
+    }));
   }
 
   function quick(label, icon, variant, extra = {}) {
@@ -218,126 +249,34 @@
   }
 
   function fillQuick() {
-    const root = mount("quick");
-    [["Transfer", "transfers", "primary"], ["Pay bills", "file", "tonal"], ["Top up", "add", "tonal"], ["More", "more", "tonal"]]
-      .forEach(([label, icon, variant]) => root.append(quick(label, icon, variant)));
-
-    const shapes = mount("quick-shapes");
-    [["Circle · Tonal", "tonal", "circle"], ["Circle · Ink", "ink", "circle"], ["Circle · Outline", "outline", "circle"],
-      ["Circle · Primary", "primary", "circle"], ["Square · Ink", "ink", "square"], ["Square · Tonal", "tonal", "square"]]
-      .forEach(([caption, variant, shape]) => {
-        const item = el("div", "btn-arrow");
-        item.append(quick("Transfer", "transfers", variant, { shape }), el("span", "btn-caption", caption));
-        shapes.append(item);
-      });
-
-    const states = mount("quick-states");
-    [["Default", "Freeze", {}], ["Hover", "Freeze", { state: "hover" }], ["Pressed", "Freeze", { state: "pressed" }],
-      ["Focus", "Freeze", { state: "focus" }], ["Toggled", "Unfreeze", { selected: true }], ["Disabled", "Freeze", { disabled: true }]]
-      .forEach(([caption, label, extra]) => {
-        const item = el("div", "btn-arrow");
-        const button = quick(label, "freeze", "outline", { shape: "circle", ...extra });
-        button.tabIndex = -1;
-        item.append(button, el("span", "kicker quiet", caption));
-        states.append(item);
-      });
-
-    const context = mount("quick-context");
-    [["Freeze", "freeze"], ["Details", "show"], ["PIN", "lock"], ["Limits", "filter"]]
-      .forEach(([label, icon]) => context.append(quick(label, icon, "outline", { shape: "circle" })));
-  }
-
-  function fillTopbar() {
-    const root = mount("topbar");
-    root.append(
-      createButton({ variant: "ghost", size: "md", shape: "round", icon: "previous", iconOnly: true, ariaLabel: "Back" }),
-      createButton({ variant: "ghost", size: "md", shape: "round", icon: "close", iconOnly: true, ariaLabel: "Close" }),
-      createButton({ variant: "ghost", size: "md", shape: "round", icon: "notifications", iconOnly: true, ariaLabel: "Notifications" }),
-      createButton({ label: "Done", variant: "ghost", size: "sm" })
+    const panel = mount("quick-matrix");
+    panel.append(
+      matrix(["Tonal", "Ink", "Outline", "Primary"], [["Circle", "circle"], ["Square", "square"]],
+        (variant, shape) => quick("Transfer", "transfers", variant.toLowerCase(), { shape, tabIndex: -1 })),
+      matrix(["Default", "Hover", "Pressed", "Focus", "Toggled", "Disabled"], [["Outline", "outline"]],
+        (name) => {
+          const key = name.toLowerCase();
+          const extra = key === "toggled" ? { selected: true } : key === "disabled" ? { disabled: true } : key === "default" ? {} : { state: key };
+          const button = quick(key === "toggled" ? "Unfreeze" : "Freeze", "freeze", "outline", extra);
+          button.tabIndex = -1;
+          return button;
+        })
     );
   }
 
-  function fillAmounts() {
-    const root = mount("amounts");
-    root.replaceChildren();
-    ["5,000", "10,000", "25,000"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: "ghost",
-        size: "sm",
-        role: "amount",
-        selected: state.amount === index,
-      });
-      button.addEventListener("click", () => {
-        state.amount = index;
-        fillAmounts();
-      });
-      root.append(button);
+  /* Specimen matrix: one header row, one label per row, a component in each cell. */
+  function matrix(columns, rows, cell) {
+    const grid = el("div", "btn-matrix");
+    grid.style.setProperty("--cols", columns.length);
+    grid.append(el("span"));
+    columns.forEach((name) => grid.append(el("span", "btn-matrix-head", name)));
+    rows.forEach(([label, value]) => {
+      grid.append(el("span", "btn-matrix-row", label));
+      columns.forEach((name) => grid.append(cell(name, value)));
     });
+    return grid;
   }
 
-  function fillMobileInline() {
-    const root = mount("mobile-inline");
-    root.append(
-      createButton({ label: "Copy IBAN", variant: "tonal", size: "sm", icon: "copy" }),
-      createButton({ label: "Share", variant: "secondary", size: "sm", icon: "share" }),
-      createButton({ label: "See all", variant: "ghost", size: "sm" })
-    );
-  }
-
-  function fillLinks() {
-    if (!window.createLink) return;
-    mount("links").append(window.createLink({ label: "View details" }));
-    mount("links-ar").append(window.createLink({ label: "عرض التفاصيل" }));
-    const root = mount("link-or-ghost");
-    const sentence = el("p", "btn-help");
-    sentence.append("Your card was frozen on 12 Oct. ", window.createLink({ label: "View details" }));
-    root.append(el("span", "btn-caption", "Link · inside a sentence"), sentence,
-      el("span", "btn-caption", "Ghost button · standalone, 44 tap"), createButton({ label: "View details", variant: "ghost", size: "lg" }));
-  }
-
-  function fillMenuChips() {
-    const root = mount("menu-chips");
-    root.append(
-      createButton({ label: "Business", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand" }),
-      createButton({ label: "Business", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand", state: "hover" }),
-      createButton({ label: "Last 30 days", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand", selected: true })
-    );
-    const rtl = el("span"); rtl.dir = "rtl"; rtl.lang = "ar";
-    rtl.append(createButton({ label: "الأعمال", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand" }));
-    root.append(rtl);
-  }
-
-  function fillArabic() {
-    page.querySelectorAll('[data-button="arabic"]').forEach((root) => {
-      const buttons = el("div", "btn-row");
-      buttons.append(
-        createButton({ label: "تأكيد", variant: "primary", size: "lg" }),
-        createButton({ label: "تصدير", variant: "secondary", size: "lg", icon: "download" }),
-        createButton({ label: "التالي", variant: "tonal", size: "lg", icon: "forward", iconPosition: "trailing" }),
-        createButton({ label: "تخطي", variant: "ghost", size: "lg" }),
-        createButton({ label: "تجميد", variant: "destructive", size: "lg" })
-      );
-
-      const arrows = el("div", "btn-row");
-      arrows.append(
-        createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: "الخطوة التالية" }),
-        createButton({ variant: "secondary", size: "lg", shape: "wide", icon: "back", iconOnly: true, ariaLabel: "رجوع" })
-      );
-
-      const chips = el("div", "btn-row");
-      [["مُسدَّد", true], ["معلّق", false], ["مسترد", false], ["مدى", false]].forEach(([label, selected]) => {
-        chips.append(createButton({ label, variant: "secondary", size: "xs", role: "chip", selected }));
-      });
-
-      const quick = el("div", "btn-quick");
-      [["تحويل", "transfers", "primary"], ["الفواتير", "file", "tonal"], ["شحن", "add", "tonal"]].forEach(([label, icon, variant]) => {
-        quick.append(createButton({ label, icon, variant, size: "lg", stack: true }));
-      });
-
-      root.append(buttons, arrows, chips, quick);
-    });
-  }
 
   function fillRules() {
     const root = mount("rules");
@@ -354,16 +293,10 @@
   fillVariants();
   fillSpecs();
   fillArrows();
-  fillToolbar();
-  fillInline();
-  fillIconButtons();
-  fillChips();
-  fillQuick();
-  fillTopbar();
-  fillAmounts();
-  fillMobileInline();
+  fillWeb();
+  fillMobile();
   fillLinks();
+  fillQuick();
   fillMenuChips();
-  fillArabic();
   fillRules();
 })();

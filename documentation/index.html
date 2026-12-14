@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="../components/lists/lists.css?v=na-2">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
-  <link rel="stylesheet" href="buttons.css?v=me-5">
+  <link rel="stylesheet" href="buttons.css?v=me-6">
   <link rel="stylesheet" href="button-groups.css?v=me-5">
   <link rel="stylesheet" href="selection.css?v=ca-1">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
@@ -1118,9 +1118,9 @@
             <section class="wrap" id="button-sizes">
               <div class="titles">
                 <h2 class="doc-h2">Sizes</h2>
-                <p class="sub type-body-m">Large is the mobile default. Web forms use Medium; dashboard toolbars and tables use Small and X-small.</p>
+                <p class="sub type-body-m">Large is the mobile default, Medium is for web forms, Small and X-small are for dashboards. X-small is web only. In Arabic, icons swap sides and arrows mirror.</p>
               </div>
-              <div class="btn-sheet" data-button="sizes"></div>
+              <div class="btn-panel btn-block" data-button="sizes"></div>
             </section>
 
             <section class="wrap" id="button-states">
@@ -1144,119 +1144,51 @@
             <section class="wrap" id="button-arrow">
               <div class="titles">
                 <h2 class="doc-h2">Arrow button</h2>
-                <p class="sub type-body-m">Icon only. Moves the user to the next or previous step in onboarding and multi-step flows. Always add an aria-label: "Next step" or "Back".</p>
+                <p class="sub type-body-m">Moves to the next or previous step in onboarding. Always add an aria-label: “Next step” or “Back”.</p>
               </div>
-              <div class="btn-panels">
-                <div class="btn-panel">
-                  <span class="kicker quiet">Shapes · sizes</span>
-                  <div class="btn-cluster" data-button="arrow-shapes"></div>
-                </div>
-                <div class="btn-panel">
-                  <span class="kicker quiet">Variants · direction</span>
-                  <div class="btn-cluster" data-button="arrow-variants"></div>
-                </div>
-              </div>
-              <div class="btn-panel">
-                <span class="kicker quiet">States · wide 120 × 52</span>
-                <div class="btn-arrow-states" data-button="arrow-states"></div>
-              </div>
+              <div class="btn-panel btn-block" data-button="arrow"></div>
             </section>
 
             <section class="wrap" id="button-dashboard">
               <div class="titles">
                 <h2 class="doc-h2">Small buttons · web dashboard</h2>
-                <p class="sub type-body-m">Toolbars, card headers and table rows in Hala Dashboard web.</p>
+                <p class="sub type-body-m">Toolbars, card headers and table rows.</p>
               </div>
-              <div class="btn-split">
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Toolbar · S 36</span>
-                  <div class="btn-row" data-button="toolbar"></div>
-                  <span class="kicker quiet">Chips · 28</span>
-                  <div class="btn-row" data-button="chips"></div>
-                </div>
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Inline · XS 28</span>
-                  <div class="btn-row" data-button="inline"></div>
-                  <span class="kicker quiet">Icon buttons · 32</span>
-                  <div class="btn-row" data-button="icon-buttons"></div>
-                </div>
-              </div>
+              <div class="btn-panel btn-block" data-button="web"></div>
             </section>
 
             <section class="wrap" id="button-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Small buttons · mobile</h2>
-                <p class="sub type-body-m">The visible button can be smaller, but the tap area is never under 44 × 44 pt on iOS and 48 × 48 dp on Android.</p>
+                <p class="sub type-body-m">The button can look smaller, but the tap area stays 44 pt on iOS and 48 dp on Android.</p>
               </div>
-              <div class="btn-split">
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Quick actions · 56</span>
-                  <div class="btn-quick" data-button="quick"></div>
-                  <span class="kicker quiet">Top bar · 40</span>
-                  <div class="btn-row" data-button="topbar"></div>
-                </div>
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Amount chips · 36</span>
-                  <div class="btn-row" data-button="amounts"></div>
-                  <span class="kicker quiet">Inline · S 36</span>
-                  <div class="btn-row" data-button="mobile-inline"></div>
-                </div>
-              </div>
+              <div class="btn-panel btn-block" data-button="mobile"></div>
             </section>
 
             <section class="wrap" id="button-link">
               <div class="titles">
                 <h2 class="doc-h2">Link</h2>
-                <p class="sub type-body-m">Underlined text for an action inside a sentence, an alert or a card. The underline keeps it recognisable without relying on colour. Use Button Ghost when the action stands alone and needs a 44 tap area.</p>
+                <p class="sub type-body-m">Underlined text for an action inside a sentence. When the action stands alone, use a Ghost button.</p>
               </div>
-              <div class="btn-split">
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Size S · Label/Small 14</span>
-                  <div class="btn-row" data-button="links"></div>
-                  <span class="kicker quiet">Arabic</span>
-                  <div class="btn-row" dir="rtl" lang="ar" data-button="links-ar"></div>
-                </div>
-                <div class="btn-panel btn-block">
-                  <span class="kicker quiet">Link or Ghost button</span>
-                  <div class="btn-block" data-button="link-or-ghost"></div>
-                </div>
-              </div>
+              <div class="btn-panel btn-block" data-button="link"></div>
             </section>
 
             <section class="wrap" id="button-quick">
               <div class="titles">
-                <h2 class="doc-h2">Quick action shapes</h2>
-                <p class="sub type-body-m">Circle for actions on one card or account (Freeze, Details, PIN, Limits); Square for the home service grid. Tonal by default, Ink for the one key action, Outline on white. Toggled shows the on state: Freeze → Unfreeze.</p>
+                <h2 class="doc-h2">Quick action</h2>
+                <p class="sub type-body-m">Circle for actions on a card or account, Square for the home service grid.</p>
               </div>
-              <div class="btn-panel btn-block">
-                <span class="kicker quiet">Shapes and variants</span>
-                <div class="btn-cluster" data-button="quick-shapes"></div>
-                <span class="kicker quiet">Outline states · Freeze</span>
-                <div class="btn-cluster" data-button="quick-states"></div>
-                <span class="kicker quiet">In context · card detail</span>
-                <div class="btn-quick" data-button="quick-context"></div>
-              </div>
+              <div class="btn-panel btn-block" data-button="quick-matrix"></div>
             </section>
 
             <section class="wrap" id="button-chips">
               <div class="titles">
                 <h2 class="doc-h2">Chip as menu trigger</h2>
-                <p class="sub type-body-m">Turn on Show chevron when a chip opens a menu: the account switcher (“Business ▾”) in the web top bar and mobile header, or a period picker. The chevron sits at the end in both directions.</p>
+                <p class="sub type-body-m">Turn on Show chevron when the chip opens a menu.</p>
               </div>
-              <div class="btn-panel btn-block">
-                <div class="btn-row" data-button="menu-chips"></div>
-              </div>
+              <div class="btn-panel btn-block" data-button="menu-chips"></div>
             </section>
 
-            <section class="wrap" id="button-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Every button has a right-to-left version. RTL flips the icon order, mirrors arrows and the send icon, and uses the Arabic type sizes. Hala DS Font includes Arabic, so the text styles stay the same.</p>
-              </div>
-              <div class="btn-panel">
-                <div class="btn-rtl" dir="rtl" lang="ar" data-button="arabic"></div>
-              </div>
-            </section>
 
             <section class="wrap" id="button-usage">
               <div class="titles">
@@ -4884,7 +4816,7 @@
   <script src="../components/empty-states/empty-states.js?v=me-5"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
   <script src="../components/navigation/navigation.js?v=me-5"></script>
-  <script src="buttons.js?v=figma-4"></script>
+  <script src="buttons.js?v=figma-7"></script>
   <script src="button-groups.js?v=me-5"></script>
   <script src="selection.js?v=ca-1"></script>
   <script src="feedback.js?v=ca-1"></script>
