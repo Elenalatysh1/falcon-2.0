@@ -17,9 +17,9 @@
   ];
 
   const sizes = [
-    ["sm", "Small", "H 32 · 13 px · 72 w", ["Day", "Week", "Month"], "Day", "Chart range", "Chart headers, inside cards and tables."],
-    ["md", "Medium", "H 40 · 14 px · 104 w", ["Overview", "Activity", "Statements"], "Activity", "Page section", "Default. Page sections and drawers."],
-    ["lg", "Large", "H 48 · 15 px · 130 w", ["Local", "International"], "Local", "Transfer type", "Mobile and key choices, e.g. transfer type."],
+    ["sm", "Small", ["Day", "Week", "Month"], "Day", "Chart range"],
+    ["md", "Medium", ["Overview", "Activity", "Statements"], "Activity", "Page section"],
+    ["lg", "Large", ["Local", "International"], "Local", "Transfer type"],
   ];
 
   const amounts = [
@@ -37,8 +37,6 @@
     { label: "Line chart", value: "line", icon: "line-chart" },
     { label: "Table", value: "table", icon: "category" },
   ];
-
-  const bars = [40, 62, 48, 80, 56, 90, 70, 84];
 
   const formats = [
     { label: "PDF", value: "PDF", description: "Statement layout, signed" },
@@ -77,21 +75,6 @@
     { label: "Cancel", variant: second },
   ];
 
-  const transfers = [
-    ["Local", "To any Saudi bank", "Arrives within minutes via sarie."],
-    ["International", "SWIFT, 40+ currencies", "Arrives in 1–3 business days."],
-    ["Own", "Between your accounts", "Instant and free."],
-  ];
-
-  /* Riyal sign + Hala Mono digits, the same markup the studio uses. */
-  function money(value) {
-    const node = el("span", "studio-amount");
-    const mark = el("span", "list-sar");
-    mark.setAttribute("aria-hidden", "true");
-    node.append(mark, document.createTextNode(value));
-    return node;
-  }
-
   function mount(name) {
     return page.querySelector(`[data-button-groups="${name}"]`);
   }
@@ -119,8 +102,8 @@
 
   function fillSegment() {
     const root = mount("segment");
-    const rows = sizes.map(([size, name, spec, labels, value, label, use]) => [
-      rowLabel(name, spec, use),
+    const rows = sizes.map(([size, name, labels, value, label]) => [
+      rowLabel(name),
       group({ kind: "segment", size, label, options: labels, value }),
     ]);
     rows.push([
@@ -142,12 +125,7 @@
   function fillChips() {
     const root = mount("chips");
 
-    const readout = el("span", "grp-amount");
-    const amount = (value) => {
-      readout.replaceChildren(money(value === "custom" ? "—" : value));
-    };
-    amount("10,000");
-    const amountChips = group({ kind: "choice", label: "Monthly card limit", options: amounts, value: "10,000", onChange: amount });
+    const amountChips = group({ kind: "choice", label: "Monthly card limit", options: amounts, value: "10,000" });
 
     const count = el("span", "grp-quiet");
     const paintCount = (values) => {
@@ -157,28 +135,18 @@
     paintCount(["mada", "Visa"]);
 
     const viewLabel = el("span", "grp-quiet");
-    const chart = el("div", "grp-chart");
-    bars.forEach((height) => {
-      const bar = el("span", "grp-bar");
-      bar.style.height = `${height}%`;
-      bar.dataset.height = String(height);
-      chart.append(bar);
-    });
     const paintView = (value) => {
-      const view = views.find((item) => item.value === value) || views[0];
-      viewLabel.textContent = view.label;
-      chart.dataset.view = value;
-      chart.querySelectorAll(".grp-bar").forEach((bar) => {
-        bar.style.height = value === "bar" ? `${bar.dataset.height}%` : "";
-      });
+      viewLabel.textContent = (views.find((item) => item.value === value) || views[0]).label;
     };
     const viewToggle = group({ kind: "icon", label: "Chart view", options: views, value: "bar", onChange: paintView });
     paintView("bar");
+    const toggles = el("div", "spec-items");
+    toggles.append(viewToggle, viewLabel);
 
     root.append(lines([
-      [rowLabel("Amount chips", "Single choice · monthly card limit"), stack(readout, amountChips)],
+      [rowLabel("Amount chips", "Single choice · monthly card limit"), amountChips],
       [rowLabel("Filter chips", "Any number, including none"), stack(count, filters)],
-      [rowLabel("Icon toggles", "Icon-only, always with a tooltip and aria-label"), stack(viewToggle, viewLabel, chart)],
+      [rowLabel("Icon toggles", "Icon-only, always with a tooltip and aria-label"), toggles],
       [rowLabel("Chips · Arabic"), rtl(group({
         kind: "choice",
         label: "حد البطاقة الشهري",
@@ -249,6 +217,17 @@
     ]));
   }
 
+  function arabicPhone() {
+    const frame = el("div", "grp-phone");
+    frame.append(group({
+      kind: "pair",
+      layout: "stack",
+      label: "مراجعة التحويل",
+      options: [{ label: "تأكيد التحويل", variant: "primary" }, { label: "إلغاء", variant: "secondary" }],
+    }));
+    return frame;
+  }
+
   function fillPairs() {
     const rows = pairs.map(([context, options]) => [rowLabel(context), group({ kind: "pair", label: context, options })]);
     const phone = (second) => {
@@ -264,6 +243,7 @@
         label: "تذييل النموذج",
         options: [{ label: "إلغاء", variant: "secondary" }, { label: "حفظ التغييرات", variant: "primary" }],
       }))],
+      [rowLabel("Mobile pair · Arabic"), rtl(arabicPhone())],
     );
     mount("pairs").append(lines(rows));
   }
@@ -284,22 +264,11 @@
   }
 
   function fillMobile() {
-    const title = el("strong");
-    const copy = el("span");
-    const paint = (value) => {
-      const row = transfers.find((item) => item[0] === value) || transfers[0];
-      title.textContent = row[1];
-      copy.textContent = row[2];
-    };
     const segmentPhone = el("div", "grp-phone");
-    const note = el("div", "grp-note");
-    note.append(title, copy);
     segmentPhone.append(
       el("span", "grp-phone-title", "New transfer"),
-      group({ kind: "segment", block: true, label: "Transfer type", options: transfers.map((item) => item[0]), value: "Local", onChange: paint }),
-      note,
+      group({ kind: "segment", block: true, label: "Transfer type", options: ["Local", "International", "Own"], value: "Local" }),
     );
-    paint("Local");
 
     const sheetPhone = el("div", "grp-phone");
     sheetPhone.dataset.frame = "sheet";
@@ -312,13 +281,13 @@
     ]));
     sheetPhone.append(el("span", "grp-phone-title", "Statement"), el("span", "grp-quiet", "September 2026 · Main account"), slot);
 
-    const arabicPhone = el("div", "grp-phone");
-    arabicPhone.append(group({ kind: "segment", block: true, label: "نوع التحويل", options: ["محلي", "دولي", "بين حساباتي"], value: "محلي" }));
+    const segmentArabic = el("div", "grp-phone");
+    segmentArabic.append(group({ kind: "segment", block: true, label: "نوع التحويل", options: ["محلي", "دولي", "بين حساباتي"], value: "محلي" }));
 
     mount("mobile").append(lines([
       [rowLabel("Full-width segmented", "H 44, equal segments"), segmentPhone],
       [rowLabel("Split → action sheet", "Tap the chevron"), sheetPhone],
-      [rowLabel("Segmented · Arabic"), rtl(arabicPhone)],
+      [rowLabel("Segmented · Arabic"), rtl(segmentArabic)],
     ]));
   }
 
@@ -342,16 +311,7 @@
     footer.append(group({ kind: "pair", label: "Drawer footer", options: pairs[0][1] }));
 
     const form = el("div", "grp-phone");
-    const summary = el("div", "grp-summary");
-    [["To", "Nour Trading"], ["Amount", money("25,000.00")]].forEach(([label, value]) => {
-      const row = el("div", "grp-summary-row");
-      const cell = el("span");
-      cell.append(value);
-      row.append(el("span", "", label), cell);
-      summary.append(row);
-    });
-    form.append(el("span", "grp-phone-title", "Review transfer"), summary,
-      group({ kind: "pair", layout: "stack", label: "Phone form", options: mobilePair("ghost") }));
+    form.append(group({ kind: "pair", layout: "stack", label: "Phone form", options: mobilePair("ghost") }));
 
     const toolbarCard = card("Table toolbar · web", tools);
     toolbarCard.dataset.span = "full";

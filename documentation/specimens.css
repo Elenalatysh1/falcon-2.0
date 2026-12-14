@@ -46,8 +46,10 @@
   min-width: 0;
 }
 
+/* Arabic rows start where the other rows start. */
 .spec-lines > .spec-items > .spec-items[dir="rtl"] {
   flex: 1;
+  justify-content: flex-end;
 }
 
 /* Segmented and attached groups keep their Figma size and scroll when the row is narrower. */

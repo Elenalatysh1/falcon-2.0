@@ -62,47 +62,6 @@
   min-width: 0;
 }
 
-[data-page="button-groups"] .grp-amount {
-  font-family: var(--font-mono);
-  font-size: var(--type-amount-xl-size);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--type-amount-xl-line);
-  letter-spacing: var(--type-amount-xl-tracking);
-  white-space: nowrap;
-}
-
-[data-page="button-groups"] .grp-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--icon-gap-inline);
-  width: 100%;
-  height: calc(var(--space-14) + var(--space-8) + var(--space-2));
-  padding: var(--icon-gap-default);
-  border-radius: var(--radius-control);
-  background: var(--surface-subtle);
-}
-
-[data-page="button-groups"] .grp-bar {
-  flex: 1;
-  min-height: var(--space-1);
-  border-radius: var(--radius-check);
-  background: var(--chart-1);
-  transition:
-    height var(--docs-motion-emphasis) var(--ease-standard),
-    background var(--docs-motion-emphasis) var(--ease-standard);
-}
-
-[data-page="button-groups"] .grp-chart[data-view="line"] .grp-bar {
-  height: var(--space-1);
-  border-radius: var(--border-width-emphasis);
-}
-
-[data-page="button-groups"] .grp-chart[data-view="table"] .grp-bar {
-  height: var(--icon-badge-trend);
-  border-radius: var(--radius-xs);
-  background: var(--status-neutral-border);
-}
-
 /* Phone frame: the block segment, the action sheet and the in-context form. */
 [data-page="button-groups"] .grp-phone {
   display: flex;
@@ -130,47 +89,13 @@
   font-weight: var(--font-weight-bold);
 }
 
-[data-page="button-groups"] .grp-summary,
-[data-page="button-groups"] .grp-note {
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
+/* The Figma action sheet has no scrim. The layer stays so a tap outside still closes it. */
+[data-page="button-groups"] .button-group-scrim {
+  background: transparent;
 }
 
-[data-page="button-groups"] .grp-summary {
-  padding: var(--space-1) var(--space-4);
-}
-
-[data-page="button-groups"] .grp-summary-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  font-size: var(--type-menu-size);
-}
-
-[data-page="button-groups"] .grp-summary-row:first-child {
-  border-bottom: var(--border-width) solid var(--border-subtle);
-}
-
-[data-page="button-groups"] .grp-summary-row span:first-child {
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="button-groups"] .grp-note {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-}
-
-[data-page="button-groups"] .grp-note strong {
-  font-size: var(--type-body-m-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-[data-page="button-groups"] .grp-note span {
-  font-size: var(--docs-type-body-s-size);
-  color: var(--docs-text-tertiary);
+[data-page="button-groups"] [data-button-groups="chips"] .grp-quiet {
+  white-space: nowrap;
 }
 
 /* In context */
@@ -265,11 +190,5 @@
     max-width: none;
     margin-inline: calc(var(--space-4) * -1);
     padding: var(--space-4) var(--space-3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-page="button-groups"] .grp-bar {
-    transition: none;
   }
 }

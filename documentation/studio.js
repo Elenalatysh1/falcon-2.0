@@ -1114,9 +1114,9 @@
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
           ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-1, --radius-pill, --surface-pressed")],
-          ["Segment S", "72 \u00d7 32, Label/XSmall 13 SemiBold", code("--size-segment-sm, --size-sm")],
-          ["Segment M", "104 \u00d7 40, Label/Small 14 Medium", code("--size-segment-md, --size-md")],
-          ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold", code("--size-segment-lg, --space-12")],
+          ["Segment S", "72 \u00d7 32, Label/XSmall 13 SemiBold. Chart headers, inside cards and tables.", code("--size-segment-sm, --size-sm")],
+          ["Segment M", "104 \u00d7 40, Label/Small 14 Medium. Default: page sections and drawers.", code("--size-segment-md, --size-md")],
+          ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold. Mobile and key choices, e.g. transfer type.", code("--size-segment-lg, --space-12")],
           ["Segment full width", "44 high, equal widths, Label/Medium 15 SemiBold", code("--target-web")],
           ["Choice chip", "40 high, padding 16, border/button 1.5, gap 8", code("--size-md, --space-4, --border-check, --space-2")],
           ["Filter chip", "36 high, padding 14, selected fill and Action/Primary border", code("--icon-tile-default, --surface-selected")],
