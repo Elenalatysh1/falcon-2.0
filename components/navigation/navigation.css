@@ -745,7 +745,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .nv-tabitem-icon { position: relative; display: flex; }
-.nv-tabitem-icon .nv-count { top: calc(var(--space-2) * -1); inset-inline-start: calc(100% - var(--space-2)); }
+/* Figma Tab bar item: the counter sits 14 past the icon start, 6 above when docked and 9 when floating. */
+.nv-tabitem-icon .nv-count { top: calc(var(--space-3) * -0.5); inset-inline-start: calc(100% - var(--space-2)); }
+.nv-tabbar[data-layout="floating"] .nv-tabitem-icon .nv-count { top: calc(var(--space-3) * -0.75); }
 .nv-tabitem-label { font-size: var(--type-overline-size); line-height: var(--type-caption-line); font-weight: var(--font-weight-semibold); white-space: nowrap; }
 .nv-tabitem[data-on="true"] { color: var(--text-selected); }
 .nv-tabitem:active, .nv-tabitem[data-state="pressed"] { background: var(--surface-pressed); color: var(--text-secondary); }
@@ -1074,3 +1076,5 @@
 .nv-side-sample { inline-size: 100%; }
 .nv-states .nv-bar-frame { inline-size: calc(var(--space-14) * 6); max-inline-size: 100%; }
 .nv-part-side { display: flex; flex-direction: column; gap: var(--gap-day); padding: var(--space-3); border-radius: var(--radius-l); background: var(--surface-card); }
+.nv-states .nv-tabbar-sample[data-layout="floating"] { justify-content: flex-start; }
+@media (max-width: 600px) { .nv-mobile-live { grid-template-columns: minmax(0, 1fr); } }

@@ -15,7 +15,7 @@
   [data-page="navigation"] .nv-topbar-head,
   [data-page="navigation"] .nv-topbar-line,
   [data-page="navigation"] .nv-mobile-live {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   [data-page="navigation"] .nv-feature {
@@ -31,3 +31,4 @@
 [data-page="navigation"] .nv-screen-main { flex: 1; padding-inline: var(--space-3); }
 [data-page="navigation"] .studio-stage .nv-tabitem { flex: 1; min-width: 0; }
 [data-page="navigation"] [data-nav="mobile"] > [dir="rtl"] { align-self: flex-start; }
+[data-page="navigation"] [data-nav="mobile"] > * { min-width: 0; max-width: 100%; }
