@@ -33,11 +33,11 @@
     );
     const parts = el("ol", "in-parts");
     [
-      ["Container", "H 60 \u00b7 radius 8 \u00b7 1 px border. Focus: 1.5 px ink border plus a soft ring."],
-      ["Floating label", "Placeholder size when empty; moves up to 13 px when focused or filled."],
-      ["Value", "16 px. Numbers use mono. The caret is brand green."],
-      ["Trailing slot", "Status (success check, error, lock) or an action (show password, clear)."],
-      ["Helper line", "Short guidance. Replaced by the error message, never shown with it."],
+      ["Container", "A quiet border that turns dark with a soft ring on focus."],
+      ["Floating label", "Sits inside as the placeholder and moves up when the field is focused or filled."],
+      ["Value", "Numbers use mono digits, and the caret is brand green."],
+      ["Trailing slot", "A status mark or an action such as show password."],
+      ["Helper line", "Short guidance, replaced by the error message and never shown with it."],
     ].forEach(([name, copy]) => {
       const item = el("li");
       item.append(el("b", "", name), el("span", "", copy));

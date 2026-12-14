@@ -1285,7 +1285,7 @@
 
   const words = {
     en: {
-      title: { text: "Add your business", password: "Create password", otp: "Verify", formatted: "New transfer", compact: "Transactions" },
+      title: { text: "Business", password: "Create password", otp: "Verify", formatted: "New transfer", compact: "Transactions" },
       name: "Company name (English)", nameValue: "Khamis Arabia Co", nameHint: "As written on your CR",
       nameError: "Enter the name as written on your CR", nameOk: "Verified with Wathq",
       cr: "CR number", password: "Create password", sign: "Password", mismatch: "Passwords don't match",
@@ -1299,7 +1299,7 @@
       rows: [["Al Baik", "44.00"], ["Jarir Bookstore", "215.00"], ["STC", "172.50"]],
     },
     ar: {
-      title: { text: "أضف منشأتك", password: "كلمة المرور", otp: "التحقق", formatted: "تحويل جديد", compact: "العمليات" },
+      title: { text: "المنشأة", password: "كلمة المرور", otp: "التحقق", formatted: "تحويل جديد", compact: "العمليات" },
       name: "اسم المنشأة", nameValue: "شركة خميس العربية للتجارة", nameHint: "كما هو في السجل التجاري",
       nameError: "أدخل الاسم كما هو في السجل", nameOk: "تم التحقق مع وثق",
       cr: "رقم السجل التجاري", password: "أنشئ كلمة مرور", sign: "كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
@@ -1489,7 +1489,7 @@
     ["Keep labels short and visible. The floating label replaces a separate placeholder.", "Disable a field without a helper line explaining why."],
     ["Validate on blur or submit, not on every keystroke. Clear the error as soon as the value is valid.", "Split IBAN or phone into several fields. Format one field as the user types."],
     ["Write error text that says how to fix it: “Enter 9 digits starting with 5”.", "Show the helper line and the error message together."],
-    ["Use the right keyboard on mobile: numeric for OTP, phone and amount.", "Write SAR or ر.س in amounts. Use the Riyal sign before the number."],
+    ["Use the right keyboard on mobile: numeric for OTP, phone and amount.", "Type a currency code or ر.س before amounts. Use the Riyal sign before the number."],
   ];
 
   build({
