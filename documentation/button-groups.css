@@ -171,6 +171,9 @@
 
 [data-page="button-groups"] [data-slot="group"]:has(> .button-group:is([data-kind="segment"], [data-kind="attached"])) {
   overflow-x: auto;
+  /* Room for the focus ring, so the scroll box never crops it. */
+  padding: var(--space-2);
+  margin: calc(var(--space-2) * -1);
 }
 
 [data-page="button-groups"] .grp-context > .button-group[data-kind="segment"],

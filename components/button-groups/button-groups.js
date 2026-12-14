@@ -169,6 +169,12 @@
       if (options.onChange) options.onChange(items[index].value, items[index]);
     }
 
+    /* A state specimen shows hover, pressed or focus on one segment only: the first unselected one. */
+    if (specimen) {
+      const preview = tabs.find((tab) => tab.getAttribute("aria-selected") !== "true");
+      if (preview) preview.dataset.preview = "true";
+    }
+
     bindArrows(group, ".button-group-segment", select);
     return group;
   }

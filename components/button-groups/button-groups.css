@@ -112,22 +112,32 @@
 }
 
 .button-group-segment:hover:not([aria-selected="true"]),
-.button-group[data-state="hover"] .button-group-segment:not([aria-selected="true"]) {
+.button-group[data-state="hover"] .button-group-segment[data-preview="true"] {
   background: color-mix(in srgb, var(--surface-card) 55%, transparent);
   color: var(--text-primary);
 }
 
 .button-group-segment:active:not([aria-selected="true"]),
-.button-group[data-state="pressed"] .button-group-segment:not([aria-selected="true"]) {
+.button-group[data-state="pressed"] .button-group-segment[data-preview="true"] {
   background: color-mix(in srgb, var(--surface-card) 80%, transparent);
   color: var(--text-primary);
 }
 
 .button-group-segment:focus-visible,
-.button-group[data-state="focus"] .button-group-segment:not([aria-selected="true"]) {
+.button-group[data-state="focus"] .button-group-segment[data-preview="true"] {
+  z-index: 1;
   color: var(--text-primary);
   outline: var(--focus-ring);
   outline-offset: var(--space-1);
+  /* Figma Focus/Ring: a surface gap, then the ring. */
+  box-shadow: 0 0 0 var(--space-1) var(--surface-card);
+}
+
+/* Joined buttons: the focused one sits above its neighbours so the ring is whole. */
+.button-group[data-kind="attached"] > .button:focus-visible,
+.button-group-bar > .button:focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 .button-group[data-disabled="true"],

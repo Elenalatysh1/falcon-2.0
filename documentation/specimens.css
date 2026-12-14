@@ -69,6 +69,7 @@
     grid-template-columns: max-content repeat(var(--cols), max-content);
     overflow-x: auto;
     justify-items: start;
+    padding: var(--space-2);
   }
   .spec-matrix-head {
     white-space: nowrap;
