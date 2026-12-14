@@ -4397,13 +4397,13 @@
   const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
   const copy = {
     en: {
-      send: "Send money", to: "To", supplier: "Almarai Supply Co.", from: "From", account: "Main account •• 4410", next: "Continue",
+      send: "Send money", to: "To", supplier: "Almarai Supply Co.", from: "From", account: "Main account •• 4410", amount: "Amount", next: "Continue",
       limits: "Card limits", card: "Activate card", goals: "Goals", savings: "Savings goal", setup: "Account setup", done: "3 of 4 done", goalNote: "On track",
       steps: ["Recipient", "Amount", "Review", "Approval"],
       check: [["Order placed", "Done 14 Oct", "done"], ["Card printed", "Done 18 Oct", "done"], ["Activate your card", "Tap Activate when the card arrives.", "current", "Activate"], ["Set your PIN", "Available after activation.", "upcoming"]],
     },
     ar: {
-      send: "إرسال أموال", to: "إلى", supplier: "شركة المراعي", from: "من", account: "الحساب الرئيسي •• 4410", next: "متابعة",
+      send: "إرسال أموال", to: "إلى", supplier: "شركة المراعي", from: "من", account: "الحساب الرئيسي •• 4410", amount: "المبلغ", next: "متابعة",
       limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "على المسار",
       steps: ["المستفيد", "المبلغ", "المراجعة", "الموافقة"],
       check: [["تم الطلب", "تم في 14 أكتوبر", "done"], ["طُبعت البطاقة", "تم في 18 أكتوبر", "done"], ["فعّل بطاقتك", "اضغط تفعيل عند وصول البطاقة.", "current", "تفعيل"], ["عيّن الرقم السري", "متاح بعد التفعيل.", "upcoming"]],
@@ -4423,7 +4423,7 @@
     let title = t.send;
     if (state.component === "stepper") {
       card(window.createStepper({ steps: t.steps, current: 2, lang }));
-      card(window.createDetails([{ label: t.to, value: t.supplier }, { label: t.from, value: t.account }]));
+      card(window.createDetails([{ label: t.to, value: t.supplier }, { label: t.amount, style: "amount", value: 2500 }, { label: t.from, value: t.account }]));
       screen.append(window.createButton({ label: t.next, variant: "primary" }));
     } else if (state.component === "meter") {
       title = t.limits;

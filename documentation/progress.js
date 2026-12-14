@@ -162,6 +162,7 @@
   function fillMobile() {
     const details = createDetails([
       { label: "To", value: "Almarai Supply Co." },
+      { label: "Amount", style: "amount", value: 2500 },
       { label: "From", value: "Main account •• 4410" },
       { label: "Arrives", value: "Today, before 5 pm" },
       { label: "Reference", value: "INV-2026-1043" },
