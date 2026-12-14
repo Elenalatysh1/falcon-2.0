@@ -62,14 +62,14 @@
 
 .divider-label {
   flex: none;
-  font-size: var(--type-hint-size);
-  line-height: var(--type-hint-line);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .divider[data-label="overline"] .divider-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-medium);
   line-height: var(--type-overline-line);
@@ -79,8 +79,8 @@
 }
 
 .divider[data-label="chip"] .divider-label {
-  height: var(--icon-feature);
-  padding: 0 var(--pad-chip-x);
+  height: var(--space-6);
+  padding: 0 var(--space-3);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-pill);
   font-size: var(--type-caption-size);
@@ -127,15 +127,16 @@
 }
 
 .divider[data-tone="danger"] .divider-label {
-  color: var(--status-danger);
-  font-size: var(--type-caption-size);
-  font-weight: var(--font-weight-semibold);
+  color: var(--status-error-solid);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  font-weight: var(--font-weight-medium);
 }
 
 .divider[data-tone="dashed"],
 .divider[data-tone="dashed"] .divider-rule {
   border-style: dashed;
-  border-color: var(--border-control);
+  border-color: var(--control-border);
 }
 
 .divider[data-variant="line"][data-weight="hairline"] {
@@ -164,3 +165,5 @@
 .divider[data-visible="false"] .divider-rule {
   border-color: transparent;
 }
+
+.divider[data-variant="label"]:lang(ar) .divider-label { font-family: var(--font-arabic); letter-spacing: 0; }

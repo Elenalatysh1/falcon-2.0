@@ -68,12 +68,13 @@
   ];
 
   const lines = [
-    ["Subtle", "#EEF2F0 · on white", "card", "subtle", "Default between list rows and inside cards."],
-    ["Default", "#E1E8E5 · on white", "card", "default", "Card edges, labelled dividers, section breaks."],
-    ["Strong", "#C9D4D0 · on white", "card", "strong", "Table header bottom and focused regions only."],
-    ["On tint", "#DDE6E2 · on #F4F7F6", "subtle", "tint", "Lines inside gray containers and mobile lists."],
-    ["Dashed", "#D7E0DC · 1 px dash", "card", "dashed", "Before a total, empty drop zones."],
-    ["On dark", "rgba(255,255,255,.12)", "inverse", "inverse", "Ink cards and dark mode."],
+    ["Subtle", "border/quiet · on white", "card", "subtle", "Default between list rows and inside cards."],
+    ["Default", "border/default · on white", "card", "default", "Card edges, labelled dividers, section breaks."],
+    ["Strong", "border/strong · on white", "card", "strong", "Table header bottom and focused regions only."],
+    ["On tint", "border/tint · on gray", "subtle", "tint", "Lines inside gray containers and mobile lists."],
+    ["Dashed", "control/border · 1 px dash", "card", "dashed", "Before a total, empty drop zones."],
+    ["On dark", "border/on-inverse · 12% white", "inverse", "inverse", "Ink cards and dark mode."],
+    ["Danger", "border/danger", "card", "danger", "Only for “Unread from here”."],
   ];
 
   const days = [
@@ -94,13 +95,6 @@
     ["Cards in a grid", "12 px", "8 pt", "12"],
     ["Groups on a page", "24 px", "24 pt", "24"],
     ["Page sections", "56 px", "32 pt", "56"],
-  ];
-
-  const rules = [
-    ["Try space first, then cards, then a line. Use one method per group.", "Put a line under a card edge or around every card."],
-    ["Inset list lines to the text, not the icon. No line after the last row.", "Use dividers thicker than 1 px or in brand green."],
-    ["Use 1 px on web and 0.5 pt hairlines on mobile.", "Separate a heading from its content with a line."],
-    ["Label a divider when it marks a change: a date, “or”, unread.", "Stack two lines; a section break replaces the row line."],
   ];
 
   const peopleAr = [
@@ -145,8 +139,14 @@
     return page.querySelector(`[data-dividers="${name}"]`);
   }
 
+  /* "+ 86.25", "− 1,249.00" or "175,000" drawn with the Riyal sign. */
   function amount(value, className) {
-    return el("span", className || "dv-amount", value);
+    const sign = value.startsWith("−") ? -1 : 1;
+    const number = sign * Number(value.replace(/[^\d.]/g, ""));
+    const signed = value.startsWith("−") || value.startsWith("+");
+    const node = window.createAmount(number, { signed, kind: value.startsWith("+") ? "credit" : "plain", size: "s" });
+    node.classList.add(className || "dv-amount");
+    return node;
   }
 
   function fillHierarchy() {
@@ -175,14 +175,20 @@
 
   function fillLines() {
     const root = mount("lines");
+    const head = el("div", "dv-line dv-line-head");
+    ["", "Regular", "Hairline", ""].forEach((label) => head.append(el("span", "", label)));
+    root.append(head);
     lines.forEach(([name, spec, surface, tone, use]) => {
       const row = el("div", "dv-line");
       const label = el("div");
       label.append(el("strong", "", name), el("span", "dv-spec", spec));
-      const well = el("div", "dv-well");
-      well.dataset.surface = surface;
-      well.append(createDivider({ tone }));
-      row.append(label, well, el("p", "", use));
+      const wells = ["regular", "hairline"].map((weight) => {
+        const well = el("div", "dv-well");
+        well.dataset.surface = surface;
+        well.append(createDivider({ tone, weight }));
+        return well;
+      });
+      row.append(label, ...wells, el("p", "", use));
       root.append(row);
     });
   }
@@ -252,7 +258,7 @@
     bad.append(misuse, el("p", "dv-note", "Three ways of separating at once. Pick one: cards with gaps, or rows with lines."));
     bad.querySelector(".dv-note").dataset.tone = "danger";
 
-    root.append(inset, bleed, bad);
+    root.append(inset, arabicInset(), bleed, bad);
   }
 
   function fillLabels() {
@@ -298,7 +304,7 @@
     });
 
     const tools = el("div", "dv-toolbar");
-    tools.append(el("span", "dv-chip", "Filters"), createDivider({ variant: "vertical", tone: "control", size: "toolbar" }));
+    tools.append(el("span", "dv-chip", "Filters"), createDivider({ variant: "vertical", tone: "default", size: "toolbar" }));
     const download = el("span", "dv-icon-btn");
     const glyph = icon("download", "inline");
     if (glyph) download.append(glyph);
@@ -308,9 +314,9 @@
       place,
       stats,
       tools,
-      el("p", "dv-note", "Dot: 3 px, #9AACA6, 6 px gaps. Vertical line: 1 px, 60% of the row height, for stats and toolbar groups."),
+      el("p", "dv-note", "Dot: 3 px, text/disabled, 6 px gaps. Vertical line: 1 px, 60% of the row height, for stats and toolbar groups."),
     );
-    root.append(labelled, inline);
+    root.append(labelled, arabicLabels(), inline);
   }
 
   function chevron(quiet) {
@@ -417,9 +423,7 @@
     });
   }
 
-  function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
+  function arabicInset() {
     const inset = el("div", "dv-panel dv-panel-inset");
     inset.dir = "rtl";
     inset.lang = "ar";
@@ -430,7 +434,10 @@
       list.append(personRow(person, index === peopleAr.length - 1, false));
     });
     inset.append(list);
+    return inset;
+  }
 
+  function arabicLabels() {
     const labelled = el("div", "dv-panel dv-panel-copy");
     labelled.dir = "rtl";
     labelled.lang = "ar";
@@ -444,22 +451,7 @@
       createDivider({ tone: "default", label: "12 عملية جديدة", labelStyle: "chip" }),
       createDivider({ tone: "danger", label: "غير مقروء من هنا" }),
     );
-    root.append(inset, labelled);
-  }
-
-  function fillRules() {
-    const root = mount("rules");
-    rules.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      root.append(card);
-    });
+    return labelled;
   }
 
   fillHierarchy();
@@ -468,6 +460,4 @@
   fillLabels();
   fillMobile();
   fillSpacing();
-  fillArabic();
-  fillRules();
 })();

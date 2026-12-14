@@ -140,7 +140,7 @@
 
 [data-page="dividers"] .dv-line {
   display: grid;
-  grid-template-columns: minmax(var(--size-segment-lg), var(--layout-card-min)) minmax(0, 1fr) minmax(0, var(--layout-sidebar));
+  grid-template-columns: minmax(var(--size-segment-lg), var(--layout-card-min)) minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--layout-sidebar));
   gap: var(--space-6);
   align-items: center;
   padding: var(--space-5) 0;
@@ -151,10 +151,7 @@
 }
 
 [data-page="dividers"] .dv-line .dv-spec,
-[data-page="dividers"] .dv-amount,
-[data-page="dividers"] .dv-kicker,
 [data-page="dividers"] .dv-sum,
-[data-page="dividers"] .dv-space-head,
 [data-page="dividers"] .dv-space:not(.dv-space-head) b {
   font-family: var(--font-mono);
 }
@@ -717,13 +714,52 @@
   line-height: var(--type-compact-line);
 }
 
-[data-page="dividers"] .dv-sheet-scroll {
-  overflow-x: auto;
-}
-
 @media (max-width: 599px) {
   [data-page="dividers"] .dv-line,
   [data-page="dividers"] .dv-space {
     grid-template-columns: 1fr;
   }
+}
+
+/* Labels are sentence case, sans. */
+[data-page="dividers"] .dv-kicker {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--docs-type-caption-size);
+}
+
+[data-page="dividers"] .dv-line-head { padding: var(--space-3) 0 0; color: var(--docs-text-tertiary); font-size: var(--docs-type-caption-size); }
+[data-page="dividers"] .dv-line-head + .dv-line { border-top: 0; }
+[data-page="dividers"] .dv-kicker:lang(ar),
+[data-page="dividers"] [lang="ar"] .dv-kicker { font-family: var(--font-arabic); }
+
+[data-page="dividers"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
+[data-page="dividers"] .bd-dd-item { display: flex; gap: var(--space-3); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+[data-page="dividers"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
+[data-page="dividers"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+
+[data-page="dividers"] .dv-screen { display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: var(--space-4); }
+[data-page="dividers"] .dv-screen-box { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-m); background: var(--surface-card); }
+[data-page="dividers"] .dv-screen-box[data-surface="inverse"] { background: var(--surface-inverse); color: var(--text-on-brand); }
+[data-page="dividers"] .dv-screen-box[data-surface="subtle"] { background: var(--surface-subtle); }
+[data-page="dividers"] .dv-screen-row { display: flex; justify-content: space-between; gap: var(--space-3); }
+[data-page="dividers"] .dv-screen-meta { display: flex; align-items: center; justify-content: center; gap: var(--icon-gap-inline); font-size: var(--type-caption-size); }
+
+@media (max-width: 760px) {
+  [data-page="dividers"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* English and Arabic sit side by side. */
+[data-page="dividers"] [data-dividers="inset"],
+[data-page="dividers"] [data-dividers="labels"],
+[data-page="dividers"] [data-dividers="mobile"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Figma Overline/Regular is Hala DS Font, not mono. */
+[data-page="dividers"] .dv-group-label { font-family: var(--font-sans); }
+[data-page="dividers"] .dv-space-head { font-family: var(--font-sans); font-size: var(--docs-type-caption-size); text-transform: none; letter-spacing: 0; }
+
+@media (max-width: 760px) {
+  [data-page="dividers"] [data-dividers="inset"],
+  [data-page="dividers"] [data-dividers="labels"],
+  [data-page="dividers"] [data-dividers="mobile"] { grid-template-columns: minmax(0, 1fr); }
 }

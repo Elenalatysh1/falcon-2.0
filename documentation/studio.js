@@ -3608,3 +3608,258 @@
     },
   });
 })();
+
+/* Dividers */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createDivider || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    tone: "subtle",
+    weight: "regular",
+    labelStyle: "text",
+    align: "center",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: {
+      title: "Payment", rows: [["Amount", "250.00"], ["VAT 15%", "37.50"], ["Total", "287.50"]],
+      meta: ["12:41", "mada", "Terminal 4"],
+      label: { text: "or pay with", overline: "Yesterday", chip: "12 new", danger: "Unread" },
+    },
+    ar: {
+      title: "الدفع", rows: [["المبلغ", "250.00"], ["الضريبة 15%", "37.50"], ["الإجمالي", "287.50"]],
+      meta: ["12:41", "مدى", "جهاز 4"],
+      label: { text: "أو ادفع عبر", overline: "أمس", chip: "12 جديدة", danger: "غير مقروء" },
+    },
+  };
+  /* The surface each tone is made for. */
+  const surface = { inverse: "inverse", tint: "subtle" };
+
+  function field() {
+    const t = copy[state.lang];
+    const screen = el("div", "dv-screen");
+    const box = el("div", "dv-screen-box");
+    if (surface[state.tone]) box.dataset.surface = surface[state.tone];
+    const line = () => window.createDivider({ tone: state.tone, weight: state.weight });
+    t.rows.forEach(([name, value], index) => {
+      if (index) box.append(line());
+      const row = el("div", "dv-screen-row");
+      row.append(el("span", "", name), amount(value));
+      box.append(row);
+    });
+    const labelled = window.createDivider({
+      tone: state.labelStyle === "danger" ? "danger" : "default",
+      weight: state.weight,
+      label: t.label[state.labelStyle],
+      labelStyle: state.labelStyle === "danger" ? "text" : state.labelStyle,
+      align: state.align,
+    });
+    const meta = el("div", "dv-screen-meta");
+    t.meta.forEach((item, index) => {
+      if (index) meta.append(window.createDivider({ variant: "dot" }));
+      meta.append(el("span", "", item));
+    });
+    screen.append(box, labelled, meta);
+    return { title: t.title, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const danger = state.labelStyle === "danger";
+    const web = [
+      `createDivider({ tone: "${state.tone}", weight: "${state.weight}" });`,
+      "",
+      "createDivider({",
+      `  tone: "${danger ? "danger" : "default"}",`,
+      `  label: "${copy.en.label[state.labelStyle]}",`,
+      danger ? null : `  labelStyle: "${state.labelStyle}",`,
+      `  align: "${state.align}",`,
+      "});",
+    ].filter((line) => line !== null).join("\n");
+    const tone = state.tone === "tint" ? "onTint" : state.tone === "inverse" ? "onDark" : state.tone;
+    const ios = [`HalaDivider(tone: .${tone}, style: .${state.weight})`, "", `HalaDivider("${copy.en.label[state.labelStyle]}", style: .${state.labelStyle}, align: .${state.align})`].join("\n");
+    const android = [`HalaDivider(tone = DividerTone.${Name(tone)}, style = DividerStyle.${Name(state.weight)})`, "", `HalaLabelledDivider(\n  label = "${copy.en.label[state.labelStyle]}",\n  style = LabelStyle.${Name(state.labelStyle)},\n  align = DividerAlign.${Name(state.align)},\n)`].join("\n");
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/dividers/dividers.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Try space first, then cards, then a line. Use one method per group.", "Put a line under a card edge or around every card."],
+    ["Inset list lines to the text, not the icon. No line after the last row.", "Use dividers thicker than 1 px or in brand green."],
+    ["Use 1 px on web and 0.5 pt hairlines on mobile.", "Separate a heading from its content with a line."],
+    ["Label a divider when it marks a change: a date, “or”, unread.", "Stack two lines; a section break replaces the row line."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "dividers",
+    title: "Dividers and separators",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4161-17`,
+    source: `${REPO}/components/dividers`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Tone", [["subtle", "Subtle"], ["default", "Default"], ["strong", "Strong"], ["tint", "On tint"], ["dashed", "Dashed"], ["inverse", "On dark"], ["danger", "Danger"]], "tone"),
+          prop("Style", [["regular", "Regular"], ["hairline", "Hairline"]], "weight"),
+          prop("Label style", [["text", "Text"], ["overline", "Overline"], ["chip", "Chip"], ["danger", "Danger"]], "labelStyle"),
+          prop("Label align", [["center", "Center"], ["start", "Start"]], "align"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Divider", "Rows of one list sit close together on the same card: between list rows, inside cards, before totals. Pick the tone for the surface."],
+        ["Divider / Inset", "A list with avatars or icons. The line starts where the text starts, and there is no line after the last row."],
+        ["Divider / Vertical", "Short facts or tools on one line: stats rows and toolbar groups."],
+        ["Divider / Labelled", "The divider marks a change: “or”, a date, unread. Danger only for “Unread from here”."],
+        ["Divider / Dot", "Short facts on one line, such as time, card and terminal."],
+      ]));
+      const dodont = section("Do and don't", "Four habits for separating content.");
+      dodont.id = "dividers-rules";
+      const ddList = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Divider", "Tone", "Subtle, Default, Strong, On tint, Dashed, On dark, Danger", code('tone: "subtle" … "tint" (On tint), "inverse" (On dark)')],
+          ["Divider", "Style", "Regular, Hairline", code('weight: "regular" | "hairline"')],
+          ["Divider / Inset", "Variant, Direction", "Text, Section; LTR, RTL", code('inset: "text" | "section", dir on the page')],
+          ["Divider / Vertical", "Size, Tone", "Stat, Toolbar; Default, On dark", code('variant: "vertical", size: "toolbar", tone')],
+          ["Divider / Labelled", "Label, Style, Align", "Text (Arabic pair); Text, Overline, Chip, Danger; Center, Start", code('label, labelStyle, align; tone: "danger" for Danger')],
+          ["Divider / Dot", "No properties", "", code('variant: "dot"')],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Line", "1, hairline 0.5", code("--border-width, --border-width-hairline")],
+          ["Subtle and Default", "border/quiet, border/default", code("--border-subtle, --border-default")],
+          ["Strong and On tint", "border/strong, border/tint", code("--border-strong, --border-tint")],
+          ["Dashed", "control/border, 1 dash", code("--control-border")],
+          ["On dark and Danger", "border/on-inverse, border/danger", code("--border-on-inverse, --border-danger")],
+          ["Inset", "text 52, section 16", code("--inset-row, --space-4")],
+          ["Vertical", "Stat 32, Toolbar 20", code("--size-sm, --space-5")],
+          ["Label Text", "Caption/Regular, text/tertiary, gap 12", code("--type-caption-size, --text-tertiary, --space-3")],
+          ["Label Overline", "Overline/Regular, text/label", code("--type-overline-size, --text-label")],
+          ["Label Chip", "24 high, border/default, text/secondary", code("--space-6, --border-default, --text-secondary")],
+          ["Label Danger", "Label/Small, status/error/solid", code("--type-body-s-size, --status-error-solid")],
+          ["Dot", "3, text/disabled, gap 6", code("--size-divider-dot, --text-disabled, --icon-gap-inline")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What a divider must do for everyone.");
+      ax.append(rowList([
+        ["Meaning", "A line separates, it never carries the message alone. A labelled divider says its text to screen readers."],
+        ["Decoration", "Row lines and dots are hidden from screen readers."],
+        ["Arabic and RTL", "Inset lines start from the right, under the text. Labelled dividers mirror; start-aligned labels sit on the right. Amounts keep the Riyal sign on the left."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Dashed, label overline, chip and danger styles now follow Figma."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
