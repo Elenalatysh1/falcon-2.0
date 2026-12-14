@@ -381,9 +381,28 @@
 
 .accordion[data-variant="card"] { container-type: inline-size; }
 
-/* Phone widths: less indent so labels and amounts fit on one line. */
+/* Narrow cards: the subtitle takes the row under the title; at phone widths the rows lose the indent. */
 @container (max-width: 340px) {
-  .accordion[data-variant="card"] .accordion-trigger { gap: var(--space-2); padding-inline: var(--space-2); }
+  /* The subtitle takes the full row under the title, so it stays on one line. */
+  .accordion[data-variant="card"] .accordion-trigger {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-1);
+    row-gap: var(--gap-input-label);
+    padding: var(--space-2);
+  }
+  .accordion[data-variant="card"] .accordion-copy { display: contents; }
+  .accordion[data-variant="card"] .accordion-icon { grid-area: 1 / 1 / 3 / 2; }
+  .accordion[data-variant="card"] .accordion-title { grid-area: 1 / 2; }
+  .accordion[data-variant="card"] .accordion-sub { grid-area: 2 / 2 / 3 / -1; }
+  .accordion[data-variant="card"] .accordion-meta { grid-area: 1 / 3; }
+  .accordion[data-variant="card"] .accordion-spinner { grid-area: 1 / 4; }
+  .accordion[data-variant="card"] .accordion-chevron { grid-area: 1 / 5; }
+}
+
+@container (max-width: 300px) {
   .accordion[data-variant="card"] .accordion-lines { padding-inline: var(--space-3); }
   .accordion[data-variant="card"] .accordion-line { gap: var(--space-2); }
 }
@@ -391,6 +410,9 @@
 /* Arabic uses the Arabic face, with no tracking or capitals. */
 .accordion:lang(ar) { font-family: var(--font-arabic); }
 .accordion:lang(ar) .accordion-title { font-family: var(--font-arabic); letter-spacing: 0; text-transform: none; }
+
+.accordion[data-variant="card"] .accordion-line:last-child,
+.accordion[data-variant="detail"] .accordion-line:last-child { border-bottom: 0; }
 
 @keyframes accordion-spin {
   to {

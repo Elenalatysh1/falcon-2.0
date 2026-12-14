@@ -76,7 +76,7 @@
     return [
       {
         title: "Card limits",
-        subtitle: "Daily, monthly and per transaction",
+        subtitle: "Daily, monthly, per payment",
         meta: "3 set",
         icon: "cards",
         open: true,
@@ -111,7 +111,7 @@
     const root = mount("states");
     const grid = matrix(["Divided", "Card"], states.map(([name, , item]) => [name, item]), (style, item) => {
       const data = style === "Card"
-        ? { title: "Card limits", subtitle: "Daily, monthly and per transaction", meta: "3 set", icon: "cards", lines: [{ label: "Daily", amount: 5000 }] }
+        ? { title: "Card limits", subtitle: "Daily, monthly, per payment", meta: "3 set", icon: "cards", lines: [{ label: "Daily", amount: 5000 }] }
         : { title: faq[0][0], body: "Between Hala accounts: instantly. To other Saudi banks: within minutes via sarie." };
       return box(createAccordion({ variant: style.toLowerCase(), interactive: false, items: [{ ...data, ...item }] }));
     });
@@ -127,7 +127,7 @@
       [label("Card · Arabic"), arabic(createAccordion({
         variant: "card",
         items: [
-          { title: "حدود البطاقة", subtitle: "يومي وشهري ولكل عملية", meta: "3 محددة", icon: "cards", open: true, lines: [{ label: "يومي", amount: 5000 }, { label: "شهري", amount: 40000 }, { label: "لكل عملية", amount: 2500 }] },
+          { title: "حدود البطاقة", subtitle: "يومي وشهري ولكل دفعة", meta: "3 محددة", icon: "cards", open: true, lines: [{ label: "يومي", amount: 5000 }, { label: "شهري", amount: 40000 }, { label: "لكل عملية", amount: 2500 }] },
           { title: faqAr[0][0], subtitle: "بين حسابات هلا فوراً", icon: "language", body: faqAr[0][1] },
         ],
       }))],

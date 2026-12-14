@@ -503,7 +503,11 @@
       } else actions.append(cta(primary, kind));
       if (secondary) actions.append(cta(secondary, "secondary"));
       block.append(actions);
-      if (key === "error") block.append(el("span", "es-id", "Error ID 7F3A-21C9 · share it with support"));
+      if (key === "error") {
+        const id = el("span", "es-id", "Error ID ");
+        id.append(el("span", "es-id-code", "7F3A-21C9"), " · share it with support");
+        block.append(id);
+      }
       return block;
     }
 

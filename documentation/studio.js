@@ -4869,7 +4869,7 @@
     if (state.style === "card") {
       return [{
         title: ar ? "حدود البطاقة" : "Card limits",
-        subtitle: state.subtitle === "on" ? (ar ? "يومي وشهري ولكل عملية" : "Daily, monthly and per transaction") : undefined,
+        subtitle: state.subtitle === "on" ? (ar ? "يومي وشهري ولكل دفعة" : "Daily, monthly, per payment") : undefined,
         meta: state.meta === "on" ? (ar ? "3 محددة" : "3 set") : undefined,
         icon: state.icon === "on" ? "cards" : undefined,
         open: true,
