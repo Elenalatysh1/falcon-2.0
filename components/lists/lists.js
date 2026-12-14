@@ -17,7 +17,7 @@
  * createProductCard({ state: "default" | "cart" | "unavailable", name, sub, price, quantity })
  * createListHeader({ label, total, sticky })          Groups rows (by day, by type). total is a signed number.
  * createDetailRow({ label, value, style })            Label and value. style: "text" | "mono" | "amount" | "total".
- * createListSkeleton({ rows, leading })               Loading state: bone rows with the same rhythm.
+ * createListSkeleton({ rows })                        Loading state: Skeleton list rows (needs loading.js).
  * createAmount(value, { signed, kind, size, masked, maskedLabel, currency })  Riyal sign (or currency: "code" for SAR),
  *   + / − sign, mono digits that never mirror. size: "xl" | "l" | "m" | "s" | "xs". masked keeps the sign, hides the digits.
  *
@@ -131,14 +131,22 @@
     else if (options.amount !== undefined) row.append(createAmount(options.amount, { size: "s", masked: options.masked }));
 
     const trailing = options.trailing || (selected ? "check" : interactive && !options.end ? "chevron" : "none");
-    if (trailing === "chevron" || trailing === "check") {
-      const glyph = icon(trailing === "check" ? "check" : "chevron-right");
+    if (trailing === "chevron") {
+      const glyph = icon("chevron-right");
       if (glyph) {
         const end = el("span", "list-trailing");
         end.dataset.kind = trailing;
         end.append(glyph);
         row.append(end);
       }
+    }
+    if (trailing === "check") {
+      /* The same checked box as Product row Selected=On; the row itself is the control. */
+      const mark = el("span", "list-check");
+      mark.setAttribute("aria-checked", "true");
+      mark.setAttribute("aria-hidden", "true");
+      mark.append(icon("check"));
+      row.append(mark);
     }
     const end = options.end || options.action;
     if (!end) return row;
@@ -229,21 +237,12 @@
     return list;
   }
 
+  /* The Loading component's list-row skeleton (Figma Skeleton, Shape=List row), so there is one skeleton. */
   function createListSkeleton(options = {}) {
-    const rows = options.rows || 4;
-    const list = el("div", "list list-skeleton");
+    const list = el("div", "list");
     list.setAttribute("role", "status");
     list.setAttribute("aria-label", options.label || "Loading");
-    for (let index = 0; index < rows; index += 1) {
-      const row = el("div", "list-item");
-      row.dataset.lines = "2";
-      row.setAttribute("aria-hidden", "true");
-      if (options.leading !== false) row.append(el("span", "list-bone list-bone-lead"));
-      const copy = el("span", "list-copy");
-      copy.append(el("span", "list-bone list-bone-title"), el("span", "list-bone list-bone-sub"));
-      row.append(copy, el("span", "list-bone list-bone-end"));
-      list.append(row);
-    }
+    for (let index = 0; index < (options.rows || 4); index += 1) list.append(window.createSkeleton({ shape: "list-row" }));
     return list;
   }
 

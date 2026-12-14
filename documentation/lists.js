@@ -234,8 +234,8 @@
         : txRow(DAYS[0].rows[0], { state }),
     ));
     host.append(grid, lines([
-      [label("Selected", "Pickers. A check at the end."), box(createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" }, state: "selected" }))],
-      [label("Loading", "Skeleton rows keep the rhythm."), box(createListSkeleton({ rows: 2 }))],
+      [label("Selected", "Pickers. A checked box at the end."), box(createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" }, state: "selected" }))],
+      [label("Loading", "Uses Skeleton · List row"), box(createListSkeleton({ rows: 2 }))],
     ]));
   }
 

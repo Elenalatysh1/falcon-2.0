@@ -133,7 +133,6 @@
   color: var(--text-primary);
   border: var(--border-width) solid var(--border-control);
   box-shadow: var(--shadow-0);
-  font-weight: var(--font-weight-medium);
 }
 
 .button[data-variant="secondary"]:hover,

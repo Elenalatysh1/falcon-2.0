@@ -1,4 +1,4 @@
-/* Lists: List item, Transaction row, List header, Detail row, skeleton. Tokens from styles/foundations.css. */
+/* Lists: List item, Transaction row, List header, Detail row. Tokens from styles/foundations.css. */
 
 .list {
   display: flex;
@@ -143,7 +143,6 @@
   gap: var(--space-1);
 }
 .list-trailing { display: inline-flex; flex: none; color: var(--text-tertiary); }
-.list-trailing[data-kind="check"] { color: var(--action-primary); }
 
 /* States: hover is web only, pressed is touch and click. */
 :is(button, a).list-item:hover,
@@ -153,9 +152,10 @@
 .list-item:focus-visible,
 .list-item[data-state="focus"] { outline: var(--focus-ring); outline-color: var(--action-primary); outline-offset: calc(var(--border-width-emphasis) * -1); }
 .list-item[data-selected="true"] { background: var(--surface-selected); }
+.list-item[data-selected="true"] .list-title { color: var(--text-selected); }
 .list-item[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
 .list-item[aria-disabled="true"] :is(.list-subtitle, .list-meta, .list-value, .list-trailing, .list-tile) { color: var(--text-disabled); }
-.list-item[aria-disabled="true"] :is(.list-tile, .list-avatar, .badge) { opacity: var(--opacity-disabled); }
+.list-item[aria-disabled="true"] :is(.list-tile, .list-avatar, .badge, .list-check) { opacity: var(--opacity-disabled); }
 .list-item[aria-disabled="true"]:active { background: transparent; transform: none; }
 .list-item[data-state] { pointer-events: none; }
 
@@ -281,22 +281,6 @@
 }
 .list-detail[data-style="total"] .list-amount .list-sar { width: var(--size-amount-sign-m); height: var(--size-amount-sign-m); }
 
-/* Skeleton: the loading state keeps the row rhythm. */
-.list-bone {
-  display: block;
-  flex: none;
-  border-radius: var(--radius-xs);
-  background: var(--skeleton-base);
-  animation: list-pulse var(--motion-skeleton) var(--ease-standard) infinite;
-}
-.list-bone-lead { width: var(--size-avatar-m); height: var(--size-avatar-m); border-radius: var(--radius-pill); }
-.list-bone-title { width: 60%; height: var(--space-3); }
-.list-bone-sub { width: 40%; height: var(--space-3); margin-top: var(--space-1); }
-.list-bone-end { width: var(--space-14); height: var(--space-3); }
-@keyframes list-pulse {
-  50% { opacity: 0.55; }
-}
-
 /* Motion: rows rise in when a list appears after a user action (data-motion="enter"). */
 .list[data-motion="enter"] .list-cell {
   animation: motion-rise-in var(--motion-standard) var(--ease-standard) both;
@@ -306,10 +290,6 @@
 /* Arabic */
 :lang(ar) .list-item,
 :lang(ar) .list-detail { font-family: var(--font-arabic); letter-spacing: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .list-bone { animation: none; }
-}
 
 /* Transaction detail: hero, facts, actions. */
 .list-tx-detail { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-2) var(--space-5) var(--space-5); }
