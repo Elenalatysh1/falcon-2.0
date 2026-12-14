@@ -753,6 +753,7 @@
     theme: scroll?.dataset.theme || "light",
   };
   if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+  if (state.platform !== "web") state.size = "block";
 
   const types = [["segment", "Segmented"], ["choice", "Single choice"], ["filter", "Filter"], ["icon", "Icon toggle"], ["attached", "Attached"], ["split", "Split"], ["pair", "Action pair"]];
 
@@ -765,7 +766,7 @@
       edit: "Edit", duplicate: "Duplicate", remove: "Delete",
       exportLabel: "Export", more: "More export formats", statement: "Export statement",
       confirm: "Confirm transfer", cancel: "Cancel",
-      title: { segment: "Activity", choice: "Card limit", filter: "Payment methods", icon: "Spending", attached: "Transfer", split: "Statement", pair: "Review transfer" },
+      title: { segment: "Activity", choice: "Card limit", filter: "Payments", icon: "Spending", attached: "Transfer", split: "Statement", pair: "Review transfer" },
       to: "To", amount: "Amount", merchant: "Nour Trading",
     },
     ar: {
@@ -826,26 +827,55 @@
     });
   }
 
-  /* What the device shows: the group inside a screen. Action pairs sit in the footer. */
+  /* The screen around each group, built from the same studio blocks as the Button page. */
+  const screens = {
+    en: {
+      segment: { hero: ["Spent this week", "1,284.50"], rows: [["Al Baik", "44.00"], ["Jarir Bookstore", "215.00"], ["STC", "172.50"]] },
+      choice: { hero: ["Monthly card limit", "10,000"], rows: [["Card", "mada \u2022\u2022 3301"], ["Spent", "3,240.00"]] },
+      filter: { hero: ["Selected methods", "1,284.50"], rows: [["mada", "812.00"], ["Visa", "472.50"]] },
+      icon: { hero: ["Spent this month", "3,240.00"], rows: [["Food", "940.00"], ["Shopping", "1,610.00"], ["Bills", "690.00"]] },
+      attached: { hero: ["Transfer amount", "2,500.00"], rows: [["To", "Nour Trading"], ["Fee", "0.00"]] },
+      split: { hero: ["Closing balance", "8,420.00"], rows: [["Period", "September 2026"], ["Account", "Main account"]] },
+      pair: { hero: ["You send", "2,500.00"], rows: [["To", "Nour Trading"], ["Fee", "0.00"]] },
+    },
+    ar: {
+      segment: { hero: ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", "1,284.50"], rows: [["\u0627\u0644\u0628\u064a\u0643", "44.00"], ["\u0645\u0643\u062a\u0628\u0629 \u062c\u0631\u064a\u0631", "215.00"], ["STC", "172.50"]] },
+      choice: { hero: ["\u062d\u062f \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0634\u0647\u0631\u064a", "10,000"], rows: [["\u0627\u0644\u0628\u0637\u0627\u0642\u0629", "mada \u2022\u2022 3301"], ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0634\u0647\u0631", "3,240.00"]] },
+      filter: { hero: ["\u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u0645\u062d\u062f\u062f\u0629", "1,284.50"], rows: [["\u0645\u062f\u0649", "812.00"], ["Visa", "472.50"]] },
+      icon: { hero: ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0634\u0647\u0631", "3,240.00"], rows: [["\u0627\u0644\u0645\u0637\u0627\u0639\u0645", "940.00"], ["\u0627\u0644\u062a\u0633\u0648\u0642", "1,610.00"], ["\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631", "690.00"]] },
+      attached: { hero: ["\u0645\u0628\u0644\u063a \u0627\u0644\u062a\u062d\u0648\u064a\u0644", "2,500.00"], rows: [["\u0625\u0644\u0649", "\u0646\u0648\u0631 \u0644\u0644\u062a\u062c\u0627\u0631\u0629"], ["\u0627\u0644\u0631\u0633\u0648\u0645", "0.00"]] },
+      split: { hero: ["\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u062e\u062a\u0627\u0645\u064a", "8,420.00"], rows: [["\u0627\u0644\u0641\u062a\u0631\u0629", "\u0633\u0628\u062a\u0645\u0628\u0631 2026"], ["\u0627\u0644\u062d\u0633\u0627\u0628", "\u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0631\u0626\u064a\u0633\u064a"]] },
+      pair: { hero: ["\u062a\u0631\u0633\u0644", "2,500.00"], rows: [["\u0625\u0644\u0649", "\u0646\u0648\u0631 \u0644\u0644\u062a\u062c\u0627\u0631\u0629"], ["\u0627\u0644\u0631\u0633\u0648\u0645", "0.00"]] },
+    },
+  };
+
+  /* Action groups sit in the footer; view and value groups sit above the content. */
+  const inFooter = ["attached", "split", "pair"];
+
   function screen(platform) {
-    const w = words[state.lang];
-    const node = el("div");
-    node.dataset.slot = "group";
-    const summary = el("div", "studio-box");
-    const row = el("div", "studio-row");
-    row.append(el("span", "", w.to), el("span", "", w.merchant));
-    const value = el("div", "studio-row");
-    value.append(el("span", "", w.amount), amount("25,000.00"));
-    summary.append(row, value);
-    const built = sample(platform);
-    const pair = state.type === "pair";
-    if (pair) node.append(summary);
-    else node.append(built);
+    const data = screens[state.lang][state.type];
+    const node = el("div", "grp-screen");
+    const slot = el("div");
+    slot.dataset.slot = "group";
+    slot.append(sample(platform));
+    const hero = el("div", "studio-hero");
+    hero.append(el("small", "", data.hero[0]), amount(data.hero[1]));
+    const box = el("div", "studio-box");
+    data.rows.forEach(([label, value]) => {
+      const row = el("div", "studio-row");
+      row.append(el("span", "", label), /^[\d,]+\.\d\d$/.test(value) ? amount(value) : el("span", "", value));
+      box.append(row);
+    });
+    const footer = inFooter.includes(state.type);
+    node.dataset.footer = String(footer);
+    node.dataset.wraps = String(state.type === "choice" || state.type === "filter");
+    if (footer) node.append(hero, box);
+    else node.append(slot, hero, box);
     return {
-      title: w.title[state.type],
+      title: words[state.lang].title[state.type],
       address: "app.hala.com",
       node,
-      foot: pair ? built : null,
+      foot: footer ? slot : null,
     };
   }
 
@@ -1204,9 +1234,14 @@
 
       document.addEventListener("docs:modes", (event) => {
         const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          if (platform !== "web" && state.size === "md") state.size = "block";
+          if (platform === "web" && state.size === "block") state.size = "md";
+        }
         state.platform = platform;
         state.theme = theme;
         codeTab.setPlatform(platform);
+        renderProps();
         draw();
       });
 
