@@ -1,7 +1,7 @@
 (function () {
   const page = document.querySelector('[data-page="breadcrumbs"]');
   if (!page || !window.createBreadcrumbs) return;
-  const { el, lines, rtl } = window.halaSpecimens;
+  const { el, lines, matrix, rtl } = window.halaSpecimens;
 
   const mount = (name) => page.querySelector(`[data-crumbs="${name}"]`);
   const label = (name, note) => {
@@ -12,7 +12,7 @@
   const path = (...names) => names.map((name) => ({ label: name, onClick: () => {} }));
   const current = (text, number) => {
     const node = el("span", "", text + " ");
-    const digits = el("bdi", "bc-num", number);
+    const digits = el("bdi", "", number);
     digits.dir = "ltr";
     node.append(digits);
     return node;
@@ -20,15 +20,23 @@
   const item = (options) => createBreadcrumbItem(options);
   const separatorSample = () => createBreadcrumbs({ items: path("", "") }).querySelector(".bc-sep");
 
-  mount("states").append(lines([
-    [label("Anatomy"), createBreadcrumbs({ items: [{ label: "Dashboard", home: true, onClick: () => {} }, ...path("Cards"), { label: current("Marketing card", "•• 4417") }] })],
-    [label("Default", "Earlier level. Secondary text."), item({ label: "Cards", state: "default" })],
-    [label("Hover", "Ink text on a soft fill."), item({ label: "Cards", state: "hover" })],
-    [label("Current", "Ink, semibold, not a link."), item({ label: "Marketing card", state: "current" })],
-    [label("Focus", "Keyboard ring around the link."), item({ label: "Cards", state: "focus" })],
-    [label("Separator", "Chevron, hidden from screen readers. It mirrors in Arabic."), separatorSample()],
-    [label("Arabic", "Default, hover, current, focus and separator."), rtl(item({ label: "البطاقات", state: "default" }), item({ label: "البطاقات", state: "hover" }), item({ label: "بطاقة التسويق", state: "current" }), item({ label: "البطاقات", state: "focus" }), separatorSample())],
-  ]));
+  const states = [
+    ["Default", "Earlier level. Secondary text.", "default", "Cards", "البطاقات"],
+    ["Hover", "Ink text on a soft fill.", "hover", "Cards", "البطاقات"],
+    ["Current", "Ink, semibold, not a link.", "current", "Marketing card", "بطاقة التسويق"],
+    ["Focus", "Keyboard ring around the link.", "focus", "Cards", "البطاقات"],
+    ["Separator", "Chevron, hidden from screen readers. It mirrors in Arabic."],
+  ];
+  const grid = matrix(["English", "Arabic"], states.map((row) => [row[0], row]), (column, [, , state, en, ar]) => {
+    const arabic = column === "Arabic";
+    const node = state ? item({ label: arabic ? ar : en, state }) : separatorSample();
+    return arabic ? rtl(node) : node;
+  });
+  grid.querySelectorAll(".spec-row").forEach((row, index) => row.append(el("small", "", states[index][1])));
+  mount("states").append(
+    lines([[label("Anatomy"), createBreadcrumbs({ items: [{ label: "Dashboard", home: true, onClick: () => {} }, ...path("Cards"), { label: current("Marketing card", "•• 4417") }] })]]),
+    grid,
+  );
 
   const depths = [
     ["2 levels", "Home and the current page", ["Home", "Review"]],

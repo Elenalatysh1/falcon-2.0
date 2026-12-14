@@ -104,11 +104,6 @@ button.bc-link:hover,
 [dir="rtl"] .bc-sep .hala-icon { transform: scaleX(-1); }
 [dir="rtl"] .bc-back-chevron .hala-icon { transform: none; }
 
-.bc-num {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-medium);
-}
-
 .bc-canvas {
   display: flex;
   flex-direction: column;
