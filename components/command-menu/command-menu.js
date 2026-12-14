@@ -1,60 +1,103 @@
 /**
- * Command menu. Load vendor/hala-icons.js, then this script.
- * createButton is used for the empty-state support action when it is loaded.
+ * Command menu. Load vendor/hala-icons.js, components/lists/lists.js, then this script.
+ * createButton is used for Cancel and the empty-state support action when it is loaded.
  *
  * createCommandMenu({
  *   variant: "web" | "mobile",
- *   query, scope, shortcut, label,
- *   onRun
+ *   lang: "en" | "ar",
+ *   query, scope,
+ *   loading,   // spinner in the field while server results load
+ *   shortcut, label, onRun
  * })
+ *
+ * createCommandRow({ type: "recent"|"action"|"risky"|"goto"|"person"|"transaction"|"card"|"document"|"match",
+ *   selected, lang })   One row on its own, for specimens.
+ *
+ * createSearchEntry({ type: "web" | "mobile", state: "default" | "focus", lang, placeholder, onClick })
  *
  * Web: type to filter, arrows move, Enter runs, Esc clears, Tab scopes.
  * Mobile: chips replace Tab. Cancel clears the query and scope.
  */
 (function () {
-  const catalog = {
-    transfers: "send",
-    cards: "credit-card",
-    users: "user-plus",
-    freeze: "snowflake",
-    pos: "smartphone",
-    dashboard: "layout-dashboard",
-    transactions: "arrow-left-right",
-    settings: "settings",
-    pending: "clock",
-    invoicing: "file-text",
-    search: "search",
-    "search-x": "search-x",
-    close: "x",
-    refresh: "loader-circle",
-  };
-
   const mirror = new Set(["send", "arrow-left-right"]);
   const scopes = ["Transactions", "People", "Cards", "Documents"];
   const order = ["RECENT", "ACTIONS", "GO TO", "TRANSACTIONS", "PEOPLE", "CARDS", "DOCUMENTS"];
 
+  const words = {
+    en: {
+      placeholder: "Search or type a command…",
+      scoped: (scope) => `Search ${scope.toLowerCase()}…`,
+      search: "Search",
+      mobile: "Search Hala",
+      entry: { web: "Search or jump to…", mobile: "Search or jump to…" },
+      cancel: "Cancel",
+      move: "Move",
+      open: "Open",
+      scope: "Scope",
+      results: (n) => `${n} result${n > 1 ? "s" : ""}`,
+      searching: "Searching…",
+      noResults: (q) => `No results for "${q}"`,
+      hint: "Try a name, IBAN, amount or the last 4 card digits.",
+      support: (q) => `Ask support about "${q}"`,
+      action: "Action",
+      remove: (scope) => `Remove scope: ${scope}`,
+      groups: { SUGGESTED: "Suggested" },
+      scopes: {},
+    },
+    ar: {
+      placeholder: "ابحث أو اكتب أمراً…",
+      scoped: () => "ابحث أو اكتب أمراً…",
+      search: "بحث",
+      mobile: "ابحث في هلا",
+      entry: { web: "ابحث أو انتقل إلى…", mobile: "ابحث أو انتقل إلى…" },
+      cancel: "إلغاء",
+      move: "تنقّل",
+      open: "فتح",
+      scope: "النطاق",
+      results: (n) => `${n} نتائج`,
+      searching: "",
+      noResults: (q) => `لا نتائج لـ "${q}"`,
+      hint: "جرّب اسماً أو آيباناً أو مبلغاً أو آخر 4 أرقام من البطاقة.",
+      support: (q) => `اسأل الدعم عن "${q}"`,
+      action: "إجراء",
+      remove: (scope) => `إزالة النطاق: ${scope}`,
+      groups: {
+        RECENT: "الأخيرة",
+        ACTIONS: "الإجراءات",
+        "GO TO": "انتقل إلى",
+        SUGGESTED: "مقترحة",
+        TRANSACTIONS: "العمليات",
+        PEOPLE: "الأشخاص",
+        CARDS: "البطاقات",
+        DOCUMENTS: "المستندات",
+      },
+      scopes: { Transactions: "العمليات", People: "الأشخاص", Cards: "البطاقات", Documents: "المستندات", Actions: "الإجراءات" },
+    },
+  };
+
+  /* start: shown before the person types. suggest: shown first on mobile. */
   const items = [
-    { group: "RECENT", title: "Nour Trading", sub: "Beneficiary · SA03 •• 6080", icon: "pending", recent: true, scope: "People" },
-    { group: "RECENT", title: "September statement", sub: "Main account · PDF", icon: "pending", recent: true, scope: "Documents" },
-    { group: "ACTIONS", title: "New transfer", sub: "Local, international or own accounts", icon: "transfers", kbd: ["T"], tone: "brand" },
-    { group: "ACTIONS", title: "Create virtual card", icon: "cards", kbd: ["C"], tone: "brand" },
-    { group: "ACTIONS", title: "Add beneficiary", icon: "users", tone: "brand" },
-    { group: "ACTIONS", title: "Freeze a card", sub: "Pick which card next", icon: "freeze", tone: "danger" },
-    { group: "ACTIONS", title: "Order POS terminals", icon: "pos", tone: "brand" },
-    { group: "GO TO", title: "Dashboard", icon: "dashboard", kbd: ["G", "D"] },
-    { group: "GO TO", title: "Transactions", icon: "transactions", kbd: ["G", "T"] },
-    { group: "GO TO", title: "Cards", icon: "cards", kbd: ["G", "C"] },
+    { group: "RECENT", title: "Nour Trading", sub: "Beneficiary · SA03 •• 6080", icon: "clock", start: true, scope: "People", ar: ["نور للتجارة", "مستفيد · SA03 •• 6080"] },
+    { group: "RECENT", title: "September statement", sub: "Main account · PDF", icon: "document-text", start: true, scope: "Documents", ar: ["كشف سبتمبر", "الحساب الرئيسي · PDF"] },
+    { group: "ACTIONS", title: "New transfer", sub: "Local, international or own accounts", icon: "send", mobileIcon: "arrow-up", kbd: ["T"], tone: "brand", start: true, suggest: true, ar: ["تحويل جديد", "محلي أو دولي أو بين حساباتك"] },
+    { group: "ACTIONS", title: "Create virtual card", icon: "credit-card", mobileIcon: "plus", kbd: ["C"], tone: "brand", suggest: true, ar: ["إنشاء بطاقة افتراضية"] },
+    { group: "ACTIONS", title: "Add beneficiary", icon: "user-plus", mobileIcon: "plus", tone: "brand", suggest: true, ar: ["إضافة مستفيد"] },
+    { group: "ACTIONS", title: "Freeze a card", sub: "Pick which card next", icon: "snowflake", tone: "error", start: true, ar: ["تجميد بطاقة", "اختر البطاقة بعدها"] },
+    { group: "ACTIONS", title: "Order POS terminals", icon: "smartphone", tone: "brand" },
+    { group: "GO TO", title: "Dashboard", icon: "category", kbd: ["G", "D"], start: true, ar: ["لوحة التحكم"] },
+    { group: "GO TO", title: "Transactions", icon: "arrow-left-right", kbd: ["G", "T"] },
+    { group: "GO TO", title: "Cards", icon: "credit-card", kbd: ["G", "C"] },
     { group: "GO TO", title: "Settings & Preferences", icon: "settings" },
-    { group: "PEOPLE", title: "Nour Trading", sub: "Beneficiary · SA03 •• 6080", initials: "NT", scope: "People" },
-    { group: "PEOPLE", title: "Khalid Al-Harbi", sub: "Beneficiary · SA44 •• 7519", initials: "KH", scope: "People" },
+    { group: "PEOPLE", title: "Nour Trading", sub: "Beneficiary · SA03 •• 6080", initials: "NT", scope: "People", ar: ["نور للتجارة", "مستفيد · SA03 •• 6080"] },
+    { group: "PEOPLE", title: "Khalid Al-Harbi", sub: "Beneficiary · SA44 •• 7519", initials: "KH", scope: "People", ar: ["خالد الحربي", "مستفيد · SA44 •• 7519"] },
     { group: "PEOPLE", title: "Omar Bakr", sub: "Team · Accountant", initials: "OB", scope: "People" },
-    { group: "TRANSACTIONS", title: "Nour Trading", sub: "Today 09:30 · Transfer · Pending", initials: "NT", meta: "− 25,000.00", scope: "Transactions" },
-    { group: "TRANSACTIONS", title: "Al Baik · Olaya", sub: "Today 12:41 · mada", initials: "AB", meta: "+ 86.25", positive: true, scope: "Transactions" },
-    { group: "TRANSACTIONS", title: "Careem", sub: "Yesterday · Visa •• 4417", initials: "CA", meta: "− 38.50", scope: "Transactions" },
-    { group: "CARDS", title: "Marketing card", sub: "Virtual · •• 4417 · Active", icon: "cards", scope: "Cards" },
-    { group: "CARDS", title: "Operations card", sub: "Physical · •• 2086 · Frozen", icon: "cards", scope: "Cards" },
-    { group: "DOCUMENTS", title: "September statement", sub: "Main account · PDF", icon: "invoicing", scope: "Documents" },
-    { group: "DOCUMENTS", title: "CR certificate", sub: "Uploaded 3 Mar 2026", icon: "invoicing", scope: "Documents" },
+    { group: "TRANSACTIONS", title: "Nour Trading", sub: "Today 09:30 · Transfer · Pending", initials: "NT", amount: -25000, suggest: true, scope: "Transactions", ar: ["نور للتجارة", "اليوم 09:30 · تحويل · معلّق"] },
+    { group: "TRANSACTIONS", title: "Al Baik · Olaya", sub: "Today 12:41 · mada", initials: "AB", amount: 86.25, scope: "Transactions" },
+    { group: "TRANSACTIONS", title: "Careem", sub: "Yesterday · Visa •• 4417", initials: "CA", amount: -38.5, scope: "Transactions" },
+    { group: "CARDS", title: "Marketing card", sub: "Virtual · •• 4417 · Active", icon: "credit-card", scope: "Cards", ar: ["بطاقة التسويق", "افتراضية · •• 4417 · نشطة"] },
+    { group: "CARDS", title: "Operations card", sub: "Physical · •• 2086 · Frozen", icon: "credit-card", scope: "Cards", ar: ["بطاقة العمليات", "فعلية · •• 2086 · مجمّدة"] },
+    { group: "DOCUMENTS", title: "September statement", sub: "Main account · PDF", icon: "document-text", scope: "Documents", ar: ["كشف سبتمبر", "الحساب الرئيسي · PDF"] },
+    { group: "DOCUMENTS", title: "CR certificate", sub: "Uploaded 3 Mar 2026", icon: "document-text", scope: "Documents" },
   ];
 
   function pascal(kebab) {
@@ -62,16 +105,12 @@
   }
 
   function drawIcon(name) {
-    const iconSet = window.halaIcons;
-    if (!iconSet || !name) return null;
-    const kebab = catalog[name] || name;
-    const node = iconSet.icons[pascal(kebab)];
-    if (!node) return null;
-    const svg = iconSet.createElement(node);
+    const set = window.halaIcons;
+    if (!set || !name || !set.icons[pascal(name)]) return null;
+    const svg = set.createElement(set.icons[pascal(name)]);
     svg.classList.add("hala-icon");
-    svg.dataset.icon = kebab;
-    svg.style.strokeWidth = "var(--icon-stroke)";
-    if (mirror.has(kebab)) svg.dataset.mirror = "true";
+    svg.dataset.icon = name;
+    if (mirror.has(name)) svg.dataset.mirror = "true";
     svg.setAttribute("aria-hidden", "true");
     return svg;
   }
@@ -83,12 +122,105 @@
     return node;
   }
 
+  const titleOf = (item, lang) => (lang === "ar" && item.ar ? item.ar[0] : item.title);
+  const subOf = (item, lang) => (lang === "ar" && item.ar ? item.ar[1] : item.sub);
+
   function haystack(item) {
-    return `${item.title} ${item.sub || ""} ${item.meta || ""}`.toLowerCase();
+    return [item.title, item.sub, item.amount && Math.abs(item.amount).toFixed(2), ...(item.ar || [])]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+  }
+
+  function leading(item, mobile) {
+    if (item.initials) {
+      return window.createAvatar
+        ? window.createAvatar({ initials: item.initials, tone: 1, size: "s" })
+        : el("span", "command-menu-tile", item.initials);
+    }
+    const name = (mobile && item.mobileIcon) || item.icon;
+    if (window.createIconTile) return window.createIconTile({ icon: name, tone: item.tone });
+    const tile = el("span", "command-menu-tile");
+    const glyph = drawIcon(name);
+    if (glyph) tile.append(glyph);
+    return tile;
+  }
+
+  function meta(item) {
+    const node = el("span", "command-menu-meta");
+    node.dir = "ltr";
+    node.append(el("span", "command-menu-sign", item.amount > 0 ? "+" : "−"));
+    if (window.createAmount) {
+      node.append(window.createAmount(Math.abs(item.amount), { size: "s", kind: item.amount > 0 ? "credit" : "plain" }));
+    }
+    if (item.amount > 0) node.dataset.positive = "true";
+    return node;
+  }
+
+  function buildRow(item, { lang, q = "", variant = "web", selected = false }) {
+    const t = words[lang];
+    const node = el("button", "command-menu-row");
+    node.type = "button";
+    node.setAttribute("role", "option");
+    node.setAttribute("aria-selected", selected ? "true" : "false");
+    const copy = el("span", "command-menu-copy");
+    const title = el("span", "command-menu-title");
+    const text = titleOf(item, lang);
+    const at = q ? text.toLowerCase().indexOf(q) : -1;
+    if (at >= 0) {
+      title.append(document.createTextNode(text.slice(0, at)));
+      title.append(el("b", "command-menu-hit", text.slice(at, at + q.length)));
+      title.append(document.createTextNode(text.slice(at + q.length)));
+    } else {
+      title.textContent = text;
+    }
+    copy.append(title);
+    const sub = subOf(item, lang) || (variant === "mobile" && item.group === "ACTIONS" ? t.action : "");
+    if (sub) {
+      const line = el("span", "command-menu-sub", sub);
+      line.dir = "auto";
+      copy.append(line);
+    }
+    node.append(leading(item, variant === "mobile"), copy);
+    if (item.amount) node.append(meta(item));
+    if (item.kbd && variant === "web") {
+      const keys = el("span", "command-menu-keys");
+      keys.dir = "ltr";
+      item.kbd.forEach((key) => keys.append(el("span", "command-menu-key", key)));
+      node.append(keys);
+    }
+    if (selected) node.append(el("span", "command-menu-enter", "↵"));
+    return node;
+  }
+
+  const examples = {
+    recent: ["RECENT", "Nour Trading"],
+    action: ["ACTIONS", "New transfer"],
+    risky: ["ACTIONS", "Freeze a card"],
+    goto: ["GO TO", "Dashboard"],
+    person: ["PEOPLE", "Khalid Al-Harbi"],
+    transaction: ["TRANSACTIONS", "Nour Trading"],
+    card: ["CARDS", "Marketing card"],
+    document: ["DOCUMENTS", "September statement"],
+    match: ["PEOPLE", "Nour Trading"],
+  };
+
+  function createCommandRow(options = {}) {
+    const lang = options.lang === "ar" ? "ar" : "en";
+    const [group, name] = examples[options.type] || examples.recent;
+    const item = items.find((entry) => entry.group === group && entry.title === name);
+    const q = options.type === "match" ? (lang === "ar" ? "نور" : "nour") : "";
+    const node = buildRow(item, { lang, q, selected: Boolean(options.selected) });
+    node.lang = lang;
+    node.dir = lang === "ar" ? "rtl" : "ltr";
+    node.tabIndex = -1;
+    return node;
   }
 
   function createCommandMenu(options = {}) {
     const variant = options.variant === "mobile" ? "mobile" : "web";
+    const lang = options.lang === "ar" ? "ar" : "en";
+    const t = words[lang];
     const listId = `command-list-${Math.random().toString(36).slice(2, 8)}`;
     let query = options.query || "";
     let scope = options.scope || null;
@@ -98,56 +230,57 @@
 
     const root = el("div", "command-menu");
     root.dataset.variant = variant;
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
     if (variant === "web") {
       root.setAttribute("role", "dialog");
       root.setAttribute("aria-label", options.label || "Command menu");
     }
 
     const field = el("div", "command-menu-field");
-    const search = drawIcon("search");
+    const search = drawIcon("search-normal");
     if (search) field.append(search);
-    const scopeHost = el("span", "command-menu-scope");
+    const scopeHost = el("button", "command-menu-scope");
+    scopeHost.type = "button";
     scopeHost.hidden = true;
     const input = el("input", "command-menu-input");
     input.type = "text";
+    input.autocomplete = "off";
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "true");
     input.setAttribute("aria-controls", listId);
-    input.setAttribute("aria-label", variant === "mobile" ? "Search Hala" : "Search");
+    input.setAttribute("aria-label", variant === "mobile" ? t.mobile : t.search);
     const spin = drawIcon("refresh");
-    if (spin) {
-      spin.classList.add("command-menu-spin");
-      spin.hidden = true;
-    }
-    const esc = el("span", "command-menu-kbd", "ESC");
+    if (spin) spin.classList.add("command-menu-spin");
     field.append(scopeHost, input);
     if (spin) field.append(spin);
-    if (variant === "web") field.append(esc);
+    if (variant === "web") field.append(el("span", "command-menu-kbd", "ESC"));
 
     const results = el("div", "command-menu-results");
     results.id = listId;
     results.setAttribute("role", "listbox");
-    results.setAttribute("aria-label", "Results");
+    results.setAttribute("aria-label", t.search);
 
     const foot = el("div", "command-menu-foot");
     const statusNode = el("span", "command-menu-status");
     statusNode.setAttribute("role", "status");
-    if (variant === "web") {
-      [["↑↓", "Move"], ["↵", "Open"], ["TAB", "Scope"]].forEach(([key, label]) => {
-        const hint = el("span", "command-menu-hint");
-        hint.append(el("span", "command-menu-kbd", key), document.createTextNode(label));
-        foot.append(hint);
-      });
-      foot.append(statusNode);
-    }
+    [["↑↓", t.move], ["↵", t.open], ["TAB", t.scope]].forEach(([key, label]) => {
+      const hint = el("span", "command-menu-hint");
+      hint.append(el("span", "command-menu-kbd", key), el("span", "", label));
+      foot.append(hint);
+    });
+    foot.append(statusNode);
 
     const chips = el("div", "command-menu-chips");
     const mobileScopes = ["Transactions", "People", "Cards", "Documents", "Actions"];
-    const cancel = el("button", "command-menu-cancel", "Cancel");
-    cancel.type = "button";
+    let cancel = null;
 
     if (variant === "mobile") {
+      cancel = window.createButton
+        ? window.createButton({ label: t.cancel, variant: "ghost", size: "sm" })
+        : el("button", "", t.cancel);
+      cancel.classList.add("command-menu-cancel");
       const bar = el("div", "command-menu-bar");
       bar.append(field, cancel);
       root.append(bar, chips, results);
@@ -157,109 +290,89 @@
 
     function resultsFor() {
       const q = query.trim().toLowerCase();
-      let list;
-      if (variant === "mobile") {
-        const all = items.filter((item) => !item.recent && item.group !== "GO TO");
-        const matched = all.filter((item) => {
-          const scopeOk = !scope || item.scope === scope || (scope === "Actions" && item.group === "ACTIONS");
-          const textOk = !q || haystack(item).includes(q);
-          return scopeOk && textOk;
-        });
-        if (!q && !scope) {
-          list = all.filter((item) => item.group === "ACTIONS" && item.tone === "brand").slice(0, 3)
-            .concat(all.filter((item) => item.group === "TRANSACTIONS").slice(0, 2));
-        } else {
-          list = matched.slice(0, 8);
-        }
-        return list;
-      }
       if (!q && !scope) {
-        list = items.filter((item) => item.recent || (item.group === "ACTIONS" && item.tone === "brand" && item.kbd) || (item.group === "GO TO" && item.kbd));
-      } else {
-        list = items.filter((item) => !item.recent && (!scope || item.scope === scope) && (!q || haystack(item).includes(q)));
+        if (variant === "mobile") {
+          const actions = items.filter((item) => item.suggest && item.group === "ACTIONS");
+          return actions.concat(items.filter((item) => item.suggest && item.group === "TRANSACTIONS"));
+        }
+        return items.filter((item) => item.start);
       }
+      const list = items.filter((item) => {
+        if (item.group === "RECENT") return false;
+        if (variant === "mobile" && item.group === "GO TO") return false;
+        const scopeOk = !scope || item.scope === scope || (scope === "Actions" && item.group === "ACTIONS");
+        return scopeOk && (!q || haystack(item).includes(q));
+      });
       list.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
       return list.slice(0, 12);
     }
 
-    function groupLabel(item, listQuery) {
-      if (variant === "mobile" && item.group === "ACTIONS" && !listQuery && !scope) return "SUGGESTED";
-      return item.group;
-    }
-
     function run(item) {
-      status = `${item.group === "ACTIONS" ? "Starting" : "Opening"}: ${item.title}`;
+      if (lang === "en") status = `${item.group === "ACTIONS" ? "Starting" : "Opening"}: ${item.title}`;
       if (options.onRun) options.onRun(item, status);
       paint();
     }
 
-    function paintScope() {
-      scopeHost.replaceChildren();
-      scopeHost.hidden = !scope;
-      if (!scope) return;
-      scopeHost.append(document.createTextNode(scope));
-      const clear = el("button", "command-menu-scope-clear");
-      clear.type = "button";
-      clear.setAttribute("aria-label", "Remove scope");
-      const mark = drawIcon("close");
-      if (mark) clear.append(mark);
-      clear.addEventListener("click", () => {
-        scope = null;
-        active = 0;
-        paint();
-        input.focus();
-      });
-      scopeHost.append(clear);
+    function setScope(next) {
+      scope = next;
+      active = 0;
+      status = "";
+      paint();
     }
 
     function paintChips() {
-      if (variant !== "mobile") return;
       chips.replaceChildren();
       mobileScopes.forEach((name) => {
-        const chip = el("button", "command-menu-chip", name);
+        const chip = el("button", "command-menu-chip", t.scopes[name] || name);
         chip.type = "button";
         const on = scope === name;
         chip.setAttribute("aria-pressed", on ? "true" : "false");
-        chip.addEventListener("click", () => {
-          scope = on ? null : name;
-          active = 0;
-          status = "";
-          paint();
-        });
+        chip.addEventListener("click", () => setScope(on ? null : name));
         chips.append(chip);
       });
+    }
+
+    function row(item, index, q) {
+      const node = buildRow(item, { lang, q, variant, selected: index === active && variant === "web" });
+      node.id = `${listId}-${index}`;
+      node.addEventListener("mousemove", () => {
+        if (variant === "web" && active !== index) {
+          active = index;
+          paint();
+        }
+      });
+      node.addEventListener("click", () => run(item));
+      return node;
     }
 
     function paint() {
       const list = resultsFor();
       const q = query.trim().toLowerCase();
+      const busy = Boolean(options.loading) || q.length === 1;
       if (active > list.length - 1) active = Math.max(0, list.length - 1);
-      input.value = query;
-      input.placeholder = scope && variant === "web" ? `Search ${scope.toLowerCase()}…` : variant === "mobile" ? "Search Hala" : "Search or type a command…";
-      if (spin) spin.dataset.on = q.length > 0 && q.length < 2 ? "true" : "false";
-      paintScope();
-      paintChips();
+      if (input.value !== query) input.value = query;
+      input.placeholder = scope && variant === "web" ? t.scoped(scope) : variant === "mobile" ? t.mobile : t.placeholder;
+      if (spin) spin.dataset.on = busy ? "true" : "false";
+      scopeHost.hidden = !scope || variant === "mobile";
+      if (scope) {
+        scopeHost.textContent = t.scopes[scope] || scope;
+        scopeHost.setAttribute("aria-label", t.remove(t.scopes[scope] || scope));
+      }
+      if (variant === "mobile") paintChips();
       results.replaceChildren();
 
       if (!list.length && (q || scope)) {
         const empty = el("div", "command-menu-empty");
-        const iconWrap = el("span", "command-menu-empty-icon");
-        const glyph = drawIcon("search-x");
-        if (glyph) iconWrap.append(glyph);
-        const title = variant === "mobile" ? "No results" : `No results for "${query}"`;
-        const hint = variant === "mobile"
-          ? "Try a name, amount or card digits."
-          : "Try a name, IBAN, amount or the last 4 card digits.";
-        empty.append(iconWrap, el("span", "command-menu-empty-title", title), el("span", "command-menu-empty-hint", hint));
+        if (window.createIconTile) empty.append(window.createIconTile({ icon: "search-normal", size: "nav" }));
+        empty.append(
+          el("span", "command-menu-empty-title", variant === "mobile" && lang === "en" ? "No results" : t.noResults(query)),
+          el("span", "command-menu-empty-hint", variant === "mobile" && lang === "en" ? "Try a name, amount or card digits." : t.hint),
+        );
         if (variant === "web" && window.createButton) {
-          const support = window.createButton({
-            label: `Ask support about "${query}"`,
-            variant: "secondary",
-            size: "sm",
-          });
+          const support = window.createButton({ label: t.support(query), variant: "secondary", size: "sm" });
           support.classList.add("command-menu-support");
           support.addEventListener("click", () => {
-            status = "Opening chat with support";
+            if (lang === "en") status = "Opening chat with support";
             paint();
           });
           empty.append(support);
@@ -268,79 +381,33 @@
       } else {
         const groups = [];
         list.forEach((item, index) => {
-          const label = groupLabel(item, q);
-          let group = groups.find((entry) => entry.label === label);
+          const key = variant === "mobile" && item.group === "ACTIONS" && !q && !scope ? "SUGGESTED" : item.group;
+          let group = groups.find((entry) => entry.key === key);
           if (!group) {
-            group = { label, items: [] };
+            group = { key, items: [] };
             groups.push(group);
           }
           group.items.push({ item, index });
         });
         groups.forEach((group) => {
           const block = el("div", "command-menu-group");
-          block.append(el("span", "command-menu-label", group.label));
-          group.items.forEach(({ item, index }) => {
-            const on = index === active;
-            const row = el("button", "command-menu-row");
-            row.type = "button";
-            row.setAttribute("role", "option");
-            row.id = `${listId}-${index}`;
-            row.setAttribute("aria-selected", on ? "true" : "false");
-            const tile = el("span", "command-menu-tile");
-            if (item.tone === "brand" || (variant === "web" && item.tone)) tile.dataset.tone = item.tone;
-            if (item.icon) {
-              const glyph = drawIcon(item.icon);
-              if (glyph) tile.append(glyph);
-            } else {
-              tile.textContent = item.initials || item.title.slice(0, 2).toUpperCase();
-            }
-            const copy = el("span", "command-menu-copy");
-            const title = el("span", "command-menu-title");
-            const at = q ? item.title.toLowerCase().indexOf(q) : -1;
-            if (at >= 0) {
-              title.append(document.createTextNode(item.title.slice(0, at)));
-              title.append(el("b", "command-menu-hit", item.title.slice(at, at + q.length)));
-              title.append(document.createTextNode(item.title.slice(at + q.length)));
-            } else {
-              title.textContent = item.title;
-            }
-            copy.append(title);
-            const sub = item.sub || (variant === "mobile" && item.group === "ACTIONS" ? "Action" : "");
-            if (sub) copy.append(el("span", "command-menu-sub", sub));
-            row.append(tile, copy);
-            if (item.meta) {
-              const meta = el("span", "command-menu-meta", item.meta);
-              if (item.positive) meta.dataset.positive = "true";
-              row.append(meta);
-            }
-            if (item.kbd && !on && variant === "web") {
-              const keys = el("span", "command-menu-keys");
-              item.kbd.forEach((key) => keys.append(el("span", "command-menu-key", key)));
-              row.append(keys);
-            }
-            if (on && variant === "web") row.append(el("span", "command-menu-enter", "↵"));
-            row.addEventListener("mouseenter", () => {
-              if (active !== index) {
-                active = index;
-                paint();
-              }
-            });
-            row.addEventListener("click", () => run(item));
-            block.append(row);
-          });
+          block.setAttribute("role", "group");
+          const label = el("span", "command-menu-label", t.groups[group.key] || group.key);
+          block.setAttribute("aria-label", label.textContent);
+          block.append(label);
+          group.items.forEach(({ item, index }) => block.append(row(item, index, q)));
           results.append(block);
         });
       }
 
-      const current = results.querySelector(`[id="${listId}-${active}"]`);
+      const current = results.querySelector('[aria-selected="true"]');
       if (current) input.setAttribute("aria-activedescendant", current.id);
       else input.removeAttribute("aria-activedescendant");
 
-      if (variant === "web") {
-        if (status) statusNode.textContent = status;
-        else if (list.length) statusNode.textContent = `${list.length} result${list.length > 1 ? "s" : ""}`;
-        else statusNode.textContent = "";
-      }
+      if (status) statusNode.textContent = status;
+      else if (busy && t.searching) statusNode.textContent = t.searching;
+      else if (list.length) statusNode.textContent = t.results(list.length);
+      else statusNode.textContent = "";
     }
 
     function onKey(event) {
@@ -362,22 +429,15 @@
           query = "";
           active = 0;
           status = "";
+          paint();
         } else {
-          scope = null;
-          active = 0;
+          setScope(null);
         }
-        paint();
-      } else if (event.key === "Tab" && variant === "web") {
+      } else if (event.key === "Tab" && variant === "web" && !event.shiftKey) {
         event.preventDefault();
-        const index = scopes.indexOf(scope);
-        scope = scopes[(index + 1) % scopes.length];
-        active = 0;
-        status = "";
-        paint();
+        setScope(scopes[(scopes.indexOf(scope) + 1) % scopes.length]);
       } else if (event.key === "Backspace" && !query && scope) {
-        scope = null;
-        active = 0;
-        paint();
+        setScope(null);
       }
     }
 
@@ -388,14 +448,17 @@
       paint();
     });
     input.addEventListener("keydown", onKey);
-    cancel.addEventListener("click", () => {
-      query = "";
-      scope = null;
-      active = 0;
-      status = "";
-      paint();
+    scopeHost.addEventListener("click", () => {
+      setScope(null);
       input.focus();
     });
+    if (cancel) {
+      cancel.addEventListener("click", () => {
+        query = "";
+        setScope(null);
+        input.focus();
+      });
+    }
 
     function onShortcut(event) {
       if (root.closest("[hidden]")) return;
@@ -427,5 +490,25 @@
     return root;
   }
 
+  /* The thing people click to open the menu: a field in the web top bar, a pill on mobile Home. */
+  function createSearchEntry(options = {}) {
+    const type = options.type === "mobile" ? "mobile" : "web";
+    const lang = options.lang === "ar" ? "ar" : "en";
+    const node = el("button", "search-entry");
+    node.type = "button";
+    node.dataset.type = type;
+    if (options.state) node.dataset.state = options.state;
+    node.lang = lang;
+    node.dir = lang === "ar" ? "rtl" : "ltr";
+    const glyph = drawIcon("search-normal");
+    if (glyph) node.append(glyph);
+    node.append(el("span", "search-entry-text", options.placeholder || words[lang].entry[type]));
+    if (type === "web") node.append(el("span", "command-menu-kbd", "⌘K"));
+    if (options.onClick) node.addEventListener("click", options.onClick);
+    return node;
+  }
+
   window.createCommandMenu = createCommandMenu;
+  window.createSearchEntry = createSearchEntry;
+  window.createCommandRow = createCommandRow;
 })();

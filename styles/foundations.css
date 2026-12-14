@@ -733,6 +733,7 @@
   --status-credit: #0B7A5F;
   --status-partial: #E59A1A;
   --overlay-scrim-menu: rgba(12, 31, 26, 0.35);
+  --overlay-scrim-command: rgba(12, 31, 26, 0.35);
   --overlay-scrim-modal: rgba(12, 31, 26, 0.45);
   --overlay-scrim-drawer: rgba(12, 31, 26, 0.22);
   --overlay-veil: rgba(255, 255, 255, 0.7);
@@ -850,6 +851,7 @@
   --overlay-scrim-modal: rgba(0, 0, 0, 0.6);
   --overlay-scrim-drawer: rgba(0, 0, 0, 0.4);
   --overlay-scrim-menu: rgba(0, 0, 0, 0.5);
+  --overlay-scrim-command: rgba(0, 0, 0, 0.5);
 
   --control-border: #7C8984;
   --control-on-pressed: #4FBF9E;

@@ -6257,3 +6257,212 @@
     },
   });
 })();
+
+/* Command menu */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createCommandMenu) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    web: "empty",
+    mobile: "suggested",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const WEB_STATES = [["empty", "Empty query"], ["typing", "Typing"], ["scoped", "Scoped"], ["loading", "Loading"], ["none", "No results"]];
+  const MOBILE_STATES = [["suggested", "Suggested"], ["results", "Results"]];
+
+  const options = () => ({
+    empty: {},
+    typing: { query: state.lang === "ar" ? "نور" : "nour" },
+    scoped: { scope: "Cards" },
+    loading: { query: state.lang === "ar" ? "نور" : "nour", loading: true },
+    none: { query: "zzz" },
+  })[state.web];
+
+  const WEB_CODE = {
+    empty: 'createCommandMenu({ shortcut: true, onRun });\ncreateSearchEntry({ type: "web", onClick: openMenu });',
+    typing: 'createCommandMenu({ query: "nour" });',
+    scoped: 'createCommandMenu({ scope: "Cards" });',
+    loading: 'createCommandMenu({ query: "nour", loading: true });',
+    none: 'createCommandMenu({ query: "zzz" });',
+  };
+  const snippets = () => ({
+    web: WEB_CODE[state.web],
+    ios: 'content.searchable(text: $query, prompt: "Search Hala")\n  .searchScopes($scope) {\n    ForEach(HalaSearchScope.allCases) { Text($0.title).tag($0) }\n  }',
+    android: 'HalaSearchScreen(\n  query = query,\n  scope = scope,\n  onQueryChange = { query = it },\n  onClose = onBack,\n)',
+  });
+  const codeNotes = {
+    web: "Real API from components/command-menu/command-menu.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "command-menu",
+    title: "Command menu",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4216-15`,
+    source: `${REPO}/components/command-menu`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the state at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const web = state.platform === "web";
+        api.props.replaceChildren(web ? prop("State", WEB_STATES, "web") : prop("State", MOBILE_STATES, "mobile"));
+        const shot = el("div", "studio-stage");
+        let frame;
+        if (web) {
+          const menu = window.createCommandMenu({ lang: state.lang, label: "Command menu example", ...options() });
+          menu.querySelectorAll("button, input").forEach((node) => { node.tabIndex = -1; });
+          frame = device(state, null, () => ({ title: "", address: "business.hala.com", node: menu }));
+        } else {
+          frame = window.halaCommandPhone(state.mobile, state);
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const behaviour = section("How it behaves", "What happens from opening to running.");
+      behaviour.append(table(["Moment", "Rule"], [
+        ["Open", "⌘K or Ctrl K anywhere, or the search field in the top bar. It opens from the top, so results grow downward."],
+        ["Empty query", "Recent items, top actions and Go to with shortcuts. Never a blank box."],
+        ["Typing", "Results filter on every key and the matched text is highlighted. The first result is pre-selected."],
+        ["Scoped", "Tab picks a scope (Transactions, People, Cards, Documents). Backspace on an empty field removes it."],
+        ["Loading", "A spinner in the field while server results load. Local results show at once."],
+        ["No results", "Says what was searched, suggests what to try and offers support."],
+        ["Running", "Enter runs the action and closes the menu. Actions with a form open it pre-filled."],
+        ["Mobile", "Opens full screen from the Home search field or the search icon on top screens. The keyboard is up and its return key reads “Search”."],
+        ["Mobile scopes", "Chips under the field replace Tab. One at a time; tap again to clear."],
+        ["Mobile results", "Swipe a result for quick actions."],
+        ["Android", "The Back button closes search. Same layout as iOS."],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep the command menu fast and safe.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show something useful before typing: recent items and top actions."],
+        [false, "Run money actions straight from Enter; open the flow pre-filled."],
+        [true, "Search names, IBANs, amounts and the last 4 card digits."],
+        [false, "Show full card numbers or other users’ balances."],
+        [true, "Keep the same shortcut letters as the sidebar (G + D for Dashboard)."],
+        [false, "Centre the menu vertically; it jumps as results change."],
+        [true, "Hide results the user’s role can’t open."],
+        [false, "Make it the only way to reach a page."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(behaviour, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Command menu", "State, Direction", "Empty query, Typing, Scoped, Loading, No results", code("query, scope, loading, lang")],
+        ["Command menu mobile", "State, Direction", "Suggested, Results", code('variant: "mobile", query')],
+        ["Command row", "Type, State, Direction", "Recent, Action, Risky action, Go to, Person, Transaction, Card, Document, Match", code("createCommandRow({ type, selected, lang })")],
+        ["Search entry", "Type, State, Direction", "Web trigger, Mobile field; Default, Focused", code('createSearchEntry({ type, state: "focus" })')],
+        ["Keycap", "Size", "Field, Key", code(".command-menu-kbd, .command-menu-key")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs · web", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Menu", "640 wide, radius 24", "At most 70% of the screen height"],
+        ["Position", "56 from the top", "Not centred"],
+        ["Backdrop", "35% ink", "--overlay-scrim-command"],
+        ["Field", "64 tall, 17 text", "Search icon at the start, ESC keycap at the end"],
+        ["Row", "48 tall, radius 8", "Padding 6 × 10, gap 12"],
+        ["Tile", "36, radius 12", "Avatar 32 for people and transactions"],
+        ["Row text", "Title 14 medium, second line 13", "Amount at the end"],
+        ["Groups", "12 rows at most", "Recent, Actions, Go to, Transactions, People, Cards, Documents"],
+        ["Footer", "44 tall", "Key hints, result count at the end"],
+        ["Keycap", "Field 22 tall, Key 20", "Radius 4"],
+        ["Search entry", "Web 40, mobile 48", "Focused shows the green border"],
+      ]));
+      const mobileSpecs = section("Specs · mobile", "iOS and Android share one layout.");
+      mobileSpecs.append(table(["Part", "Size", "Notes"], [
+        ["Screen", "Full screen, 16 sides", "Field with Cancel at the end"],
+        ["Field", "48 tall, pill", "Gap 12 to Cancel"],
+        ["Scope chip", "28 tall", "Gap 6"],
+        ["Row", "48 tall", "Same row as web, no shortcut keys"],
+      ]));
+      panes.specs.append(specs, mobileSpecs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Roles", "role=\"combobox\" on the field, listbox for results, aria-activedescendant follows the highlight."],
+        ["Keyboard", "↑ ↓ to move, Enter to run, Esc clears the text and then the scope, Tab picks a scope, Shift + Tab leaves the field."],
+        ["Status", "The result count and what Enter started are announced."],
+        ["Money", "Enter never moves money on its own; it opens the flow pre-filled."],
+        ["Motion", "Only the loading spinner moves, and it stops with reduced motion."],
+        ["Arabic and RTL", "The menu mirrors: the search icon sits on the right, ESC and the result count on the left, tiles on the right of each row. Keycaps and amounts stay Latin and mono."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Command menu matches Figma: menu, rows, keycaps, search entry and the mobile search screen, with Arabic."],
+        ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

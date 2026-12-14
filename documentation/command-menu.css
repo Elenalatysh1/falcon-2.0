@@ -1,14 +1,5 @@
 /* Command menu chapter. The menu itself comes from components/command-menu. */
 
-[data-page="command-menu"] .cm-stage,
-[data-page="command-menu"] .cm-card,
-[data-page="command-menu"] .cm-state,
-[data-page="command-menu"] .cm-rule,
-[data-page="command-menu"] .cm-table,
-[data-page="command-menu"] .cm-spec {
-  background: var(--surface-card);
-}
-
 [data-page="command-menu"] .cm-presets {
   display: flex;
   gap: var(--space-2);
@@ -19,7 +10,7 @@
   position: relative;
   height: var(--size-command-stage);
   border-radius: var(--radius-2xl);
-  background: var(--surface-stage);
+  background: var(--surface-canvas);
   overflow: hidden;
 }
 
@@ -30,48 +21,24 @@
   display: grid;
   grid-template-columns: calc(var(--space-14) * 3 + var(--space-8)) minmax(0, 1fr);
   gap: var(--space-4);
-  opacity: var(--opacity-stage);
 }
 
 [data-page="command-menu"] .cm-side,
-[data-page="command-menu"] .cm-block,
-[data-page="command-menu"] .cm-search {
+[data-page="command-menu"] .cm-block {
   background: var(--surface-card);
-  border-radius: var(--radius-group);
+  border-radius: var(--radius-m);
 }
 
 [data-page="command-menu"] .cm-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
 }
 
-[data-page="command-menu"] .cm-search {
-  height: var(--target-web);
-  max-width: calc(var(--size-modal-s) - var(--space-10));
-  display: flex;
-  align-items: center;
-  gap: var(--icon-gap-default);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  color: var(--control-border);
-  font-size: var(--type-compact-size);
-}
-
-[data-page="command-menu"] .cm-search .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
-}
-
-[data-page="command-menu"] .cm-kbd {
-  margin-inline-start: auto;
-  padding: var(--gap-day) var(--icon-gap-inline);
-  border: var(--border-width) solid var(--border-control);
-  border-radius: var(--radius-badge);
+[data-page="command-menu"] .cm-app .search-entry {
+  max-width: calc(var(--space-12) * 7 + var(--space-6));
   background: var(--surface-card);
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
 }
 
 [data-page="command-menu"] .cm-cards {
@@ -91,214 +58,122 @@
 [data-page="command-menu"] .cm-scrim {
   position: absolute;
   inset: 0;
-  background: var(--overlay-scrim-menu);
+  background: var(--overlay-scrim-command);
 }
 
-[data-page="command-menu"] .cm-stage .command-menu {
+[data-page="command-menu"] .cm-stage > .command-menu {
   position: absolute;
   top: var(--space-14);
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100% - var(--space-10));
-  max-height: calc(100% - var(--space-12) - var(--space-12));
+  max-width: calc(100% - var(--space-6));
+  max-height: calc(100% - var(--space-14) - var(--space-4));
 }
 
-[data-page="command-menu"] .cm-states,
-[data-page="command-menu"] .cm-rules,
-[data-page="command-menu"] .cm-phones,
-[data-page="command-menu"] .cm-specs {
-  display: grid;
-  gap: var(--space-3);
-}
-
-[data-page="command-menu"] .cm-states {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 4), 1fr));
-}
-
-[data-page="command-menu"] .cm-state,
-[data-page="command-menu"] .cm-rule {
+[data-page="command-menu"] .cm-stack {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--pad-row-y) var(--pad-command-x);
-  border-radius: var(--radius-group);
-}
-
-[data-page="command-menu"] .cm-state {
   flex-direction: column;
-  gap: var(--space-2);
-}
-
-[data-page="command-menu"] .cm-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  color: var(--action-primary);
-}
-
-[data-page="command-menu"] .cm-phone-card > .cm-kicker,
-[data-page="command-menu"] .cm-live-head .cm-kicker,
-[data-page="command-menu"] .cm-specs-card > .cm-kicker {
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="command-menu"] .cm-copy,
-[data-page="command-menu"] .cm-note {
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
-  color: var(--text-secondary);
-}
-
-[data-page="command-menu"] .cm-table {
-  border-radius: var(--radius-2xl);
-  padding: var(--space-2) var(--pad-card-x);
-}
-
-[data-page="command-menu"] .cm-row {
-  display: grid;
-  grid-template-columns: minmax(var(--space-14), calc(var(--space-14) * 4)) minmax(0, 1fr);
   gap: var(--space-6);
-  padding: var(--space-3) 0;
-  border-top: var(--border-width) solid var(--border-subtle);
+  width: 100%;
+  min-width: 0;
 }
 
-[data-page="command-menu"] .cm-row:first-child {
-  border-top-color: transparent;
+/* Menus in the matrix sit on the page, so they take a hairline edge in place of the big shadow. */
+[data-page="command-menu"] .spec-items > .command-menu,
+[data-page="command-menu"] .cm-stack > .command-menu {
+  max-height: none;
+  box-shadow: 0 0 0 var(--border-width) var(--border-default);
+  margin: var(--border-width);
 }
 
-[data-page="command-menu"] .cm-row strong {
-  font-size: var(--type-body-m-size);
-}
-
-[data-page="command-menu"] .cm-phones {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-14) + var(--space-6)), 1fr));
-  align-items: start;
-}
-
-[data-page="command-menu"] .cm-phone-card {
+[data-page="command-menu"] .cm-rowlist {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-2xl);
+  gap: var(--space-0-5);
+  width: var(--size-command);
+  max-width: 100%;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-l);
   background: var(--surface-card);
 }
 
-[data-page="command-menu"] .cm-phone-head,
-[data-page="command-menu"] .cm-live-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
+[data-page="command-menu"] .cm-entry {
+  width: 100%;
 }
 
-[data-page="command-menu"] .cm-live {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-badge);
-  background: var(--action-soft);
-  color: var(--status-success-text);
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
+[data-page="command-menu"] .cm-entry-web {
+  max-width: calc(var(--space-12) * 7 + var(--space-6));
+}
+
+[data-page="command-menu"] .cm-entry-mobile {
+  max-width: calc(var(--space-12) * 7 + var(--space-5) + var(--space-0-5));
 }
 
 [data-page="command-menu"] .cm-phone {
-  height: var(--size-frame);
-  border-radius: var(--radius-phone);
-  background: var(--surface-subtle);
-  padding: var(--pad-command-x) var(--space-4);
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  justify-content: center;
+}
+
+[data-page="command-menu"] .cm-phone,
+[data-page="command-menu"] .studio-stage {
+  --size-phone: calc(var(--space-14) * 14);
+}
+
+[data-page="command-menu"] .studio-body.cm-full {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
   overflow: hidden;
 }
 
-[data-page="command-menu"] .cm-phone-search {
-  background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+[data-page="command-menu"] .studio-body .command-menu[data-variant="mobile"] {
+  height: 100%;
+  max-height: 100%;
+}
+
+[data-page="command-menu"] .cm-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-page="command-menu"] .studio-box > .command-menu {
+  max-height: none;
+  box-shadow: var(--shadow-command);
+}
+
+[data-page="command-menu"] .studio-browser-page .studio-box {
   padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-[data-page="command-menu"] .cm-home-bar,
-[data-page="command-menu"] .cm-search-pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+@media (max-width: 699px) {
+  [data-page="command-menu"] .cm-phone .studio-device,
+  [data-page="command-menu"] .studio-stage .studio-device {
+    zoom: 0.8;
+  }
+
+  [data-page="command-menu"] .cm-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-page="command-menu"] .cm-side {
+    display: none;
+  }
 }
 
-[data-page="command-menu"] .cm-avatar {
-  width: var(--size-avatar-sm);
-  height: var(--size-avatar-sm);
-  border-radius: var(--radius-pill);
+/* Figma's search screen is one surface, up to the status bar. */
+[data-page="command-menu"] .studio-screen:has(.cm-full) {
   background: var(--surface-card);
 }
 
-[data-page="command-menu"] .cm-search-pill {
-  height: var(--space-12);
-  justify-content: flex-start;
-  gap: var(--icon-gap-default);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  color: var(--control-border);
-  box-shadow: 0 0 0 var(--border-width-emphasis) var(--action-primary);
-}
-
-[data-page="command-menu"] .cm-hero {
-  height: calc(var(--space-14) * 2 + var(--space-7));
-  border-radius: var(--radius-command);
-  background: var(--gradient-card);
-}
-
-[data-page="command-menu"] .cm-line {
-  height: var(--size-command-field);
-  border-radius: var(--radius-group);
-  background: var(--surface-card);
-}
-
-[data-page="command-menu"] .cm-specs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--icon-gap-default);
-}
-
-[data-page="command-menu"] .cm-spec {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-day);
-  padding: var(--space-3) var(--pad-row-y);
-  border-radius: var(--radius-control);
-  background: var(--surface-subtle);
-}
-
-[data-page="command-menu"] .cm-spec strong {
-  font-size: var(--docs-type-body-s-size);
-}
-
-[data-page="command-menu"] .cm-rules {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-10)), 1fr));
-}
-
-[data-page="command-menu"] .cm-mark {
-  width: var(--size-badge-feature);
-  height: var(--size-badge-feature);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-bold);
-}
-
-[data-page="command-menu"] .cm-mark[data-ok="true"] {
-  background: var(--action-soft);
-  color: var(--brand-action);
-}
-
-[data-page="command-menu"] .cm-mark[data-ok="false"] {
-  background: var(--status-error-tint);
-  color: var(--status-danger);
+/* The docs search borrows the menu rows. Token names stay in one piece. */
+.docs-search-pop .command-menu-hit {
+  padding: 0;
+  font-size: inherit;
 }

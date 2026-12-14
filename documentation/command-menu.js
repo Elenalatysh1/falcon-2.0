@@ -1,193 +1,147 @@
 (function () {
   const page = document.querySelector('[data-page="command-menu"]');
-  if (!page || !window.createCommandMenu) return;
+  if (!page || !window.createCommandMenu || !window.halaSpecimens) return;
+  const { el, lines } = window.halaSpecimens;
 
-  const states = [
-    ["Empty query", "Recent items, top actions and Go to with shortcuts. Never a blank box."],
-    ["Typing", "Results filter on every key; the matched text is highlighted. First result is pre-selected."],
-    ["Scoped", "Tab picks a scope (Transactions, People, Cards, Documents). Backspace on empty removes it."],
-    ["Loading", "Spinner in the field while server results load. Local results show immediately."],
-    ["No results", "Says what was searched, suggests what to try, offers support."],
-    ["Running", "Enter runs the action and closes the menu. Actions with a form open it pre-filled."],
-  ];
+  const mount = (name) => page.querySelector(`[data-command="${name}"]`);
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  };
+  const box = (className, ...nodes) => {
+    const node = el("div", className);
+    node.append(...nodes);
+    return node;
+  };
 
-  const specs = [
-    ["Open", "⌘K / Ctrl K anywhere, or the search field in the top bar. Opens 56 px from the top, not centered, so results grow downward."],
-    ["Width", "640 px, max height 70% of the screen. Backdrop 35% ink."],
-    ["Field", "64 px tall, 17 px text, search icon left, ESC hint right."],
-    ["Rows", "48 px. 32 px icon tile, title 14.5/500, subtitle 12.5, meta right in Mono."],
-    ["Groups", "Order: Recent, Actions, Go to, Transactions, People, Cards, Documents. Max 12 rows total."],
-    ["Actions", "Green tile for create actions, red tile for risky ones (freeze). Shortcut shown on the right."],
-    ["Footer", "44 px keyboard hints. Live result count or status on the right."],
-    ["Access", "role=\"combobox\" on the field, listbox for results, aria-activedescendant follows the highlight."],
-  ];
+  /* Specimens don't take focus or join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input").forEach((control) => { control.tabIndex = -1; });
+    return node;
+  }
+  const menu = (options) => still(createCommandMenu({ label: "Command menu example", ...options }));
 
-  const mobileSpecs = [
-    ["Entry", "Search field on Home and a search icon in the tab bar's top screens."],
-    ["Layout", "Full screen. Field 44 pt in the top bar, Cancel on the right."],
-    ["Scopes", "Chips under the field replace Tab. One at a time; tap again to clear."],
-    ["Rows", "56 pt with 36 pt avatar or tile. Swipe left on a result for quick actions."],
-    ["Keyboard", "Opens with the keyboard up; return key reads \"Search\"."],
-    ["Android", "Back button closes search. Same layout as iOS."],
-  ];
+  /* Web stage: the menu over a page, under the scrim. */
+  const live = createCommandMenu({ shortcut: true, label: "Command menu" });
 
-  const rules = [
-    ["Show something useful before typing: recent items and top actions.", "Run money actions straight from Enter; open the flow pre-filled."],
-    ["Search names, IBANs, amounts and the last 4 card digits.", "Show full card numbers or other users’ balances."],
-    ["Keep the same shortcut letters as the sidebar (G + D for Dashboard).", "Centre the menu vertically; it jumps as results change."],
-    ["Hide results the user’s role can’t open.", "Make it the only way to reach a page."],
-  ];
+  [["Empty", "", null], ['"nour"', "nour", null], ["Scope: Cards", "", "Cards"], ["No results", "zzz", null]].forEach(([name, query, scope]) => {
+    let row = mount("presets").querySelector(".cm-presets");
+    if (!row) row = mount("presets").appendChild(el("div", "cm-presets"));
+    const button = createButton({ label: name, variant: "secondary", size: "xs" });
+    button.addEventListener("click", () => live.setQuery(query, scope));
+    row.append(button);
+  });
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
+  (function stage() {
+    const root = el("div", "cm-stage");
+    const app = el("div", "cm-app");
+    app.setAttribute("aria-hidden", "true");
+    const entry = createSearchEntry({ type: "web" });
+    entry.tabIndex = -1;
+    const cards = box("cm-cards", el("span", "cm-block"), el("span", "cm-block"), el("span", "cm-block"));
+    app.append(el("span", "cm-side"), box("cm-main", entry, cards, el("span", "cm-block cm-block-tall")));
+    root.append(app, el("div", "cm-scrim"), live);
+    mount("stage").append(root);
+  })();
+
+  mount("states").append(lines([
+    [label("Empty query", "Recent items, top actions and Go to. Never a blank box."), menu({})],
+    [label("Typing", "Results filter on every key and the match is highlighted."), menu({ query: "nour" })],
+    [label("Scoped", "Tab picks a scope. Backspace on an empty field removes it."), menu({ scope: "Cards" })],
+    [label("Loading", "A spinner while server results load. Local results show at once."), menu({ query: "nour", loading: true })],
+    [label("No results", "Says what was searched and offers support."), menu({ query: "zzz" })],
+    [label("Arabic"), box("cm-stack", menu({ lang: "ar" }), menu({ lang: "ar", query: "نور" }))],
+  ]));
+
+  const rowList = (...nodes) => box("cm-rowlist", ...nodes);
+  const row = (type, selected, lang) => createCommandRow({ type, selected, lang });
+
+  mount("rows").append(lines([
+    [label("Recent"), rowList(row("recent"))],
+    [label("Action", "Green tile, shortcut at the end"), rowList(row("action"))],
+    [label("Risky action", "Red tile"), rowList(row("risky"))],
+    [label("Go to", "Same letters as the sidebar"), rowList(row("goto"))],
+    [label("Person"), rowList(row("person"))],
+    [label("Transaction", "Amount at the end"), rowList(row("transaction"))],
+    [label("Card"), rowList(row("card"))],
+    [label("Document"), rowList(row("document"))],
+    [label("Match", "Typed letters highlighted"), rowList(row("match"))],
+    [label("Selected", "The row Enter will open"), rowList(row("transaction", true))],
+    [label("Arabic"), rowList(row("action", false, "ar"), row("transaction", true, "ar"), row("match", false, "ar"))],
+  ]));
+
+  const entry = (type, state, lang) => {
+    const node = createSearchEntry({ type, state, lang });
+    node.tabIndex = -1;
+    return box(`cm-entry cm-entry-${type}`, node);
+  };
+
+  mount("entry").append(lines([
+    [label("Web", "In the top bar"), entry("web")],
+    [label("Web, focused"), entry("web", "focus")],
+    [label("Mobile", "On Home"), entry("mobile")],
+    [label("Mobile, focused", "Just before the screen opens"), entry("mobile", "focus")],
+    [label("Arabic"), box("cm-stack", entry("web", "default", "ar"), entry("mobile", "default", "ar"))],
+  ]));
+
+  /* Phones are built from the studio blocks, which load after this script. */
+  const modes = { platform: "ios", theme: "light" };
+  const scroll = document.querySelector(".docs-scroll");
+  if (scroll?.dataset.platform === "android") modes.platform = "android";
+  if (scroll?.dataset.theme) modes.theme = scroll.dataset.theme;
+
+  function phone(screen, { lang = "en", platform, theme }) {
+    const ar = lang === "ar";
+    if (screen === "home") {
+      const home = el("div", "cm-home");
+      const pill = createSearchEntry({ type: "mobile", lang, placeholder: ar ? "ابحث في هلا" : "Search Hala" });
+      const list = createList({
+        divided: true,
+        items: (ar
+          ? [["البيك · العليا", "اليوم 12:41", 86.25, "in"], ["مكتبة جرير", "أمس", 1249, "out"], ["كريم", "أمس", 38.5, "out"], ["بنده", "3 مارس", 214, "out"]]
+          : [["Al Baik · Olaya", "Today 12:41", 86.25, "in"], ["Jarir Bookstore", "Yesterday", 1249, "out"], ["Careem", "Yesterday", 38.5, "out"], ["Panda", "3 Mar", 214, "out"]]
+        ).map(([merchant, detail, amount, flow]) => createTransactionRow({ merchant, detail, amount, flow })),
+      });
+      home.append(pill, list);
+      const top = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title: ar ? "الرئيسية" : "Home", node: home }));
+      top.querySelectorAll(".studio-appbar .button").forEach((button) => button.remove());
+      return top;
+    }
+    const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title: "", node: el("div") }));
+    frame.querySelector(".studio-appbar").remove();
+    const body = frame.querySelector(".studio-body");
+    body.classList.add("cm-full");
+    body.replaceChildren(createCommandMenu({ variant: "mobile", lang, query: screen === "results" ? (ar ? "نور" : "nour") : "" }));
+    still(frame);
+    return frame;
+  }
+  window.halaCommandPhone = phone;
+
+  const painters = [];
+  function host(screen, lang) {
+    const node = el("div", "cm-phone");
+    const paint = () => node.replaceChildren(still(phone(screen, { lang, ...modes })));
+    painters.push(paint);
     return node;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-command="${name}"]`);
+  function buildPhones() {
+    mount("mobile").append(lines([
+      [label("Entry", "The search field on Home"), host("home")],
+      [label("Suggested", "Before typing"), host("suggested")],
+      [label("Results", "While typing"), host("results")],
+      [label("Arabic"), host("suggested", "ar"), host("results", "ar")],
+    ]));
+    painters.forEach((paint) => paint());
   }
 
-  function icon(name) {
-    const iconSet = window.halaIcons;
-    if (!iconSet) return null;
-    const node = iconSet.icons[name];
-    if (!node) return null;
-    const svg = iconSet.createElement(node);
-    svg.classList.add("hala-icon");
-    svg.style.strokeWidth = "var(--icon-stroke)";
-    svg.setAttribute("aria-hidden", "true");
-    return svg;
-  }
+  if (window.halaStudio) buildPhones();
+  else window.addEventListener("DOMContentLoaded", buildPhones);
 
-  const menu = createCommandMenu({ shortcut: true, label: "Command menu" });
-  const presets = [
-    ["Empty", "", null],
-    ['"nour"', "nour", null],
-    ["Scope: Cards", "", "Cards"],
-    ["No results", "zzz", null],
-  ];
-
-  function fillPresets() {
-    const host = mount("presets");
-    const row = el("div", "cm-presets");
-    presets.forEach(([label, query, scope]) => {
-      const button = window.createButton
-        ? createButton({ label, variant: "secondary", size: "xs" })
-        : el("button", "", label);
-      if (!window.createButton) button.type = "button";
-      button.addEventListener("click", () => menu.setQuery(query, scope));
-      row.append(button);
-    });
-    host.append(row);
-  }
-
-  function fillStage() {
-    const stage = el("div", "cm-stage");
-    const app = el("div", "cm-app");
-    const side = el("span", "cm-side");
-    const main = el("div", "cm-main");
-    const search = el("div", "cm-search", "Search or jump to…");
-    const glyph = icon("Search");
-    if (glyph) search.prepend(glyph);
-    search.append(el("span", "cm-kbd", "⌘K"));
-    const cards = el("div", "cm-cards");
-    cards.append(el("span", "cm-block"), el("span", "cm-block"), el("span", "cm-block"));
-    main.append(search, cards, el("span", "cm-block cm-block-tall"));
-    app.append(side, main);
-    stage.append(app, el("div", "cm-scrim"), menu);
-    mount("stage").append(stage);
-  }
-
-  function fillStates() {
-    const grid = el("div", "cm-states");
-    states.forEach(([name, copy]) => {
-      const card = el("div", "cm-state");
-      card.append(el("span", "cm-kicker", name), el("span", "cm-copy", copy));
-      grid.append(card);
-    });
-    mount("states").append(grid);
-  }
-
-  function fillSpecs() {
-    const table = el("div", "cm-table");
-    specs.forEach(([name, copy]) => {
-      const row = el("div", "cm-row");
-      row.append(el("strong", "", name), el("span", "cm-copy", copy));
-      table.append(row);
-    });
-    mount("anatomy").append(table);
-  }
-
-  function fillMobile() {
-    const phones = el("div", "cm-phones");
-    const entry = el("div", "cm-phone-card");
-    entry.append(el("span", "cm-kicker", "1 · Entry on Home"));
-    const home = el("div", "cm-phone");
-    const bar = el("div", "cm-home-bar");
-    bar.append(el("strong", "", "Home"), el("span", "cm-avatar"));
-    const pill = el("div", "cm-search-pill", "Search Hala");
-    const glyph = icon("Search");
-    if (glyph) pill.prepend(glyph);
-    home.append(bar, pill, el("span", "cm-hero"), el("span", "cm-line"), el("span", "cm-note", "Tap the field, or pull down on Home. The field moves up into the search screen."));
-    entry.append(home);
-
-    const live = el("div", "cm-phone-card");
-    const head = el("div", "cm-live-head");
-    head.append(el("span", "cm-kicker", "2 · Search screen"), el("span", "cm-live", "Live"));
-    const screen = el("div", "cm-phone cm-phone-search");
-    screen.append(createCommandMenu({ variant: "mobile" }));
-    live.append(head, screen);
-
-    const specsCard = el("div", "cm-phone-card cm-specs-card");
-    specsCard.append(el("span", "cm-kicker", "Mobile specs"));
-    const specsGrid = el("div", "cm-specs");
-    mobileSpecs.forEach(([name, copy]) => {
-      const card = el("div", "cm-spec");
-      card.append(el("strong", "", name), el("span", "cm-copy", copy));
-      specsGrid.append(card);
-    });
-    specsCard.append(specsGrid);
-    phones.append(entry, live, specsCard);
-    mount("mobile").append(phones);
-  }
-
-  function fillRules() {
-    rules.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      mount("rules").append(card);
-    });
-  }
-
-  function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
-    const wrap = el("div", "cm-stage");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    wrap.style.fontFamily = "var(--font-arabic)";
-    const menu = createCommandMenu({ shortcut: true, label: "قائمة الأوامر" });
-    const search = el("div", "cm-search", "ابحث أو انتقل إلى…");
-    const glyph = icon("Search");
-    if (glyph) search.prepend(glyph);
-    search.append(el("span", "cm-kbd", "ESC"));
-    wrap.append(search, menu);
-    root.append(wrap);
-  }
-
-  fillPresets();
-  fillStage();
-  fillStates();
-  fillSpecs();
-  fillMobile();
-  fillArabic();
-  fillRules();
+  document.addEventListener("docs:modes", (event) => {
+    modes.platform = event.detail.platform === "android" ? "android" : "ios";
+    modes.theme = event.detail.theme;
+    painters.forEach((paint) => paint());
+  });
 })();
