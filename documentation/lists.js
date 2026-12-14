@@ -3,18 +3,18 @@
   if (!page || !window.createListItem) return;
 
   const DAYS = [
-    { en: "Today · 19 Oct", ar: "اليوم · ١٩ أكتوبر", total: 12136, rows: [
+    { en: "Today · 19 Oct", ar: "اليوم · 19 أكتوبر", total: 12136, rows: [
       { id: "albaik", merchant: "Al Baik · Olaya", ar: "البيك · العليا", time: "12:41", method: "mada •• 3301", amount: 64, flow: "out", status: "Pending", tone: 4, category: "Food and drinks" },
       { id: "almarai", merchant: "Almarai Supply Co.", ar: "المراعي للتوريد", time: "10:05", method: "Transfer", amount: 12500, flow: "in", status: "Settled", tone: 2, category: "Sales" },
       { id: "stc", merchant: "STC Pay top-up", ar: "شحن STC Pay", time: "09:12", method: "Visa •• 1951", amount: 300, flow: "out", status: "Pending", tone: 3, category: "Wallet" },
     ] },
-    { en: "Yesterday · 18 Oct", ar: "أمس · ١٨ أكتوبر", total: 1191.5, rows: [
+    { en: "Yesterday · 18 Oct", ar: "أمس · 18 أكتوبر", total: 1191.5, rows: [
       { id: "jarir", merchant: "Jarir Bookstore", ar: "مكتبة جرير", time: "18:30", method: "Visa •• 1951", amount: 1149, flow: "declined", status: "Declined", tone: 1, category: "Office" },
       { id: "careem", merchant: "Careem", ar: "كريم", time: "08:44", method: "mada •• 3301", amount: 42.5, flow: "out", status: "Settled", tone: 5, category: "Travel" },
     ] },
   ];
   const TONE = { Pending: "pending", Settled: "settled", Declined: "declined" };
-  const AR_STATUS = { Pending: "قيد المعالجة", Settled: "مكتملة", Declined: "مرفوضة" };
+  const AR_STATUS = { Pending: "معلّق", Settled: "مُسدَّد", Declined: "مرفوض" };
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -28,14 +28,14 @@
   }
 
   function status(row, ar) {
-    return { label: ar ? AR_STATUS[row.status] : row.status, tone: TONE[row.status] };
+    return { label: ar ? AR_STATUS[row.status] : row.status, tone: TONE[row.status], icon: true };
   }
 
   function txRow(row, options = {}) {
     const ar = options.ar;
     return createTransactionRow({
       merchant: ar ? row.ar : row.merchant,
-      detail: `${row.time} · ${row.method}`,
+      detail: `${row.time} · ${ar ? row.method.replace("mada", "مدى").replace("Transfer", "تحويل") : row.method}`,
       initials: row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
       tone: row.tone,
       amount: row.amount,
@@ -43,6 +43,8 @@
       status: row.flow === "in" && options.compact ? null : status(row, ar),
       density: options.compact ? "compact" : "default",
       selected: options.selected,
+      state: options.state,
+      masked: options.masked,
       key: options.key,
       onClick: options.onClick,
     });
@@ -57,28 +59,42 @@
     return createList({ label: options.ar ? "العمليات" : "Transactions", items });
   }
 
+  const { el: node, matrix, lines, rtl } = window.halaSpecimens;
+
+  function box(...nodes) {
+    const wrap = node("div", "lst-box");
+    wrap.append(...nodes);
+    return wrap;
+  }
+  function label(name, note) {
+    const head = node("span", "spec-row", name);
+    if (note) head.append(node("small", "", note));
+    return head;
+  }
+  const arabic = (...nodes) => rtl(box(...nodes));
+
   function detail(row, options = {}) {
-    const root = el("div", "lst-detail");
-    const head = el("div", "lst-detail-head");
-    const avatar = el("span", "list-avatar", row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase());
-    avatar.dataset.tone = String(row.tone);
-    avatar.dataset.size = "l";
-    head.append(avatar, el("strong", "lst-detail-name", row.merchant));
-    head.append(createAmount(row.flow === "in" ? row.amount : -row.amount, { signed: true, size: "m", kind: row.flow === "declined" ? "muted" : row.flow === "in" ? "credit" : "plain" }));
-    if (window.createBadge) head.append(createBadge({ label: row.status, tone: TONE[row.status], variant: "subtle", size: "sm" }));
-    root.append(head, createDetails([
-      { label: "Date", value: `19 Oct 2026, ${row.time}`, style: "mono" },
-      { label: "Method", value: row.method, style: "mono" },
-      { label: "Category", value: row.category },
-      { label: "Reference", value: `TX-${row.time.replace(":", "")}-${row.tone}04`, style: "mono" },
-    ]));
-    if (window.createButton) {
-      const actions = el("div", "lst-detail-actions");
-      actions.append(createButton({ label: "Download receipt", variant: "secondary", size: options.compact ? "md" : "md", icon: "download" }));
-      actions.append(createButton({ label: "Report a problem", variant: "ghost", size: "md" }));
-      root.append(actions);
-    }
-    return root;
+    const ar = options.ar;
+    return createTransactionDetail({
+      merchant: ar ? row.ar : row.merchant,
+      initials: row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
+      tone: row.tone,
+      amount: row.amount,
+      flow: row.flow,
+      status: status(row, ar),
+      details: ar ? [
+        { label: "التاريخ", value: `19 أكتوبر 2026، ${row.time}` },
+        { label: "طريقة الدفع", value: row.method.replace("mada", "مدى").replace("Transfer", "تحويل") },
+        { label: "الفئة", value: "مطاعم ومشروبات" },
+        { label: "المرجع", value: `TX-${row.time.replace(":", "")}-${row.tone}04`, style: "mono" },
+      ] : [
+        { label: "Date", value: `19 Oct 2026, ${row.time}` },
+        { label: "Method", value: row.method },
+        { label: "Category", value: row.category },
+        { label: "Reference", value: `TX-${row.time.replace(":", "")}-${row.tone}04`, style: "mono" },
+      ],
+      actions: options.actions === false ? null : ar ? ["تنزيل الإيصال", "الإبلاغ عن مشكلة"] : ["Download receipt", "Report a problem"],
+    });
   }
 
   function fillWeb() {
@@ -102,8 +118,7 @@
     host.append(listHost, side);
   }
 
-  function phone(title, body, caption, options = {}) {
-    const card = el("figure", "lst-phone-card");
+  function phone(title, body, options = {}) {
     const screen = el("div", "lst-phone");
     if (options.dir) {
       screen.dir = options.dir;
@@ -111,16 +126,13 @@
     }
     const bar = el("div", "lst-phone-bar");
     bar.append(el("span", options.large ? "lst-phone-large" : "lst-phone-title", title));
-    const scroll = el("div", "lst-phone-scroll");
-    scroll.append(body);
-    screen.append(bar, scroll);
-    card.append(screen, el("figcaption", "lst-caption", caption));
-    return card;
+    screen.append(bar, body);
+    return screen;
   }
 
   function settings(ar) {
     const rows = ar
-      ? [["cards", "إعدادات البطاقة", "الحدود والرمز والتجميد"], ["bell", "الإشعارات", "المدفوعات والموافقات"], ["users", "الفريق", "٦ أعضاء"], ["shield-check", "الأمان", "آخر تسجيل دخول اليوم", "حُدّث قبل يومين"]]
+      ? [["cards", "إعدادات البطاقة", "الحدود والرمز والتجميد"], ["bell", "الإشعارات", "المدفوعات والموافقات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "آخر تسجيل دخول اليوم", "حُدّث قبل يومين"]]
       : [["cards", "Card settings", "Limits, PIN and freeze"], ["bell", "Notifications", "Payments and approvals"], ["users", "Team", "6 members"], ["shield-check", "Security", "Last sign-in today", "Updated 2 days ago"]];
     return createList({
       label: ar ? "الإعدادات" : "Settings",
@@ -130,123 +142,105 @@
   }
 
   function fillMobile() {
-    const host = mount("mobile");
-    host.append(
-      phone("Activity", dayList({ compact: true }), "iOS · Home · compact rows", { large: true }),
-      phone("Transactions", dayList({ sticky: true }), "Android · Transactions · sticky day headers"),
-      phone("Settings", settings(false), "iOS and Android · settings list"),
-    );
+    mount("mobile").append(lines([
+      [label("iOS · Home", "Compact rows"), phone("Activity", dayList({ compact: true }), { large: true })],
+      [label("Android · Transactions", "Sticky day headers"), phone("Transactions", dayList({ sticky: true }))],
+      [label("iOS and Android", "Settings list"), phone("Settings", settings(false))],
+      [label("iOS · Transaction detail", "In a bottom sheet"), phone("Transaction", detail(DAYS[0].rows[0]))],
+      [label("Arabic · Transactions"), rtl(phone("العمليات", dayList({ ar: true }), { dir: "rtl" }))],
+      [label("Arabic · Settings"), rtl(phone("الإعدادات", settings(true), { dir: "rtl" }))],
+      [label("Arabic · Transaction detail"), rtl(phone("العملية", detail(DAYS[0].rows[0], { ar: true }), { dir: "rtl" }))],
+    ]));
   }
 
-  function specimen(name, when, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name), el("p", "", when), el("p", "lst-quiet", how));
-    const stage = el("div", "lst-spec-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
+  function eye(name) {
+    return createButton({ label: name, icon: "eye", iconOnly: true, variant: "quiet", size: "sm" });
   }
 
   function fillComponents() {
-    const host = mount("components");
-    const oneTwoThree = el("div", "lst-stack");
-    oneTwoThree.append(
-      createListItem({ title: "Card settings", leading: { icon: "cards" }, onClick: () => {} }),
-      createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" }, onClick: () => {} }),
-      createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", meta: "Updated 2 days ago", leading: { icon: "cards" }, onClick: () => {} }),
-      createListItem({ title: "International use", subtitle: "Purchase card", value: "On", leading: { icon: "wallet" } }),
-    );
-    const flows = el("div", "lst-stack");
-    flows.append(
-      txRow(DAYS[0].rows[1], {}),
-      txRow(DAYS[0].rows[0], {}),
-      txRow(DAYS[1].rows[0], {}),
-      txRow(DAYS[0].rows[0], { compact: true }),
-      txRow(DAYS[1].rows[0], { compact: true }),
-    );
-    const headers = el("div", "lst-stack");
-    headers.append(createListHeader({ label: "Today · 19 Oct", total: 12136 }), createListHeader({ label: "Yesterday · 18 Oct", total: 1191.5, sticky: true }), createListHeader({ label: "Cards" }));
-    const details = createDetails([
+    const lead = { icon: "cards" };
+    const item = (extra) => createListItem({ title: "Card settings", leading: lead, onClick: () => {}, ...extra });
+    const masked = () => createListItem({ title: "Main account", subtitle: "SA03 •• 6080", leading: { icon: "wallet" }, amount: 25000, masked: true, action: eye("Show balance") });
+    const product = (extra) => createProductRow({ name: "Croissant", sub: "Butter", price: 18, ...extra });
+    const productAr = (extra) => createProductRow({ name: "كرواسون", sub: "زبدة", price: 18, lang: "ar", ...extra });
+    const card = (state, ar) => createProductCard({ state, name: ar ? "كرواسون" : "Croissant", sub: ar ? "زبدة" : "Butter", price: 18, lang: ar ? "ar" : "en" });
+    const cards = (ar) => {
+      const row = node("div", "lst-cards");
+      row.append(card("default", ar), card("cart", ar), card("unavailable", ar));
+      return row;
+    };
+    const facts = (ar) => createDetails(ar ? [
+      { label: "طريقة الدفع", value: "تحويل بنكي" },
+      { label: "المرجع", value: "TRF-88213", style: "mono" },
+      { label: "الرسوم", value: 0, style: "amount" },
+      { label: "الإجمالي", value: 25000, style: "total" },
+    ] : [
       { label: "Method", value: "Bank transfer" },
       { label: "Reference", value: "TRF-88213", style: "mono" },
       { label: "Fee", value: 0, style: "amount" },
       { label: "Total", value: 25000, style: "total" },
     ]);
-    host.append(
-      specimen("List item", "Settings, menus, accounts, inbox: any row that opens something or shows a value.", "1–3 lines from the copy you pass. Leading is an icon tile or an avatar; trailing is a chevron, a check when selected, or a value.", oneTwoThree),
-      specimen("Transaction row", "Every money movement: activity, statements on mobile, search results.", "A List item preset. In is green with +, Out is primary with −, Declined is muted and struck through and always keeps its badge. Compact is one line and 48 tall.", flows),
-      specimen("List header", "Groups rows by day, type or status.", "Overline label with an optional muted total. Sticky on long mobile lists.", headers),
-      specimen("Detail row", "Key–value facts: receipts, review summaries, drawers.", "Text, Mono (IBANs, references, dates), Amount and Total. Rendered as a description list.", details),
-    );
-  }
 
-  function stateCell(name, note, node) {
-    const cell = el("div", "lst-state");
-    cell.append(node, el("span", "lst-kicker", name), el("span", "lst-quiet", note));
-    return cell;
+    mount("components").append(lines([
+      [label("List item", "1 to 3 lines. A chevron, a value or a check at the end."), box(
+        item({}),
+        item({ subtitle: "Limits, PIN and freeze" }),
+        item({ subtitle: "Limits, PIN and freeze", meta: "Updated 2 days ago" }),
+        createListItem({ title: "International use", subtitle: "Purchase card", value: "On", leading: { icon: "wallet" } }),
+      )],
+      [label("List item · status", "One short state, never with a value."), box(
+        createListItem({ title: "Qoyod", subtitle: "Accounting", leading: { icon: "file-text" }, status: { label: "Connected", tone: "settled" }, onClick: () => {} }),
+        createListItem({ title: "Salla", subtitle: "Online store", leading: { icon: "store" }, status: { label: "Pending", tone: "pending" }, onClick: () => {} }),
+        createListItem({ title: "Zid", subtitle: "Online store", leading: { icon: "store" }, status: { label: "Coming soon", tone: "draft" }, onClick: () => {} }),
+      )],
+      [label("List item · hidden value", "A masked amount with its own button."), box(masked())],
+      [label("List item · Arabic"), arabic(
+        createListItem({ title: "إعدادات البطاقة", subtitle: "الحدود والرمز والتجميد", leading: lead, onClick: () => {} }),
+        createListItem({ title: "استخدام دولي", subtitle: "بطاقة المشتريات", value: "مفعّل", leading: { icon: "wallet" } }),
+      )],
+      [label("Transaction row", "In is green with +, Out is primary with −, Declined is struck through and keeps its badge."), box(
+        txRow(DAYS[0].rows[1]), txRow(DAYS[0].rows[0]), txRow(DAYS[1].rows[0]),
+      )],
+      [label("Transaction row · compact", "One line, 48 tall."), box(
+        txRow(DAYS[0].rows[1], { compact: true }), txRow(DAYS[0].rows[0], { compact: true }), txRow(DAYS[1].rows[0], { compact: true }),
+      )],
+      [label("Transaction row · hidden"), box(txRow(DAYS[0].rows[1], { masked: true }), txRow(DAYS[0].rows[0], { masked: true }))],
+      [label("Transaction row · Arabic"), arabic(
+        txRow(DAYS[0].rows[1], { ar: true }), txRow(DAYS[0].rows[0], { ar: true }), txRow(DAYS[1].rows[0], { ar: true }),
+      )],
+      [label("Day header", "Inline, and sticky on long lists."), box(
+        createListHeader({ label: "Today · 19 Oct", total: 12136 }),
+        createListHeader({ label: "Yesterday · 18 Oct", total: 1191.5, sticky: true }),
+        createListHeader({ label: "Cards" }),
+      )],
+      [label("Day header · Arabic"), arabic(createListHeader({ label: "اليوم · 19 أكتوبر", total: 12136 }))],
+      [label("Detail row", "Text, mono, amount and total."), box(facts(false))],
+      [label("Detail row · Arabic"), arabic(facts(true))],
+      [label("Transaction detail", "A transaction once opened: in the Read drawer on web, a bottom sheet on mobile."), box(detail(DAYS[0].rows[0]))],
+      [label("Product row · select", "Tick to pick products."), box(product({}), product({ selected: true }), product({ price: 20, oldPrice: 18, unitPrice: 20 }))],
+      [label("Product row · cart", "The bin shows at 1, minus above 1."), box(product({ kind: "cart" }), product({ kind: "cart", quantity: 3 }))],
+      [label("Product row · Arabic"), arabic(productAr({ selected: true }), productAr({ kind: "cart", quantity: 2 }))],
+      [label("Product card", "Default, in cart, unavailable."), cards(false)],
+      [label("Product card · Arabic"), rtl(cards(true))],
+    ]));
   }
 
   function fillStates() {
+    const states = ["Default", "Hover", "Pressed", "Focus", "Disabled"];
     const host = mount("states");
-    const base = { title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" } };
-    [
-      ["Default", "Rest", "default"],
-      ["Hover", "Web only · surface/hover", "hover"],
-      ["Pressed", "Touch and click · scale 0.97", "pressed"],
-      ["Focus", "Keyboard · 2 px ring", "focus"],
-      ["Selected", "Pickers · check at the end", "selected"],
-      ["Disabled", "text/disabled · not focusable", "disabled"],
-    ].forEach(([name, note, state]) => host.append(stateCell(name, note, createListItem({ ...base, state }))));
-    host.append(stateCell("Loading", "Skeleton rows keep the rhythm", createListSkeleton({ rows: 1 })));
-  }
-
-  function fillArabic() {
-    const host = mount("arabic");
-    host.append(
-      phone("النشاط", dayList({ compact: false, ar: true }), "العربية · الأيام والمجاميع", { dir: "rtl" }),
-      phone("الإعدادات", settings(true), "العربية · قائمة الإعدادات", { dir: "rtl" }),
-    );
-  }
-
-  function fillPlatforms() {
-    const host = mount("platforms");
-    [
-      ["Web", "List, List item, Transaction row, List header, Detail row", "44 px min row · hover and focus ring · ul/li with role list · rows are buttons or links · Detail rows are dl/dt/dd"],
-      ["iOS", "List (.plain / .insetGrouped), same component names", "44 pt min row · swipe actions with .swipeActions · Section headers pin on scroll · VoiceOver reads title, subtitle, amount, then status"],
-      ["Android", "LazyColumn with ListItem, same component names", "48 dp min row (Compact stays 48) · stickyHeader for days · ripple on press · contentDescription merges the row"],
-    ].forEach(([platform, api, notes]) => {
-      const row = el("div", "lst-platform");
-      row.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(row);
-    });
-  }
-
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Group transactions by day and show the day's total in the header.", "Mix dates inside one long ungrouped list."],
-      ["Show the amount with the Riyal sign and its + / − sign at the end of the row.", "Write \"SAR\", colour-code without a sign, or mirror the digits in Arabic."],
-      ["Use Compact rows for dense feeds and Default when status matters.", "Hide a Declined status in a Compact row; it must stay visible."],
-      ["Build rows from List item. Transaction row and settings rows are presets of it.", "Draw a one-off row with its own padding and type for a single screen."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
+    const grid = matrix(["List item", "Transaction row"], states.map((name) => [name, name.toLowerCase()]), (column, state) => box(
+      column === "List item"
+        ? createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" }, state })
+        : txRow(DAYS[0].rows[0], { state }),
+    ));
+    host.append(grid, lines([
+      [label("Selected", "Pickers. A check at the end."), box(createListItem({ title: "Card settings", subtitle: "Limits, PIN and freeze", leading: { icon: "cards" }, state: "selected" }))],
+      [label("Loading", "Skeleton rows keep the rhythm."), box(createListSkeleton({ rows: 2 }))],
+    ]));
   }
 
   fillWeb();
   fillMobile();
   fillComponents();
   fillStates();
-  fillArabic();
-  fillPlatforms();
-  fillRules();
 })();

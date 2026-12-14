@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=ac-2">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=me-5">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
-  <link rel="stylesheet" href="../components/lists/lists.css?v=ld-1">
+  <link rel="stylesheet" href="../components/lists/lists.css?v=ls-2">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
   <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
@@ -73,7 +73,7 @@
   <link rel="stylesheet" href="empty-states.css?v=es-1">
   <link rel="stylesheet" href="navigation.css?v=me-5">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
-  <link rel="stylesheet" href="lists.css?v=ld-1">
+  <link rel="stylesheet" href="lists.css?v=ls-2">
   <link rel="stylesheet" href="next-align.css?v=na-2">
   <link rel="stylesheet" href="workflows.css?v=me-5">
   <link rel="stylesheet" href="fintech.css?v=me-5">
@@ -1646,7 +1646,7 @@
             <section class="wrap" id="accordions-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Same component with bigger touch targets: rows are at least 56 pt, text is 16 pt, and the content is padded 16 pt from the screen edge.</p>
+                <p class="sub type-body-m">Same component with bigger touch targets and text.</p>
               </div>
               <div data-accordions="mobile"></div>
               <div data-accordions="mobile-specs"></div>
@@ -2648,13 +2648,13 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Empty states</h1>
-            <p class="lede type-body-l">What a list, table or page shows when there is nothing yet: an icon tile, a short title, one sentence and at most one action.</p>
+            <p class="lede type-body-l">What a list, table or page shows when there is nothing yet: an icon tile, a short title, one sentence and one main action. A second button is optional.</p>
           </header>
           <main>
             <section class="wrap" id="empty-anatomy">
               <div class="titles">
                 <h2 class="doc-h2">Anatomy</h2>
-                <p class="sub type-body-m">Icon, title, one sentence, one action. Centered in the space the content would take, so the layout doesn't jump when data arrives.</p>
+                <p class="sub type-body-m">Icon, title, one sentence, one main action; a second button is optional. Centered in the space the content would take, so the layout doesn't jump when data arrives.</p>
               </div>
               <div data-empty="anatomy"></div>
             </section>
@@ -3144,9 +3144,23 @@
             <p class="lede type-body-l">Rows for everything a business scrolls through: settings and inbox items, transactions grouped by day, and the facts that open from a row. One List item with presets; the same components serve web cards and mobile lists, only density and container change.</p>
           </header>
           <main>
+            <section class="wrap" id="lists-components">
+              <div class="titles">
+                <h2 class="doc-h2">Components</h2>
+                <p class="sub type-body-m">Transaction row is a List item with an avatar, an amount and a status, so padding, states and motion stay the same everywhere. Product row and Product card list what a business sells.</p>
+              </div>
+              <div data-lists="components"></div>
+            </section>
+            <section class="wrap" id="lists-states">
+              <div class="titles">
+                <h2 class="doc-h2">States</h2>
+                <p class="sub type-body-m">Hover is web only. Pressed scales the row slightly. Selected adds the mint fill and a check. Disabled rows cannot be focused. Loading keeps the row rhythm with skeleton bones.</p>
+              </div>
+              <div data-lists="states"></div>
+            </section>
             <section class="wrap" id="lists-web">
               <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
+                <h2 class="doc-h2">Web</h2>
                 <p class="sub type-body-m">Transactions grouped by day with the day's total. Click a row (or use Tab and Enter) and its details open beside the list.</p>
               </div>
               <div data-lists="web"></div>
@@ -3157,41 +3171,6 @@
                 <p class="sub type-body-m">On mobile, lists run edge to edge under the top bar. Compact rows for dense feeds, sticky day headers on long lists, divided rows for settings.</p>
               </div>
               <div data-lists="mobile"></div>
-            </section>
-            <section class="wrap" id="lists-components">
-              <div class="titles">
-                <h2 class="doc-h2">Components</h2>
-                <p class="sub type-body-m">Three components and one preset. Transaction row is a List item with an avatar, an amount and a status, so padding, states and motion stay the same everywhere.</p>
-              </div>
-              <div data-lists="components"></div>
-            </section>
-            <section class="wrap" id="lists-states">
-              <div class="titles">
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Hover is web only. Pressed scales the row slightly. Selected adds the mint fill and a check. Loading keeps the row rhythm with skeleton bones.</p>
-              </div>
-              <div data-lists="states"></div>
-            </section>
-            <section class="wrap" id="lists-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The row starts from the right and the chevron flips. Amounts keep Latin digits, left to right, with the sign before the number.</p>
-              </div>
-              <div data-lists="arabic"></div>
-            </section>
-            <section class="wrap" id="lists-platforms">
-              <div class="titles">
-                <h2 class="doc-h2">Platforms</h2>
-                <p class="sub type-body-m">Same names and anatomy on Web, iOS and Android. Interaction follows the platform.</p>
-              </div>
-              <div data-lists="platforms"></div>
-            </section>
-            <section class="wrap" id="lists-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep lists easy to scan.</p>
-              </div>
-              <div data-lists="rules"></div>
             </section>
           </main>
         </article>
@@ -4252,7 +4231,7 @@
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=fb-1"></script>
   <script src="../components/badges/badges.js?v=bd-1"></script>
-  <script src="../components/lists/lists.js?v=ac-1"></script>
+  <script src="../components/lists/lists.js?v=ls-2"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
@@ -4313,7 +4292,7 @@
   <script src="empty-states.js?v=es-1"></script>
   <script src="navigation.js?v=na-2"></script>
   <script src="tabs.js?v=tb-6"></script>
-  <script src="lists.js?v=me-5"></script>
+  <script src="lists.js?v=ls-2"></script>
   <script src="workflows.js?v=me-5"></script>
   <script src="fintech.js?v=in-1"></script>
   <script src="banking.js?v=me-5"></script>
@@ -4323,7 +4302,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=ac-2"></script>
+  <script src="studio.js?v=ls-2"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

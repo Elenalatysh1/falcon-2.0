@@ -4750,13 +4750,13 @@
       const when = section("When to use");
       when.append(rowList([
         ["Use", "A list, table, chart or page has nothing to show: empty tables, filtered results, new dashboards, Activity, Updates, Cards before the first card."],
-        ["Write", "Say what will appear and how to get it. One action that creates the first item; for no search results offer “Clear filters” instead."],
+        ["Write", "Say what will appear and how to get it. One main action that creates the first item, and a second button only if it helps; for no search results offer “Clear filters” instead."],
       ]));
       const dodont = section("Do and don't", "Habits that make an empty screen useful.");
       const ddList = el("div", "bd-dd");
       [
         ["Say what will appear here and how to get it.", "Write only “No data” or leave a blank table."],
-        ["Offer one action that creates the first item.", "Add two or three competing buttons."],
+        ["Offer one main action that creates the first item. A second button is optional.", "Add two or three competing buttons."],
         ["For empty search or filter results, offer “Clear filters”.", "Show the first-use empty state when filters hid everything."],
       ].forEach(([yes, no]) => {
         [[true, yes], [false, no]].forEach(([ok, text]) => {
@@ -5042,6 +5042,7 @@
           ["Chevron", "18", "16", "Grouped 16 on a 28 circle, Detail 18"],
           ["Corner radius", "16 (card)", "—", "20 (detail card)"],
           ["Animation", "350 ms", "350 ms", "350 ms + haptic"],
+          ["Screen padding", "—", "—", "16"],
         ]
       ));
       panes.specs.append(specs);
@@ -5058,6 +5059,260 @@
       const logList = el("div", "studio-log");
       [["2026-12-14", "Code", "Sizes, type, meta badge and rows follow the Figma Accordion item; amounts use the Riyal sign."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and a states matrix."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
+
+/* Lists */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createProductRow) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    component: "item",
+    lines: "2",
+    flow: "out",
+    density: "default",
+    kind: "select",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const titles = { en: { item: "Settings", tx: "Activity", product: "Products" }, ar: { item: "الإعدادات", tx: "النشاط", product: "المنتجات" } };
+
+  function content() {
+    const ar = state.lang === "ar";
+    const screen = el("div", "lst-screen");
+    const card = el("div", "lst-screen-card");
+    if (state.component === "item") {
+      const rows = ar
+        ? [["cards", "البطاقة", "الحدود والرمز"], ["bell", "الإشعارات", "المدفوعات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "دخول اليوم"]]
+        : [["cards", "Cards", "Limits and PIN"], ["bell", "Alerts", "Payments"], ["users", "Team", "6 members"], ["shield-check", "Security", "Sign-in today"]];
+      card.append(window.createList({ divided: true, items: rows.map(([icon, title, subtitle]) => window.createListItem({
+        title, leading: { icon }, subtitle: state.lines === "1" ? "" : subtitle, meta: state.lines === "3" ? (ar ? "منذ يومين" : "2 days ago") : "", onClick: () => {},
+      })) }));
+    } else if (state.component === "tx") {
+      const rows = ar
+        ? [["البيك", "12:41", 64], ["المراعي", "10:05", 250], ["كريم", "08:44", 42.5], ["جرير", "18:30", 149]]
+        : [["Al Baik", "12:41", 64], ["Almarai", "10:05", 250], ["Careem", "08:44", 42.5], ["Jarir", "18:30", 149]];
+      const status = {
+        out: { label: ar ? "معلّق" : "Pending", tone: "pending", icon: true },
+        in: { label: ar ? "مُسدَّد" : "Settled", tone: "settled", icon: true },
+        declined: { label: ar ? "مرفوض" : "Declined", tone: "declined", icon: true },
+      }[state.flow];
+      card.append(window.createList({ items: rows.map(([merchant, detail, amount], index) => window.createTransactionRow({
+        merchant, detail, amount, flow: state.flow, status, density: state.density, tone: index + 1,
+      })) }));
+    } else {
+      const rows = ar ? [["كرواسون", "زبدة", 18], ["قهوة", "وسط", 15], ["كيك", "تمر", 22]] : [["Croissant", "Butter", 18], ["Coffee", "Medium", 15], ["Cake", "Dates", 22]];
+      rows.forEach(([name, sub, price], index) => card.append(window.createProductRow({ kind: state.kind, name, sub, price, selected: index === 0, lang: state.lang })));
+    }
+    screen.append(card);
+    return { title: titles[state.lang][state.component], address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const c = state.component;
+    if (c === "item") return {
+      web: `createListItem({ title: "Cards", subtitle: "Limits and PIN", leading: { icon: "cards" }, onClick });`,
+      ios: `HalaListItem(title: "Cards", subtitle: "Limits and PIN", icon: .cards)`,
+      android: `HalaListItem(title = "Cards", subtitle = "Limits and PIN", icon = HalaIcon.Cards)`,
+    };
+    if (c === "tx") return {
+      web: `createTransactionRow({ merchant: "Al Baik", detail: "12:41 · mada", amount: 64, flow: "${state.flow}", density: "${state.density}" });`,
+      ios: `HalaTransactionRow(merchant: "Al Baik", amount: 64, flow: .${state.flow === "in" ? "in" : state.flow}, density: .${state.density})`,
+      android: `HalaTransactionRow(merchant = "Al Baik", amount = 64.toBigDecimal(), flow = Flow.${state.flow[0].toUpperCase() + state.flow.slice(1)})`,
+    };
+    return {
+      web: `createProductRow({ kind: "${state.kind}", name: "Croissant", sub: "Butter", price: 18 });`,
+      ios: `HalaProductRow(kind: .${state.kind}, name: "Croissant", price: 18)`,
+      android: `HalaProductRow(kind = ProductKind.${state.kind === "cart" ? "Cart" : "Select"}, name = "Croissant", price = 18.toBigDecimal())`,
+    };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/lists/lists.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  function rowList(rows) {
+    const list = el("div", "studio-rows");
+    rows.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      list.append(row);
+    });
+    return list;
+  }
+
+  build({
+    page: "lists",
+    title: "Lists",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4319-41029`,
+    source: `${REPO}/components/lists`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; if (key === "component") props(); draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        const rows = [prop("Component", [["item", "List item"], ["tx", "Transaction row"], ["product", "Product row"]], "component")];
+        if (state.component === "item") rows.push(prop("Lines", [["1", "1"], ["2", "2"], ["3", "3"]], "lines"));
+        if (state.component === "tx") rows.push(prop("Flow", [["in", "In"], ["out", "Out"], ["declined", "Declined"]], "flow"), prop("Density", [["default", "Default"], ["compact", "Compact"]], "density"));
+        if (state.component === "product") rows.push(prop("Kind", [["select", "Select"], ["cart", "Cart"]], "kind"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const which = section("Which one to use", "Six parts cover every list.");
+      which.append(table(
+        ["Component", "When", "Where"],
+        [
+          ["List item", "Settings, menus, accounts, inbox: any row that opens something or shows a value.", "Mobile lists and web cards, panels and drawers."],
+          ["Transaction row", "Money movement in activity feeds.", "Home recent activity, Transactions, card detail."],
+          ["Day header", "Above each day’s group of transactions.", "Transaction lists, web and mobile."],
+          ["Detail row", "Key and value pairs inside a detail sheet, drawer or receipt.", "Transaction detail, card details, receipts."],
+          ["Transaction detail", "The content of a transaction once it is opened.", "A bottom sheet on mobile, the Read drawer on web."],
+          ["Product row and card", "A product in a list, cart or grid.", "Lite Mode products, Sales Channels catalogue, POS."],
+        ]
+      ));
+      const dodont = section("Do and don't", "Habits that keep lists easy to scan.");
+      const ddList = el("div", "bd-dd");
+      [
+        ["Group transactions by day and show the day's total in the header.", "Mix dates inside one long ungrouped list."],
+        ["Show the amount with the Riyal sign and its + / − sign at the end of the row.", "Write the currency as letters, colour-code without a sign, or mirror the digits in Arabic."],
+        ["Use Compact rows for dense feeds and Default when status matters.", "Hide a Declined status in a Compact row; it must stay visible."],
+        ["Build rows from List item. Transaction row and settings rows are presets of it.", "Draw a one-off row with its own padding and type for a single screen."],
+      ].forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["List item", "Lines", "1, 2, 3", code("title, subtitle, meta")],
+          ["List item", "Show leading, Leading", "Icon tile, Avatar, Logo", code("leading")],
+          ["List item", "Show value, Show status", "Text, Status badge", code("value, status")],
+          ["List item", "Show amount, Show action", "Amount, button", code("amount, masked, action")],
+          ["Transaction row", "Flow, Density", "In, Out, Declined; Default, Compact", code("flow, density")],
+          ["Day header", "Sticky, Show total", "On, Off", code("createListHeader({ sticky, total })")],
+          ["Detail row", "Style", "Text, Mono, Amount, Total", code("createDetailRow({ style })")],
+          ["Transaction detail", "Show actions", "On, Off", code("createTransactionDetail({ actions })")],
+          ["Product row", "Kind, Selected", "Select, Cart; On, Off", code("createProductRow({ kind, selected })")],
+          ["Product card", "State", "Default, In cart, Unavailable", code("createProductCard({ state })")],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Row", "min 56, padding 12 / 16, gap 12, radius 12", code("--space-14, --space-3, --space-4, --radius-m")],
+          ["Compact row", "48, padding 8 / 16", code("--space-12, --space-2")],
+          ["Leading", "Icon tile 36, avatar 32 to 38", code("--size-list-tile, --size-avatar-m")],
+          ["Title, subtitle", "Body/Medium, Body/Small", code("--type-body-medium-size, --type-body-s-size")],
+          ["Day header", "Overline, padding 16 / 16 / 8", code("--type-overline-size")],
+          ["Detail row", "padding 12, quiet line", code("--space-3, --border-subtle")],
+          ["Product image", "48 row, 128 card", code("--space-12")],
+          ["Quantity stepper", "36 buttons", code("--size-list-tile")],
+        ]
+      ));
+      const platforms = section("Platforms", "Same names and anatomy on Web, iOS and Android. Interaction follows the platform.");
+      platforms.append(table(
+        ["Platform", "Components", "Notes"],
+        [
+          ["Web", "List, List item, Transaction row, List header, Detail row", "44 px min target · hover and focus ring · ul/li with role list · rows are buttons or links · Detail rows are dl/dt/dd"],
+          ["iOS", "List (.plain / .insetGrouped), same component names", "44 pt min target · swipe actions with .swipeActions · Section headers pin on scroll"],
+          ["Android", "LazyColumn with ListItem, same component names", "48 dp min target (Compact stays 48) · stickyHeader for days · ripple on press"],
+        ]
+      ));
+      panes.specs.append(specs, platforms);
+
+      const ax = section("Accessibility", "What a list must do for everyone.");
+      ax.append(rowList([
+        ["Semantics", "A list with role list; rows that open something are buttons or links."],
+        ["Reading order", "VoiceOver reads title, subtitle, amount, then status. TalkBack merges the row."],
+        ["Keyboard", "Tab moves between rows; Enter opens one."],
+        ["Arabic and RTL", "The row starts from the right and the chevron flips. Amounts keep Latin digits, left to right, with the sign before the number."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Added Transaction detail, Product row and Product card from Figma; status, hidden amount and action on List item."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and one row per component."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

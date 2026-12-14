@@ -10,6 +10,11 @@
  * createTransactionRow({ merchant, detail, amount, flow, status, density, initials, tone, masked, currency, state, onClick, end })
  *   A List item preset. flow: "in" | "out" | "declined". status: { label, tone } from createBadge.
  *   density: "default" (two lines, status visible) | "compact" (one line, 48 tall). Declined always shows its badge.
+ *   status: { label, tone } a status badge, amount: a number (masked hides it), action: a trailing button.
+ *   Use one of value, status or amount on a row, never two.
+ * createTransactionDetail({ merchant, initials, tone, amount, flow, status, details, actions })
+ * createProductRow({ kind: "select" | "cart", name, sub, price, oldPrice, unitPrice, unitLabel, selected, quantity, status })
+ * createProductCard({ state: "default" | "cart" | "unavailable", name, sub, price, quantity })
  * createListHeader({ label, total, sticky })          Groups rows (by day, by type). total is a signed number.
  * createDetailRow({ label, value, style })            Label and value. style: "text" | "mono" | "amount" | "total".
  * createListSkeleton({ rows, leading })               Loading state: bone rows with the same rhythm.
@@ -122,6 +127,8 @@
 
     if (options.side) row.append(options.side);
     else if (options.value) row.append(el("span", "list-value", options.value));
+    else if (options.status && window.createBadge) row.append(createBadge({ label: options.status.label, tone: options.status.tone, variant: "subtle", size: "sm" }));
+    else if (options.amount !== undefined) row.append(createAmount(options.amount, { size: "s", masked: options.masked }));
 
     const trailing = options.trailing || (selected ? "check" : interactive && !options.end ? "chevron" : "none");
     if (trailing === "chevron" || trailing === "check") {
@@ -133,9 +140,10 @@
         row.append(end);
       }
     }
-    if (!options.end) return row;
+    const end = options.end || options.action;
+    if (!end) return row;
     const cell = el("div", "list-with-end");
-    cell.append(row, options.end);
+    cell.append(row, end);
     return cell;
   }
 
@@ -303,6 +311,139 @@
     return tile;
   }
 
+  function createTransactionDetail(options = {}) {
+    const flow = options.flow || "out";
+    const root = el("div", "list-tx-detail");
+    const hero = el("div", "list-tx-hero");
+    const avatar = el("span", "list-avatar", options.initials || initials(options.merchant));
+    avatar.dataset.tone = String(options.tone || 1);
+    avatar.dataset.size = "l";
+    avatar.setAttribute("aria-hidden", "true");
+    hero.append(avatar, el("strong", "list-tx-name", options.merchant));
+    hero.append(createAmount(flow === "in" ? Math.abs(options.amount) : -Math.abs(options.amount), { signed: true, size: "l", kind: flow === "declined" ? "muted" : flow === "in" ? "credit" : "plain" }));
+    if (options.status && window.createBadge) hero.append(createBadge({ label: options.status.label, tone: options.status.tone, variant: "subtle", icon: true }));
+    root.append(hero, createDetails(options.details || []));
+    if (options.actions && window.createButton) {
+      const actions = el("div", "list-tx-actions");
+      actions.append(
+        createButton({ label: options.actions[0], variant: "secondary", size: "lg" }),
+        createButton({ label: options.actions[1], variant: "ghost", size: "lg" }),
+      );
+      root.append(actions);
+    }
+    return root;
+  }
+
+  function productImage(size) {
+    const image = el("span", "list-image");
+    image.dataset.size = size;
+    const placeholder = el("span", "list-image-mark");
+    const glyph = icon("box");
+    if (glyph) placeholder.append(glyph);
+    image.append(placeholder);
+    image.setAttribute("aria-hidden", "true");
+    return image;
+  }
+
+  /* Private: the quantity pill inside Product row and Product card. */
+  function stepper(options) {
+    const root = el("span", "list-stepper");
+    root.dataset.surface = options.surface;
+    const ar = options.lang === "ar";
+    let count = options.quantity || 1;
+    const make = (className, label) => {
+      const button = el("button", className);
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      return button;
+    };
+    const less = make("list-step", ar ? "أقل" : "Decrease");
+    const value = el("span", "list-step-count");
+    const more = make("list-step list-step-more", ar ? "أكثر" : "Increase");
+    more.append(icon("plus"));
+    const paint = () => {
+      value.textContent = String(count);
+      less.replaceChildren(icon(count > 1 ? "minus" : "trash-2"));
+      less.setAttribute("aria-label", count > 1 ? (ar ? "أقل" : "Decrease") : (ar ? "إزالة" : "Remove"));
+    };
+    less.addEventListener("click", () => { if (count > 1) { count -= 1; paint(); } });
+    more.addEventListener("click", () => { count += 1; paint(); });
+    paint();
+    root.append(less, value, more);
+    return root;
+  }
+
+  function createProductRow(options = {}) {
+    const kind = options.kind === "cart" ? "cart" : "select";
+    const row = el("div", "list-product");
+    row.dataset.kind = kind;
+    if (kind === "select") {
+      const box = el("button", "list-check");
+      box.type = "button";
+      box.setAttribute("role", "checkbox");
+      box.setAttribute("aria-label", options.name);
+      const paint = (on) => {
+        box.setAttribute("aria-checked", String(on));
+        row.dataset.selected = String(on);
+        box.replaceChildren(...(on ? [icon("check")] : []));
+      };
+      box.addEventListener("click", () => paint(box.getAttribute("aria-checked") !== "true"));
+      paint(Boolean(options.selected));
+      row.append(box);
+    }
+    row.append(productImage("row"));
+    const copy = el("span", "list-copy");
+    copy.append(el("span", "list-title", options.name));
+    if (options.sub) copy.append(el("span", "list-subtitle", options.sub));
+    if (options.unitPrice !== undefined) {
+      const unit = el("span", "list-unit");
+      unit.append(createAmount(options.unitPrice, { size: "xs" }), el("span", "", options.unitLabel || (options.lang === "ar" ? "للحبة" : "each")));
+      copy.append(unit);
+    }
+    row.append(copy);
+    const side = el("span", "list-side");
+    const price = el("span", "list-price");
+    if (options.oldPrice !== undefined) {
+      const old = createAmount(options.oldPrice, { size: "xs", kind: "muted" });
+      old.classList.add("list-old");
+      price.append(old);
+    }
+    price.append(createAmount(options.price, { size: "s" }));
+    side.append(price);
+    if (options.status && window.createBadge) side.append(createBadge({ label: options.status.label, tone: options.status.tone, variant: "subtle", size: "sm" }));
+    if (kind === "cart") side.append(stepper({ surface: "sunken", quantity: options.quantity, lang: options.lang }));
+    row.append(side);
+    return row;
+  }
+
+  function createProductCard(options = {}) {
+    const state = options.state || "default";
+    const ar = options.lang === "ar";
+    const card = el("div", "list-product-card");
+    card.dataset.state = state;
+    const media = el("div", "list-media");
+    media.append(productImage("card"));
+    if (state === "cart") media.append(stepper({ surface: "raised", quantity: options.quantity, lang: options.lang }));
+    else if (state === "unavailable") {
+      if (window.createBadge) media.append(createBadge({ label: ar ? "غير متوفر" : "Unavailable", tone: "draft", variant: "subtle", size: "sm" }));
+    } else {
+      const add = el("button", "list-step list-step-more list-add");
+      add.type = "button";
+      add.setAttribute("aria-label", `${ar ? "إضافة" : "Add"} ${options.name}`);
+      add.append(icon("plus"));
+      media.append(add);
+    }
+    const info = el("div", "list-product-info");
+    info.append(el("span", "list-product-name", options.name));
+    if (options.sub) info.append(el("span", "list-subtitle", options.sub));
+    info.append(createAmount(options.price, { size: "s", kind: state === "unavailable" ? "muted" : "plain" }));
+    card.append(media, info);
+    return card;
+  }
+
+  window.createTransactionDetail = createTransactionDetail;
+  window.createProductRow = createProductRow;
+  window.createProductCard = createProductCard;
   window.createList = createList;
   window.createListItem = createListItem;
   window.createTransactionRow = createTransactionRow;
