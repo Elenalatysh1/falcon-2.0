@@ -170,37 +170,46 @@
     return col;
   }
 
+  /* Which loader to use: one row per loader, with a small preview. */
   function createLoadingGuide() {
-    const root = el("div", "ld-cards");
-    const items = [
-      ["Under 300 ms", "Nothing", "Show the result directly. A flash of loader feels slower than none.", el("span", "ld-dash", "—")],
-      ["0.3 – 1 s · known layout", "Skeleton", "Pages, lists, cards, charts. Shows the shape of what is coming.", lines(["70%", "100%", "45%"])],
-      ["0.3 – 3 s · small area", "Spinner", "Inside a button, a field, a refresh, or a small widget.", spinner("lg")],
-      ["Background action", "Inline dots or top bar", "Saving, syncing, switching account. Doesn't block the screen.", null],
-      ["Over 3 s", "Progress bar", "Uploads, payroll runs, exports. Show percent and time left.", null],
-    ];
-    items.forEach(([time, name, copy, demo]) => {
-      const card = el("div", "ld-card");
-      const well = el("div", "ld-well");
-      if (name === "Inline dots or top bar") {
-        const stack = el("div", "ld-lines");
-        stack.style.alignItems = "center";
-        stack.append(bar({ thin: true, short: true }), dots());
-        well.append(stack);
-      } else if (name === "Progress bar") {
-        const meter = el("div", "ld-meter");
-        const track = el("span", "ld-meter-track");
-        track.append(el("span", "ld-meter-fill"));
-        meter.append(track, el("span", "ld-meter-label", "62% · 12 s left"));
-        meter.setAttribute("role", "progressbar");
-        meter.setAttribute("aria-valuenow", "62");
-        meter.setAttribute("aria-valuemin", "0");
-        meter.setAttribute("aria-valuemax", "100");
-        meter.setAttribute("aria-label", "62 percent, 12 seconds left");
-        well.append(meter);
-      } else well.append(demo);
-      card.append(well, el("span", "ld-time", time), el("strong", "", name), el("p", "", copy));
-      root.append(card);
+    const root = el("div", "ld-guide");
+    root.setAttribute("role", "table");
+    const row = (cells, head) => {
+      const node = el("div", head ? "ld-guide-row ld-guide-head" : "ld-guide-row");
+      node.setAttribute("role", "row");
+      cells.forEach((cell) => {
+        const box = typeof cell === "string" ? el("span", "", cell) : cell;
+        box.setAttribute("role", head ? "columnheader" : "cell");
+        node.append(box);
+      });
+      root.append(node);
+    };
+    row(["Loader", "Preview", "Use for", "When"], true);
+
+    const dotsAndBar = el("div", "ld-lines");
+    dotsAndBar.style.alignItems = "center";
+    dotsAndBar.append(bar({ thin: true, short: true }), dots());
+
+    const meter = el("div", "ld-meter");
+    const track = el("span", "ld-meter-track");
+    track.append(el("span", "ld-meter-fill"));
+    meter.append(track, el("span", "ld-meter-label", "62% · 12 s left"));
+    meter.setAttribute("role", "progressbar");
+    meter.setAttribute("aria-valuenow", "62");
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "100");
+    meter.setAttribute("aria-label", "62 percent, 12 seconds left");
+
+    [
+      ["Nothing", el("span", "ld-dash", "—"), "Show the result directly. A flash of loader feels slower than none.", "Under 300 ms"],
+      ["Skeleton", lines(["70%", "100%", "45%"]), "Pages, lists, cards, charts. Shows the shape of what is coming.", "0.3 – 1 s · known layout"],
+      ["Spinner", spinner("lg"), "Inside a button, a field, a refresh, or a small widget.", "0.3 – 3 s · small area"],
+      ["Inline dots or top bar", dotsAndBar, "Saving, syncing, switching account. Doesn't block the screen.", "Background action"],
+      ["Progress bar", meter, "Uploads, payroll runs, exports. Show percent and time left.", "Over 3 s"],
+    ].forEach(([name, demo, copy, when]) => {
+      const preview = el("div", "ld-guide-preview");
+      preview.append(demo);
+      row([el("strong", "", name), preview, copy, when]);
     });
     return root;
   }

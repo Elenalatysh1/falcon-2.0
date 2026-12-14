@@ -15,11 +15,6 @@
   padding: var(--space-6) var(--space-7);
 }
 
-.ld-time {
-  font-size: var(--type-caption-size);
-  color: var(--text-tertiary);
-}
-
 .ld-head {
   display: flex;
   align-items: center;
@@ -38,16 +33,11 @@
   line-height: var(--type-body-s-line);
 }
 
-.ld-cards,
 .ld-trio,
 .ld-phones {
   display: grid;
   gap: var(--space-3);
   align-items: start;
-}
-
-.ld-cards {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 4 - var(--space-1)), 1fr));
 }
 
 .ld-trio {
@@ -77,36 +67,11 @@
   gap: var(--space-3);
 }
 
-.ld-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-}
-
-.ld-card strong {
-  font-size: var(--type-label-m-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-.ld-card p,
 .ld-part p {
   margin: 0;
   color: var(--text-tertiary);
   font-size: var(--type-hint-size);
   line-height: var(--type-caption-line);
-}
-
-.ld-well {
-  height: calc(var(--space-14) + var(--space-2));
-  border-radius: var(--radius-m);
-  background: var(--surface-hover);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 var(--pad-input-x);
 }
 
 .ld-dash {
@@ -1026,3 +991,31 @@
 .ld-amt .list-amount[data-kind="credit"] { color: var(--status-credit); }
 /* The checkbox keeps its square when a row is narrow. */
 .ld-skeleton[data-shape="table-row"] .ld-bone:first-child { flex: none; }
+
+/* Which loader to use. */
+.ld-guide {
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.ld-guide-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--space-14) * 2) minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--text-secondary);
+}
+.ld-guide-row strong { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.ld-guide-head { border-top: 0; color: var(--text-tertiary); font-size: var(--type-caption-size); }
+.ld-guide-preview { display: flex; justify-content: center; }
+@media (max-width: 760px) {
+  .ld-guide { padding: var(--space-2) var(--space-4); }
+  .ld-guide-head { display: none; }
+  .ld-guide-row { grid-template-columns: minmax(0, 1fr) calc(var(--space-14) * 2); }
+  .ld-guide-row > :nth-child(n + 3) { grid-column: 1 / -1; }
+}

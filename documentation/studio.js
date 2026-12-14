@@ -4167,7 +4167,7 @@
       block.style.width = "100%";
       screen.append(block);
       const shape = state.platform === "web" ? "table-row" : "list-row";
-      for (let i = 0; i < (state.platform === "web" ? 6 : 5); i += 1) screen.append(window.createSkeleton({ shape }));
+      for (let i = 0; i < (state.platform === "web" ? 6 : 4); i += 1) screen.append(window.createSkeleton({ shape }));
       return { title: t.title, address: "app.hala.com", node: screen };
     }
     const spin = () => window.createSpinner({ size: state.size });
