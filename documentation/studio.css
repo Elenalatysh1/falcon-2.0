@@ -612,6 +612,11 @@
 .studio-code .tk-s { color: var(--status-warning-on-inverse); }
 .studio-code .tk-c { color: var(--text-inverse-tertiary); }
 
+/* --surface-inverse turns light in the dark theme; the code block stays a dark surface. */
+[data-theme="dark"] .studio-code { background: var(--surface-inverse-raised); }
+[data-theme="dark"] .studio-code-bar { border-bottom: var(--border-width) solid var(--surface-inverse-chip); }
+[data-theme="dark"] .studio-code-bar button[aria-pressed="true"] { color: var(--text-inverse-mint); }
+
 /* Tables */
 .studio-table-wrap {
   overflow-x: auto;
