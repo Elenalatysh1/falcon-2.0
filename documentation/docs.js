@@ -169,7 +169,14 @@ function show() {
   side.classList.remove("is-open");
   if (route.section) {
     const target = document.getElementById(route.section);
-    if (target) target.scrollIntoView({ block: "start" });
+    if (target) {
+      target.scrollIntoView({ block: "start" });
+      // Late fonts and specimens push sections down; land on the section again once they settle.
+      const hash = location.hash;
+      const settle = () => { if (location.hash === hash) target.scrollIntoView({ block: "start" }); };
+      if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(settle));
+      setTimeout(settle, 600);
+    }
   } else {
     scroll.scrollTop = 0;
   }
@@ -403,6 +410,11 @@ function closeFinder(restore) {
 }
 
 function placeFinder(page) {
+  const usage = page.dataset.studio ? page.querySelector('[data-pane="usage"]') : null;
+  if (usage) {
+    usage.prepend(finder);
+    return;
+  }
   const head = page.querySelector(":scope > .head");
   const hero = page.querySelector(".gs-hero");
   if (head) head.after(finder);
@@ -426,13 +438,9 @@ function buildPageNav(page, pageId, current) {
   if (sectionWatcher) sectionWatcher.disconnect();
   sectionWatcher = null;
   pageNav.replaceChildren();
-  if (page.dataset.studio) {
-    pageNav.hidden = true;
-    finder.hidden = true;
-    return;
-  }
-  const authored = page.querySelector(":scope > .head > nav.nav");
-  const headings = [...page.querySelectorAll("h2")].filter((heading) => sectionId(heading));
+  const usage = page.dataset.studio ? page.querySelector('[data-pane="usage"]') : null;
+  const authored = usage ? null : page.querySelector(":scope > .head > nav.nav");
+  const headings = [...(usage || page).querySelectorAll("h2")].filter((heading) => sectionId(heading));
   if (authored && authored.querySelector("a")) {
     [...authored.querySelectorAll("a")].forEach((source) => {
       const link = source.cloneNode(true);

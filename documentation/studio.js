@@ -249,7 +249,7 @@
     });
     titleRow.append(links);
     head.querySelector(".kicker")?.replaceWith(crumb);
-    head.querySelector(".lede").textContent = config.lede;
+    if (config.lede) head.querySelector(".lede").textContent = config.lede;
 
     const chips = el("div", "studio-chips");
     config.chips.forEach((chip) => {
@@ -276,6 +276,7 @@
       options: tabsSpec.map(([value, label]) => ({ value, label, panel: panes[value] })),
       value: "overview",
       onChange: (value) => {
+        if (syncing) return;
         const hash = `#${config.page}/${config.page}-tab-${value}`;
         if (location.hash !== hash) history.replaceState(null, "", hash);
       },
@@ -291,6 +292,12 @@
     });
     if (oldMain) panes.usage.append(oldMain);
 
+    let syncing = false;
+    function selectTab(key) {
+      syncing = true;
+      tabs.select(key);
+      syncing = false;
+    }
     function selectFromHash() {
       const raw = location.hash.replace(/^#/, "");
       const [first, second] = raw.split("/");
@@ -298,12 +305,14 @@
       if (!second) return;
       const match = second.match(new RegExp(`^${config.page}-tab-(.+)$`));
       if (match && panes[match[1]]) {
-        tabs.select(match[1]);
+        selectTab(match[1]);
         return;
       }
       const target = document.getElementById(second);
       const pane = target && target.closest(".studio-pane");
-      if (pane) tabs.select(pane.dataset.pane);
+      if (!pane) return;
+      selectTab(pane.dataset.pane);
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
     }
     window.addEventListener("hashchange", selectFromHash);
     selectFromHash();
@@ -405,7 +414,6 @@
   build({
     page: "button",
     title: "Button",
-    lede: "The main way to act. One primary button per screen; put it in the footer on mobile, full width.",
     figma: `${FIGMA_FILE}?node-id=179-32`,
     source: `${REPO}/components/button`,
     chips: [
