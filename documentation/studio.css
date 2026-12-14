@@ -663,6 +663,8 @@
 
 .studio-dodont {
   display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
   gap: var(--space-3);
   padding: var(--space-5);
   border-radius: var(--radius-xl);
@@ -675,8 +677,11 @@
 }
 
 .studio-dodont-sample {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
   min-height: var(--size-card-list);
   border-radius: var(--radius-l);
   background: var(--surface-canvas);
