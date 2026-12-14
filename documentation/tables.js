@@ -38,7 +38,9 @@
   }
 
   function approvals(density, rows = ROWS) {
-    const total = rows.reduce((sum, row) => sum + Math.abs(row.amount), 0);
+    /* The net of the rows that moved money: a declined payment is not counted. */
+    const counted = rows.filter((row) => row.status !== "Declined");
+    const total = counted.reduce((sum, row) => sum + row.amount, 0);
     return createColumnTable({
       label: "Approvals",
       density,
@@ -52,7 +54,7 @@
         { type: "slot", label: "Action", render: reviewButton, priority: "tablet" },
         { type: "actions", priority: "tablet" },
       ],
-      footer: { label: `Total · ${rows.length} transactions`, total },
+      footer: { label: `Total · ${counted.length} transactions`, total },
     });
   }
 

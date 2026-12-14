@@ -98,6 +98,10 @@
   --dt-cols: var(--target-web) minmax(var(--table-identity-min), 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) var(--dt-amount) var(--target-web);
 }
 .dt-columns { --dt-cols: var(--dt-cols-full); }
+/* One grid for header, rows and total, so every column keeps the same edges. */
+.dt-columns .dt-grid { display: grid; grid-template-columns: var(--dt-cols); }
+.dt-columns .dt-body { display: grid; }
+.dt-columns :is(.dt-body, .dt-row) { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .dt-head {
   min-height: var(--dt-head);
   border-top: 0;
@@ -346,10 +350,6 @@ span.dt-icon-btn { cursor: default; }
   .dt-tags .badge { display: none; }
   /* Custom tables: Tablet+ and Desktop-only columns leave, and nothing is cut. */
   .dt-columns .dt-card { --dt-cols: var(--dt-cols-mobile); --dt-pad: var(--space-2); }
-  /* One grid for all rows, so the amount column is as wide as the longest amount. */
-  .dt-columns .dt-grid { display: grid; grid-template-columns: var(--dt-cols); }
-  .dt-columns .dt-body { display: grid; }
-  .dt-columns :is(.dt-body, .dt-row) { grid-column: 1 / -1; grid-template-columns: subgrid; }
   .dt-columns .dt-identity { gap: var(--space-2); }
   .dt-columns [data-priority] { display: none; }
   .dt-columns .dt-name,

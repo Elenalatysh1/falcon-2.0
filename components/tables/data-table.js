@@ -724,7 +724,7 @@
         cell.dataset.type = column.type;
         if (column.priority) cell.dataset.priority = column.priority;
         if (index === 1) cell.append(el("span", "dt-total-label", footer.label));
-        if (column.type === "amount") cell.append(createAmount(footer.total, { size: "s" }));
+        if (column.type === "amount") cell.append(createAmount(footer.total, { size: "s", signed: true, kind: "plain" }));
         foot.append(cell);
       });
       grid.append(foot);
