@@ -58,10 +58,6 @@
     return node;
   }
 
-  function liveBadge(label) {
-    return el("span", "ta-live", label || "Live");
-  }
-
   function button(label, variant, extra) {
     const node = window.createButton
       ? createButton({ label, variant, size: "xs", ...(extra || {}) })
@@ -211,7 +207,7 @@
   function createTextAreaLive() {
     const root = el("div", "ta-stage");
     const head = el("div", "ta-head");
-    head.append(el("span", "ta-kicker", "Transfer note · max 140"), liveBadge("Live · type"));
+    head.append(el("span", "ta-kicker", "Transfer note · max 140"));
     const field = createTextArea({
       label: "Note to beneficiary",
       value: "Payment for invoice INV-2041. ",
@@ -240,7 +236,7 @@
   function createRejectNote() {
     const root = el("div", "ta-stage");
     const head = el("div", "ta-head");
-    head.append(el("span", "ta-kicker", "Reject approval · quick reasons"), liveBadge("Live"));
+    head.append(el("span", "ta-kicker", "Reject approval · quick reasons"));
     const dialog = el("div", "ta-dialog");
     dialog.append(el("h3", "", "Reject transfer to Nour Trading?"), moneyLine("25,000.00 · requested by Omar Bakr"));
     const reasons = ["Wrong amount", "Missing invoice", "Not in budget"];
@@ -316,7 +312,7 @@
   function createCommentComposer() {
     const root = el("div", "ta-stage");
     const head = el("div", "ta-head");
-    head.append(el("span", "ta-kicker", "Comment · toolbar + attach"), liveBadge("Live · ⌘ Enter"));
+    head.append(el("span", "ta-kicker", "Comment · toolbar + attach"));
     const thread = el("div", "ta-thread");
     const comments = [{
       name: "Omar Bakr", initials: "OB", tone: "warning", time: "11:20",
@@ -444,7 +440,7 @@
   function createCardRequestPhone() {
     const root = el("div", "ta-stage ta-phone-card");
     const head = el("div", "ta-head");
-    head.append(el("span", "ta-kicker", "Form field · keyboard open"), liveBadge("Live · tap field"));
+    head.append(el("span", "ta-kicker", "Form field"));
     const phone = el("div", "ta-phone");
     let open = false;
     const body = el("div", "ta-phone-body");
@@ -485,7 +481,7 @@
       answer.dataset.placeholder = open ? "false" : "true";
       answer.replaceChildren(document.createTextNode(answer.textContent));
       if (open) answer.append(el("span", "ta-caret"));
-      count.textContent = open ? "19 / 300" : "";
+      count.textContent = open ? "19/300" : "";
       count.dataset.show = open ? "true" : "false";
       if (open) phone.append(keys);
       else keys.remove();

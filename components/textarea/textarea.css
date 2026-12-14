@@ -260,20 +260,6 @@
   gap: var(--space-2) var(--space-3);
 }
 
-.ta-live {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-badge);
-  background: var(--action-soft);
-  color: var(--brand-action);
-  font-family: var(--font-mono);
-  font-size: var(--type-badge-feature-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex: none;
-}
-
 .ta-try {
   display: flex;
   flex-wrap: wrap;
@@ -497,6 +483,18 @@
   flex-direction: column;
 }
 
+/* The form scrolls under its top bar when the keyboard opens. */
+.ta-phone-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-subtle);
+}
+
+/* The chat mock is only as tall as its messages. */
+.ta-phone:has(> .ta-chat) {
+  height: auto;
+}
+
 .ta-phone-bar,
 .ta-chat-bar {
   display: flex;
@@ -533,7 +531,7 @@
 }
 
 .ta-phone[data-open="true"] .ta-phone-body {
-  transform: translateY(calc((var(--space-14) + var(--space-1)) * -1));
+  transform: translateY(calc((var(--space-14) + var(--space-8)) * -1));
 }
 
 .ta-fake {
