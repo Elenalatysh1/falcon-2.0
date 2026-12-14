@@ -1,6 +1,7 @@
 /* Navigation chapter. Patterns come from components/navigation. */
 
-[data-page="navigation"] [data-nav="arabic"] {
+[data-page="navigation"] [data-nav="shell"],
+[data-page="navigation"] [data-nav="mobile"] {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -22,3 +23,11 @@
     grid-row: auto;
   }
 }
+
+/* The page's own bars are the screen chrome, so the studio app bar is hidden. */
+[data-page="navigation"] .studio-appbar { display: none; }
+[data-page="navigation"] .studio-device .studio-body { padding-inline: 0; }
+[data-page="navigation"] .nv-screen { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-block-size: calc(var(--space-14) * 7); }
+[data-page="navigation"] .nv-screen-main { flex: 1; padding-inline: var(--space-3); }
+[data-page="navigation"] .studio-stage .nv-tabitem { flex: 1; min-width: 0; }
+[data-page="navigation"] [data-nav="mobile"] > [dir="rtl"] { align-self: flex-start; }

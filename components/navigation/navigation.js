@@ -12,8 +12,7 @@
  * createNavMobileWeb()
  * createNavHeaders()
  * createNavFooters()
- * createNavGuide()
- * createNavMotion()
+ * createNavPart(kind, options)   One sidebar, tab bar or top bar, for the docs screen.
  *
  * locale is "en" or "ar". Arabic must sit inside dir="rtl" lang="ar".
  * In the web shell, G then a letter jumps to a main item (G D, G T, G S, G P, G C).
@@ -40,11 +39,11 @@
     inbox: "bell",
     search: "search-normal",
     notifications: "notifications",
-    close: "close",
+    close: "x",
     expand: "chevron-down",
     previous: "chevron-left",
     next: "chevron-right",
-    back: "arrow-left",
+    back: "line-arrow-left",
     sidebar: "panel-left",
     more: "ellipsis-vertical",
     "sign-out": "log-out",
@@ -56,7 +55,7 @@
     x: "x",
     instagram: "instagram",
   };
-  const MIRROR = new Set(["arrow-left", "arrow-right", "chevron-left", "chevron-right", "send", "log-out", "panel-left", "arrow-swap-horizontal"]);
+  const MIRROR = new Set(["line-arrow-left", "arrow-left", "arrow-right", "chevron-left", "chevron-right", "send", "log-out", "panel-left", "arrow-swap-horizontal"]);
 
   const SIDEBAR = [
     { id: "dashboard", group: "main", key: "G D", en: "Dashboard", ar: "لوحة التحكم",
@@ -107,7 +106,7 @@
       lang: "en", sidebar: "Hala Business", search: "Search or jump to…", company: "Khamis Arabia Trading", role: "Admin",
       initials: "KA", user: "MA", userName: "Mona Alharbi", business: "Business", home: "Home", export: "Export",
       tabs: ["Overview", "Activity", "Settings"], collapse: "Collapse sidebar", expand: "Expand sidebar",
-      notifications: "Notifications", switcher: "Switch account", desktop: "Desktop · 272", tablet: "Tablet · 80 rail",
+      notifications: "Notifications", switcher: "Switch account", desktop: "Desktop", tablet: "Tablet",
       breakpoint: "Breakpoint", back: "Back", close: "Close", done: "Done", tabbar: "App", time: "9:41", find: "Search", main: "Main", manage: "Manage",
       markRead: "Mark all read", alerts: [["Transfer needs approval", "Nour Trading · today"], ["Card frozen", "Operations •• 2086"], ["Statement ready", "September 2026"]],
     },
@@ -115,7 +114,7 @@
       lang: "ar", sidebar: "حلا للأعمال", search: "ابحث أو انتقل إلى…", company: "خميس العربية للتجارة", role: "مسؤول",
       initials: "KA", user: "MA", userName: "منى الحربي", business: "الأعمال", home: "الرئيسية", export: "تصدير",
       tabs: ["نظرة عامة", "النشاط", "الإعدادات"], collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي",
-      notifications: "الإشعارات", switcher: "تبديل الحساب", desktop: "سطح المكتب · 272", tablet: "الجهاز اللوحي · 80",
+      notifications: "الإشعارات", switcher: "تبديل الحساب", desktop: "سطح المكتب", tablet: "الجهاز اللوحي",
       breakpoint: "نقطة التوقف", back: "رجوع", close: "إغلاق", done: "تم", tabbar: "التطبيق", time: "9:41", find: "بحث", main: "الرئيسية", manage: "الإدارة",
       markRead: "تحديد الكل كمقروء", alerts: [["تحويل بانتظار الموافقة", "نور للتجارة · اليوم"], ["تم تجميد البطاقة", "العمليات •• 2086"], ["الكشف جاهز", "سبتمبر 2026"]],
     },
@@ -148,10 +147,6 @@
     if (className) node.className = className;
     if (text != null) node.textContent = text;
     return node;
-  }
-
-  function live(text) {
-    return el("span", "nv-live", text || "Live");
   }
 
   function logo(word) {
@@ -285,7 +280,7 @@
     } else {
       row.append(el("span", "nv-label", label));
     }
-    if (entry.count) row.append(counter(entry.count));
+    if (entry.count) row.append(counter(entry.count, rail ? "alert" : undefined));
     return row;
   }
 
@@ -379,14 +374,14 @@
       restore = `mode-${id}`;
       paint();
     }, t.breakpoint);
-    toolbar.append(live(t.lang === "ar" ? "مباشر" : "Live · G then D, T, S, P or C"), modes);
+    toolbar.append(modes);
 
     const stage = el("div", "nv-stage");
     const side = el("aside", "nv-side");
     side.setAttribute("aria-label", t.sidebar);
     const main = el("div", "nv-main");
     const pageEl = el("div", "nv-page");
-    main.append(createNavWebTopBar({ ...options, search: false }), pageEl);
+    main.append(createNavWebTopBar(options), pageEl);
     stage.append(side, main);
 
     function go(id, key) {
@@ -409,17 +404,7 @@
       } else {
         brand.append(logo(true), iconButton("sidebar", t.collapse, () => { mode = "tablet"; restore = "expand"; paint(); }, "collapse"));
       }
-      const search = button("nv-side-search", "", null, "side-search");
-      search.setAttribute("aria-label", `${t.find} ⌘K`);
-      if (rail) search.dataset.tip = t.find;
-      const searchIcon = icon("search", "inline");
-      if (searchIcon) search.append(searchIcon);
-      if (!rail) {
-        const keycap = el("kbd", "nv-keycap", "⌘K");
-        keycap.setAttribute("aria-hidden", "true");
-        search.append(el("span", "nv-label", t.find), keycap);
-      }
-      head.append(brand, search);
+      head.append(brand);
 
       const nav = el("nav", "nv-nav");
       nav.setAttribute("aria-label", t.sidebar);
@@ -812,19 +797,8 @@
       }
       controls.append(row);
     });
-    const notes = el("div", "nv-specs");
-    [
-      ["iOS", "Top bar 52 pt, large title 96 pt. Tab bar 58 pt above the home indicator. Centred title, chevron back. VoiceOver reads \"Payments, 4, tab, 3 of 4\"."],
-      ["Android", "Top bar 64 dp, large title 112 dp. Tab bar 80 dp above the system navigation bar. Title at the start, arrow back. contentDescription \"Payments, 4 new\"."],
-      ["Scrolling", "At the top the bar has no fill. Once the list scrolls, it gets the surface and a hairline, and a large title moves into the bar."],
-      ["Glass", "iOS only, Liquid Glass: the bar has no fill, controls float in glass circles, and content blurs as it passes under them. Android keeps a tonal bar with no blur and a solid tab bar."],
-    ].forEach(([name, text]) => {
-      const spec = el("div", "nv-spec");
-      spec.append(el("strong", "", name), el("p", "", text));
-      notes.append(spec);
-    });
     const side = el("div", "nv-stack");
-    side.append(controls, notes);
+    side.append(controls);
     wrap.append(phone, side);
     root.append(wrap);
     return root;
@@ -833,7 +807,7 @@
   function createNavTopBars() {
     const root = el("div", "nv-topbar-grid");
     const head = el("div", "nv-topbar-head");
-    head.append(el("span", ""), el("span", "", "iOS · 52 pt"), el("span", "", "Android · 64 dp"));
+    head.append(el("span", ""), el("span", "", "iOS"), el("span", "", "Android"));
     root.append(head);
     [
       ["Standard · top", { type: "standard", back: true }],
@@ -892,7 +866,7 @@
         { type: "standard", back: true, scrolled: false }],
       ["Standard · scrolled", "Content passes under the controls. A soft blur at the top edge keeps the title readable.",
         { type: "standard", back: true, scrolled: true }],
-      ["Large title · top", "The title sits in the content at 34 pt. Root screens have no back button.",
+      ["Large title · top", "The title sits in the content. Root screens have no back button.",
         { type: "large", scrolled: false, actions: 1 }],
       ["Large title · scrolled", "The large title scrolls away and the inline title appears in the bar.",
         { type: "large", scrolled: true, actions: 1 }],
@@ -933,69 +907,52 @@
       grid.append(card);
     });
     root.append(grid);
-    if (options.specs === false) return root;
-    const notes = el("div", "nv-specs");
-    [
-      ["Bar", "No fill and no hairline at any scroll position. Height 52 pt, padding 0 16. Title 15 SemiBold, centred."],
-      ["Controls", "44 pt glass circles: glass fill, 1 px glass stroke, top highlight, blur 16. Two or more actions share one capsule."],
-      ["Scroll edge", "When content is under the bar, a blur 24 layer fades out 24 pt below it. Nothing shows at the top of the list."],
-      ["Sheets", "Close is a glass circle. Confirm is a tinted circle in action primary with a white check."],
-      ["Accessibility", "Reduce Transparency swaps glass for surface card. Each control has a VoiceOver label: \"Back\", \"Search\", \"Done\"."],
-      ["Android", "No Liquid Glass. Android keeps the Material top bar: tonal surface when scrolled, no blur."],
-    ].forEach(([name, text]) => {
-      const spec = el("div", "nv-spec");
-      spec.append(el("strong", "", name), el("p", "", text));
-      notes.append(spec);
-    });
-    root.append(notes);
     return root;
   }
 
   function createNavStates() {
     const t = copy("en");
-    const root = el("div", "nv-stack");
-    const dashboard = SIDEBAR[0];
-    const groups = [
-      ["Sidebar item · expanded", "nv-state-row", [["Default", ""], ["Hover", "hover"], ["Active", "active"], ["Focus", "focus"], ["Pressed", "pressed"], ["Disabled", "disabled"]].map(([name, state]) => {
-        const cell = el("div", "nv-state-cell");
-        cell.dataset.wide = "true";
-        cell.append(sideItem({ ...dashboard, count: "" }, t, false, state === "active", null, state || "default"), el("span", "", name));
-        return cell;
-      })],
-      ["Sidebar item · rail", "nv-state-row", [["Default", ""], ["Hover", "hover"], ["Active", "active"], ["Focus", "focus"], ["Pressed", "pressed"], ["Disabled", "disabled"]].map(([name, state]) => {
-        const cell = el("div", "nv-state-cell");
-        const rail = el("div", "nv-rail-sample");
-        rail.append(sideItem({ ...dashboard, count: "" }, t, true, state === "active", null, state || "default"));
-        cell.append(rail, el("span", "", name));
-        return cell;
-      })],
-      ["Tab bar item", "nv-state-row", [["Docked · default", "docked", false, ""], ["Docked · active", "docked", true, ""], ["Docked · pressed", "docked", false, "pressed"], ["Floating · default", "floating", false, ""], ["Floating · active", "floating", true, ""], ["Floating · pressed", "floating", false, "pressed"]].map(([name, layout, on, state]) => {
-        const cell = el("div", "nv-state-cell");
-        const nav = el("div", "nv-tabbar nv-tabbar-sample");
-        nav.dataset.layout = layout;
-        nav.append(tabItem({ ...TABBAR[0] }, t, { on, state: state || "default" }));
-        cell.append(nav, el("span", "", name));
-        return cell;
-      })],
-      ["Mobile top bar · large title", "nv-state-row", [["Top of the list", false], ["Scrolled", true]].map(([name, scrolled]) => {
-        const cell = el("div", "nv-state-cell");
-        cell.dataset.wide = "true";
-        const frame = el("div", "nv-bar-frame");
-        frame.dataset.platform = "ios";
-        frame.append(mobileBar({ type: "large", back: true, scrolled, showLarge: !scrolled, title: "Cards" }));
-        cell.append(frame, el("span", "", name));
-        return cell;
-      })],
-    ];
-    groups.forEach(([title, className, cells]) => {
-      const block = el("div", "nv-panel");
-      block.append(el("span", "nv-kicker", title));
-      const row = el("div", className);
-      row.append(...cells);
-      block.append(row);
-      root.append(block);
-    });
+    const root = el("div", "nv-states");
+    const { matrix, lines } = window.halaSpecimens;
+    const dashboard = { ...SIDEBAR[0], count: "" };
+    const rows = [["Default", "default"], ["Hover", "hover"], ["Active", "active"], ["Focus", "focus"], ["Pressed", "pressed"], ["Disabled", "disabled"]];
+    const side = (rail, state) => {
+      const item = sideItem(dashboard, t, rail, state === "active", null, state);
+      const box = el("div", rail ? "nv-rail-sample" : "nv-side-sample");
+      box.append(item);
+      return box;
+    };
+    const tab = (layout, state) => {
+      const nav = el("div", "nv-tabbar nv-tabbar-sample");
+      nav.dataset.layout = layout;
+      nav.append(tabItem({ ...TABBAR[0] }, t, { on: state === "active", state: state === "pressed" ? "pressed" : "default" }));
+      return nav;
+    };
+    const large = (scrolled) => {
+      const frame = el("div", "nv-bar-frame");
+      frame.dataset.platform = "ios";
+      frame.append(mobileBar({ type: "large", back: true, scrolled, showLarge: !scrolled, title: "Cards" }));
+      return frame;
+    };
+    root.append(
+      matrix(["Sidebar item", "Rail item"], rows, (column, state) => side(column === "Rail item", state)),
+      matrix(["Tab bar, docked", "Tab bar, floating"], [["Default", "default"], ["Active", "active"], ["Pressed", "pressed"]], (column, state) => tab(column === "Tab bar, docked" ? "docked" : "floating", state)),
+      lines([[el("span", "spec-row", "Large title · top"), large(false)], [el("span", "spec-row", "Large title · scrolled"), large(true)]]),
+    );
     return root;
+  }
+
+  /* Parts for the docs studio screen. */
+  function createNavPart(kind, options = {}) {
+    const t = copy(options.locale);
+    if (kind === "sidebar") {
+      const list = el("nav", "nv-part-side");
+      list.setAttribute("aria-label", t.sidebar);
+      SIDEBAR.filter((entry) => entry.group !== "manage").forEach((entry) => list.append(sideItem(entry, t, false, entry.id === "dashboard", null, options.state === "default" ? undefined : entry.id === "transactions" ? options.state : undefined)));
+      return list;
+    }
+    if (kind === "tabbar") return tabBar(t, { current: "cards", layout: options.layout, prefix: "studio-tab" });
+    return mobileBar({ locale: t.lang, type: options.type, platform: options.platform, back: true, scrolled: true, showLarge: false, title: t.lang === "ar" ? "البطاقات" : "Cards" });
   }
 
   function createNavMobileWeb() {
@@ -1022,7 +979,7 @@
     const frames = variants.map((spec, index) => {
       const card = el("div", "nv-phone-card");
       const header = el("header");
-      header.append(el("h3", "", spec[0]), live("Live · tap menu"));
+      header.append(el("h3", "", spec[0]));
       const phone = el("div", "nv-phone");
       phone.dataset.index = String(index);
       card.append(header, phone, el("p", "nv-note", spec[2]));
@@ -1129,20 +1086,7 @@
     });
     paint();
 
-    const specs = el("div", "nv-specs");
-    [
-      ["Breakpoint", "Below 600 px: drawer. 600–1023 px: the 80 rail. 1024 px and up: the 272 sidebar."],
-      ["Top bar", "56 px. Menu 44 px at the start, page title, notifications and avatar at the end."],
-      ["Drawer", "86% width, max 320 px. Slides from the start edge. Scrim closes it."],
-      ["Rows", "Same Sidebar items, groups and order as desktop. 44 px rows, no nesting."],
-      ["Closing", "Closes on item tap, scrim tap, close, or Escape. Focus returns to the menu button."],
-      ["Bottom bar", "Optional, 4 areas + Menu. Hidden while typing so the keyboard has room."],
-    ].forEach(([name, text]) => {
-      const spec = el("div", "nv-spec");
-      spec.append(el("strong", "", name), el("p", "", text));
-      specs.append(spec);
-    });
-    root.append(phones, specs);
+    root.append(phones);
     return root;
   }
 
@@ -1152,8 +1096,8 @@
     const top = el("div", "nv-panel");
     const topHead = el("header");
     const topCopy = el("div");
-    topCopy.append(el("h3", "", "Web top bar · 72 px"), el("p", "", "Search (⌘K opens the Command menu) at the start; account switcher, notifications with a dot and the avatar at the end. The page title lives in the page, not the bar."));
-    topHead.append(topCopy, live("Live · open notifications"));
+    topCopy.append(el("h3", "", "Web top bar"), el("p", "", "Search (⌘K opens the Command menu) at the start; account switcher, notifications with a dot and the avatar at the end. The page title lives in the page, not the bar."));
+    topHead.append(topCopy);
     const topFrame = el("div", "nv-frame");
     topFrame.append(createNavWebTopBar());
     top.append(topHead, topFrame);
@@ -1162,8 +1106,8 @@
     const market = el("div", "nv-panel");
     const marketHead = el("header");
     const marketCopy = el("div");
-    marketCopy.append(el("h3", "", "Marketing header · 72 px"), el("p", "", "Logo, 4–5 links, sign in and one call to action. Products open a mega menu."));
-    marketHead.append(marketCopy, live("Live · hover Products"));
+    marketCopy.append(el("h3", "", "Marketing header"), el("p", "", "Logo, 4–5 links, sign in and one call to action. Products open a mega menu."));
+    marketHead.append(marketCopy);
     const frame = el("div", "nv-market");
     const mbar = el("div", "nv-mbar");
     const links = el("nav", "nv-links");
@@ -1219,7 +1163,7 @@
 
     const flow = el("div", "nv-panel");
     const flowCopy = el("div");
-    flowCopy.append(el("h3", "", "Flow header · 72 px"), el("p", "", "Onboarding, POS order, card request. No navigation; only close, steps and help."));
+    flowCopy.append(el("h3", "", "Flow header"), el("p", "", "Onboarding, POS order, card request. No navigation; only close, steps and help."));
     const flowBar = el("div", "nv-flow");
     const close = el("span", "nv-close");
     const closeIcon = icon("close", "inline");
@@ -1280,7 +1224,7 @@
 
     const slimCard = el("div", "nv-panel");
     const slimCopy = el("div");
-    slimCopy.append(el("h3", "", "App footer · 48 px"), el("p", "", "Bottom of long app pages. Legal links and status only."));
+    slimCopy.append(el("h3", "", "App footer"), el("p", "", "Bottom of long app pages. Legal links and status only."));
     const slim = el("div", "nv-slim");
     const status = el("span", "nv-status");
     status.append(el("i"), document.createTextNode("All systems normal"));
@@ -1291,7 +1235,7 @@
 
     const stickyCard = el("div", "nv-panel");
     const stickyCopy = el("div");
-    stickyCopy.append(el("h3", "", "Sticky action footer · 72 px"), el("p", "", "Forms and drawers. Appears when there are unsaved changes."));
+    stickyCopy.append(el("h3", "", "Sticky action footer"), el("p", "", "Forms and drawers. Appears when there are unsaved changes."));
     const sticky = el("div", "nv-sticky");
     const dirty = el("span", "nv-dirty");
     dirty.append(el("i"), document.createTextNode("2 unsaved changes"));
@@ -1300,70 +1244,6 @@
     const pair = el("div", "nv-cards-2");
     pair.append(slimCard, stickyCard);
     root.append(footer, pair);
-    return root;
-  }
-
-  function createNavMotion() {
-    const table = el("div");
-    const head = el("div", "nv-which");
-    ["Moment", "Web", "iOS", "Android"].forEach((label) => head.append(el("span", "", label)));
-    table.append(head);
-    [
-      ["Select a sidebar item", "Mint fill slides to the new item, 320 ms spring (motion/indicator, ease/spring)", "iPad sidebar selection with .spring(duration: 0.32, bounce: 0.2)", "Rail indicator grows from the icon, 320 ms emphasized"],
-      ["Collapse or expand the sidebar", "Width 300 ms standard; labels fade in after 100 ms", "System sidebar column transition", "Rail to drawer: container transform, 300 ms"],
-      ["Open a popover or menu", "Zoom from 0.95 and fade, 200 ms from the trigger; closes in 150 ms (ease/exit)", "System popover and menu presentation", "Menu scales and fades from its anchor, 200 / 150 ms"],
-      ["Open the menu drawer", "Slides in 380 ms, rows rise in with a 25 ms stagger; closes in 250 ms, scrim in 130 ms", "Sheet with system spring and detents", "Modal drawer: 380 ms emphasized decelerate in, 250 ms accelerate out"],
-      ["Change page", "Content rises 6 px and fades in, 300 ms, 50 ms stagger", "Push with the system navigation transition", "Shared axis X, 300 ms"],
-      ["Pick a tab", "Active icon bounces to 1.15 on a spring, 350 ms; the screen rises in", ".symbolEffect(.bounce) on the tab icon; content cross-fades", "Indicator pill expands, icon fills; fade through, 300 ms"],
-      ["Scroll under the top bar", "Scroll-edge blur fades in; the inline title rises in, 200 ms", "Liquid Glass scroll edge; the large title collapses (system)", "Top app bar takes the scrolled container colour, 200 ms"],
-      ["Press", "Scale to 0.97 in 100 ms", "Glass controls scale up to 1.08 with a highlight", "Ripple from the touch point plus the pressed state layer"],
-      ["Reduce Motion", "prefers-reduced-motion or data-reduce-motion: slides, scales and springs become a 200 ms fade; the indicator jumps", "accessibilityReduceMotion: cross-fade instead of slide and scale", "Animator duration scale 0: skip transitions, keep state changes"],
-    ].forEach(([moment, web, ios, android]) => {
-      const row = el("div", "nv-wrow");
-      row.append(el("strong", "", moment), el("span", "", web), el("span", "", ios), el("span", "", android));
-      table.append(row);
-    });
-    return table;
-  }
-
-  function createNavGuide() {
-    const root = el("div", "nv-stack");
-    const table = el("div");
-    const head = el("div", "nv-which");
-    ["Context", "Web", "Mobile", "Notes"].forEach((label) => head.append(el("span", "", label)));
-    table.append(head);
-    [
-      ["Hala Business app", "Sidebar + web top bar", "Tab bar (4) + mobile top bar", "Sidebar becomes the 80 rail on tablet"],
-      ["Marketing site", "Marketing header + full footer", "Header with menu sheet", "Products in a mega menu"],
-      ["Task flow", "Flow header, no sidebar", "Modal top bar: close, title, Done", "Remove all other navigation"],
-      ["Object detail", "Breadcrumb + Tabs (Hug)", "Back + Tabs (Fill)", "Tabs for sibling views only"],
-      ["Forms", "Sticky action footer", "Action bar above the keyboard", "Appears with unsaved changes"],
-      ["Long app page", "Slim app footer", "None", "Legal links and status only"],
-    ].forEach(([context, web, mobile, notes]) => {
-      const row = el("div", "nv-wrow");
-      row.append(el("strong", "", context), el("span", "", web), el("span", "", mobile), el("span", "", notes));
-      table.append(row);
-    });
-    const rules = el("div", "nv-rules");
-    [
-      ["Keep 4 tabs in the mobile tab bar and 5–8 main items in the sidebar.", "Add a fifth tab or nest menus inside the sidebar."],
-      ["Collapse to the 80 rail on tablet and show labels as tooltips.", "Hide the sidebar completely on tablet or truncate labels in the rail."],
-      ["Put the sidebar on the right in Arabic and mirror back arrows.", "Mirror the logo, counters, close icons or amounts."],
-      ["Keep labels identical across sidebar, tab bar, page titles and breadcrumbs.", "Show app navigation inside task flows; use the flow header or a modal top bar."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "nv-rule");
-      card.append(el("span", "nv-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "nv-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        const textCol = el("div");
-        textCol.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        line.append(el("i", "", ok ? "✓" : "×"), textCol);
-        card.append(line);
-      });
-      rules.append(card);
-    });
-    root.append(table, rules);
     return root;
   }
 
@@ -1376,6 +1256,5 @@
   window.createNavMobileWeb = createNavMobileWeb;
   window.createNavHeaders = createNavHeaders;
   window.createNavFooters = createNavFooters;
-  window.createNavGuide = createNavGuide;
-  window.createNavMotion = createNavMotion;
+  window.createNavPart = createNavPart;
 })();

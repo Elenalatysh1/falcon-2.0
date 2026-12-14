@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="../components/charts/charts.css?v=ch-5">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=ac-2">
-  <link rel="stylesheet" href="../components/navigation/navigation.css?v=me-5">
+  <link rel="stylesheet" href="../components/navigation/navigation.css?v=nv-1">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
   <link rel="stylesheet" href="../components/lists/lists.css?v=ls-5">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=na-2">
@@ -71,7 +71,7 @@
   <link rel="stylesheet" href="charts.css?v=ch-4">
   <link rel="stylesheet" href="confirm-auth.css?v=ca-1">
   <link rel="stylesheet" href="empty-states.css?v=es-1">
-  <link rel="stylesheet" href="navigation.css?v=me-5">
+  <link rel="stylesheet" href="navigation.css?v=nv-1">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
   <link rel="stylesheet" href="lists.css?v=ls-6">
   <link rel="stylesheet" href="next-align.css?v=na-2">
@@ -3019,13 +3019,13 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Navigation</h1>
-            <p class="lede type-body-l">The app shell is the frame that stays in place while screens change: a sidebar and top bar on the web, a top bar and tab bar on phones. In Figma it is the "Shell" page. This page covers the shell plus the marketing headers and footers. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">The app shell is the frame that stays in place while screens change: a sidebar and top bar on the web, a top bar and tab bar on phones. In Figma it is the "Shell" page. This page covers the shell plus the marketing headers and footers.</p>
           </header>
           <main>
             <section class="wrap" id="nav-shell">
               <div class="titles">
                 <h2 class="doc-h2">App shell · web</h2>
-                <p class="sub type-body-m">A 272 px sidebar with flat items, a 72 px top bar with search, account switcher, notifications and profile, and the page. From 600 to 1023 px the sidebar collapses to an 80 px rail with tooltips. Press G then a letter to jump.</p>
+                <p class="sub type-body-m">A sidebar with flat items, a top bar with search, account switcher, notifications and profile, and the page. On tablet the sidebar collapses to a rail with tooltips. Press G then a letter to jump. In Arabic the sidebar moves to the right and back arrows mirror; the logo, counters, close icons and amounts do not.</p>
               </div>
               <div data-nav="shell"></div>
             </section>
@@ -3053,21 +3053,14 @@
             <section class="wrap" id="nav-states">
               <div class="titles">
                 <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Sidebar items, rail items and tab bar items. Active sidebar items get a mint fill and a 3 px green bar; focus is a 3 px mint ring.</p>
+                <p class="sub type-body-m">Sidebar items, rail items and tab bar items. Active sidebar items get a mint fill and a stronger label; focus is a dark ring.</p>
               </div>
               <div data-nav="states"></div>
-            </section>
-            <section class="wrap" id="nav-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The sidebar moves to the right and back arrows mirror. The logo, counters, close icons and amounts do not.</p>
-              </div>
-              <div data-nav="arabic" dir="rtl" lang="ar"></div>
             </section>
             <section class="wrap" id="nav-mobile-web">
               <div class="titles">
                 <h2 class="doc-h2">Sidebar · web at phone sizes</h2>
-                <p class="sub type-body-m">The Hala Business web app opened in a phone browser. Below 600 px the sidebar becomes a drawer behind a menu button, with the same flat items. Two options: drawer only, or drawer plus a bottom bar for the four most used areas.</p>
+                <p class="sub type-body-m">The Hala Business web app opened in a phone browser. On a phone the sidebar becomes a drawer behind a menu button, with the same flat items. Two options: drawer only, or drawer plus a bottom bar for the four most used areas.</p>
               </div>
               <div data-nav="mobile-web"></div>
             </section>
@@ -3084,26 +3077,6 @@
                 <p class="sub type-body-m">The marketing site has a full footer with regulatory details. The app has a slim one, and forms have a sticky action footer.</p>
               </div>
               <div data-nav="footers"></div>
-            </section>
-            <section class="wrap" id="nav-motion">
-              <div class="titles">
-                <h2 class="doc-h2">Motion</h2>
-                <p class="sub type-body-m">Every open, close and selection animates from the motion tokens. Things appear from where you tapped, leave faster than they came, and only move with transform and opacity. With Reduce Motion on, movement becomes a short fade.</p>
-              </div>
-              <div data-nav="motion"></div>
-            </section>
-            <section class="wrap" id="nav-guide">
-              <div class="titles">
-                <h2 class="doc-h2">Which navigation to use</h2>
-              </div>
-              <div data-nav="guide"></div>
-            </section>
-            <section class="wrap" id="nav-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep navigation steady.</p>
-              </div>
-              <div data-nav="rules"></div>
             </section>
           </main>
         </article>
@@ -4257,7 +4230,7 @@
   <script src="../components/confirm/confirm.js?v=ca-1"></script>
   <script src="../components/empty-states/empty-states.js?v=ac-2"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
-  <script src="../components/navigation/navigation.js?v=me-5"></script>
+  <script src="../components/navigation/navigation.js?v=nv-1"></script>
   <script src="buttons.js?v=figma-7"></script>
   <script src="specimens.js?v=grp-4"></script>
   <script src="button-groups.js?v=grp-4"></script>
@@ -4290,7 +4263,7 @@
   <script src="charts.js?v=ch-4"></script>
   <script src="confirm-auth.js?v=ca-1"></script>
   <script src="empty-states.js?v=es-1"></script>
-  <script src="navigation.js?v=na-2"></script>
+  <script src="navigation.js?v=nv-1"></script>
   <script src="tabs.js?v=tb-6"></script>
   <script src="lists.js?v=ls-2"></script>
   <script src="workflows.js?v=me-5"></script>
@@ -4302,7 +4275,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=ls-2"></script>
+  <script src="studio.js?v=nv-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

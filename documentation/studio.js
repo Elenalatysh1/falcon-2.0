@@ -5335,3 +5335,243 @@
     },
   });
 })();
+
+/* Navigation */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createNavPart) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    component: "tabbar",
+    item: "default",
+    layout: "docked",
+    type: "standard",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  function content() {
+    const ar = state.lang === "ar";
+    const platform = state.platform === "android" ? "android" : "ios";
+    const type = state.component === "topbar" ? state.type : "standard";
+    const part = (kind) => window.createNavPart(kind, { locale: state.lang, state: state.item, layout: state.layout, type, platform });
+    const screen = el("div", "nv-screen");
+    screen.dir = ar ? "rtl" : "ltr";
+    screen.lang = state.lang;
+    const main = el("div", "nv-screen-main");
+    if (state.component === "sidebar") main.append(part("sidebar"));
+    else {
+      const rows = ar
+        ? [["البيك", "12:41", -64, "AB"], ["المراعي", "10:05", 12500, "AS"], ["STC Pay", "09:12", -300, "SP"], ["كريم", "08:44", -42.5, "C"]]
+        : [["Al Baik", "12:41", -64, "AB"], ["Almarai", "10:05", 12500, "AS"], ["STC Pay", "09:12", -300, "SP"], ["Careem", "08:44", -42.5, "C"]];
+      main.append(window.createList({ items: rows.map(([merchant, detail, amount, initials], index) => window.createTransactionRow({ merchant, initials, detail, amount: Math.abs(amount), flow: amount > 0 ? "in" : "out", tone: index + 1, density: "compact" })) }));
+    }
+    if (state.component === "sidebar") screen.append(main);
+    else screen.append(part("topbar"), main);
+    if (state.component === "tabbar" || (state.component === "topbar" && type !== "modal")) screen.append(part("tabbar"));
+    return { title: ar ? "حلا للأعمال" : "Hala Business", address: "app.hala.com", node: screen };
+  }
+
+  const pick = (value) => value[0].toUpperCase() + value.slice(1);
+  function snippets() {
+    if (state.component === "sidebar") return {
+      web: "createNavShell();",
+      ios: "HalaSidebar(selection: $page)",
+      android: "HalaNavigationRail(selected = page)",
+    };
+    if (state.component === "tabbar") return {
+      web: 'createNavMobile({ layout: "' + state.layout + '" });',
+      ios: "HalaTabBar(selection: $tab, layout: ." + state.layout + ")",
+      android: "HalaNavigationBar(selected = tab, layout = TabLayout." + pick(state.layout) + ")",
+    };
+    return {
+      web: 'createNavMobile({ type: "' + state.type + '" });',
+      ios: 'HalaTopBar("Cards", type: .' + state.type + ")",
+      android: 'HalaTopBar(title = "Cards", type = TopBarType.' + pick(state.type) + ")",
+    };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/navigation/navigation.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "navigation",
+    title: "Navigation",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4260-31044`,
+    source: `${REPO}/components/navigation`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice", size: "sm", label,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; if (key === "component") props(); draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        const rows = [prop("Component", [["tabbar", "Tab bar"], ["topbar", "Top bar"], ["sidebar", "Sidebar item"]], "component")];
+        if (state.component === "sidebar") rows.push(prop("State", [["default", "Default"], ["hover", "Hover"], ["focus", "Focus"]], "item"));
+        if (state.component === "tabbar") rows.push(prop("Layout", [["docked", "Docked"], ["floating", "Floating"]], "layout"));
+        if (state.component === "topbar") rows.push(prop("Type", [["standard", "Standard"], ["modal", "Modal"]], "type"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const which = section("Which navigation to use", "Pick by where the person is.");
+      which.append(table(["Context", "Web", "Mobile", "Notes"], [
+        ["Hala Business app", "Sidebar + web top bar", "Tab bar (4) + mobile top bar", "Sidebar becomes the rail on tablet"],
+        ["Marketing site", "Marketing header + full footer", "Header with menu sheet", "Products in a mega menu"],
+        ["Task flow", "Flow header, no sidebar", "Modal top bar: close, title, Done", "Remove all other navigation"],
+        ["Object detail", "Breadcrumb + Tabs (Hug)", "Back + Tabs (Fill)", "Tabs for sibling views only"],
+        ["Forms", "Sticky action footer", "Action bar above the keyboard", "Appears with unsaved changes"],
+        ["Long app page", "Slim app footer", "None", "Legal links and status only"],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep navigation steady.");
+      const ddList = el("div", "bd-dd");
+      [
+        ["Keep 4 tabs in the mobile tab bar and 5–8 main items in the sidebar.", "Add a fifth tab or nest menus inside the sidebar."],
+        ["Collapse to the rail on tablet and show labels as tooltips.", "Hide the sidebar completely on tablet or truncate labels in the rail."],
+        ["Put the sidebar on the right in Arabic and mirror back arrows.", "Mirror the logo, counters, close icons or amounts."],
+        ["Keep labels identical across sidebar, tab bar, page titles and breadcrumbs.", "Show app navigation inside task flows; use the flow header or a modal top bar."],
+      ].forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Sidebar item", "Mode, State", "Expanded, Rail; Default, Hover, Active, Focus, Disabled", code("createNavShell()")],
+        ["Sidebar", "Mode, Direction", "Expanded, Rail; LTR, RTL", code("locale")],
+        ["Web top bar", "Direction", "LTR, RTL", code("createNavWebTopBar({ locale })")],
+        ["Mobile top bar", "Type, Style, State", "Standard, Large title, Modal; Solid, Glass; Top, Scrolled, Over media", code("type, style")],
+        ["Tab bar", "Layout, Style, Count", "Docked, Floating; Solid, Glass; 4, 5", code("layout, style")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Sidebar", "272 expanded, 80 rail", "Rail on 600 to 1023; 1024 and up expanded"],
+        ["Sidebar item", "44 tall, radius 12, gap 12", "Rail item 56 by 48"],
+        ["Web top bar", "72 tall, padding 32", "Search 40 tall"],
+        ["Mobile top bar", "iOS 52, large title 96. Android 64, large title 112", "Controls 44"],
+        ["Tab bar", "iOS 58 above the home indicator. Android 80 above the system bar", "Icon 22, 2XS label"],
+        ["Web on phones", "Below 600: drawer. Top bar 56. Drawer 86% width, 320 max", "Rows 44, menu button 44"],
+        ["Marketing header", "72 tall", "4 to 5 links, sign in and one call to action"],
+        ["Flow header", "72 tall", "Only close, steps and help"],
+        ["App footer", "48 tall", "Legal links and status only"],
+        ["Sticky action footer", "72 tall", "Appears with unsaved changes"],
+      ]));
+      const glass = section("iOS Liquid Glass", "iOS only. Android keeps the Material top bar.");
+      glass.append(table(["Part", "Value"], [
+        ["Bar", "No fill and no hairline at any scroll position. 52 tall, padding 0 16. Title SemiBold, centred."],
+        ["Controls", "44 glass circles: glass fill, 1 px glass stroke, top highlight, blur 16. Two or more actions share one capsule."],
+        ["Scroll edge", "A blur 24 layer fades out below the bar when content is under it. Nothing shows at the top of the list."],
+        ["Sheets", "Close is a glass circle. Confirm is a tinted circle in action primary with a white check."],
+        ["Accessibility", "Reduce Transparency swaps glass for surface card. Each control has a VoiceOver label."],
+      ]));
+      const platforms = section("Platforms", "Same parts, each platform's habits.");
+      platforms.append(table(["Platform", "Notes"], [
+        ["iOS", "Centred title, chevron back. VoiceOver reads \"Payments, 4, tab, 3 of 4\"."],
+        ["Android", "Title at the start, arrow back. contentDescription \"Payments, 4 new\"."],
+        ["Scrolling", "At the top the bar has no fill. Once the list scrolls it gets the surface and a hairline, and a large title moves into the bar."],
+        ["Web on phones", "Same sidebar items, groups and order as desktop, no nesting. Closes on item tap, scrim tap, close or Escape; focus returns to the menu button. The bottom bar is optional, hidden while typing."],
+      ]));
+      const motion = section("Motion", "Every open, close and selection uses the motion tokens. With Reduce Motion on, movement becomes a short fade.");
+      motion.append(table(["Moment", "Web", "iOS", "Android"], [
+        ["Select a sidebar item", "Mint fill slides to the new item, 320 ms spring", "iPad sidebar selection, spring 0.32", "Rail indicator grows from the icon, 320 ms"],
+        ["Collapse or expand the sidebar", "Width 300 ms; labels fade in after 100 ms", "System sidebar transition", "Rail to drawer, 300 ms"],
+        ["Open a popover or menu", "Zoom from 0.95 and fade, 200 ms; closes in 150 ms", "System popover and menu", "Menu scales and fades, 200 / 150 ms"],
+        ["Open the menu drawer", "Slides in 380 ms, rows stagger 25 ms; closes in 250 ms", "Sheet with system spring and detents", "Modal drawer, 380 ms in, 250 ms out"],
+        ["Change page", "Content rises 6 px and fades in, 300 ms", "System push", "Shared axis X, 300 ms"],
+        ["Pick a tab", "Active icon bounces to 1.15, 350 ms", "Symbol bounce; content cross-fades", "Indicator pill expands, icon fills, 300 ms"],
+        ["Scroll under the top bar", "Scroll-edge blur fades in; inline title rises, 200 ms", "Liquid Glass scroll edge", "Top bar takes the scrolled colour, 200 ms"],
+        ["Press", "Scale to 0.97 in 100 ms", "Glass controls scale up to 1.08", "Ripple plus the pressed layer"],
+        ["Reduce Motion", "Slides and springs become a 200 ms fade", "Cross-fade instead of slide", "Skip transitions, keep state changes"],
+      ]));
+      panes.specs.append(specs, glass, platforms, motion);
+
+      const ax = section("Accessibility", "What navigation must do for everyone.");
+      const rows = el("div", "studio-rows");
+      [["Landmarks", "Sidebar and tab bar are navigation landmarks with a name; the current item has aria-current."],
+        ["Keyboard", "Tab moves through items; Escape closes drawers, menus and the notifications panel. G then a letter jumps in the web shell."],
+        ["Counts", "Counters are read with their label, such as \"Payments, 4\"."],
+        ["Arabic and RTL", "The sidebar moves to the right and back arrows mirror. Logo, counters, close icons and amounts do not."]].forEach(([h, p]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", p));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Sidebar matches Figma: flush panel, selected fill without a side bar, dark focus ring, neutral counters, search moved to the web top bar, sans account line. Plain close icon and Android arrow back."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, state tables; guide, motion and sizes moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
