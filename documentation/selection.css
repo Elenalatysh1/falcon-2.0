@@ -26,17 +26,10 @@
 
 [data-page="selection"] .sel-head span,
 [data-page="selection"] .sel-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
+  font-size: var(--docs-type-caption-size);
+  line-height: var(--type-caption-line);
   color: var(--docs-text-tertiary);
-  text-align: center;
-}
-
-[data-page="selection"] .sel-kicker {
-  text-align: left;
+  text-align: start;
 }
 
 [data-page="selection"] .sel-matrix {
@@ -167,18 +160,6 @@
   gap: var(--space-3);
 }
 
-[data-page="selection"] .sel-live {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  color: var(--action-primary);
-  background: var(--action-soft);
-  border-radius: var(--radius-s);
-  padding: var(--space-1) var(--space-2);
-}
-
 [data-page="selection"] .sel-list {
   display: flex;
   flex-direction: column;
@@ -248,7 +229,6 @@
   align-items: center;
   gap: var(--space-3);
   color: var(--docs-text-tertiary);
-  font-family: var(--font-mono);
   font-size: var(--docs-type-caption-size);
 }
 
@@ -268,7 +248,7 @@
 [data-page="selection"] .sel-mini {
   width: 100%;
   border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-m);
   background: var(--surface-card);
   padding: var(--pad-row-y);
   display: flex;
@@ -283,8 +263,12 @@
   box-shadow: 0 0 0 var(--border-width) var(--action-primary);
 }
 
+[data-page="selection"] .sel-mini[data-state="hover"] {
+  border-color: var(--border-strong);
+}
+
 [data-page="selection"] .sel-mini[data-state="focus"] {
-  box-shadow: 0 0 0 var(--border-width) var(--surface-card), 0 0 0 var(--space-1) var(--text-primary);
+  box-shadow: 0 0 0 var(--border-width) var(--action-primary), var(--shadow-focus-strong);
 }
 
 [data-page="selection"] .sel-mini[data-state="disabled"] {
@@ -300,16 +284,12 @@
 [data-page="selection"] .sel-well {
   width: var(--icon-tile-default);
   height: var(--icon-tile-default);
-  border-radius: var(--icon-tile-radius-default);
+  border-radius: var(--radius-m);
   background: var(--surface-sunken);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-[data-page="selection"] .sel-mini[data-on="true"] .sel-well {
-  background: var(--action-soft);
 }
 
 [data-page="selection"] .sel-well .hala-icon {
@@ -334,7 +314,7 @@
 [data-page="selection"] .sel-photo,
 [data-page="selection"] .sel-tile {
   border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-m);
   background: var(--surface-card);
   padding: 0;
   text-align: left;
@@ -360,7 +340,7 @@
 
 [data-page="selection"] .sel-art {
   height: calc(var(--space-14) * 2);
-  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
   background: var(--gradient-card);
   position: relative;
 }
@@ -393,11 +373,6 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-}
-
-[data-page="selection"] .sel-tile[aria-checked="true"] .sel-well {
-  background: var(--action-primary);
-  color: var(--text-on-brand);
 }
 
 [data-page="selection"] .sel-track {
@@ -473,7 +448,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-m);
   border: var(--border-width) solid var(--border-default);
   background: var(--surface-card);
   text-align: left;
@@ -539,4 +514,110 @@
   [data-page="selection"] .sel-head {
     display: none;
   }
+}
+
+[data-page="selection"] [data-selection="nav"],
+[data-page="selection"] .sel-nav-grid {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 3), 1fr));
+}
+
+[data-page="selection"] .sel-arabic {
+  font-family: var(--font-arabic);
+}
+
+[data-page="selection"] .sel-panel > .sel-arabic {
+  border-top: var(--border-width) solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
+
+[data-page="selection"] .sel-riyal {
+  display: inline-block;
+  width: var(--type-caption-size);
+  height: var(--type-caption-size);
+  margin-inline-end: var(--space-1);
+  background: currentColor;
+  vertical-align: middle;
+  mask: url("../media/sar-symbol.svg") center / contain no-repeat;
+  -webkit-mask: url("../media/sar-symbol.svg") center / contain no-repeat;
+}
+
+[data-page="selection"] .sel-money {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[data-page="selection"] .sel-dd {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+[data-page="selection"] .sel-dd-item {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+[data-page="selection"] .sel-dd-mark {
+  color: var(--status-success);
+  font-weight: var(--font-weight-bold);
+}
+
+[data-page="selection"] .sel-dd-mark[data-ok="false"] {
+  color: var(--status-error);
+}
+
+[data-page="selection"] .sel-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  contain: inline-size;
+}
+
+[data-page="selection"] .sel-screen .sel-panel {
+  padding: var(--space-4);
+}
+
+[data-page="selection"] .sel-screen .sel-list .choice {
+  min-height: var(--size-control-mobile);
+}
+
+[data-page="selection"] .studio-browser-page .sel-screen {
+  padding-block-end: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  [data-page="selection"] .sel-dd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-page="selection"] .sel-art {
+  display: block;
+}
+
+[data-page="selection"] .sel-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+[data-page="selection"] .sel-price > span {
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+}
+
+[data-page="selection"] .sel-tile {
+  align-items: stretch;
+}
+
+[data-page="selection"] .sel-screen .sel-plan {
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+}
+
+[data-page="selection"] .sel-screen .sel-plan .choice-copy strong {
+  white-space: nowrap;
 }

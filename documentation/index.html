@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../components/button/button.css?v=figma-4">
   <link rel="stylesheet" href="../components/link/link.css?v=1">
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-4">
-  <link rel="stylesheet" href="../components/selection/selection.css?v=ca-1">
+  <link rel="stylesheet" href="../components/selection/selection.css?v=se-1">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
   <link rel="stylesheet" href="../components/badges/badges.css?v=me-5">
   <link rel="stylesheet" href="../components/inputs/inputs.css?v=in-1">
@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="buttons.css?v=me-6">
   <link rel="stylesheet" href="specimens.css?v=grp-4">
   <link rel="stylesheet" href="button-groups.css?v=grp-6">
-  <link rel="stylesheet" href="selection.css?v=ca-1">
+  <link rel="stylesheet" href="selection.css?v=se-1">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=me-5">
   <link rel="stylesheet" href="inputs.css?v=in-1">
@@ -1268,13 +1268,13 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Selection controls</h1>
-            <p class="lede type-body-l">Checkboxes, radios, toggles, selection cards, segmented controls and chips. One green for on, one ink for focus. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Checkboxes, radios, toggles, selection cards, segmented controls and chips. One green for on, one ink for focus.</p>
           </header>
           <main>
             <section class="wrap" id="selection-states">
               <div class="titles">
                 <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">The control is 18 px. The tap area is the whole row, at least 44 px high.</p>
+                <p class="sub type-body-m">The tap area is the whole row, not just the control.</p>
               </div>
               <div class="sel-head">
                 <span></span>
@@ -1296,11 +1296,12 @@
               </div>
               <div class="sel-split">
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Group with parent</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Group with parent</span></div>
                   <div class="sel-list" data-selection="tree"></div>
                 </div>
                 <div class="sel-panel" data-selection="terms"></div>
               </div>
+              <div class="sel-panel"><span class="sel-kicker">Arabic</span><div data-selection="ar-checkbox"></div></div>
             </section>
 
             <section class="wrap" id="selection-radio">
@@ -1310,18 +1311,19 @@
               </div>
               <div class="sel-split">
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">List · settlement schedule</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">List · settlement schedule</span></div>
                   <div class="sel-list" data-selection="radios"></div>
                 </div>
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Inline · horizontal</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Inline · horizontal</span></div>
                   <span class="sel-kicker">Card type</span>
                   <div class="sel-inline" data-selection="inline"></div>
                   <span class="sel-kicker">Who pays the fee?</span>
                   <div class="sel-inline" data-selection="pay"></div>
-                  <p class="sel-error">Choose who pays the SAR 5 fee.</p>
+                  <p class="sel-error">Choose who pays the transfer fee.</p>
                 </div>
               </div>
+              <div class="sel-panel"><span class="sel-kicker">Arabic</span><div data-selection="ar-radio"></div></div>
             </section>
 
             <section class="wrap" id="selection-toggle">
@@ -1331,7 +1333,7 @@
               </div>
               <div class="sel-split">
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Card controls</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Card controls</span></div>
                   <div class="sel-list" data-selection="toggles"></div>
                 </div>
                 <div class="sel-panel">
@@ -1340,6 +1342,7 @@
                   <div data-selection="confirm"></div>
                 </div>
               </div>
+              <div class="sel-panel"><span class="sel-kicker">Arabic</span><div data-selection="ar-toggle"></div></div>
             </section>
 
             <section class="wrap" id="selection-cards">
@@ -1348,39 +1351,43 @@
                 <p class="sub type-body-m">For choices that need a description, a price, or a picture. The whole card is the tap target. The corner control tells single from multi choice.</p>
               </div>
               <div class="sel-panel">
-                <div class="sel-title"><span class="sel-kicker">Card states</span><span class="sel-help">radius 14</span></div>
+                <div class="sel-title"><span class="sel-kicker">Card states</span></div>
                 <div class="sel-states" data-selection="card-states"></div>
               </div>
               <div class="sel-panel">
-                <div class="sel-title"><span class="sel-kicker">Image cards · single choice · business type</span><span class="sel-live">Live</span></div>
+                <div class="sel-title"><span class="sel-kicker">Image cards · single choice · business type</span></div>
                 <div class="sel-photos" data-selection="biz"></div>
               </div>
               <div class="sel-split">
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Plan cards · single choice</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Plan cards · single choice</span></div>
                   <div class="sel-list" data-selection="plans"></div>
                 </div>
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Tiles · multi choice</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Tiles · multi choice</span></div>
                   <div class="sel-tiles" data-selection="tiles"></div>
                   <p class="sel-help" data-selection="tiles-count"></p>
                 </div>
               </div>
+              <div class="sel-panel"><span class="sel-kicker">With text</span><div class="sel-states" data-selection="card-text"></div></div>
+              <div class="sel-panel"><span class="sel-kicker">Choice row with amount</span><div class="sel-list" data-selection="sizes-price"></div></div>
+              <div class="sel-panel"><span class="sel-kicker">Arabic</span><div data-selection="ar-cards"></div></div>
+              <div class="sel-panel"><div data-selection="ar-sizes"></div></div>
             </section>
 
             <section class="wrap" id="selection-segmented">
               <div class="titles">
                 <h2 class="doc-h2">Segmented control and chips</h2>
-                <p class="sub type-body-m">Segmented switches a view, with 2–4 options. Choice chips pick one value. Filter chips toggle many.</p>
+                <p class="sub type-body-m">Segmented switches a view, with 2–4 options. Choice chips pick one value. Filter chips toggle many. These come from <a class="sel-link" href="#button-groups">Button groups</a>.</p>
               </div>
               <div class="sel-split">
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Segmented · L 44 / S 32</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Segmented</span></div>
                   <div class="sel-track" data-selection="seg-l"></div>
                   <div class="sel-track" data-selection="seg-s"></div>
                 </div>
                 <div class="sel-panel">
-                  <div class="sel-title"><span class="sel-kicker">Choice chips · one</span><span class="sel-live">Live</span></div>
+                  <div class="sel-title"><span class="sel-kicker">Choice chips · one</span></div>
                   <div class="sel-row" data-selection="choice"></div>
                   <span class="sel-kicker">Filter chips · many</span>
                   <div class="sel-row" data-selection="filters"></div>
@@ -1431,20 +1438,7 @@
                 <p class="sub type-body-m">Kind=Nav turns a tile into a shortcut: icon well, title, a count and a chevron. Hover and Pressed instead of Selected. Dashboard shortcuts on web, the services grid on mobile.</p>
               </div>
               <div class="sel-tiles" data-selection="nav"></div>
-            </section>
-            <section class="wrap" id="selection-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Every set has a Direction property. RTL puts checkboxes and radios on the right, toggles on the left, mirrors the knob, and uses the Arabic Web type sizes.</p>
-              </div>
-              <div class="sel-split" data-selection="arabic"></div>
-            </section>
-            <section class="wrap" id="selection-usage">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Which control to use.</p>
-              </div>
-              <div class="sel-rules" data-selection="rules"></div>
+              <div class="sel-panel"><span class="sel-kicker">Arabic</span><div data-selection="ar-nav"></div></div>
             </section>
           </main>
         </article>
@@ -4651,7 +4645,7 @@
   <script src="../components/button/button.js?v=figma-4"></script>
   <script src="../components/link/link.js?v=1"></script>
   <script src="../components/button-groups/button-groups.js?v=grp-4"></script>
-  <script src="../components/selection/selection.js?v=ca-1"></script>
+  <script src="../components/selection/selection.js?v=se-1"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
   <script src="../components/badges/badges.js?v=me-5"></script>
   <script src="../components/lists/lists.js?v=na-1"></script>
@@ -4684,7 +4678,7 @@
   <script src="buttons.js?v=figma-7"></script>
   <script src="specimens.js?v=grp-4"></script>
   <script src="button-groups.js?v=grp-4"></script>
-  <script src="selection.js?v=ca-1"></script>
+  <script src="selection.js?v=se-1"></script>
   <script src="feedback.js?v=ca-1"></script>
   <script src="badges.js?v=na-1"></script>
   <script src="avatars.js?v=na-2"></script>
@@ -4725,7 +4719,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=ta-1"></script>
+  <script src="studio.js?v=se-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

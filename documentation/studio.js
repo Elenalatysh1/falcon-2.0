@@ -1956,3 +1956,369 @@
     },
   });
 })();
+
+/* ---------- Selection controls ---------- */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createChoice || !window.createNavTile || !window.createButtonGroup || !window.createButton) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    set: "checkbox",
+    status: "default",
+    value: "on",
+    size: "md",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  /* The Figma component sets on this page and their variants. */
+  const sets = [["checkbox", "Checkbox"], ["radio", "Radio"], ["toggle", "Toggle"], ["row", "Choice row"], ["card", "Selection card"], ["plan", "Plan card"], ["image", "Image card"], ["nav", "Nav tile"]];
+  const base = ["default", "hover", "pressed", "focus", "disabled", "error"];
+  const statuses = {
+    checkbox: base,
+    radio: base,
+    toggle: [...base, "loading", "danger"],
+    row: ["default", "disabled"],
+    card: ["default", "hover", "selected", "focus", "disabled", "error"],
+    plan: ["default", "selected", "disabled"],
+    image: ["default", "selected"],
+    nav: ["default", "disabled"],
+  };
+  const names = { default: "Default", hover: "Hover", pressed: "Pressed", focus: "Focus", disabled: "Disabled", error: "Error", loading: "Loading", danger: "Danger", selected: "Selected" };
+
+  const words = {
+    en: {
+      title: { checkbox: "Terminals", radio: "Settlement", toggle: "Card", row: "Size", card: "Account type", plan: "Terminal plan", image: "Business type", nav: "Home" },
+      checks: ["Olaya · counter 1", "Olaya · counter 2", "Al Malqa"], radios: ["Daily", "Weekly", "Instant"], toggles: ["Online payments", "Contactless", "International"], sizes: ["Small", "Medium", "Large"],
+      cards: [["Business", "For registered companies"], ["Freelancer", "For a freelance permit"]],
+      plans: [["Annual rental", "Billed yearly, 20% less", "79", "per month"], ["Monthly rental", "Cancel anytime", "99", "per month"]],
+      images: [["Restaurant", "Restaurants, cafés, cloud kitchens"], ["Shop", "Retail stores and boutiques"]],
+      tiles: [["POS", "12 terminals", "pos"], ["Cards", "3 active", "cards"]],
+      next: "Continue",
+    },
+    ar: {
+      title: { checkbox: "الأجهزة", radio: "التسوية", toggle: "البطاقة", row: "المقاس", card: "نوع الحساب", plan: "باقة الجهاز", image: "نوع النشاط", nav: "الرئيسية" },
+      checks: ["العليا · كاشير 1", "العليا · كاشير 2", "الملقا"], radios: ["يومي", "أسبوعي", "فوري"], toggles: ["المدفوعات الإلكترونية", "الدفع اللاتلامسي", "الدولي"], sizes: ["صغير", "وسط", "كبير"],
+      cards: [["أعمال", "للشركات المسجلة"], ["عمل حر", "لحاملي وثيقة العمل الحر"]],
+      plans: [["إيجار سنوي", "تُدفع سنويًا، أقل بـ 20%", "79", "شهريًا"], ["إيجار شهري", "ألغِ في أي وقت", "99", "شهريًا"]],
+      images: [["مطعم", "مطاعم ومقاهٍ ومطابخ سحابية"], ["متجر", "متاجر التجزئة والأزياء"]],
+      tiles: [["نقاط البيع", "12 جهازاً", "pos"], ["البطاقات", "3 نشطة", "cards"]],
+      next: "متابعة",
+    },
+  };
+
+  function money(value, tag, className) {
+    const node = el(tag || "span", className || "sel-money");
+    const mark = el("span", "sel-riyal");
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "riyals");
+    node.append(mark, value);
+    return node;
+  }
+
+  /* The chosen state goes on the first item only; the others stay at rest. */
+  function control(kind, label, index) {
+    const s = index === 0 ? state.status : "default";
+    return window.createChoice({
+      kind,
+      label,
+      size: kind === "switch" && state.size !== "md" ? state.size : undefined,
+      checked: index === 0 ? state.value !== "off" : kind === "switch" && index === 1,
+      mixed: index === 0 && state.value === "mixed",
+      state: ["hover", "pressed", "focus"].includes(s) ? s : undefined,
+      disabled: s === "disabled",
+      error: s === "error",
+      loading: s === "loading",
+      danger: s === "danger",
+    });
+  }
+
+  function panel(nodes) {
+    const node = el("div", "sel-panel sel-list");
+    node.append(...nodes);
+    return node;
+  }
+
+  function card([title, sub], index) {
+    const s = index === 0 ? state.status : "default";
+    const node = el("div", "sel-mini");
+    const on = s === "selected" || s === "focus";
+    if (on) node.dataset.on = "true";
+    if (s !== "default") node.dataset.state = s;
+    const well = el("span", "sel-well");
+    const glyph = window.drawChoiceIcon("cards");
+    if (glyph) well.append(glyph);
+    const copy = el("span", "choice-copy");
+    copy.append(el("strong", "", title), el("span", "choice-sub", sub));
+    node.append(well, copy, window.createChoice({ kind: "radio", visual: true, checked: on, error: s === "error", disabled: s === "disabled" }));
+    return node;
+  }
+
+  function plan([title, sub, price, unit], index) {
+    const s = index === 0 ? state.status : "default";
+    const node = el("div", "sel-plan");
+    node.setAttribute("aria-checked", s === "selected" ? "true" : "false");
+    const copy = el("span", "choice-copy");
+    copy.append(el("strong", "", title), el("span", "", sub));
+    const cost = el("span", "sel-price");
+    cost.append(money(price, "strong"), el("span", "", unit));
+    node.append(window.createChoice({ kind: "radio", visual: true, checked: s === "selected", disabled: s === "disabled" }), copy, cost);
+    if (s === "disabled") node.dataset.disabled = "true";
+    return node;
+  }
+
+  function image([title, sub], index) {
+    const node = el("div", "sel-photo");
+    node.setAttribute("aria-checked", index === 0 && state.status === "selected" ? "true" : "false");
+    const art = el("span", "sel-art");
+    if (index) art.dataset.art = "soft";
+    const copy = el("span", "sel-photo-copy");
+    copy.append(el("strong", "", title), el("span", "", sub));
+    node.append(art, copy);
+    return node;
+  }
+
+  function screen(platform) {
+    const w = words[state.lang];
+    const node = el("div", "sel-screen");
+    const set = state.set;
+    if (set === "checkbox") node.append(panel(w.checks.map((label, i) => control("checkbox", label, i))));
+    else if (set === "radio") node.append(panel(w.radios.map((label, i) => control("radio", label, i))));
+    else if (set === "toggle") node.append(panel(w.toggles.map((label, i) => control("switch", label, i))));
+    else if (set === "row") {
+      node.append(panel(w.sizes.map((label, i) => {
+        const row = window.createChoice({ kind: "radio", label, checked: i === 0, disabled: i === 0 && state.status === "disabled" });
+        row.append(money("1,240.00", "span", "choice-extra sel-money"));
+        return row;
+      })));
+    } else if (set === "card") node.append(...w.cards.map(card));
+    else if (set === "plan") node.append(...w.plans.map(plan));
+    else if (set === "image") node.append(...w.images.map(image));
+    else {
+      const grid = el("div", "sel-tiles");
+      w.tiles.forEach(([title, count, icon], i) => grid.append(window.createNavTile({ icon, title, count, disabled: i === 0 && state.status === "disabled" })));
+      node.append(grid);
+    }
+    const foot = ["toggle", "nav"].includes(set) ? null : window.createButton({ label: w.next, variant: "primary", size: platform === "web" ? "md" : "lg", block: true });
+    return { title: w.title[set], address: "app.hala.com", node, foot };
+  }
+
+  function snippets() {
+    const s = state;
+    const kind = { checkbox: "checkbox", radio: "radio", toggle: "switch", row: "radio" }[s.set];
+    const flag = ["disabled", "error", "loading", "danger"].includes(s.status) ? `  ${s.status}: true,` : null;
+    let web;
+    if (kind) {
+      web = ["const choice = createChoice({", `  kind: "${kind}",`, '  label: "Online payments",', s.set === "row" ? '  sub: "Websites and apps",' : null, `  checked: ${s.value !== "off"},`, s.value === "mixed" ? "  mixed: true," : null, s.set === "toggle" && s.size !== "md" ? `  size: "${s.size}",` : null, flag, "  onChange: () => save(),", "});"].filter(Boolean).join("\n");
+    } else if (s.set === "nav") {
+      web = ["const tile = createNavTile({", '  icon: "pos",', '  title: "POS",', '  count: "12 terminals",', s.status === "disabled" ? "  disabled: true," : null, "  onClick: () => open(),", "});"].filter(Boolean).join("\n");
+    } else {
+      web = "// No shared web component yet for this card.\n// The page builds it from the tokens listed in Specs.";
+    }
+    const swift = { checkbox: "HalaCheckbox", radio: "HalaRadio", toggle: "HalaToggle", row: "HalaChoiceRow", card: "HalaSelectionCard", plan: "HalaPlanCard", image: "HalaImageCard", nav: "HalaNavTile" }[s.set];
+    const ios = `${swift}("Online payments",\n  isOn: $isOn\n)${s.status === "disabled" ? "\n.disabled(true)" : ""}`;
+    const android = `${swift}(\n  label = "Online payments",\n  checked = isOn,\n  onCheckedChange = { isOn = it },\n  enabled = ${s.status !== "disabled"}\n)`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/selection/selection.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Use / Don't, from the Figma Board. */
+  const rules = [
+    ["Toggle: the change happens immediately, such as card controls and notifications.", "Use a toggle inside a form that has a Save button."],
+    ["Checkbox: the choice is saved with a button, or it confirms consent.", "Mix radios and checkboxes in one group."],
+    ["Radio or plan cards: exactly one option. Preselect the safest default.", "Show more than 5 radios; use a dropdown instead."],
+    ["Selection cards: when options need a picture, price, or description.", "Switch a risky setting without asking to confirm first."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "selection",
+    title: "Selection controls",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=754-28572`,
+    source: `${REPO}/components/selection`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, options, key, kind) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: kind || "segment",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => {
+            state[key] = value;
+            if (key === "set") {
+              state.status = "default";
+              state.value = "on";
+              renderProps();
+            }
+            draw();
+          },
+        }));
+        return row;
+      }
+
+      function renderProps() {
+        const rows = [prop("Component", sets, "set", "choice"), prop("State", statuses[state.set].map((key) => [key, names[key]]), "status", "choice")];
+        if (["checkbox", "radio", "toggle"].includes(state.set)) {
+          rows.push(prop("Value", [["off", "Off"], ["on", "On"], ...(state.set === "checkbox" ? [["mixed", "Mixed"]] : [])], "value"));
+        }
+        if (state.set === "toggle") rows.push(prop("Size", [["lg", "L"], ["md", "M"], ["sm", "S"]], "size"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, screen));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Checkbox", "Independent choices and consent. Mixed only for a parent with some children on."],
+        ["Radio", "One choice from 2–5 visible options. Preselect a safe default."],
+        ["Toggle", "Settings that apply right away, with no Save button."],
+        ["Choice row", "A labelled control inside a list, sheet or form. The whole row is the tap target."],
+        ["Selection card", "A choice that needs a description, or a grid of choices. Nav tiles are shortcuts."],
+        ["Plan card", "A standalone plan or package with a price."],
+        ["Image card", "One choice with a picture, such as the business type."],
+      ]));
+      const dodont = section("Do and don't", "Which control to use.");
+      dodont.id = "selection-usage";
+      const list = el("div", "sel-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "sel-dd-item");
+          const mark = el("span", "sel-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const props = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      props.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Checkbox", "Value", "Off, On, Mixed", code("checked, mixed")],
+          ["Radio", "Value", "Off, On", code("checked")],
+          ["Toggle", "Size", "L, M, S", code('size: "lg" | "sm" (M is the default)')],
+          ["Toggle", "State", "Default, Hover, Pressed, Focus, Disabled, Error, Loading, Danger", code("disabled, error, loading, danger")],
+          ["Choice row", "Label, Sub, Extra", "Text (Arabic pairs)", code("label, sub, extra")],
+          ["Choice row", "Kind", "Checkbox, Radio, Toggle", code('kind: "checkbox" | "radio" | "switch"')],
+          ["Selection card", "Layout, Kind=Nav", "Vertical, Nav", code("createNavTile({ icon, title, count })")],
+          ["Selection, Plan, Image card", "All other properties", "See Figma", "No shared web component yet"],
+          ["All", "Direction", "LTR, RTL", code("dir on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, props);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Checkbox", "18, radius 4, border 1.5 control/border", code("--size-check, --radius-xs, --border-check, --control-border")],
+          ["Radio", "18 circle, 8 dot", code("--size-check, --space-2")],
+          ["Toggle L", "52 × 32, knob 26", code("--size-control-mobile, --size-sm, --size-switch")],
+          ["Toggle M", "44 × 26, knob 20", code("--size-control-web, --size-switch, --icon-default")],
+          ["Toggle S", "34 × 20, knob 16", code("--size-switch-sm, --icon-default, --icon-inline")],
+          ["Choice row", "gap 12; label Body/Regular; sub Body/Small, text/tertiary", code("--space-3, --type-body-m-size, --type-body-s-size")],
+          ["Selection card", "radius 12, padding 12, well 36 radius 12", code("--radius-m, --pad-row-y, --icon-tile-default")],
+          ["Plan card", "radius 12, padding 16, gap 12", code("--radius-m, --space-4, --space-3")],
+          ["Image card", "radius 12, art 112 high, copy padding 16", code("--radius-m, --space-14")],
+          ["Nav tile", "radius 12, padding 16, gap 12; title Label/Medium", code("--radius-m, --space-4, --space-3, --type-label-m-size")],
+        ]
+      ));
+      const states = section("Control states", "What changes on checkbox, radio and toggle.");
+      states.append(table(
+        ["State", "Checkbox and radio", "Toggle", "Code token"],
+        [
+          ["Hover (web)", "Off: border text/secondary. On: control/on-pressed", "Off: control/track-hover. On: control/on-pressed", code("--text-secondary, --control-on-pressed, --control-track-hover")],
+          ["Pressed", "Focus/Control halo; on fill control/on-pressed", "Off: control/track-pressed", code("--shadow-control, --control-track-pressed")],
+          ["Focus", "Focus/Ring", "Focus/Ring", code("--focus-ring")],
+          ["Disabled", "background/subtle, border/button", "background/pressed; on: border/control-hover", code("--surface-subtle, --surface-pressed, --border-control-hover")],
+          ["Error", "error/soft, error border", "error/track; on: error", code("--status-error-tint, --status-error-track, --status-error")],
+          ["Selected card", "background/selected, 2 action/primary", "", code("--surface-selected, --action-primary")],
+        ]
+      ));
+      panes.specs.append(specs, states);
+
+      const ax = section("Accessibility", "What the controls must do for touch, keyboard and screen reader users.");
+      ax.append(rowList([
+        ["Target", "The whole row or card is the tap target, not just the control."],
+        ["Roles", "Each control is announced as a checkbox, radio or switch, with its on, off or mixed value."],
+        ["Keyboard", "Tab reaches every control and Space changes it. Focus shows a ring."],
+        ["Errors", "A message under the group says what to do; colour is never the only signal."],
+        ["Arabic and RTL", "Checkboxes and radios move to the right and toggles to the left. Amounts keep their digits left to right."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Controls match Figma: checkbox radius, hover colours, toggle knob and track, vertical Nav tiles, and the Riyal sign in amounts."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      renderProps();
+      draw();
+    },
+  });
+})();

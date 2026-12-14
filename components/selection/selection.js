@@ -176,13 +176,15 @@
       count.textContent = options.count;
       copy.append(count);
     }
-    tile.append(well, copy);
+    const top = document.createElement("span");
+    top.className = "choice-nav-top";
+    top.append(well);
     const chevron = drawIcon("next");
     if (chevron) {
-      chevron.dataset.mirror = "true";
       chevron.classList.add("choice-nav-chevron");
-      tile.append(chevron);
+      top.append(chevron);
     }
+    tile.append(top, copy);
     if (options.onClick) tile.addEventListener("click", options.onClick);
     return tile;
   }

@@ -51,28 +51,33 @@
     return page.querySelector(`[data-selection="${name}"]`);
   }
 
-  function live(title) {
-    const row = el("div", "sel-title");
-    row.append(el("span", "sel-kicker", title), el("span", "sel-live", "Live"));
-    return row;
+  /* Riyal sign (the shared SVG mark) before a number; never a currency code. */
+  function money(value, tag = "span", className = "sel-money") {
+    const node = el(tag, className);
+    const mark = el("span", "sel-riyal");
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "riyals");
+    node.append(mark, value);
+    return node;
+  }
+
+  /* A choice whose second line ends in an amount. */
+  function withMoney(choice, text, value) {
+    const sub = choice.querySelector(".choice-sub");
+    if (sub) sub.replaceChildren(text, money(value));
+    return choice;
+  }
+
+  function group(options) {
+    return window.createButtonGroup(options);
   }
 
   function fillMatrix() {
     const root = mount("matrix");
     const groups = [
-      ["checkbox", [
-        ["Checkbox · off", "18 · radius 5", false],
-        ["Checkbox · on", "fill brand/600", true],
-        ["Checkbox · mixed", "parent, some on", "mixed"],
-      ]],
-      ["radio", [
-        ["Radio · off", "18 · circle", false],
-        ["Radio · on", "dot 8", true],
-      ]],
-      ["switch", [
-        ["Toggle · off", "44 × 26", false],
-        ["Toggle · on", "brand gradient", true],
-      ]],
+      ["checkbox", [["Checkbox, off", false], ["Checkbox, on", true], ["Checkbox, mixed", "mixed"]]],
+      ["radio", [["Radio, off", false], ["Radio, on", true]]],
+      ["switch", [["Toggle, off", false], ["Toggle, on", true]]],
     ];
     const states = [
       ["", {}],
@@ -84,11 +89,10 @@
     ];
     groups.forEach(([kind, rows]) => {
       const sheet = el("div", "sel-sheet");
-      rows.forEach(([name, spec, value], index) => {
+      rows.forEach(([name, value], index) => {
         const row = el("div", "sel-matrix");
         if (!index) row.style.borderTopColor = "transparent";
         const title = el("div", "sel-name", name);
-        title.append(el("span", "", spec));
         row.append(title);
         states.forEach(([, options]) => {
           const cell = el("div", "sel-cell");
@@ -110,9 +114,9 @@
   function fillSpecs() {
     const root = mount("specs");
     [
-      ["Hover", "Web only. Border darkens to text/secondary; on-state fill to brand/700."],
+      ["Hover", "Web only. The border darkens and the on colour deepens."],
       ["Pressed", "Soft green halo. Also the tap feedback on mobile."],
-      ["Focus", "Keyboard only. 2 px green ring with a white gap."],
+      ["Focus", "Keyboard only. A green ring with a gap."],
       ["Disabled", "Grayed out, label at 4.5:1. Explain why nearby."],
       ["Error", "Red border, plus a message under the group saying what to do."],
       ["Mixed", "Only for a parent checkbox. Tapping it turns all children on."],
@@ -254,13 +258,13 @@
     root.replaceChildren();
     [
       ["online", "Online payments", "Websites and apps", "language"],
-      ["nfc", "Contactless", "Tap to pay up to SAR 300", "contactless"],
+      ["nfc", "Contactless", "Tap to pay up to ", "contactless"],
       ["intl", "International", "Waits for the server", "language"],
       ["atm", "ATM withdrawals", "Locked by the account admin", "cards", true],
       ["freeze", "Freeze all cards", "Asks to confirm first", "freeze"],
     ].forEach(([id, label, sub, icon, locked]) => {
       const loading = s.tgLoad === id;
-      root.append(createChoice({
+      const choice = createChoice({
         kind: "switch",
         label,
         sub: loading ? "Updating…" : sub,
@@ -288,7 +292,9 @@
           s.tg[id] = !s.tg[id];
           fillToggles();
         },
-      }));
+      });
+      if (id === "nfc") withMoney(choice, "Tap to pay up to ", "300");
+      root.append(choice);
     });
   }
 
@@ -322,9 +328,9 @@
   function fillSwitchSizes() {
     const root = mount("switch-sizes");
     [
-      ["lg", "L 52×32 · mobile"],
-      ["md", "M 44×26 · web"],
-      ["sm", "S 34×20 · tables"],
+      ["lg", "Large, mobile"],
+      ["md", "Medium, web"],
+      ["sm", "Small, tables"],
     ].forEach(([size, label]) => {
       const row = el("div", "sel-size");
       row.append(createChoice({ kind: "switch", bare: true, checked: true, size: size === "md" ? "" : size }));
@@ -387,9 +393,9 @@
     const root = mount("plans");
     root.replaceChildren();
     [
-      ["Monthly rental", "Cancel anytime", "SAR 99", "per month", ""],
-      ["Annual rental", "Billed yearly, 20% less", "SAR 79", "per month", "Save 20%"],
-      ["Buy outright", "12-month warranty", "SAR 1,450", "one-time", ""],
+      ["Monthly rental", "Cancel anytime", "99", "per month", ""],
+      ["Annual rental", "Billed yearly, 20% less", "79", "per month", "Save 20%"],
+      ["Buy outright", "12-month warranty", "1,450", "one-time", ""],
     ].forEach(([name, desc, price, unit, tag], index) => {
       const card = el("button", "sel-plan");
       card.type = "button";
@@ -401,7 +407,7 @@
       if (tag) title.append(el("span", "sel-tag", tag));
       copy.append(title, el("span", "", desc));
       const cost = el("span", "sel-price");
-      cost.append(el("strong", "", price), el("span", "", unit));
+      cost.append(money(price, "strong"), el("span", "", unit));
       card.append(copy, cost);
       card.addEventListener("click", () => {
         s.plan = index;
@@ -445,62 +451,12 @@
     mount("tiles-count").textContent = `${count} selected · you can change this later`;
   }
 
-  function segmented(root, labels, key, size) {
-    root.replaceChildren();
-    labels.forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: "ghost",
-        size,
-        role: "segment",
-        selected: s[key] === index,
-      });
-      button.addEventListener("click", () => {
-        s[key] = index;
-        segmented(root, labels, key, size);
-      });
-      root.append(button);
-    });
-  }
-
-  function fillChoice() {
-    const root = mount("choice");
-    root.replaceChildren();
-    ["Today", "This week", "This month", "Custom"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: s.choice === index ? "ink" : "secondary",
-        size: "sm",
-      });
-      button.setAttribute("role", "radio");
-      button.setAttribute("aria-checked", s.choice === index ? "true" : "false");
-      button.addEventListener("click", () => {
-        s.choice = index;
-        fillChoice();
-      });
-      root.append(button);
-    });
-  }
-
-  function fillFilters() {
-    const root = mount("filters");
-    root.replaceChildren();
-    ["Settled", "Pending", "Refunded", "mada", "Visa"].forEach((label) => {
-      const on = !!s.filters[label];
-      const button = createButton({
-        label,
-        variant: "secondary",
-        size: "sm",
-        role: "filter",
-        selected: on,
-        icon: on ? "confirm" : "",
-      });
-      button.addEventListener("click", () => {
-        s.filters[label] = !s.filters[label];
-        fillFilters();
-      });
-      root.append(button);
-    });
+  function fillSegments() {
+    const items = (list) => list.map((label) => ({ value: label, label }));
+    mount("seg-l").append(group({ kind: "segment", size: "lg", label: "Transfer type", options: items(["Local", "International"]), value: "Local" }));
+    mount("seg-s").append(group({ kind: "segment", size: "sm", label: "Period", options: items(["Day", "Week", "Month"]), value: "Day" }));
+    mount("choice").append(group({ kind: "choice", size: "sm", label: "Amount", options: items(["5k", "10k", "25k", "50k", "Custom"]), value: "10k" }));
+    mount("filters").append(group({ kind: "filter", label: "Payment methods", options: items(["mada", "Visa", "Mastercard", "Apple Pay", "STC Pay", "Tap on Phone"]), value: ["mada", "Visa"] }));
   }
 
   function setMobile(id, value, label) {
@@ -522,7 +478,7 @@
       ["Card controls", [
         ["freeze", "Freeze card", "Stops all payments right away"],
         ["online", "Online payments", "Websites and apps"],
-        ["nfc", "Contactless", "Tap to pay up to SAR 300"],
+        ["nfc", "Contactless", "Tap to pay up to "],
         ["intl", "International", "Saves to the server first"],
       ]],
       ["Alerts", [
@@ -534,7 +490,7 @@
       block.append(el("span", "sel-kicker", group));
       items.forEach(([id, label, sub]) => {
         const loading = s.mLoad === id;
-        block.append(createChoice({
+        const choice = createChoice({
           kind: "switch",
           size: "lg",
           label,
@@ -555,7 +511,9 @@
             }
             setMobile(id, !s.mTg[id], label);
           },
-        }));
+        });
+        if (id === "nfc" && !loading) withMoney(choice, "Tap to pay up to ", "300");
+        block.append(choice);
       });
       root.append(block);
     });
@@ -741,10 +699,10 @@
   function fillNotes() {
     const root = mount("notes");
     [
-      ["Tap area", "Rows are at least 52 px high. The visible control can be smaller than the target."],
-      ["Toggle L", "52 × 32 with a 26 px knob. Changes apply instantly, with an Undo toast."],
+      ["Tap area", "The whole row is the target, so the visible control can be smaller."],
+      ["Large toggle", "Changes apply instantly, with an Undo toast."],
       ["Bottom sheets", "For any choice with more than 3 options or a long description."],
-      ["Selected card", "2 px green border, a soft green shadow, and a filled radio on the right."],
+      ["Selected card", "A green border, a soft green fill, and a filled radio."],
       ["Haptics", "Light tap when a toggle, radio, or checkbox changes."],
       ["iOS and Android", "One shared design. Only the system gesture that closes a sheet differs."],
     ].forEach(([title, copy]) => {
@@ -767,53 +725,77 @@
     });
   }
 
+  /* Selection card with text, and Choice row with amounts (Figma Board). */
+  function selCard({ title, sub, checked, disabled, kind = "radio" }) {
+    const card = el("div", "sel-mini");
+    if (checked) card.dataset.on = "true";
+    if (disabled) card.dataset.state = "disabled";
+    const well = el("span", "sel-well");
+    const icon = drawChoiceIcon("cards");
+    if (icon) well.append(icon);
+    const copy = el("span", "choice-copy");
+    copy.append(el("strong", "", title));
+    if (sub) copy.append(el("span", "choice-sub", sub));
+    if (sub) card.append(well);
+    card.append(copy, createChoice({ kind, visual: true, checked, disabled }));
+    return card;
+  }
+
+  function fillCardText(root, ar) {
+    const title = ar ? "أعمال" : "Business";
+    const sub = ar ? "للشركات المسجلة" : "For registered companies";
+    root.append(
+      selCard({ title, sub }),
+      selCard({ title, sub, checked: true }),
+      selCard({ title, sub, disabled: true }),
+      selCard({ title, checked: true, kind: "checkbox" }),
+    );
+  }
+
+  function fillSizeRows(root, labels) {
+    labels.forEach((label) => {
+      const row = createChoice({ kind: "radio", label });
+      row.append(money("1,240.00", "span", "choice-extra sel-money"));
+      root.append(row);
+    });
+  }
+
   function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
-    const list = el("div", "sel-panel");
-    list.dir = "rtl";
-    list.lang = "ar";
-    list.style.fontFamily = "var(--font-arabic)";
-    list.append(el("span", "sel-kicker", "التحكم"));
-    list.append(createChoice({ kind: "checkbox", label: "جميع الأجهزة", extra: "2 من 4", mixed: true, checked: true }));
-    list.append(createChoice({ kind: "radio", label: "يومي", sub: "يوم العمل التالي", checked: true }));
-    list.append(createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولًا", danger: true }));
-    const tiles = el("div", "sel-panel");
-    tiles.dir = "rtl";
-    tiles.lang = "ar";
-    tiles.style.fontFamily = "var(--font-arabic)";
-    tiles.append(el("span", "sel-kicker", "اختصارات"));
-    const grid = el("div", "sel-tiles");
+    const panel = (name) => {
+      const node = el("div", "sel-arabic sel-list");
+      node.dir = "rtl";
+      node.lang = "ar";
+      const host = mount(name);
+      if (host) host.append(node);
+      return node;
+    };
+
+    panel("ar-checkbox").append(createChoice({ kind: "checkbox", label: "جميع الأجهزة", sub: "2 من 4", mixed: true, checked: true }));
+    panel("ar-radio").append(createChoice({ kind: "radio", label: "يومي", sub: "يوم العمل التالي", checked: true }));
+    panel("ar-toggle").append(
+      createChoice({ kind: "switch", label: "المدفوعات الإلكترونية", sub: "المواقع والتطبيقات", checked: true }),
+      createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولًا", danger: true }),
+    );
+
+    const cards = panel("ar-cards");
+    cards.classList.add("sel-states");
+    fillCardText(cards, true);
+    fillSizeRows(panel("ar-sizes"), ["صغير", "وسط", "كبير"]);
+
+    const tiles = panel("ar-nav");
+    tiles.classList.add("sel-tiles", "sel-nav-grid");
+    tiles.classList.remove("sel-list");
     [
       ["pos", "نقاط البيع", "12 جهازاً"],
       ["cards", "البطاقات", "3 نشطة"],
       ["invoicing", "الموردون", "8 محفوظون"],
       ["payroll", "الرواتب", "غير متاح في باقتك", true],
     ].forEach(([icon, title, count, disabled]) => {
-      if (window.createNavTile) grid.append(createNavTile({ icon, title, count, disabled }));
+      if (window.createNavTile) tiles.append(createNavTile({ icon, title, count, disabled }));
     });
-    tiles.append(grid);
-    root.append(list, tiles);
-  }
 
-  function fillRules() {
-    const root = mount("rules");
-    [
-      ["Toggle: the change happens immediately, such as card controls and notifications.", "Use a toggle inside a form that has a Save button."],
-      ["Checkbox: the choice is saved with a button, or it confirms consent.", "Mix radios and checkboxes in one group."],
-      ["Radio or plan cards: exactly one option. Preselect the safest default.", "Show more than 5 radios; use a dropdown instead."],
-      ["Selection cards: when options need a picture, price, or description.", "Switch a risky setting without asking to confirm first."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      root.append(card);
-    });
+    fillCardText(mount("card-text"), false);
+    fillSizeRows(mount("sizes-price"), ["Small", "Medium", "Large"]);
   }
 
   fillMatrix();
@@ -830,10 +812,7 @@
   fillBiz();
   fillPlans();
   fillTiles();
-  segmented(mount("seg-l"), ["Sales", "Refunds", "Payouts"], "segL", "md");
-  segmented(mount("seg-s"), ["7D", "30D", "90D", "12M"], "segS", "sm");
-  fillChoice();
-  fillFilters();
+  fillSegments();
   fillMobileToggles();
   fillSheet();
   fillMobileCards();
@@ -844,7 +823,6 @@
   fillNotes();
   fillNav();
   fillArabic();
-  fillRules();
 
   const reset = mount("reset");
   if (reset) {
