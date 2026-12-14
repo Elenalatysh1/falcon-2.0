@@ -702,3 +702,8 @@
   font-size: var(--docs-type-caption-size);
   letter-spacing: normal;
 }
+
+[data-page="badges"] [data-badges="statuses"] .spec-lines > .spec-row {
+  align-self: start;
+  padding-top: var(--space-1);
+}

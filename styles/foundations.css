@@ -891,6 +891,8 @@
   --status-neutral-text: #D0D6D4;
   --status-neutral-border: #3A3F3D;
   --status-draft-solid: #56625E;
+  --status-error-strong: #C81E1E;
+  --status-info-strong: #2F5BD3;
   --status-expired: #C79A9A;
   --status-expired-tint: #33262A;
   --status-expired-text: #E3C1C1;
