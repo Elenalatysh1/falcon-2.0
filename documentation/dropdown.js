@@ -1,96 +1,100 @@
+/* Drop down, Usage tab: field states, open menus and contact options as on the Figma board (4140:352). */
 (function () {
   const page = document.querySelector('[data-page="dropdown"]');
-  if (!page || !window.createSelect) return;
+  if (!page || !window.createSelect || !window.halaSpecimens) return;
+  const { el, lines } = window.halaSpecimens;
+  const mount = (name) => page.querySelector(`[data-ddn="${name}"]`);
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
+  const data = {
+    en: {
+      purpose: "Transfer purpose", value: "Supplier payment", helper: "Shown on the receipt", error: "Choose a purpose to continue",
+      purposes: ["Salaries", "Supplier payment", "Rent", "Family support", "Investment"], reason: "Not available on your plan",
+      bank: "Bank", search: "Type the name or SWIFT", bankHelp: "Type a name or SWIFT code", query: "Sau",
+      banks: [["snb", "Saudi National Bank", "NCBKSAJE", "SN"], ["rjhi", "Al Rajhi Bank", "RJHISARI", "SN"], ["ribl", "Riyad Bank", "RIBLSARI", "SN"], ["sabb", "Saudi Awwal Bank", "SABBSARI", "SN"]],
+      branches: "Branches", branchHelp: "Reports include these branches", all: "All branches", clear: "Clear all",
+      count: (n, total) => `${n} of ${total} selected`,
+      branchList: [["Olaya", "4 POS"], ["Al Malqa", "2 POS"], ["Jeddah Corniche", "3 POS"], ["Khobar Mall", "1 POS"], ["Online store", "0 POS"]],
+      contact: "Almarai Supply Co.", iban: "SA44 •••• 8812 · Al Rajhi", beneficiary: "Beneficiary",
+    },
+    ar: {
+      purpose: "غرض التحويل", value: "دفعة مورّد", helper: "يظهر في الإيصال",
+      purposes: ["رواتب", "دفعة مورّد", "إيجار", "دعم عائلي", "استثمار"],
+      bank: "البنك", search: "اكتب الاسم أو رمز السويفت", bankHelp: "اكتب الاسم أو رمز السويفت", query: "الأه",
+      banks: [["snb", "البنك الأهلي السعودي", "NCBKSAJE", "SN"], ["rjhi", "مصرف الراجحي", "RJHISARI", "SN"], ["ribl", "بنك الرياض", "RIBLSARI", "SN"], ["sabb", "البنك السعودي الأول", "SABBSARI", "SN"]],
+      branches: "الفروع", branchHelp: "التقارير تشمل هذه الفروع", all: "كل الفروع", clear: "مسح الكل",
+      count: (n, total) => `${n} من ${total} محددة`,
+      branchList: [["العليا", "4 POS"], ["الملقا", "2 POS"], ["كورنيش جدة", "3 POS"], ["مول الخبر", "1 POS"], ["المتجر الإلكتروني", "0 POS"]],
+      contact: "شركة المراعي للتوريد", iban: "SA44 •••• 8812 · الراجحي", beneficiary: "المستفيد", reason: "غير متاح في باقتك",
+    },
+  };
+
+  /* Builders shared with the hero in studio.js. */
+  function select(extra = {}, lang = "en") {
+    const t = data[lang];
+    const options = [...t.purposes.map((label, index) => ({ label, value: label, disabled: index === 4, reason: index === 4 ? t.reason : undefined }))];
+    return window.createSelect({ kind: "select", label: t.purpose, value: t.value, helper: t.helper, options, ...extra });
+  }
+  function combobox(extra = {}, lang = "en") {
+    const t = data[lang];
+    return window.createSelect({
+      kind: "combobox", label: t.bank, placeholder: t.search, helper: t.bankHelp, query: t.query, open: true,
+      options: t.banks.map(([value, label, code, initials]) => ({ value, label, code, initials })), ...extra,
+    });
+  }
+  function multi(extra = {}, lang = "en") {
+    const t = data[lang];
+    return window.createSelect({
+      kind: "multi", label: t.branches, helper: t.branchHelp, emptyLabel: t.all, clearLabel: t.clear, countLabel: t.count, open: true,
+      options: t.branchList.map(([label, meta]) => ({ label, value: label, meta })), value: t.branchList.slice(0, 2).map(([label]) => label), ...extra,
+    });
+  }
+  window.halaDropdownDemo = { data, select, combobox, multi };
+
+  function cell(node, className) {
+    const wrap = el("div", `ddn-cell ${className || ""}`.trim());
+    wrap.append(node);
+    return wrap;
+  }
+
+  function arabic(...nodes) {
+    const wrap = el("div", "spec-items ddn-arabic");
+    wrap.dir = "rtl";
+    wrap.lang = "ar";
+    nodes.forEach((node) => wrap.append(cell(node)));
+    return wrap;
+  }
+
+  /* A menu on its own: the four option states of one contact. */
+  function contacts(lang) {
+    const t = data[lang];
+    const items = ["a", "b", "c", "d"].map((value, index) => ({
+      value, label: t.contact, code: t.iban, initials: "AS", disabled: index === 3, reason: index === 3 ? t.reason : undefined,
+    }));
+    const node = window.createSelect({ kind: "combobox", label: t.beneficiary, options: items, value: "c", inline: true });
+    const [first, hover] = node.querySelectorAll(".input-option");
+    if (first) delete first.dataset.active;
+    if (hover) hover.dataset.active = "true";
     return node;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-ddn="${name}"]`);
-  }
+  mount("states").append(lines([
+    ["Placeholder", cell(select({ value: "" }))],
+    ["Filled", cell(select())],
+    ["Open", cell(select({ open: true, inline: true }), "ddn-field-only")],
+    ["Error", cell(select({ error: data.en.error }))],
+    ["Disabled", cell(select({ disabled: true }))],
+  ]));
 
-  function pairs(host, items) {
-    items.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
+  mount("menus").append(lines([
+    ["Select", cell(select({ open: true, inline: true, helper: data.en.helper }))],
+    ["Combobox", cell(combobox({ inline: true }))],
+    ["Multi-select", cell(multi({ inline: true }))],
+    ["Arabic", arabic(combobox({ inline: true }, "ar"), multi({ inline: true }, "ar"))],
+  ]));
 
-  const banks = [
-    ["SNB", "Saudi National Bank", "NCBKSAJE"],
-    ["RJHI", "Al Rajhi Bank", "RJHISARI"],
-    ["RIBL", "Riyad Bank", "RIBLSARI"],
-    ["SABB", "Saudi Awwal Bank", "SABBSARI"],
-  ];
-  const branches = [
-    ["Olaya", "4 POS"],
-    ["Al Malqa", "2 POS"],
-    ["Jeddah Corniche", "3 POS"],
-    ["Khobar Mall", "1 POS"],
-  ];
-
-  const states = mount("states");
-  [
-    ["Select", createSelect({ kind: "select", label: "Transfer type", value: "Local", options: ["Local", "International", "Between accounts"].map((label) => ({ label, value: label })) })],
-    ["Combobox", createSelect({ kind: "combobox", label: "Bank", placeholder: "Type the name or SWIFT", options: banks.map(([value, label, code]) => ({ value, label, code })) })],
-    ["Multi-select", createSelect({ kind: "multi", label: "Branches", options: branches.map(([label, meta]) => ({ label, value: label, meta })), value: ["Olaya", "Al Malqa"], emptyLabel: "All branches", countLabel: (count, total) => `${count} of ${total} selected` })],
-  ].forEach(([name, node]) => {
-    const card = el("div", "ddn-card");
-    card.append(el("span", "ddn-kicker", name), node);
-    states.append(card);
-  });
-
-  const menus = mount("menus");
-  menus.append(createSelect({
-    kind: "combobox",
-    label: "Bank",
-    placeholder: "Type the name or SWIFT",
-    options: banks.map(([value, label, code], index) => ({
-      value,
-      label,
-      code,
-      disabled: index === 3,
-      reason: index === 3 ? "Not available on your plan" : undefined,
-    })),
-  }));
-
-  mount("contacts").append(createSelect({
-    kind: "select",
-    label: "Contact method",
-    value: "Email",
-    options: [
-      { label: "Email", value: "Email" },
-      { label: "SMS", value: "SMS" },
-      { label: "WhatsApp", value: "WhatsApp", disabled: true, reason: "Not available on your plan" },
-    ],
-  }));
-
-  const arabic = mount("arabic");
-  const wrap = el("div", "ddn-card");
-  wrap.dir = "rtl";
-  wrap.lang = "ar";
-  wrap.style.fontFamily = "var(--font-arabic)";
-  wrap.append(
-    createSelect({ kind: "combobox", label: "البنك", placeholder: "اكتب الاسم أو رمز السويفت", options: banks.map(([value, label, code]) => ({ value, label, code })) }),
-    el("p", "", "التقارير تشمل هذه الفروع"),
-  );
-  arabic.append(wrap);
-
-  pairs(mount("rules"), [
-    ["Use Select up to 8 options. Switch to Combobox with search for long lists like banks.", "Make people scroll a 30-item list with no search."],
-    ["Say why an option is disabled: “Not available on your plan”.", "Grey out options with no reason, or hide them silently."],
-    ["Show picked values as tags, with “2 of 5 selected” and Clear all in the menu.", "Join values into one cut-off line like “Olaya, Al Malqa, Jed…”."],
-    ["Mirror the whole field in Arabic: chevron left, tags right to left, codes in mono.", "Keep the chevron on the right in RTL, or translate SWIFT codes."],
-  ]);
+  mount("contacts").append(lines([
+    ["Contact", cell(contacts("en"), "ddn-menu-only")],
+    ["Arabic", arabic(contacts("ar"))],
+  ]));
+  mount("contacts").querySelectorAll(".ddn-arabic .ddn-cell").forEach((node) => node.classList.add("ddn-menu-only"));
 })();

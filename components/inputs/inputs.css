@@ -681,16 +681,53 @@ button.input-box {
   background: var(--surface-card);
 }
 
-.input[data-kind="select"] .input-menu {
+.input[data-kind="select"] .input-menu,
+.input[data-open] .input-menu {
   position: absolute;
   z-index: 1;
-  left: 0;
-  right: 0;
-  top: calc(var(--size-input) + var(--icon-gap-inline));
+  inset-inline: 0;
+  top: calc(var(--size-input) + var(--space-1));
   box-shadow: var(--shadow-menu);
 }
 
-.input[data-kind="combobox"] .input-menu {
+.input[data-inline="true"] .input-menu,
+.input[data-inline="true"][data-open] .input-menu {
+  position: static;
+}
+
+.input-menu[hidden],
+.input[data-open] .input-menu[hidden] {
+  display: none;
+}
+
+/* Multi: the chevron stays at the end of the box, beside the tags. */
+.input[data-kind="multi"] .input-box:has(> .input-toggle) {
+  position: relative;
+  padding-inline-end: calc(var(--pad-input-x) + var(--icon-default) + var(--space-2));
+}
+
+.input[data-kind="multi"] .input-box > .input-toggle {
+  position: absolute;
+  inset-inline-end: var(--pad-input-x);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.input[data-kind="combobox"] .input-clear > * {
+  position: relative;
+}
+
+.input-toggle {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.input[data-kind="combobox"]:not([data-open]) .input-menu {
   box-shadow: var(--shadow-menu-soft);
 }
 
@@ -714,7 +751,7 @@ button.input-box {
   font: inherit;
   font-size: var(--type-body-m-size);
   line-height: var(--type-body-m-line);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -776,8 +813,7 @@ button.input-box {
 }
 
 .input-option-meta {
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line);
+  text-transform: uppercase;
 }
 
 .input-option-label {
@@ -810,6 +846,14 @@ button.input-box {
 .input-mark[data-mark="albilad"] { background: var(--mark-albilad); }
 .input-mark[data-mark="alinma"] { background: var(--mark-alinma); }
 .input-mark[data-mark="contact"] { border-radius: var(--radius-pill); background: var(--avatar-tint-1); color: var(--avatar-text-1); }
+.input-option .input-mark:not([data-mark]),
+.input-option .input-mark[data-mark="contact"] {
+  width: var(--size-avatar-s);
+  height: var(--size-avatar-s);
+  border-radius: var(--radius-pill);
+  background: var(--avatar-tint-1);
+  color: var(--avatar-text-1);
+}
 
 .input-check {
   color: var(--action-primary);
@@ -819,8 +863,8 @@ button.input-box {
 .input-box-check {
   width: var(--size-check);
   height: var(--size-check);
-  border: var(--border-check) solid var(--border-input-quiet);
-  border-radius: var(--radius-check);
+  border: var(--border-check) solid var(--control-border);
+  border-radius: var(--radius-xs);
   background: var(--surface-card);
   color: var(--text-on-brand);
   display: inline-flex;
@@ -870,8 +914,8 @@ button.input-box {
   height: var(--size-badge-lg);
   padding: 0 var(--space-1) 0 var(--pad-badge-x);
   border-radius: var(--radius-pill);
-  background: var(--action-soft);
-  color: var(--text-selected);
+  background: var(--status-success-tint);
+  color: var(--status-success-text);
   font-size: var(--type-hint-size);
   font-weight: var(--font-weight-medium);
   display: inline-flex;
@@ -888,7 +932,7 @@ button.input-box {
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-selected);
+  color: var(--status-success-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -911,6 +955,8 @@ button.input-box {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
+  border-top: var(--border-width) solid var(--border-input-muted);
+  padding: var(--space-2) var(--space-3) 0;
 }
 
 .input-text-btn {

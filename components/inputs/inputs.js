@@ -13,7 +13,8 @@
  * action: { label, onClick } shows a small button inside the field.
  *
  * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive })
- * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel })
+ * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel,
+ *   helper, error, disabled, open, inline, clearLabel })
  *   combobox options: { value, label, code, initials, mark } — mark is a bank id or "contact" for a person.
  * createUpload({ state, title, browse, hint, file, progress, meta })
  *
@@ -702,7 +703,9 @@
 
     let value = options.value;
     let query = options.query || "";
-    let open = false;
+    /* Collapsible menus open and close; a combobox or multi given no `open` stays open. */
+    const collapsible = kind === "select" || options.open !== undefined;
+    let open = options.open !== undefined ? !!options.open : kind !== "select";
     let active = 0;
 
     function checkMark() {
@@ -716,12 +719,16 @@
     root.dataset.size = "lg";
     root.dataset.float = "true";
     root.dataset.floated = "true";
+    if (options.error) root.dataset.error = "true";
+    if (options.disabled) root.dataset.disabled = "true";
+    if (options.inline) root.dataset.inline = "true";
 
     const box = kind === "select" ? el("button", "input-box") : el("div", "input-box");
     if (kind === "select") {
       box.type = "button";
       box.setAttribute("aria-haspopup", "listbox");
       box.setAttribute("aria-expanded", "false");
+      box.disabled = !!options.disabled;
     }
     let search = null;
     if (kind === "combobox") {
@@ -761,11 +768,20 @@
     if (clearIcon) clearBtn.append(clearIcon);
     clearBtn.hidden = true;
     if (kind === "combobox") box.append(clearBtn);
-    if (kind === "select") {
+    let toggle = null;
+    if (collapsible) {
       const chevron = drawIcon("expand");
       if (chevron) {
         chevron.classList.add("input-chevron");
-        box.append(chevron);
+        if (kind === "select") {
+          box.append(chevron);
+        } else {
+          toggle = el("button", "input-toggle");
+          toggle.type = "button";
+          toggle.setAttribute("aria-label", "Show options");
+          toggle.append(chevron);
+          box.append(toggle);
+        }
       }
     }
 
@@ -776,15 +792,16 @@
     if (label) menu.setAttribute("aria-label", label);
 
     const footer = kind === "multi" ? el("div", "input-footer") : null;
-    const clearAll = kind === "multi" ? el("button", "input-text-btn", "Clear all") : null;
+    const clearAll = kind === "multi" ? el("button", "input-text-btn", options.clearLabel || "Clear all") : null;
     const count = kind === "multi" ? el("span", "input-count-label") : null;
     if (clearAll) {
       clearAll.type = "button";
       footer.append(clearAll, count);
     }
 
-    root.append(box, menu);
-    if (footer) root.append(footer);
+    root.append(box);
+    if (options.helper || options.error) root.append(el("p", "input-hint", options.error || options.helper));
+    root.append(menu);
 
     function selectedSet() {
       return new Set(Array.isArray(value) ? value : []);
@@ -809,8 +826,13 @@
         const current = items.find((item) => item.label === value || item.value === value);
         valueNode.textContent = current ? current.label : value || "";
         box.setAttribute("aria-expanded", open ? "true" : "false");
+        root.dataset.floated = valueNode.textContent || open ? "true" : "false";
+      }
+      if (collapsible) {
         root.dataset.open = open ? "true" : "false";
         menu.hidden = !open;
+        if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (search) search.setAttribute("aria-expanded", open ? "true" : "false");
       }
       if (kind === "combobox") {
         clearBtn.hidden = !query;
@@ -860,6 +882,7 @@
           if (item.mark) mark.dataset.mark = item.mark;
           const copy = el("span", "input-option-copy");
           copy.append(el("span", "", item.label));
+          if (item.disabled && item.reason) copy.append(el("span", "input-option-reason", item.reason));
           if (item.code) copy.append(el("span", "input-option-code", item.code));
           option.append(mark, copy);
         } else if (kind === "multi") {
@@ -872,9 +895,11 @@
           option.append(check, el("span", "input-option-label", item.label));
           if (item.meta) option.append(el("span", "input-option-meta", item.meta));
         } else {
-          option.append(el("span", "", item.label));
+          const copy = el("span", "input-option-copy");
+          copy.append(el("span", "", item.label));
+          if (item.disabled && item.reason) copy.append(el("span", "input-option-reason", item.reason));
+          option.append(copy);
           if (on) option.append(checkMark());
-          else if (item.disabled && item.reason) option.append(el("span", "input-option-reason", item.reason));
         }
         if (kind === "combobox" && on) option.append(checkMark());
         option.addEventListener("click", () => {
@@ -887,6 +912,7 @@
           } else if (kind === "combobox") {
             value = item.value;
             query = item.label;
+            if (collapsible) open = false;
           } else {
             value = item.label;
             open = false;
@@ -895,6 +921,7 @@
         });
         menu.append(option);
       });
+      if (footer) menu.append(footer);
     }
 
     function move(step) {
@@ -949,7 +976,8 @@
         }
       });
       document.addEventListener("pointerdown", (event) => {
-        if (!open || root.contains(event.target)) return;
+        /* An inline menu is a specimen: it stays open until its own field closes it. */
+        if (options.inline || !open || root.contains(event.target)) return;
         open = false;
         paint();
       });
@@ -972,6 +1000,33 @@
       clearAll.addEventListener("click", () => {
         value = [];
         paint();
+      });
+    }
+
+    if (collapsible && kind !== "select") {
+      const setOpen = (next) => {
+        if (options.disabled || open === next) return;
+        open = next;
+        paint();
+      };
+      if (toggle) toggle.addEventListener("click", () => setOpen(!open));
+      if (kind === "multi") {
+        box.addEventListener("click", (event) => {
+          if (!event.target.closest("button")) setOpen(!open);
+        });
+      }
+      if (search) {
+        search.disabled = !!options.disabled;
+        search.addEventListener("input", () => setOpen(true));
+        search.addEventListener("click", () => setOpen(true));
+        search.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setOpen(false);
+          if (event.key === "ArrowDown") setOpen(true);
+        });
+      }
+      document.addEventListener("pointerdown", (event) => {
+        /* An inline menu is a specimen: it stays open until its own chevron closes it. */
+        if (!options.inline && !root.contains(event.target)) setOpen(false);
       });
     }
 

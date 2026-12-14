@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="../components/selection/selection.css?v=se-3">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
   <link rel="stylesheet" href="../components/badges/badges.css?v=me-5">
-  <link rel="stylesheet" href="../components/inputs/inputs.css?v=in-1">
+  <link rel="stylesheet" href="../components/inputs/inputs.css?v=dd-1">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=me-5">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=me-5">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=me-5">
@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="specimens.css?v=grp-4">
   <link rel="stylesheet" href="button-groups.css?v=grp-6">
   <link rel="stylesheet" href="selection.css?v=se-3">
+  <link rel="stylesheet" href="dropdown.css?v=dd-1">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=me-5">
   <link rel="stylesheet" href="inputs.css?v=in-1">
@@ -3101,43 +3102,29 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Drop down</h1>
-            <p class="lede type-body-l">Select, searchable combobox and multi-select. One field shape, one menu, and options that say why they are disabled. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Select, searchable combobox and multi-select. One field shape, one menu, and options that say why they are disabled.</p>
           </header>
           <main>
             <section class="wrap" id="dropdown-states">
               <div class="titles">
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Select for short lists, Combobox with search for banks and cities, multi-select for filters.</p>
+                <h2 class="doc-h2">Field states</h2>
+                <p class="sub type-body-m">Select shown. Combobox and Multi use the same five states. Open turns the chevron up and shows the focus ring.</p>
               </div>
-              <div class="ddn-grid" data-ddn="states"></div>
+              <div class="ddn-sheet" data-ddn="states"></div>
             </section>
             <section class="wrap" id="dropdown-menus">
               <div class="titles">
                 <h2 class="doc-h2">Open menus</h2>
-                <p class="sub type-body-m">Disabled options say why they are off. Search is for long lists like banks.</p>
+                <p class="sub type-body-m">The menu opens under the field at the same width. Combobox searches as you type, and Multi ends with Clear all and a count.</p>
               </div>
-              <div data-ddn="menus"></div>
+              <div class="ddn-sheet" data-ddn="menus"></div>
             </section>
             <section class="wrap" id="dropdown-contacts">
               <div class="titles">
                 <h2 class="doc-h2">Contact options</h2>
-                <p class="sub type-body-m">A typical short Select. Disabled options say why they are off.</p>
+                <p class="sub type-body-m">Pick a beneficiary from a combobox on web: avatar, name and the masked IBAN. The mobile Send money strip uses Recipient item instead.</p>
               </div>
-              <div data-ddn="contacts"></div>
-            </section>
-            <section class="wrap" id="dropdown-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The whole field mirrors: label right, chevron left, tags flow right to left. SWIFT codes and counts stay in Latin mono.</p>
-              </div>
-              <div data-ddn="arabic"></div>
-            </section>
-            <section class="wrap" id="dropdown-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits for dropdowns.</p>
-              </div>
-              <div data-ddn="rules"></div>
+              <div class="ddn-sheet" data-ddn="contacts"></div>
             </section>
           </main>
         </article>
@@ -4646,7 +4633,7 @@
   <script src="../components/lists/lists.js?v=na-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
-  <script src="../components/inputs/inputs.js?v=in-2"></script>
+  <script src="../components/inputs/inputs.js?v=dd-1"></script>
   <script src="../components/accordions/accordions.js?v=me-5"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=me-5"></script>
@@ -4684,7 +4671,7 @@
   <script src="pagination.js?v=na-2"></script>
   <script src="dividers.js?v=ca-1"></script>
   <script src="command-menu.js?v=na-1"></script>
-  <script src="dropdown.js?v=na-2"></script>
+  <script src="dropdown.js?v=dd-1"></script>
   <script src="file-upload.js?v=na-1"></script>
   <script src="date-pickers.js?v=na-1"></script>
   <script src="overlays.js?v=na-1"></script>
@@ -4714,7 +4701,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=se-1"></script>
+  <script src="studio.js?v=dd-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

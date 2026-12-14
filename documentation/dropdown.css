@@ -1,0 +1,91 @@
+/* Drop down page. Rows come from specimens.css; the control from components/inputs. */
+[data-page="dropdown"] .ddn-sheet {
+  background: var(--surface-card);
+  border-radius: var(--radius-2xl);
+  padding: var(--pad-card-y) var(--pad-card-x);
+}
+
+[data-page="dropdown"] .ddn-cell {
+  width: 100%;
+  max-width: calc(var(--space-14) * 6);
+  min-width: 0;
+}
+
+[data-page="dropdown"] .spec-lines > .spec-items {
+  align-items: flex-start;
+}
+
+[data-page="dropdown"] .spec-lines > .spec-row {
+  align-self: start;
+  padding-top: var(--space-4);
+}
+
+[data-page="dropdown"] .spec-lines > .spec-items > .ddn-arabic {
+  flex: 1;
+  align-items: flex-start;
+  justify-content: flex-end;
+  font-family: var(--font-arabic);
+}
+
+[data-page="dropdown"] .ddn-field-only .input-menu,
+[data-page="dropdown"] .ddn-menu-only .input-box {
+  display: none;
+}
+
+[data-page="dropdown"] .ddn-menu-only .input-menu {
+  margin: 0;
+}
+
+[data-page="dropdown"] .input[data-inline="true"] .input-menu {
+  margin-top: var(--space-1);
+}
+
+[data-page="dropdown"] .ddn-dd {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+[data-page="dropdown"] .ddn-dd-item {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+[data-page="dropdown"] .ddn-dd-mark {
+  color: var(--status-success);
+  font-weight: var(--font-weight-bold);
+}
+
+[data-page="dropdown"] .ddn-dd-mark[data-ok="false"] {
+  color: var(--status-error);
+}
+
+[data-page="dropdown"] .ddn-screen {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  contain: inline-size;
+}
+
+[data-page="dropdown"] .ddn-bottom {
+  background: var(--surface-card);
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: var(--shadow-menu);
+}
+
+[data-page="dropdown"] .ddn-bottom .input-menu {
+  position: static;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  [data-page="dropdown"] .ddn-dd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-page="dropdown"] .spec-lines > .spec-row {
+    padding-top: 0;
+  }
+}

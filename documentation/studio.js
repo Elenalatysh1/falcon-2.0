@@ -2322,3 +2322,238 @@
     },
   });
 })();
+
+/* ---------- Drop down ---------- */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.halaDropdownDemo || !window.createButtonGroup) return;
+
+  const demo = window.halaDropdownDemo;
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    kind: "select",
+    status: "filled",
+    helper: "on",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const kinds = [["select", "Select"], ["combobox", "Combobox"], ["multi", "Multi"]];
+  const statuses = [["placeholder", "Placeholder"], ["filled", "Filled"], ["open", "Open"], ["error", "Error"], ["disabled", "Disabled"]];
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const titles = { en: { select: "Transfer", combobox: "Add beneficiary", multi: "Reports" }, ar: { select: "التحويل", combobox: "إضافة مستفيد", multi: "التقارير" } };
+  const errors = { en: { select: "Choose a purpose to continue", combobox: "Choose a bank to continue", multi: "Choose a branch to continue" }, ar: { select: "اختر الغرض للمتابعة", combobox: "اختر البنك للمتابعة", multi: "اختر فرعًا للمتابعة" } };
+
+  function field(platform) {
+    const s = state.status;
+    const extra = {
+      open: s === "open",
+      disabled: s === "disabled",
+      inline: s === "open",
+    };
+    if (s === "error") extra.error = errors[state.lang][state.kind];
+    if (state.helper === "off") extra.helper = "";
+    const empty = s === "placeholder";
+    if (empty) Object.assign(extra, { value: state.kind === "multi" ? [] : "", query: "" });
+    else if (state.kind === "combobox") extra.query = s === "open" ? demo.data[state.lang].query : demo.data[state.lang].banks[1][1];
+    const node = demo[state.kind](extra, state.lang);
+    const screen = el("div", "ddn-screen");
+    screen.append(node);
+    let foot = null;
+    if (s === "open" && platform !== "web") {
+      /* On mobile the same menu opens as a bottom sheet. */
+      foot = el("div", "ddn-bottom");
+      foot.append(node.querySelector(".input-menu"));
+    }
+    return { title: titles[state.lang][state.kind], address: "app.hala.com", node: screen, foot };
+  }
+
+  function snippets() {
+    const s = state.status;
+    const web = [
+      "const field = createSelect({",
+      `  kind: "${state.kind}",`,
+      `  label: "${state.kind === "select" ? "Transfer purpose" : state.kind === "combobox" ? "Bank" : "Branches"}",`,
+      "  options,",
+      state.kind === "multi" ? '  countLabel: (n, total) => `${n} of ${total} selected`,' : null,
+      state.helper === "on" && s !== "error" ? '  helper: "Shown on the receipt",' : null,
+      s === "error" ? '  error: "Choose a purpose to continue",' : null,
+      s === "disabled" ? "  disabled: true," : null,
+      s === "open" ? "  open: true," : null,
+      "});",
+    ].filter(Boolean).join("\n");
+    const name = { select: "HalaSelect", combobox: "HalaCombobox", multi: "HalaMultiSelect" }[state.kind];
+    const ios = `${name}("Transfer purpose",\n  selection: $purpose,\n  options: options\n)${s === "disabled" ? "\n.disabled(true)" : ""}`;
+    const android = `${name}(\n  label = "Transfer purpose",\n  selected = purpose,\n  options = options,\n  enabled = ${s !== "disabled"}\n)`;
+    return { web, ios, android };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/inputs/inputs.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Use Select up to 8 options. Switch to Combobox with search for long lists like banks.", "Make people scroll a 30-item list with no search."],
+    ["Say why an option is disabled: “Not available on your plan”.", "Grey out options with no reason, or hide them silently."],
+    ["Show picked values as tags, with “2 of 5 selected” and Clear all in the menu.", "Join values into one cut-off line like “Olaya, Al Malqa, Jed…”."],
+    ["Mirror the whole field in Arabic: chevron left, tags right to left, codes in mono.", "Keep the chevron on the right in RTL, or translate SWIFT codes."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "dropdown",
+    title: "Drop down",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=777-37303`,
+    source: `${REPO}/components/inputs`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      api.props.replaceChildren(
+        prop("Kind", kinds, "kind"),
+        prop("State", statuses, "status"),
+        prop("Show helper", [["on", "On"], ["off", "Off"]], "helper"),
+      );
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Select", "Pick one from a short list, up to 8 options."],
+        ["Combobox", "Type to search a long list, such as banks."],
+        ["Multi-select", "Several values, shown as tags. Used for filters, with a count and Clear all."],
+      ]));
+      const dodont = section("Do and don't", "Four habits for dropdowns.");
+      dodont.id = "dropdown-rules";
+      const list = el("div", "ddn-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "ddn-dd-item");
+          const mark = el("span", "ddn-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const props = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      props.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Dropdown field", "Kind", "Select, Combobox, Multi", code('kind: "select" | "combobox" | "multi"')],
+          ["Dropdown field", "State", "Placeholder, Filled, Open, Error, Disabled", code("value, open, error, disabled")],
+          ["Dropdown field", "Label, Value, Helper", "Text (Arabic pairs)", code("label, value, helper")],
+          ["Dropdown field", "Show helper", "On, Off", code("helper")],
+          ["Menu", "Count, Clear", "Text (Arabic pairs)", code("countLabel, clearLabel")],
+          ["Menu option", "Label, Code, Meta, Reason", "Text (Arabic pairs)", code("label, code, meta, reason")],
+          ["Menu option", "State", "Default, Hover, Selected, Disabled", code("value, disabled")],
+          ["All", "Direction", "LTR, RTL", code("dir on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, props);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Field", "height 60, radius 8, padding 14, border/input; label Caption/Regular", code("--size-input, --radius-s, --border-input, --type-caption-size")],
+          ["Field, open", "border 1.5 text/primary, Focus/Input; chevron up", code("--border-check, --text-primary, --shadow-input")],
+          ["Field, error", "error border, input/bg-error; helper in error", code("--status-error, --surface-input-error")],
+          ["Field, disabled", "input/border-muted, input/bg-disabled", code("--border-input-muted, --surface-input-disabled")],
+          ["Menu", "radius 12, padding 6, gap 2, input/border-muted, Shadow/Menu", code("--radius-m, --icon-gap-inline, --gap-input-label, --shadow-menu")],
+          ["Option", "height 44 (Bank 48), radius 8, padding 12, gap 12", code("--size-control-web, --target-android, --radius-s, --pad-chip-x")],
+          ["Option, hover and selected", "background/sunken; background/selected", code("--surface-sunken, --surface-selected")],
+          ["Mark", "32 circle, avatar tint 1, Label/XSmall", code("--size-avatar-s, --avatar-tint-1, --avatar-text-1")],
+          ["Tag", "height 28, pill, status/success tint and text", code("--size-badge-lg, --status-success-tint, --status-success-text")],
+          ["Footer", "top border, Clear Label/Small, count Body/Small", code("--border-input-muted, --action-ghost-text, --text-tertiary")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What the control must do for touch, keyboard and screen reader users.");
+      ax.append(rowList([
+        ["Roles", "The field announces a list, and each option says whether it is selected."],
+        ["Keyboard", "Arrow keys move, Enter picks, Escape closes."],
+        ["Disabled options", "Say why they are off; colour is never the only signal."],
+        ["Mobile", "The same menu opens in a bottom sheet."],
+        ["Arabic and RTL", "The chevron moves left and tags flow right to left. SWIFT codes and counts stay Latin."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "The select matches Figma: helper, error and disabled states, a menu that opens and closes, Clear all inside the menu, round marks and green tags."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
