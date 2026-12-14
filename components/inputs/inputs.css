@@ -60,10 +60,19 @@ button.input-box {
 .input[data-size="sm"] .input-box {
   height: var(--size-input-sm);
   min-height: var(--size-input-sm);
-  border-radius: var(--radius-compact);
+  border-radius: var(--radius-s);
   border-color: var(--border-control);
   padding: 0 var(--pad-chip-x);
   font-size: var(--type-body-s-size);
+  gap: var(--space-2);
+}
+
+.input[data-size="sm"] .input-value {
+  font-weight: var(--font-weight-medium);
+}
+
+.input[data-size="sm"][data-error="true"] .input-value {
+  color: var(--status-error);
 }
 
 .input[data-shape="pill"] .input-box {
@@ -148,16 +157,16 @@ button.input-box {
 
 .input-label {
   color: var(--text-placeholder);
-  font-size: var(--type-input-size);
-  line-height: var(--type-input-line);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
   transition:
     font-size var(--motion-fast) var(--ease-out),
     color var(--motion-fast) var(--ease-out);
 }
 
 .input[data-floated="true"] .input-label {
-  font-size: var(--type-overline-size);
-  line-height: var(--type-overline-line);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
   color: var(--text-primary);
 }
 
@@ -210,8 +219,8 @@ button.input-box {
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-input-size);
-  line-height: var(--type-input-line);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
   caret-color: var(--action-primary);
 }
 
@@ -222,14 +231,16 @@ button.input-box {
 
 .input[data-mono="true"] .input-value {
   font-family: var(--font-mono);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--type-amount-m-weight);
+  font-size: var(--type-amount-m-size);
+  line-height: var(--type-amount-m-line);
 }
 
 .input[data-format="amount"] .input-value {
   font-family: var(--font-mono);
-  font-size: var(--type-heading-m-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-heading-m-line);
+  font-size: var(--type-amount-m-size);
+  font-weight: var(--type-amount-m-weight);
+  line-height: var(--type-amount-m-line);
 }
 
 .input[data-emphasis="value"] .input-value {
@@ -320,25 +331,99 @@ button.input-box {
   display: inline-flex;
   align-items: center;
   gap: var(--icon-gap-inline);
-  padding-right: var(--space-3);
-  border-right: var(--border-width) solid var(--border-input-divider);
+  padding-inline-end: var(--space-3);
+  border-inline-end: var(--border-width) solid var(--border-input-divider);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: var(--type-input-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-input-line);
+  font-size: var(--type-amount-m-size);
+  font-weight: var(--type-amount-m-weight);
+  line-height: var(--type-amount-m-line);
   flex: none;
+}
+
+/* A link prefix is plain text; codes such as +966 stay mono. */
+.input[data-format="link"] .input-prefix {
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-m-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--type-body-m-line);
+}
+
+.input-riyal {
+  display: inline-block;
+  flex: none;
+  width: var(--icon-inline);
+  height: var(--icon-inline);
+  margin-inline-end: var(--space-1);
+  background: currentColor;
+  mask: url("../../media/sar-symbol.svg") center / contain no-repeat;
+  -webkit-mask: url("../../media/sar-symbol.svg") center / contain no-repeat;
+}
+
+.input-hint .input-riyal {
+  width: var(--type-caption-size);
+  height: var(--type-caption-size);
+  margin-inline-end: 0;
+  vertical-align: middle;
+}
+
+.input-line > .input-riyal ~ .input-value {
+  flex: 0 1 auto;
+}
+
+[dir="rtl"] .input-line > .input-riyal {
+  margin: 0 var(--space-1) 0 0;
+}
+
+[dir="rtl"] .input-line:has(> .input-riyal) {
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+[dir="rtl"] .input-value[dir="ltr"] {
+  text-align: right;
+}
+
+[dir="rtl"] .input-line > .input-riyal ~ .input-value {
+  text-align: left;
+}
+
+/* A link stays left to right in Arabic: prefix, then the name, as in Figma. */
+[dir="rtl"] .input[data-format="link"] .input-prefix {
+  order: 1;
+  padding-inline: var(--space-3) 0;
+  border-inline-end: 0;
+  border-inline-start: var(--border-width) solid var(--border-input-divider);
+}
+
+[dir="rtl"] .input[data-format="link"] :is(.input-status, .input-trail) {
+  order: 2;
+}
+
+[dir="rtl"] .input[data-format="link"] .input-value {
+  text-align: left;
+}
+
+/* An empty slot takes no room. */
+.input-box > [hidden] {
+  display: none;
 }
 
 .input-suffix,
 .input-bank {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-compact-size);
   font-weight: var(--font-weight-medium);
   line-height: var(--type-compact-line);
   flex: none;
   white-space: nowrap;
+  min-height: var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
 }
 
 .input-bank {
@@ -434,7 +519,7 @@ button.input-box {
   width: var(--size-badge-feature);
   height: var(--size-badge-feature);
   border-radius: var(--radius-pill);
-  background: var(--action-primary);
+  background: var(--status-success);
   color: var(--text-on-brand);
 }
 
@@ -449,10 +534,10 @@ button.input-box {
 .input-hint,
 .input-count {
   margin: 0;
-  min-height: var(--type-hint-line);
+  min-height: var(--type-caption-line);
   color: var(--text-hint);
-  font-size: var(--type-hint-size);
-  line-height: var(--type-hint-line);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 
 .input[data-error="true"] .input-hint {
@@ -460,7 +545,7 @@ button.input-box {
 }
 
 .input[data-success="true"] .input-hint {
-  color: var(--action-primary);
+  color: var(--status-success);
 }
 
 .input[data-warning="true"] .input-hint {
@@ -513,15 +598,15 @@ button.input-box {
 
 .input-bar[data-level="good"],
 .input-bar[data-level="strong"] {
-  background: var(--action-primary);
+  background: var(--status-success);
 }
 
 .input-strength {
   min-width: var(--space-14);
   text-align: end;
-  font-size: var(--type-hint-size);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--type-hint-line);
+  line-height: var(--type-caption-line);
 }
 
 .input-strength[data-level="weak"] {
@@ -534,7 +619,7 @@ button.input-box {
 
 .input-strength[data-level="good"],
 .input-strength[data-level="strong"] {
-  color: var(--action-primary);
+  color: var(--status-success);
 }
 
 .input-rules {
@@ -570,8 +655,8 @@ button.input-box {
 }
 
 .input-rule[data-ok="true"] .input-tick {
-  border-color: var(--action-primary);
-  background: var(--action-primary);
+  border-color: var(--status-success);
+  background: var(--status-success);
 }
 
 .input-rule:not([data-ok="true"]) .input-tick .hala-icon {
@@ -861,9 +946,9 @@ button.input-box {
 
 .otp-title {
   margin: 0;
-  font-size: var(--type-title-size);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--type-title-line);
+  font-size: var(--type-heading-m-size);
+  font-weight: var(--type-heading-m-weight);
+  line-height: var(--type-heading-m-line);
 }
 
 .otp-desc {
@@ -891,7 +976,7 @@ button.input-box {
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-amount-xl-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--type-amount-xl-weight);
   line-height: var(--type-amount-xl-line);
   text-align: center;
   caret-color: var(--action-primary);
@@ -905,34 +990,25 @@ button.input-box {
 .otp-box[data-current="true"] {
   border-width: var(--border-check);
   border-color: var(--text-primary);
-  box-shadow: var(--shadow-input);
 }
 
 .otp[data-status="error"] .otp-box {
-  border-width: var(--border-check);
   border-color: var(--status-error);
   background: var(--surface-input-error);
   box-shadow: var(--shadow-0);
 }
 
 .otp[data-status="success"] .otp-box {
-  border-width: var(--border-check);
-  border-color: var(--action-primary);
+  border-color: var(--status-success);
   background: var(--surface-input-success);
   box-shadow: var(--shadow-0);
 }
 
 .otp[data-status="disabled"] .otp-box {
-  border-width: var(--border-check);
   border-color: var(--border-input-muted);
   background: var(--surface-input-disabled);
   color: var(--text-disabled);
   box-shadow: var(--shadow-0);
-}
-
-.otp[data-status="error"] .otp-box:focus,
-.otp[data-status="success"] .otp-box:focus {
-  box-shadow: var(--shadow-input);
 }
 
 .file-upload .hala-icon {
@@ -967,12 +1043,11 @@ button.input-box {
   margin: 0;
   min-height: var(--space-5);
   font-size: var(--type-body-s-size);
-  font-weight: var(--font-weight-medium);
   line-height: var(--type-body-s-line);
 }
 
 .otp-msg[data-tone="success"] {
-  color: var(--action-primary);
+  color: var(--status-success);
 }
 
 .otp-msg[data-tone="error"] {

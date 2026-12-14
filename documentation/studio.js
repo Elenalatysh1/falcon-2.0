@@ -1250,3 +1250,436 @@
     },
   });
 })();
+
+/* ---------- Input fields ---------- */
+(function () {
+  const { build, el, amount, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createInput || !window.createOtp || !window.createButtonGroup || !window.createButton) return;
+
+  const group = window.createButtonGroup;
+  const field = (options) => window.createInput(options);
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    set: "text",
+    status: "filled",
+    type: "phone",
+    masked: "on",
+    shape: "pill",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  /* The Figma component sets on this page and their variants. */
+  const sets = [["text", "Text field"], ["password", "Password"], ["otp", "OTP code"], ["formatted", "Formatted"], ["compact", "Compact"]];
+  const statuses = {
+    text: ["empty", "hover", "focus", "filled", "error", "success", "disabled", "readonly"],
+    password: ["filled", "focus", "error"],
+    otp: ["empty", "active", "error", "success"],
+    formatted: ["filled", "focus", "error", "success"],
+    compact: ["default", "hover", "focus", "filled", "error", "disabled"],
+  };
+  const types = [["phone", "Phone"], ["iban", "IBAN"], ["amount", "Amount"], ["date", "Date"], ["link", "Link"]];
+  const names = { default: "Default", empty: "Empty", hover: "Hover", focus: "Focus", filled: "Filled", error: "Error", success: "Success", disabled: "Disabled", readonly: "Read-only", active: "Active" };
+
+  const words = {
+    en: {
+      title: { text: "Add your business", password: "Create password", otp: "Verify", formatted: "New transfer", compact: "Transactions" },
+      name: "Company name (English)", nameValue: "Khamis Arabia Co", nameHint: "As written on your CR",
+      nameError: "Enter the name as written on your CR", nameOk: "Verified with Wathq",
+      cr: "CR number", password: "Create password", sign: "Password", mismatch: "Passwords don't match",
+      code: "Enter the code", sent: "Sent by SMS to +966 50 ••• •• 26", prompt: "Didn't get it?", resend: "Resend code", resendIn: "Resend in",
+      wrong: "Wrong code. 2 attempts left.", verified: "Code verified",
+      phone: "Mobile number", phoneError: "Enter 9 digits starting with 5", phoneOk: "Matches Absher record",
+      amount: "Amount", available: "Available  175,000.00", over: "More than your available  175,000.00",
+      date: "Date of birth", link: "Store link", linkHint: "Customers use this link to open your store.", linkOk: "Link available",
+      search: "Search transactions", status: "Status", settled: "Settled", terminal: "Terminal", all: "All",
+      next: "Continue", verify: "Verify", transfer: "Review transfer", cancel: "Cancel",
+      rows: [["Al Baik", "44.00"], ["Jarir Bookstore", "215.00"], ["STC", "172.50"]],
+    },
+    ar: {
+      title: { text: "أضف منشأتك", password: "كلمة المرور", otp: "التحقق", formatted: "تحويل جديد", compact: "العمليات" },
+      name: "اسم المنشأة", nameValue: "شركة خميس العربية للتجارة", nameHint: "كما هو في السجل التجاري",
+      nameError: "أدخل الاسم كما هو في السجل", nameOk: "تم التحقق مع وثق",
+      cr: "رقم السجل التجاري", password: "أنشئ كلمة مرور", sign: "كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
+      code: "أدخل الرمز", sent: "أُرسل برسالة نصية إلى +966 50 ••• •• 26", prompt: "لم يصلك الرمز؟", resend: "إعادة الإرسال", resendIn: "إعادة الإرسال",
+      wrong: "رمز خاطئ. بقيت محاولتان.", verified: "تم التحقق",
+      phone: "رقم الجوال", phoneError: "أدخل 9 أرقام تبدأ بـ 5", phoneOk: "مطابق لسجل أبشر",
+      amount: "المبلغ", available: "المتاح  175,000.00", over: "أكثر من رصيدك  175,000.00",
+      date: "تاريخ الميلاد", link: "رابط المتجر", linkHint: "يفتح العملاء متجرك بهذا الرابط.", linkOk: "الرابط متاح",
+      search: "ابحث في العمليات", status: "الحالة", settled: "مُسدَّد", terminal: "الجهاز", all: "الكل",
+      next: "متابعة", verify: "تحقق", transfer: "مراجعة التحويل", cancel: "إلغاء",
+      rows: [["البيك", "44.00"], ["مكتبة جرير", "215.00"], ["STC", "172.50"]],
+    },
+  };
+
+  /* A forced state is applied to one field only; the others stay at rest. */
+  function textField() {
+    const w = words[state.lang];
+    const s = state.status;
+    const hint = { error: w.nameError, success: w.nameOk }[s] || w.nameHint;
+    return field({
+      label: w.name,
+      value: s === "empty" || s === "hover" ? "" : w.nameValue,
+      hint,
+      state: s,
+      fill: s === "error" ? "error" : "",
+    });
+  }
+
+  function passwordField() {
+    const w = words[state.lang];
+    const s = state.status;
+    return field({
+      type: "password",
+      label: s === "error" ? w.sign : w.password,
+      value: "Hala2026",
+      strength: s !== "error" && state.lang === "en",
+      state: s,
+      fill: s === "error" ? "error" : "",
+      hint: s === "error" ? w.mismatch : undefined,
+      mask: state.masked === "on" ? "true" : "",
+      trailingIcon: state.masked === "on" ? "show" : "hide",
+    });
+  }
+
+  function formattedField() {
+    const w = words[state.lang];
+    const s = state.status;
+    const base = { state: s, fill: s === "error" ? "error" : "" };
+    const make = {
+      phone: () => field({ ...base, label: w.phone, value: s === "error" ? "50 333 12" : "50 333 1226", mono: true, prefix: "+966", hint: s === "error" ? w.phoneError : s === "success" ? w.phoneOk : "" }),
+      iban: () => field({ ...base, label: "IBAN", value: "SA03 8000 0000 6080 1016 7519", mono: true }),
+      amount: () => field({ ...base, label: w.amount, value: "25,000.00", format: "amount", amount: { available: w.available }, hint: s === "error" ? w.over : w.available }),
+      date: () => field({ ...base, label: w.date, value: "12 / 12 / 1991", mono: true }),
+      link: () => field({ ...base, label: w.link, value: "noor", format: "link", prefix: "hala.com/", hint: s === "success" ? w.linkOk : w.linkHint }),
+    };
+    return make[state.type]();
+  }
+
+  function otpField() {
+    const w = words[state.lang];
+    const s = state.status;
+    return window.createOtp({
+      title: w.code,
+      description: w.sent,
+      value: { empty: "", active: "482", error: "482910", success: "482913" }[s],
+      status: s === "error" || s === "success" ? s : "",
+      active: s === "active" ? 3 : -1,
+      interactive: false,
+      prompt: w.prompt,
+      resendLabel: w.resend,
+      resendIn: w.resendIn,
+      wrong: w.wrong,
+      verified: w.verified,
+    });
+  }
+
+  function compactField() {
+    const w = words[state.lang];
+    const s = state.status === "default" ? "" : state.status;
+    return field({
+      size: "sm",
+      float: false,
+      shape: state.shape === "pill" ? "pill" : undefined,
+      label: w.status,
+      value: w.settled,
+      state: s,
+      fill: s === "error" ? "error" : "",
+      trailingIcon: "expand",
+    });
+  }
+
+  function screen(platform) {
+    const w = words[state.lang];
+    const node = el("div", "in-screen");
+    let foot = null;
+    const button = (label) => window.createButton({ label, variant: "primary", size: platform === "web" ? "md" : "lg", block: true });
+    if (state.set === "text") {
+      node.append(textField(), field({ label: w.cr, value: "2346041544", mono: true, state: "filled" }));
+      foot = button(w.next);
+    } else if (state.set === "password") {
+      node.append(passwordField());
+      foot = button(w.next);
+    } else if (state.set === "otp") {
+      node.append(otpField());
+      foot = button(w.verify);
+    } else if (state.set === "formatted") {
+      node.append(formattedField());
+      const box = el("div", "studio-box");
+      w.rows.slice(0, 2).forEach(([name, value]) => {
+        const row = el("div", "studio-row");
+        row.append(el("span", "", name), amount(value));
+        box.append(row);
+      });
+      node.append(box);
+      foot = button(w.transfer);
+    } else {
+      const filters = el("div", "in-screen-filters");
+      filters.append(compactField(), field({ size: "sm", float: false, shape: state.shape === "pill" ? "pill" : undefined, label: w.terminal, value: w.all, state: "filled", trailingIcon: "expand" }));
+      const box = el("div", "studio-box");
+      w.rows.forEach(([name, value]) => {
+        const row = el("div", "studio-row");
+        row.append(el("span", "", name), amount(value));
+        box.append(row);
+      });
+      node.append(field({ size: "sm", float: false, shape: state.shape === "pill" ? "pill" : undefined, leadingIcon: "search", placeholder: w.search }), filters, box);
+    }
+    return { title: w.title[state.set], address: "app.hala.com", node, foot };
+  }
+
+  /* ---------- Code ---------- */
+
+  function webCode() {
+    const s = state;
+    const locked = `  state: "${s.status}", // specimen only; leave out in product code`;
+    if (s.set === "otp") {
+      return ["const code = createOtp({", '  title: "Enter the code",', '  description: "Sent by SMS to +966 50 ••• •• 26",', "  countdown: 42,", '  match: "123456", // demo only', s.status === "error" || s.status === "success" ? `  status: "${s.status}",` : null, "});"].filter(Boolean).join("\n");
+    }
+    if (s.set === "password") {
+      return ["const password = createInput({", '  type: "password",', '  label: "Password",', "  strength: true, // meter and rules when creating one", s.status === "error" ? '  hint: "Passwords don\'t match",' : null, locked, "});"].filter(Boolean).join("\n");
+    }
+    if (s.set === "compact") {
+      return ["const status = createInput({", '  size: "sm",', "  float: false,", s.shape === "pill" ? '  shape: "pill",' : null, '  label: "Status",', '  value: "Settled",', '  trailingIcon: "expand",', s.status === "default" ? null : locked, "});"].filter(Boolean).join("\n");
+    }
+    if (s.set === "formatted") {
+      const lines = {
+        phone: ['  label: "Mobile number",', '  format: "phone",', '  prefix: "+966",'],
+        iban: ['  label: "IBAN",', '  format: "iban",', '  iban: { banks: { 80: "Al Rajhi" }, check: true },'],
+        amount: ['  label: "Amount",', '  format: "amount", // adds the Riyal sign', "  amount: { limit: 175000 },"],
+        date: ['  label: "Date of birth",', "  mono: true,", '  trailingIcon: "calendar",'],
+        link: ['  label: "Store link",', '  format: "link",', '  prefix: "hala.com/",'],
+      };
+      return ["const input = createInput({", ...lines[s.type], locked, "});"].join("\n");
+    }
+    return ["const name = createInput({", '  label: "Company name (English)",', '  hint: "As written on your CR",', s.status === "disabled" ? "  disabled: true," : s.status === "readonly" ? "  readOnly: true," : locked, "  validate: (value, { touched }) =>", '    touched && value.length < 3 ? { error: "At least 3 characters" } : {},', "});"].join("\n");
+  }
+
+  function snippets() {
+    const s = state;
+    const error = s.status === "error";
+    const ios = {
+      text: `HalaTextField("Company name (English)",\n  text: $name,\n  helper: "As written on your CR"${error ? ',\n  error: "Enter the name as written on your CR"' : ""}\n)${s.status === "disabled" ? "\n.disabled(true)" : ""}`,
+      password: 'HalaPasswordField("Password",\n  text: $password,\n  showsStrength: true\n)',
+      otp: 'HalaOTPField(code: $code, length: 6)\n  .textContentType(.oneTimeCode)',
+      formatted: `HalaFormattedField(.${s.type},\n  text: $value\n)`,
+      compact: `HalaCompactField("Status",\n  value: status,\n  shape: .${s.shape}\n)`,
+    };
+    const android = {
+      text: `HalaTextField(\n  value = name,\n  onValueChange = { name = it },\n  label = "Company name (English)",\n  helper = "As written on your CR",\n  isError = ${error},\n  enabled = ${s.status !== "disabled"}\n)`,
+      password: "HalaPasswordField(\n  value = password,\n  onValueChange = { password = it },\n  showStrength = true\n)",
+      otp: "HalaOtpField(\n  value = code,\n  onValueChange = { code = it },\n  length = 6\n)",
+      formatted: `HalaFormattedField(\n  type = HalaFieldType.${types.find(([key]) => key === s.type)[1].replace("IBAN", "Iban")},\n  value = value,\n  onValueChange = { value = it }\n)`,
+      compact: `HalaCompactField(\n  label = "Status",\n  value = status,\n  shape = HalaFieldShape.${s.shape === "pill" ? "Pill" : "Rect"},\n  onClick = { open() }\n)`,
+    };
+    return { web: webCode(), ios: ios[s.set], android: android[s.set] };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/inputs/inputs.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  /* Use / Don't, from the Figma Board. */
+  const rules = [
+    ["Keep labels short and visible. The floating label replaces a separate placeholder.", "Disable a field without a helper line explaining why."],
+    ["Validate on blur or submit, not on every keystroke. Clear the error as soon as the value is valid.", "Split IBAN or phone into several fields. Format one field as the user types."],
+    ["Write error text that says how to fix it: “Enter 9 digits starting with 5”.", "Show the helper line and the error message together."],
+    ["Use the right keyboard on mobile: numeric for OTP, phone and amount.", "Write SAR or ر.س in amounts. Use the Riyal sign before the number."],
+  ];
+
+  build({
+    page: "inputs",
+    title: "Input fields",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=650-1379`,
+    source: `${REPO}/components/inputs`,
+    fill(panes, api) {
+      lightReset();
+
+      function control(label, kind, options, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind,
+          size: "sm",
+          label,
+          options: options.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => {
+            state[key] = value;
+            if (key === "set") {
+              state.status = value === "compact" ? "default" : "filled";
+              if (value === "otp") state.status = "active";
+              renderProps();
+            }
+            draw();
+          },
+        }));
+        return row;
+      }
+
+      function renderProps() {
+        const rows = [control("Component", "choice", sets, "set")];
+        if (state.set === "formatted") rows.push(control("Type", "choice", types, "type"));
+        if (state.set === "compact") rows.push(control("Shape", "segment", [["pill", "Pill"], ["rect", "Rect"]], "shape"));
+        rows.push(control("State", "choice", statuses[state.set].map((key) => [key, names[key]]), "status"));
+        if (state.set === "password") rows.push(control("Masked", "segment", [["on", "On"], ["off", "Off"]], "masked"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, screen));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      /* Overview: when to use, then the Do and don't pairs from the Board. */
+      const when = section("When to use");
+      const rows = el("div", "studio-rows");
+      [["Text field", "Names, numbers and short free text. The label floats and the helper gives guidance."],
+        ["Password", "Sign-in, and creating a password with the strength meter and rules."],
+        ["OTP code", "A one-time code sent by SMS. Six boxes that submit on the last digit."],
+        ["Formatted field", "Phone, IBAN, amount, date and link. Formats while the person types."],
+        ["Compact field", "Web toolbars and table filters, where the context gives the meaning."],
+        ["Use something else", "Long text is a Textarea. A choice from a list is a Drop down. Yes or no is a Selection control."]].forEach(([h, p]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", p));
+        rows.append(row);
+      });
+      when.append(rows);
+
+      const dodont = section("Do and don't", "Four habits that keep forms quick and forgiving.");
+      dodont.id = "inputs-rules";
+      const list = el("div", "in-rules");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "in-rule");
+          const mark = el("span", "in-rule-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          list.append(item);
+        });
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      /* Code */
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const props = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      props.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Text field", "Label, Value, Helper", "Text (Arabic pairs)", code("label, value, hint")],
+          ["Text field", "Show leading icon, Show trailing icon", "On, Off", code("leadingIcon, trailingIcon")],
+          ["Text field", "State", "Empty, Hover, Focus, Filled, Error, Success, Disabled, Read-only", code("disabled, readOnly, validate (others come from the browser)")],
+          ["Password field", "Masked", "On, Off", code('type: "password" (show and hide button)')],
+          ["Password strength, rule", "Level, Value", "Weak to Strong, Off, On", code("strength: true")],
+          ["OTP code, OTP box", "Title, Description, State", "Empty, Active, Filled, Error, Success, Disabled", code("createOtp({ title, description, status })")],
+          ["Formatted field", "Type", "Phone, IBAN, Amount, Date, Link", code("format, prefix, mono")],
+          ["Formatted field", "Show action", "On, Off", code("action: { label, onClick }")],
+          ["Formatted field", "Show helper amount", "On, Off", code("amount: { available, limit }")],
+          ["Compact field", "Shape", "Pill, Rect", code('size: "sm", float: false, shape: "pill"')],
+          ["Compact field", "Show icon, Show shortcut", "On, Off", code("leadingIcon, kbd")],
+          ["All", "Direction", "LTR, RTL", code("dir on the page")],
+        ]
+      ));
+      panes.code.append(codeSection, props);
+
+      /* Specs */
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Field box", "60 high, padding 14, gap 10, radius 8, border/input 1", code("--size-input, --pad-input-x, --icon-gap-default, --radius-s, --border-input")],
+          ["Label (empty)", "Body/Regular, text/placeholder", code("--type-body-m-size, --text-placeholder")],
+          ["Label (floating)", "Caption/Regular 13, text/primary", code("--type-caption-size, --text-primary")],
+          ["Value", "Body/Regular; numbers Number/Medium (Hala Mono)", code("--type-body-m-size, --type-amount-m-size")],
+          ["Helper", "Caption/Regular, text/hint, 6 below the box", code("--type-caption-size, --text-hint, --icon-gap-inline")],
+          ["Success mark", "22 round, success fill", code("--size-badge-feature, --status-success")],
+          ["Strength", "4 bars 4 high, gap 4; level in Label/XSmall", code("--space-1, --status-success")],
+          ["OTP box", "70 × 80, radius 12, gap 10, Number/Large", code("--size-otp-box, --size-otp, --radius-m, --type-amount-xl-size")],
+          ["Compact field", "36 high, padding 12, gap 8, radius pill or 8, border/button", code("--size-input-sm, --pad-chip-x, --space-2, --radius-s, --border-control")],
+        ]
+      ));
+      const states = section("Field states", "What changes on each state of the box.");
+      states.append(table(
+        ["State", "Fill", "Border", "Code"],
+        [
+          ["Empty, Filled", "background/primary", "border/input 1", code("--surface-card, --border-input")],
+          ["Hover (web)", "background/primary", "input/border-hover 1", code("--border-input-hover")],
+          ["Focus", "background/primary", "text/primary 1.5 + Focus/Input", code("--text-primary, --shadow-input")],
+          ["Error", "input/bg-error", "error 1", code("--surface-input-error, --status-error")],
+          ["Success", "background/primary", "border/input 1, success mark", code("--status-success")],
+          ["Disabled", "input/bg-disabled", "input/border-muted 1", code("--surface-input-disabled, --border-input-muted")],
+          ["Read-only", "input/bg-readonly", "input/border-muted 1", code("--surface-input-readonly, --border-input-muted")],
+        ]
+      ));
+      panes.specs.append(specs, states);
+
+      /* Accessibility */
+      const ax = section("Accessibility", "What the fields must do for touch, keyboard and screen reader users.");
+      const axRows = el("div", "studio-rows");
+      [["Labels", "The floating label is the field's name; a placeholder never replaces it."],
+        ["Errors", "The message replaces the helper, is announced as an alert, and the field is marked invalid."],
+        ["Keyboard", "Tab reaches every field and its buttons. In OTP, typing moves forward, Backspace goes back and paste fills all boxes."],
+        ["Keyboards on mobile", "Numeric for OTP and phone, decimal for amounts, so the right keys come up."],
+        ["Colour", "Error and success are never colour alone: the helper text says what happened."],
+        ["Arabic and RTL", "Text aligns right and icons and prefixes swap sides. Numbers, IBANs, codes and amounts stay left to right, with the Riyal sign on the left."]].forEach(([h, p]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", p));
+        axRows.append(row);
+      });
+      ax.append(axRows);
+      panes.accessibility.append(ax);
+
+      /* Changelog */
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Fields match Figma: body and caption type, mono numbers, success green, status mark on success only, compact radius 8, OTP borders, and the Riyal sign in amounts."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."],
+        ["2026-10-24", "Docs", "Page aligned with HALA DNA."],
+        ["2026-10-15", "Code", "Component added."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      renderProps();
+      draw();
+    },
+  });
+})();

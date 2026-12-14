@@ -10,6 +10,8 @@
  *   maxLength, rows, validate, onChange
  * })
  *
+ * action: { label, onClick } shows a small button inside the field.
+ *
  * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive })
  * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel })
  *   combobox options: { value, label, code, initials, mark } — mark is a bank id or "contact" for a person.
@@ -166,9 +168,10 @@
     if (type === "textarea") box.htmlFor = fieldId;
 
     if (prefix) {
-      const lead = el("span", "input-prefix", prefix);
-      const chevron = drawIcon("expand", "badge");
-      if (chevron) lead.append(chevron);
+      const lead = el("span", "input-prefix");
+      const code = el("bdi", "", prefix);
+      code.dir = "ltr";
+      lead.append(code);
       box.append(lead);
     }
     if (leadingIcon) {
@@ -204,6 +207,10 @@
       control.readOnly = true;
       control.tabIndex = -1;
     }
+    /* Amounts carry the Riyal sign (Hala DS Font U+E100), never a currency code. */
+    if (format === "amount") line.append(riyalMark());
+    /* Numbers, codes and links read left to right, also in Arabic. */
+    if (format || mono) control.dir = "ltr";
     line.append(control);
     const caret = el("span", "input-caret");
     caret.setAttribute("aria-hidden", "true");
@@ -220,6 +227,13 @@
     bankNode.hidden = true;
     box.append(bankNode);
     if (kbd) box.append(el("span", "input-kbd", kbd));
+    /* Figma Formatted field, Show action: a small button inside the field. */
+    if (options.action && window.createButton) {
+      const extra = window.createButton({ label: options.action.label, variant: "secondary", size: "xs" });
+      if (options.action.onClick) extra.addEventListener("click", options.action.onClick);
+      box.append(extra);
+      root.dataset.action = "true";
+    }
 
     const statusNode = el("span", "input-status");
     statusNode.hidden = true;
@@ -315,7 +329,7 @@
     function paintToggle() {
       if (!action) return;
       action.replaceChildren();
-      const glyph = drawIcon(revealed ? "show" : "hide");
+      const glyph = drawIcon(revealed ? "hide" : "show");
       if (glyph) action.append(glyph);
       action.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
       root.dataset.mask = revealed ? "false" : "true";
@@ -340,19 +354,20 @@
 
     function applyMessage(result) {
       if (locked) {
-        if (hintNode.parentNode) hintNode.textContent = hint;
+        if (hintNode.parentNode) setMessage(hintNode, hint);
+        if (size === "sm") hintNode.hidden = !hint;
         root.dataset.error = state === "error" ? "true" : "false";
         root.dataset.success = state === "success" ? "true" : "false";
         control.setAttribute("aria-invalid", state === "error" ? "true" : "false");
         if (!trailingIcon && size === "lg") {
-          if (state === "error") setStatus("error");
-          else if (state === "success") setStatus("success");
-          else if (state === "readonly") setStatus("lock");
+          /* Figma shows a status mark on Success only. */
+          if (state === "success") setStatus("success");
         }
         return;
       }
       const message = result.error || result.success || result.hint || hint;
-      if (hintNode.parentNode) hintNode.textContent = message;
+      if (hintNode.parentNode) setMessage(hintNode, message);
+      if (size === "sm") hintNode.hidden = !message;
       const erred = Boolean(result.error);
       const ok = Boolean(result.success);
       root.dataset.error = erred ? "true" : "false";
@@ -373,7 +388,7 @@
         return {
           error: bad ? (phone.error || "Enter 9 digits starting with 5") : "",
           success: ok ? (phone.success || "Matches Absher record") : "",
-          hint: bad || ok ? "" : `${Math.max(length - d.length, 0)} digits to go`,
+          hint: bad || ok ? "" : (phone.togo || ((n) => `${n} digits to go`))(Math.max(length - d.length, 0)),
           status: ok ? "success" : "",
         };
       }
@@ -388,7 +403,6 @@
         if (iban.check && done && touched && !ibanValid(raw)) {
           return {
             error: iban.invalid || "This IBAN doesn't pass the check. Look for a mistyped digit.",
-            status: "error",
           };
         }
         if (iban.check && done && ibanValid(raw)) {
@@ -435,7 +449,11 @@
       if (format === "phone") formatted = formatPhone(next, phone.length || 9);
       if (format === "iban") formatted = formatIban(next, iban.length || 24);
       if (format === "amount") formatted = formatAmount(next);
+      /* A specimen may show a rejected negative amount; typing never keeps the sign. */
+      if (format === "amount" && locked && String(next).startsWith("-")) formatted = `-${formatted}`;
       control.value = formatted;
+      /* The Riyal mark sits right before the number, so the input hugs it. */
+      if (format === "amount") control.style.width = `${Math.max(formatted.length, placeholder ? placeholder.length : 1) + 1}ch`;
       paint();
       if (fromUser && onChange) onChange(formatted);
     }
@@ -469,6 +487,20 @@
     if (state === "success") root.dataset.success = "true";
     write(value, false);
     return root;
+  }
+
+  function riyalMark() {
+    const mark = el("span", "input-riyal");
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "riyals");
+    return mark;
+  }
+
+  /* Text that names an amount: U+E100 becomes the Riyal mark. */
+  function setMessage(node, text) {
+    const parts = String(text || "").split("\uE100");
+    node.replaceChildren(parts[0]);
+    parts.slice(1).forEach((part) => node.append(riyalMark(), part));
   }
 
   function createOtp(options = {}) {

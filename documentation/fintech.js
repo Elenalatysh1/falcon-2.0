@@ -610,7 +610,6 @@
     label: "Amount",
     value: "25000",
     format: "amount",
-    prefix: "SAR",
     placeholder: "0.00",
     emphasis: true,
     amount: {

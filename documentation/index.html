@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="../components/selection/selection.css?v=ca-1">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
   <link rel="stylesheet" href="../components/badges/badges.css?v=me-5">
-  <link rel="stylesheet" href="../components/inputs/inputs.css?v=me-5">
+  <link rel="stylesheet" href="../components/inputs/inputs.css?v=in-1">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=me-5">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=me-5">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=me-5">
@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="selection.css?v=ca-1">
   <link rel="stylesheet" href="feedback.css?v=ca-1">
   <link rel="stylesheet" href="badges.css?v=me-5">
-  <link rel="stylesheet" href="inputs.css?v=ca-1">
+  <link rel="stylesheet" href="inputs.css?v=in-1">
   <link rel="stylesheet" href="accordions.css?v=me-5">
   <link rel="stylesheet" href="dividers.css?v=ca-1">
   <link rel="stylesheet" href="command-menu.css?v=me-5">
@@ -1818,79 +1818,50 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Input fields</h1>
-            <p class="lede type-body-l">Text fields, passwords, one-time codes and formatted fields. One floating-label field for web and mobile; numbers in mono, amounts with the Riyal sign. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Text fields, passwords, one-time codes and formatted fields.</p>
           </header>
           <main>
             <section class="wrap" id="inputs-anatomy">
               <div class="titles">
                 <h2 class="doc-h2">Anatomy</h2>
-                <p class="sub type-body-m">The label sits inside the field as a placeholder and moves up when the field is focused or filled.</p>
+                <p class="sub type-body-m">The label sits inside the field and moves up when the field is focused or filled.</p>
               </div>
               <div class="in-anatomy" data-inputs="anatomy"></div>
             </section>
             <section class="wrap" id="inputs-states">
               <div class="titles">
                 <h2 class="doc-h2">Text field states</h2>
-                <p class="sub type-body-m">The helper line is replaced by the error message, never shown together with it.</p>
+                <p class="sub type-body-m">The error message replaces the helper line; they never show together.</p>
               </div>
-              <div class="in-states" data-inputs="states"></div>
-              <div data-inputs="live-name"></div>
+              <div data-inputs="states"></div>
             </section>
             <section class="wrap" id="inputs-password">
               <div class="titles">
                 <h2 class="doc-h2">Password</h2>
-                <p class="sub type-body-m">Show/hide toggle, a 4-step strength meter and a live checklist of rules.</p>
+                <p class="sub type-body-m">Show and hide, a 4-step strength meter and a live checklist.</p>
               </div>
-              <div class="in-pair" data-inputs="password"></div>
+              <div data-inputs="password"></div>
             </section>
             <section class="wrap" id="inputs-otp">
               <div class="titles">
                 <h2 class="doc-h2">OTP code</h2>
-                <p class="sub type-body-m">Six boxes, numeric keyboard, auto-advance, backspace goes back, paste fills all. Submits on the sixth digit.</p>
+                <p class="sub type-body-m">Six boxes with a numeric keyboard; paste fills them all and the sixth digit submits.</p>
               </div>
-              <div class="in-pair in-otp-grid" data-inputs="otp"></div>
-            </section>
-            <section class="wrap" id="inputs-dropdowns">
-              <div class="titles">
-                <h2 class="doc-h2">Dropdowns</h2>
-                <p class="sub type-body-m">Select for short lists, a searchable combobox for long lists (banks, cities), multi-select for filters. On mobile all three open as a bottom sheet.</p>
-              </div>
-              <div class="in-drops" data-inputs="dropdowns"></div>
+              <div data-inputs="otp"></div>
             </section>
             <section class="wrap" id="inputs-special">
               <div class="titles">
                 <h2 class="doc-h2">Specialised fields</h2>
-                <p class="sub type-body-m">Formatted while typing so the value is easy to check. Numbers use IBM Plex Mono.</p>
+                <p class="sub type-body-m">Formatted while typing so the value is easy to check.</p>
               </div>
-              <div class="in-special" data-inputs="special"></div>
+              <div data-inputs="special"></div>
             </section>
             <section class="wrap" id="inputs-compact">
               <div class="titles">
-                <h2 class="doc-h2">Compact fields · web dashboard</h2>
-                <p class="sub type-body-m">No floating label; the context gives the meaning. Used in toolbars and table filters.</p>
+                <h2 class="doc-h2">Compact fields</h2>
+                <p class="sub type-body-m">No floating label, for web toolbars and table filters.</p>
               </div>
               <div data-inputs="compact"></div>
-            </section>
-            <section class="wrap" id="inputs-selection">
-              <div class="titles">
-                <h2 class="doc-h2">Selection controls</h2>
-                <p class="sub type-body-m">Visible boxes are 18 px; the tap area includes the label.</p>
-              </div>
-              <div class="in-choices" data-inputs="selection"></div>
-            </section>
-            <section class="wrap" id="inputs-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Every input set has a Direction property. RTL aligns text right, moves icons and prefixes to the mirrored side, and uses the Arabic Web type sizes. Numbers, IBANs, codes and amounts stay left-to-right.</p>
-              </div>
-              <div class="in-special" data-inputs="arabic"></div>
-            </section>
-            <section class="wrap" id="inputs-usage">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep forms quick and forgiving.</p>
-              </div>
-              <div class="in-rules" data-inputs="usage"></div>
             </section>
           </main>
         </article>
@@ -4693,7 +4664,7 @@
   <script src="../components/lists/lists.js?v=na-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
-  <script src="../components/inputs/inputs.js?v=ca-1"></script>
+  <script src="../components/inputs/inputs.js?v=in-1"></script>
   <script src="../components/accordions/accordions.js?v=me-5"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=me-5"></script>
@@ -4726,7 +4697,7 @@
   <script src="avatars.js?v=na-2"></script>
   <script src="icon-tiles.js?v=na-2"></script>
   <script src="amounts.js?v=na-2"></script>
-  <script src="inputs.js?v=ca-1"></script>
+  <script src="inputs.js?v=in-1"></script>
   <script src="accordions.js?v=na-1"></script>
   <script src="pagination.js?v=na-2"></script>
   <script src="dividers.js?v=ca-1"></script>
@@ -4753,7 +4724,7 @@
   <script src="tabs.js?v=me-5"></script>
   <script src="lists.js?v=me-5"></script>
   <script src="workflows.js?v=me-5"></script>
-  <script src="fintech.js?v=me-5"></script>
+  <script src="fintech.js?v=in-1"></script>
   <script src="banking.js?v=me-5"></script>
   <script src="card.js?v=nb-8"></script>
   <script src="dash.js?v=me-5"></script>
@@ -4761,7 +4732,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=st-16"></script>
+  <script src="studio.js?v=in-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>
