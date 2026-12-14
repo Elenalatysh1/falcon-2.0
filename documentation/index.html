@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=cm-1">
   <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=me-5">
   <link rel="stylesheet" href="../components/overlays/overlays.css?v=ov-3">
-  <link rel="stylesheet" href="../components/filters/filters.css?v=me-5">
+  <link rel="stylesheet" href="../components/filters/filters.css?v=fl-1">
   <link rel="stylesheet" href="../components/tables/tables.css?v=me-5">
   <link rel="stylesheet" href="../components/tables/data-table.css?v=row-1">
   <link rel="stylesheet" href="../components/textarea/textarea.css?v=ta-2">
@@ -57,7 +57,7 @@
   <link rel="stylesheet" href="command-menu.css?v=cm-1">
   <link rel="stylesheet" href="date-pickers.css?v=me-5">
   <link rel="stylesheet" href="overlays.css?v=ov-3">
-  <link rel="stylesheet" href="filters.css?v=me-5">
+  <link rel="stylesheet" href="filters.css?v=fl-1">
   <link rel="stylesheet" href="tables.css?v=me-5">
   <link rel="stylesheet" href="textarea.css?v=ta-1">
   <link rel="stylesheet" href="time-picker.css?v=me-5">
@@ -1857,30 +1857,59 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Filters</h1>
-            <p class="lede type-body-l">How people narrow down transactions, chart data and cards. Filters apply as soon as they change, applied filters are always visible, and every filtered view has a way back to "All". Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">How people narrow down transactions, chart data and cards. Filters apply as soon as they change, applied filters are always visible, and every filtered view has a way back to "All".</p>
           </header>
           <main>
-            <section class="wrap" id="filters-controls">
-              <div class="titles">
-                <h2 class="doc-h2">Filter controls</h2>
-                <p class="sub type-body-m">The building blocks. A filter pill opens a small popover; its label shows the value once set.</p>
-              </div>
-              <div data-filters="pills"></div>
-              <div data-filters="blocks"></div>
-            </section>
             <section class="wrap" id="filters-transactions">
               <div class="titles">
-                <h2 class="doc-h2">Transactions · web</h2>
-                <p class="sub type-body-m">Search plus the three most used filters in the bar; everything else in "More filters" (a drawer). Applied filters show as tags with the result count and "Clear all". Try combining filters until nothing matches.</p>
+                <h2 class="doc-h2">Filter bar</h2>
+                <p class="sub type-body-m">Search plus the three most used filters in the bar, everything else in "More filters". Try combining filters until nothing matches.</p>
               </div>
-              <div data-filters="transactions"></div>
+              <div data-filters="bar"></div>
+              <div data-filters="bar-states"></div>
+            </section>
+            <section class="wrap" id="filters-controls">
+              <div class="titles">
+                <h2 class="doc-h2">Filter pill</h2>
+                <p class="sub type-body-m">A pill opens a small popover. Once a value is set, the pill shows it.</p>
+              </div>
+              <div data-filters="pills"></div>
+            </section>
+            <section class="wrap" id="filters-popovers">
+              <div class="titles">
+                <h2 class="doc-h2">Popovers</h2>
+                <p class="sub type-body-m">Where a filter value is picked. Changes apply as soon as they are made.</p>
+              </div>
+              <div data-filters="popovers"></div>
+            </section>
+            <section class="wrap" id="filters-applied">
+              <div class="titles">
+                <h2 class="doc-h2">Applied filters</h2>
+                <p class="sub type-body-m">Sits under the bar whenever a filter is set. × removes one value.</p>
+              </div>
+              <div data-filters="applied"></div>
+            </section>
+            <section class="wrap" id="filters-drawer">
+              <div class="titles">
+                <h2 class="doc-h2">More filters drawer</h2>
+                <p class="sub type-body-m">Everything that is not in the bar.</p>
+              </div>
+              <div data-filters="drawer"></div>
             </section>
             <section class="wrap" id="filters-chart">
               <div class="titles">
                 <h2 class="doc-h2">Chart data and cards · web</h2>
-                <p class="sub type-body-m">Charts filter in the card header: period, comparison and series toggles that double as the legend. Card lists use status tabs with counts, plus a holder filter.</p>
+                <p class="sub type-body-m">Charts filter in the card header, and the series chips double as the legend. Card lists use status tabs with counts, plus a holder filter.</p>
               </div>
               <div data-filters="chart"></div>
+            </section>
+            <section class="wrap" id="filters-mobile">
+              <div class="titles">
+                <h2 class="doc-h2">Mobile · iOS and Android</h2>
+                <p class="sub type-body-m">A chip row under the search, and a filter button that opens the sheet. iOS and Android share this sheet.</p>
+              </div>
+              <div data-filters="mobile"></div>
+              <div data-filters="mobile-parts"></div>
             </section>
             <section class="wrap" id="filters-areas">
               <div class="titles">
@@ -1888,30 +1917,6 @@
                 <p class="sub type-body-m">Green chips sit in the bar or chip row. Gray ones live in More filters.</p>
               </div>
               <div data-filters="areas"></div>
-            </section>
-            <section class="wrap" id="filters-mobile">
-              <div class="titles">
-                <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">A horizontal chip row under the search; the filter icon opens a full sheet. In the sheet, changes are collected and applied with one button that shows the result count. iOS and Android share this sheet.</p>
-              </div>
-              <div class="flt-mobile">
-                <div data-filters="mobile"></div>
-                <div data-filters="aside"></div>
-              </div>
-            </section>
-            <section class="wrap" id="filters-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Filters mirror: search on the start (right), pills read right to left, More filters and the result count move to the left. Tags keep “label: value” order in Arabic.</p>
-              </div>
-              <div data-filters="arabic"></div>
-            </section>
-            <section class="wrap" id="filters-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep filtered views honest and easy to undo.</p>
-              </div>
-              <div data-filters="rules"></div>
             </section>
           </main>
         </article>
@@ -4167,7 +4172,7 @@
   <script src="../components/command-menu/command-menu.js?v=cm-1"></script>
   <script src="../components/date-pickers/date-pickers.js?v=me-5"></script>
   <script src="../components/overlays/overlays.js?v=ov-2"></script>
-  <script src="../components/filters/filters.js?v=me-5"></script>
+  <script src="../components/filters/filters.js?v=fl-1"></script>
   <script src="../components/tables/tables.js?v=me-5"></script>
   <script src="../components/tables/data-table.js?v=row-1"></script>
   <script src="../components/textarea/textarea.js?v=ta-2"></script>
@@ -4203,7 +4208,7 @@
   <script src="file-upload.js?v=na-1"></script>
   <script src="date-pickers.js?v=na-1"></script>
   <script src="overlays.js?v=ov-2"></script>
-  <script src="filters.js?v=na-2"></script>
+  <script src="filters.js?v=fl-1"></script>
   <script src="tables.js?v=me-5"></script>
   <script src="textarea.js?v=ta-1"></script>
   <script src="time-picker.js?v=na-1"></script>
@@ -4229,7 +4234,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=cm-1"></script>
+  <script src="studio.js?v=fl-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

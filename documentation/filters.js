@@ -1,23 +1,135 @@
 (function () {
   const page = document.querySelector('[data-page="filters"]');
-  if (!page || !window.createFilterPill) return;
+  if (!page || !window.createFilterPill || !window.halaSpecimens) return;
+  const { el, lines } = window.halaSpecimens;
 
-  const pills = [
-    ["default", "Status", "Default", "No value set"],
-    ["hover", "Status", "Hover", "Web only"],
-    ["open", "Status", "Open", "Popover showing"],
-    ["applied", "Status: Settled", "Applied · one", "Value in the label, × clears", true],
-    ["count", "Branch", "Applied · many", "Count badge", false, 2],
-    ["disabled", "Terminal", "Disabled", "Not available for this view"],
-  ];
+  const mount = (name) => page.querySelector(`[data-filters="${name}"]`);
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  };
+  const card = (className, ...nodes) => {
+    const node = el("div", className ? `flt-surface ${className}` : "flt-surface");
+    node.append(...nodes);
+    return node;
+  };
+  const group = (title, rows) => {
+    const node = el("div", "flt-group-spec");
+    node.append(el("h3", "flt-sub", title), lines(rows));
+    return node;
+  };
 
-  const diff = [
-    ["Apply", "Instantly on every change", "Collected in the sheet, one Apply button"],
-    ["Entry", "Filter pills + More filters drawer", "Chip row + filter icon with count"],
-    ["Applied", "Tags under the bar + Clear all", "Badge on the icon, chips highlighted"],
-    ["Result count", "Next to the tags", 'In the Apply button: "Show 5 results"'],
-    ["Empty", 'Empty state with "clear all filters"', 'Inline message with "Reset filters"'],
-  ];
+  /* Specimens don't take focus or join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input").forEach((control) => { control.tabIndex = -1; });
+    return node;
+  }
+
+  const bar = (options) => card("flt-wide", createTransactionFilters(options));
+
+  const pill = (options) => createFilterPill(options);
+
+  function build() {
+    mount("bar").append(bar({}));
+
+    mount("bar-states").append(lines([
+      [label("Default"), still(bar({ preset: "default" }))],
+      [label("Applied", "One tag per value, Clear all and the result count"), still(bar({ preset: "applied" }))],
+      [label("No results", "Always a way out"), still(bar({ preset: "empty" }))],
+      [label("Arabic"), still(bar({ preset: "applied", lang: "ar" }))],
+    ]));
+
+    mount("pills").append(lines([
+      [label("Default", "No value set"), pill({})],
+      [label("Hover", "Web only"), pill({ state: "hover" })],
+      [label("Open", "Popover showing"), pill({ state: "open" })],
+      [label("Applied one", "The value is in the label, × clears it"), pill({ state: "applied", label: "Status: Settled" })],
+      [label("Applied many", "A count"), pill({ state: "count", label: "Status", count: 2 })],
+      [label("Disabled", "Not available for this view"), pill({ state: "disabled" })],
+      [label("Arabic"), pill({ lang: "ar" }), pill({ lang: "ar", state: "applied", label: "الحالة: مُسدَّد" }), pill({ lang: "ar", state: "count", count: 2 })],
+    ]));
+
+    mount("popovers").append(
+      group("Multi-select popover", [
+        [label("English"), createBranchMenu()],
+        [label("Arabic"), createBranchMenu({ lang: "ar" })],
+      ]),
+      group("Amount range popover", [
+        [label("English"), createAmountMenu()],
+        [label("Arabic"), createAmountMenu({ lang: "ar" })],
+      ]),
+      group("Quick filters", [
+        [label("English", "For the one or two filters people use most"), createQuickFilters()],
+        [label("Arabic"), createQuickFilters({ lang: "ar" })],
+      ]),
+    );
+
+    mount("applied").append(lines([
+      [label("English"), card("flt-wide", createAppliedFilters())],
+      [label("Arabic"), card("flt-wide", createAppliedFilters({ lang: "ar" }))],
+    ]));
+
+    mount("drawer").append(lines([
+      [label("English"), createFilterDrawer()],
+      [label("Arabic"), createFilterDrawer({ lang: "ar" })],
+    ]));
+
+    mount("chart").append(
+      group("Chart filter header", [
+        [label("English"), card("flt-mid", createSalesFilters())],
+        [label("Arabic"), card("flt-mid", createSalesFilters({ lang: "ar" }))],
+      ]),
+      group("Card list filter", [
+        [label("English"), card("flt-mid", createCardFilters())],
+        [label("Arabic"), card("flt-mid", createCardFilters({ lang: "ar" }))],
+      ]),
+    );
+
+    mount("mobile-parts").append(
+      group("Mobile filter row", [
+        [label("Default"), card("flt-narrow", createFilterRow())],
+        [label("Applied", "The filter button turns ink, with the number of filters set"), card("flt-narrow", createFilterRow({ applied: true }))],
+        [label("Arabic"), card("flt-narrow", createFilterRow({ lang: "ar" }))],
+      ]),
+      group("Filter sheet", [
+        [label("Results"), card("flt-sheet-card", createFilterSheet())],
+        [label("No results", "The button is disabled and says so"), card("flt-sheet-card", createFilterSheet({ results: false }))],
+        [label("Arabic"), card("flt-sheet-card", createFilterSheet({ lang: "ar" }))],
+      ]),
+    );
+  }
+
+  /* Phones are built from the studio blocks, which load after this script. */
+  const modes = { platform: "ios", theme: "light" };
+  const scroll = document.querySelector(".docs-scroll");
+  if (scroll?.dataset.platform === "android") modes.platform = "android";
+  if (scroll?.dataset.theme) modes.theme = scroll.dataset.theme;
+
+  function phone({ sheet = false, lang = "en", platform, theme }) {
+    /* Money in: a list that fits the screen, every row in full. */
+    const node = createActivityFilters({ lang, sheet, type: "Money in" });
+    const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title: lang === "ar" ? "النشاط" : "Activity", node }));
+    frame.querySelector(".studio-body").classList.add("flt-phone-body");
+    return frame;
+  }
+  window.halaFiltersPhone = phone;
+
+  const painters = [];
+  function host(options) {
+    const node = el("div", "flt-phone");
+    painters.push(() => node.replaceChildren(phone({ ...options, ...modes })));
+    return node;
+  }
+
+  function buildPhones() {
+    mount("mobile").append(lines([
+      [label("List", "Try the chips and the filter button"), host({})],
+      [label("Sheet", "Choices apply with one button"), host({ sheet: true })],
+      [label("Arabic"), host({ lang: "ar" }), host({ lang: "ar", sheet: true })],
+    ]));
+    painters.forEach((paint) => paint());
+  }
 
   const areas = [
     ["Transactions", [["Date", true], ["Status", true], ["Method", true], ["Type", false], ["Branch", false], ["Card", false], ["Amount", false]]],
@@ -27,111 +139,30 @@
     ["Payroll", [["Month", true], ["Department", false], ["Status", false]]],
   ];
 
-  const rules = [
-    ["Show at most 3 filters in the bar; put the rest in More filters.", "Use a dropdown for a filter with 2–4 options; use chips or segments."],
-    ["Put the value in the label once set: “Status: Settled”, “Branch · 2”.", "Reset filters when the search text changes."],
-    ["Always show applied filters, the result count and Clear all.", "Show “0 results” without a way out."],
-    ["Let series toggles double as the chart legend.", "Turn the last chart series off silently; say why the chart is empty."],
-  ];
-
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
-    return node;
+  function buildAreas() {
+    mount("areas").append(lines(areas.map(([name, filters]) => {
+      const row = el("div", "flt-area-row");
+      filters.forEach(([text, primary]) => {
+        const chipNode = el("span", "flt-area-chip", text);
+        if (primary) chipNode.dataset.primary = "true";
+        row.append(chipNode);
+      });
+      return [label(name), row];
+    })));
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-filters="${name}"]`);
+  /* Every script has run by then: tabs, empty states and lists are used here. */
+  function ready() {
+    build();
+    buildAreas();
+    buildPhones();
   }
+  if (window.halaStudio) ready();
+  else window.addEventListener("DOMContentLoaded", ready);
 
-  function block(kicker, node, note) {
-    const card = el("div", "flt-block");
-    card.append(el("span", "flt-label", kicker), node, el("p", "flt-note", note));
-    return card;
-  }
-
-  const pillGrid = el("div", "flt-specimens");
-  pills.forEach(([state, label, name, hint, clear, count]) => {
-    const specimen = el("div", "flt-specimen");
-    specimen.append(
-      createFilterPill({ label, state, clear, count }),
-      el("strong", "", name),
-      el("span", "flt-hint", hint),
-    );
-    pillGrid.append(specimen);
-  });
-  const panel = el("div", "flt-panel");
-  panel.append(el("span", "flt-label", "Filter pill states"), pillGrid);
-  mount("pills").append(panel);
-
-  const blocks = el("div", "flt-blocks");
-  blocks.append(
-    block("Multi-select popover", createBranchMenu(), "Checkboxes, counts per option, search over 7 options. Changes apply instantly."),
-    block("Amount range", createAmountMenu(), "Presets first, slider and fields stay in sync. Amounts in Mono."),
-    block("Quick filters · segmented + chips", createQuickFilters(), "For the 1–2 filters people use most. One tap, always visible, no popover."),
-  );
-  mount("blocks").append(blocks);
-  mount("transactions").append(createTransactionFilters());
-
-  const split = el("div", "flt-split");
-  split.append(createSalesFilters(), createCardFilters());
-  mount("chart").append(split);
-  mount("mobile").append(createActivityFilters());
-
-  const compare = el("div", "flt-side");
-  compare.append(el("span", "flt-label", "Web vs mobile"));
-  const head = el("div", "flt-diff-head");
-  ["", "Web", "Mobile"].forEach((label) => head.append(el("span", "", label)));
-  compare.append(head);
-  diff.forEach(([name, web, mobile]) => {
-    const row = el("div", "flt-diff-row");
-    row.append(el("strong", "", name), el("span", "", web), el("span", "", mobile));
-    compare.append(row);
-  });
-
-  const aside = el("div", "flt-aside");
-  aside.append(compare);
-  mount("aside").append(aside);
-
-  const guide = el("div", "flt-side");
-  areas.forEach(([name, filters]) => {
-    const area = el("div", "flt-area");
-    const row = el("div", "flt-area-row");
-    filters.forEach(([label, primary]) => {
-      const chip = el("span", "flt-area-chip", label);
-      if (primary) chip.dataset.primary = "true";
-      row.append(chip);
-    });
-    area.append(el("strong", "", name), row);
-    guide.append(area);
-  });
-  guide.append(el("p", "flt-note", 'Green = shown in the bar or chip row. Gray = in "More filters".'));
-  mount("areas").append(guide);
-
-  const arabic = mount("arabic");
-  if (arabic) {
-    const wrap = el("div", "flt-panel");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    wrap.style.fontFamily = "var(--font-arabic)";
-    const row = el("div", "flt-specimens");
-    [["الحالة: مكتمل", true], ["الفرع", false, 2], ["فلاتر أخرى"]].forEach(([label, applied, count]) => {
-      row.append(createFilterPill({ label, state: applied ? "applied" : "default", clear: applied, count }));
-    });
-    wrap.append(el("span", "flt-label", "3 من 8 عمليات"), row);
-    arabic.append(wrap);
-  }
-
-  rules.forEach(([yes, no], index) => {
-    const card = el("div", "lst-rule");
-    card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-    [[true, yes], [false, no]].forEach(([ok, text]) => {
-      const line = el("div", "lst-rule-line");
-      line.dataset.ok = ok ? "true" : "false";
-      line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-      card.append(line);
-    });
-    mount("rules").append(card);
+  document.addEventListener("docs:modes", (event) => {
+    modes.platform = event.detail.platform === "android" ? "android" : "ios";
+    modes.theme = event.detail.theme;
+    painters.forEach((paint) => paint());
   });
 })();

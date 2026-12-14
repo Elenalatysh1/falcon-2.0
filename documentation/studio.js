@@ -6466,3 +6466,192 @@
     },
   });
 })();
+
+/* Filters */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createTransactionFilters) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    web: "applied",
+    mobile: "list",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const WEB_STATES = [["default", "Default"], ["applied", "Applied"], ["empty", "No results"]];
+  const MOBILE_STATES = [["list", "List"], ["sheet", "Sheet"]];
+
+  const snippets = () => ({
+    web: `createTransactionFilters({ preset: "${state.web}" });`,
+    ios: '.sheet(isPresented: $showFilters) {\n  HalaFilterSheet(filters: $draft, results: count) { apply() }\n}',
+    android: 'HalaFilterSheet(\n  filters = draft,\n  results = count,\n  onApply = { apply() },\n)',
+  });
+  const codeNotes = {
+    web: "Real API from components/filters/filters.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "filters",
+    title: "Filters",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4194-14`,
+    source: `${REPO}/components/filters`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the state at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const web = state.platform === "web";
+        api.props.replaceChildren(web ? prop("State", WEB_STATES, "web") : prop("State", MOBILE_STATES, "mobile"));
+        const shot = el("div", "studio-stage");
+        let frame;
+        if (web) {
+          const node = window.createTransactionFilters({ preset: state.web, lang: state.lang });
+          frame = device(state, null, () => ({ title: "", address: "business.hala.com/transactions", node }));
+        } else {
+          frame = window.halaFiltersPhone({ sheet: state.mobile === "sheet", lang: state.lang, platform: state.platform, theme: state.theme });
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const behaviour = section("Web and mobile", "The same filters, applied differently.");
+      behaviour.append(table(["Moment", "Web", "Mobile"], [
+        ["Apply", "Instantly on every change", "Collected in the sheet, one Apply button"],
+        ["Entry", "Filter pills + More filters drawer", "Chip row + filter button with count"],
+        ["Applied", "Tags under the bar + Clear all", "The button turns ink, chips are highlighted"],
+        ["Result count", "Next to the tags", "In the Apply button: \"Show 5 results\""],
+        ["Empty", "Empty state with \"Clear all filters\"", "Inline message with \"Reset filters\""],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep filtered views honest and easy to undo.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show at most 3 filters in the bar; put the rest in More filters."],
+        [false, "Use a dropdown for a filter with 2–4 options; use chips or segments."],
+        [true, "Put the value in the label once set: “Status: Settled”, or a count for several."],
+        [false, "Reset filters when the search text changes."],
+        [true, "Always show applied filters, the result count and Clear all."],
+        [false, "Show “0 results” without a way out."],
+        [true, "Let series toggles double as the chart legend."],
+        [false, "Turn the last chart series off silently; say why the chart is empty."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(behaviour, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Filter pill", "Label, State, Direction", "Default, Hover, Open, Applied one, Applied many, Disabled", code("createFilterPill({ label, state, count, lang })")],
+        ["Multi-select popover", "Summary, Direction", "LTR, RTL", code("createBranchMenu({ lang })")],
+        ["Amount range popover", "Note, Direction", "LTR, RTL", code("createAmountMenu({ lang })")],
+        ["Applied filters", "Count, Direction", "LTR, RTL", code("createAppliedFilters({ lang })")],
+        ["Filter bar", "State, Direction", "Default, Applied, No results", code("createTransactionFilters({ preset, lang })")],
+        ["More filters drawer", "Title, Direction", "LTR, RTL", code("createFilterDrawer({ lang })")],
+        ["Chart filter header", "Direction", "LTR, RTL", code("createSalesFilters({ lang })")],
+        ["Card list filter", "Direction", "LTR, RTL", code("createCardFilters({ lang })")],
+        ["Mobile filter row", "State, Direction", "Default, Applied", code("createFilterRow({ applied, lang })")],
+        ["Filter sheet", "State, Direction", "Results, No results", code("createFilterSheet({ results, lang })")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs · web", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Filter pill", "44 tall, pill", "Padding 14 and 12, gap 6"],
+        ["Search", "48 tall, pill", "Gap 12 to the pills"],
+        ["Multi-select popover", "320 wide, radius 12", "Rows 40, checkbox 18"],
+        ["Amount range popover", "340 wide, radius 12", "Padding 16, chips 36, knobs 20"],
+        ["Applied tag", "28 tall", "Gap 8"],
+        ["More filters drawer", "400 wide, radius 20", "Header, groups, footer"],
+        ["Period switch", "Small segmented control", "In the chart header"],
+      ]));
+      const mobileSpecs = section("Specs · mobile", "iOS and Android share one layout.");
+      mobileSpecs.append(table(["Part", "Size", "Notes"], [
+        ["Search", "48 tall, pill", "Gap 8 to the filter button"],
+        ["Filter button", "44, round", "Ink once a filter is set"],
+        ["Chip", "36 tall", "Gap 8, the row scrolls"],
+        ["Sheet", "Radius 28", "Handle, title, Reset"],
+        ["Apply button", "52 tall, full width", "Disabled when nothing matches"],
+      ]));
+      panes.specs.append(specs, mobileSpecs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Roles", "Pills open a listbox. The drawer and the sheet are dialogs."],
+        ["Keyboard", "↓ opens a popover, ↑ ↓ move between options, Esc closes and returns focus to the pill."],
+        ["Status", "The result count is announced when it changes."],
+        ["Remove", "Every × has its own name, such as “Remove Settled”."],
+        ["Motion", "Popovers, the drawer and the sheet stop moving with reduced motion."],
+        ["Arabic and RTL", "Filters mirror: search on the start (right), pills read right to left, More filters and the result count move to the left. Tags keep “label: value” order. Amounts stay Latin and mono."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Filters match Figma: pills, popovers, applied tags, filter bar, drawer, chart and card headers, mobile row and sheet, with Arabic."],
+        ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
