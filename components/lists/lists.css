@@ -179,7 +179,7 @@
 .list-amount[data-size="l"] .list-sar { width: var(--size-amount-sign-l); height: var(--size-amount-sign-l); }
 .list-amount[data-size="xl"] { font-size: var(--type-amount-transfer); line-height: var(--type-amount-transfer-line); font-weight: var(--font-weight-semibold); }
 .list-amount[data-size="xl"] .list-sar { width: var(--size-amount-sign); height: var(--size-amount-sign); }
-.list-amount[data-kind="credit"] { color: var(--status-credit); }
+.list-amount[data-kind="credit"] { color: var(--text-selected); }
 .list-amount[data-kind="muted"] { color: var(--text-tertiary); }
 .list-item[data-flow="declined"] .list-digits { text-decoration: line-through; }
 .list-code { color: var(--text-tertiary); }
