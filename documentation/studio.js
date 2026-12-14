@@ -3698,8 +3698,8 @@
 
   const rules = [
     ["Try space first, then cards, then a line. Use one method per group.", "Put a line under a card edge or around every card."],
-    ["Inset list lines to the text, not the icon. No line after the last row.", "Use dividers thicker than 1 px or in brand green."],
-    ["Use 1 px on web and 0.5 pt hairlines on mobile.", "Separate a heading from its content with a line."],
+    ["Inset list lines to the text, not the icon. No line after the last row.", "Use thick dividers or dividers in brand green."],
+    ["Use a single line on web and a hairline on mobile.", "Separate a heading from its content with a line."],
     ["Label a divider when it marks a change: a date, “or”, unread.", "Stack two lines; a section break replaces the row line."],
   ];
 
@@ -3810,13 +3810,19 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Line", "1, hairline 0.5", code("--border-width, --border-width-hairline")],
-          ["Subtle and Default", "border/quiet, border/default", code("--border-subtle, --border-default")],
-          ["Strong and On tint", "border/strong, border/tint", code("--border-strong, --border-tint")],
+          ["Line", "1", code("--border-width")],
+          ["Hairline", "0.5", code("--border-width-hairline")],
+          ["Subtle", "border/quiet", code("--border-subtle")],
+          ["Default", "border/default", code("--border-default")],
+          ["Strong", "border/strong", code("--border-strong")],
+          ["On tint", "border/tint", code("--border-tint")],
           ["Dashed", "control/border, 1 dash", code("--control-border")],
-          ["On dark and Danger", "border/on-inverse, border/danger", code("--border-on-inverse, --border-danger")],
-          ["Inset", "text 52, section 16", code("--inset-row, --space-4")],
-          ["Vertical", "Stat 32, Toolbar 20", code("--size-sm, --space-5")],
+          ["On dark", "border/on-inverse, 12% white", code("--border-on-inverse")],
+          ["Danger", "border/danger", code("--border-danger")],
+          ["Text inset", "52: avatar 40 and gap 12", code("--inset-row")],
+          ["Section inset", "16 on each side", code("--space-4")],
+          ["Vertical Stat", "32, about 60% of the row", code("--size-sm")],
+          ["Vertical Toolbar", "20", code("--space-5")],
           ["Label Text", "Caption/Regular, text/tertiary, gap 12", code("--type-caption-size, --text-tertiary, --space-3")],
           ["Label Overline", "Overline/Regular, text/label", code("--type-overline-size, --text-label")],
           ["Label Chip", "24 high, border/default, text/secondary", code("--space-6, --border-default, --text-secondary")],

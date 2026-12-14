@@ -21,7 +21,7 @@
     {
       n: "1",
       k: "Space",
-      v: "24–32 px between groups. Enough for most pages.",
+      v: "A generous gap between groups. Enough for most pages.",
       bg: "subtle",
       gap: "loose",
       bars: [
@@ -45,7 +45,7 @@
     {
       n: "3",
       k: "Lines",
-      v: "1 px between rows of one list on a single card.",
+      v: "A thin line between rows of one list on a single card.",
       bg: "card",
       lines: true,
       bars: [
@@ -68,13 +68,13 @@
   ];
 
   const lines = [
-    ["Subtle", "border/quiet · on white", "card", "subtle", "Default between list rows and inside cards."],
-    ["Default", "border/default · on white", "card", "default", "Card edges, labelled dividers, section breaks."],
-    ["Strong", "border/strong · on white", "card", "strong", "Table header bottom and focused regions only."],
-    ["On tint", "border/tint · on gray", "subtle", "tint", "Lines inside gray containers and mobile lists."],
-    ["Dashed", "control/border · 1 px dash", "card", "dashed", "Before a total, empty drop zones."],
-    ["On dark", "border/on-inverse · 12% white", "inverse", "inverse", "Ink cards and dark mode."],
-    ["Danger", "border/danger", "card", "danger", "Only for “Unread from here”."],
+    ["Subtle", "card", "subtle", "Default between list rows and inside cards."],
+    ["Default", "card", "default", "Card edges, labelled dividers, section breaks."],
+    ["Strong", "card", "strong", "Table header bottom and focused regions only."],
+    ["On tint", "subtle", "tint", "Lines inside gray containers and mobile lists."],
+    ["Dashed", "card", "dashed", "Before a total, empty drop zones."],
+    ["On dark", "inverse", "inverse", "Ink cards and dark mode."],
+    ["Danger", "card", "danger", "Only for “Unread from here”."],
   ];
 
   const days = [
@@ -178,10 +178,10 @@
     const head = el("div", "dv-line dv-line-head");
     ["", "Regular", "Hairline", ""].forEach((label) => head.append(el("span", "", label)));
     root.append(head);
-    lines.forEach(([name, spec, surface, tone, use]) => {
+    lines.forEach(([name, surface, tone, use]) => {
       const row = el("div", "dv-line");
       const label = el("div");
-      label.append(el("strong", "", name), el("span", "dv-spec", spec));
+      label.append(el("strong", "", name));
       const wells = ["regular", "hairline"].map((weight) => {
         const well = el("div", "dv-well");
         well.dataset.surface = surface;
@@ -223,7 +223,7 @@
     people.forEach((person, index) => {
       list.append(personRow(person, index === people.length - 1, false));
     });
-    inset.append(list, el("p", "dv-note", "Inset = avatar 40 + gap 12 = 52 px from the content edge. No line under the last row."));
+    inset.append(list, el("p", "dv-note", "The line starts where the text starts, after the avatar. No line under the last row."));
 
     const bleed = el("div", "dv-panel dv-panel-inset");
     bleed.append(el("span", "dv-kicker", "Full-bleed · between sections"));
@@ -314,7 +314,7 @@
       place,
       stats,
       tools,
-      el("p", "dv-note", "Dot: 3 px, text/disabled, 6 px gaps. Vertical line: 1 px, 60% of the row height, for stats and toolbar groups."),
+      el("p", "dv-note", "A small dot splits facts on one line. A vertical line, shorter than the row, splits stats and toolbar groups."),
     );
     root.append(labelled, arabicLabels(), inline);
   }
@@ -360,7 +360,7 @@
     const account = el("div", "dv-group");
     account.append(setting("Language", "English", true));
     settingsPhone.append(account);
-    settings.append(settingsPhone, el("p", "dv-note", "0.5 pt hairline, inset 16 pt from the left, running to the right edge. 24 pt gap plus caption between groups."));
+    settings.append(settingsPhone, el("p", "dv-note", "A hairline, inset from the start edge and running to the far edge. A gap and a caption separate groups."));
 
     const activity = el("div", "dv-panel");
     activity.append(el("span", "dv-kicker", "Activity · date separators"));
