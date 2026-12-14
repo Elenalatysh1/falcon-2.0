@@ -410,7 +410,13 @@ function closeFinder(restore) {
 }
 
 function placeFinder(page) {
-  const usage = page.dataset.studio ? page.querySelector('[data-pane="usage"]') : null;
+  /* Studio pages (Button) have no section index: the tabs already split the page. */
+  if (page.dataset.studio) {
+    pageNav.hidden = true;
+    finder.hidden = true;
+    return;
+  }
+  const usage = null;
   if (usage) {
     usage.prepend(finder);
     return;
@@ -438,7 +444,13 @@ function buildPageNav(page, pageId, current) {
   if (sectionWatcher) sectionWatcher.disconnect();
   sectionWatcher = null;
   pageNav.replaceChildren();
-  const usage = page.dataset.studio ? page.querySelector('[data-pane="usage"]') : null;
+  /* Studio pages (Button) have no section index: the tabs already split the page. */
+  if (page.dataset.studio) {
+    pageNav.hidden = true;
+    finder.hidden = true;
+    return;
+  }
+  const usage = null;
   const authored = usage ? null : page.querySelector(":scope > .head > nav.nav");
   const headings = [...(usage || page).querySelectorAll("h2")].filter((heading) => sectionId(heading));
   if (authored && authored.querySelector("a")) {

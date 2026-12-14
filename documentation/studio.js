@@ -580,10 +580,8 @@
       dodont.id = "button-usage";
       panes.overview.append(when, dodont, play);
 
-      /* Usage: the existing detailed sections are already inside. Add a short intro. */
-      const usageIntro = el("div", "wrap");
-      usageIntro.append(el("p", "studio-sub", "Every size, variant and state, and the special buttons: arrow, dashboard, chips, mobile small buttons, quick actions and Arabic."));
-      panes.usage.prepend(usageIntro);
+
+
 
       /* Code */
       const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
