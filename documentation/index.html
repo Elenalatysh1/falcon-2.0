@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=ld-1">
+  <link rel="stylesheet" href="../styles/foundations.css?v=ac-1">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
   <link rel="stylesheet" href="illustrations.css?v=me-5">
-  <link rel="stylesheet" href="../components/button/button.css?v=figma-4">
+  <link rel="stylesheet" href="../components/button/button.css?v=ac-1">
   <link rel="stylesheet" href="../components/link/link.css?v=1">
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-4">
   <link rel="stylesheet" href="../components/selection/selection.css?v=se-3">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=fb-1">
   <link rel="stylesheet" href="../components/badges/badges.css?v=bd-1">
   <link rel="stylesheet" href="../components/inputs/inputs.css?v=dd-1">
-  <link rel="stylesheet" href="../components/accordions/accordions.css?v=me-5">
+  <link rel="stylesheet" href="../components/accordions/accordions.css?v=ac-1">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=dv-1">
-  <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=me-5">
+  <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=ac-1">
   <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=me-5">
   <link rel="stylesheet" href="../components/overlays/overlays.css?v=me-5">
   <link rel="stylesheet" href="../components/filters/filters.css?v=me-5">
@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="avatars.css?v=av-1">
   <link rel="stylesheet" href="icon-tiles.css?v=it-3">
   <link rel="stylesheet" href="inputs.css?v=in-1">
-  <link rel="stylesheet" href="accordions.css?v=me-5">
+  <link rel="stylesheet" href="accordions.css?v=ac-1">
   <link rel="stylesheet" href="dividers.css?v=dv-1">
   <link rel="stylesheet" href="command-menu.css?v=me-5">
   <link rel="stylesheet" href="date-pickers.css?v=me-5">
@@ -1619,13 +1619,13 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Accordions</h1>
-            <p class="lede type-body-l">Accordions show and hide sections of content so long pages stay scannable. The same component works on web and mobile; only the sizes change. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Accordions show and hide sections of content so long pages stay scannable. The same component works on web and mobile; only the sizes change.</p>
           </header>
           <main>
             <section class="wrap" id="accordions-anatomy">
               <div class="titles">
                 <h2 class="doc-h2">Anatomy</h2>
-                <p class="sub type-body-m">The whole header row is the button. The chevron is on the right and turns 180° when the section opens.</p>
+                <p class="sub type-body-m">The whole header row is the button. The chevron is on the end and turns 180° when the section opens.</p>
               </div>
               <div data-accordions="anatomy"></div>
             </section>
@@ -1634,50 +1634,22 @@
                 <h2 class="doc-h2">States</h2>
                 <p class="sub type-body-m">Header row states. Text and chevron colors stay readable in every state; only the background and ring change.</p>
               </div>
-              <div class="ac-states" data-accordions="states"></div>
+              <div data-accordions="states"></div>
             </section>
             <section class="wrap" id="accordions-variants">
               <div class="titles">
                 <h2 class="doc-h2">Variants · web</h2>
-                <p class="sub type-body-m">Three styles for three contexts. Pick one per page.</p>
+                <p class="sub type-body-m">Three styles for three contexts. Pick one per page. Click a header to open it.</p>
               </div>
-              <div class="ac-variants" data-accordions="variants"></div>
+              <div data-accordions="variants"></div>
             </section>
             <section class="wrap" id="accordions-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Same component with bigger touch targets: rows are at least 64 pt, text is 16 pt, and the content is padded 16 pt from the screen edge.</p>
+                <p class="sub type-body-m">Same component with bigger touch targets: rows are at least 56 pt, text is 16 pt, and the content is padded 16 pt from the screen edge.</p>
               </div>
-              <div class="ac-phones" data-accordions="mobile"></div>
-              <div class="ac-specs" data-accordions="mobile-specs"></div>
-            </section>
-            <section class="wrap" id="accordions-sizes">
-              <div class="titles">
-                <h2 class="doc-h2">Sizes</h2>
-                <p class="sub type-body-m">Web and mobile use the same parts at different sizes.</p>
-              </div>
-              <div class="ac-table" data-accordions="sizes"></div>
-            </section>
-            <section class="wrap" id="accordions-when">
-              <div class="titles">
-                <h2 class="doc-h2">When to use</h2>
-                <p class="sub type-body-m">Accordions hide content. Use them only when hiding helps people scan.</p>
-              </div>
-              <div class="ac-when" data-accordions="when"></div>
-            </section>
-            <section class="wrap" id="accordions-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The chevron moves to the left and the icon tile to the right. Card content is indented from the right. Amounts keep the Riyal sign on the left.</p>
-              </div>
-              <div data-accordions="arabic"></div>
-            </section>
-            <section class="wrap" id="accordions-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits for accordions.</p>
-              </div>
-              <div class="ac-rules" data-accordions="rules"></div>
+              <div data-accordions="mobile"></div>
+              <div data-accordions="mobile-specs"></div>
             </section>
           </main>
         </article>
@@ -4280,11 +4252,11 @@
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=fb-1"></script>
   <script src="../components/badges/badges.js?v=bd-1"></script>
-  <script src="../components/lists/lists.js?v=it-1"></script>
+  <script src="../components/lists/lists.js?v=ac-1"></script>
   <script src="../components/pagination/pagination.js?v=na-2"></script>
   <script src="../components/upload/upload.js?v=na-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
-  <script src="../components/accordions/accordions.js?v=me-5"></script>
+  <script src="../components/accordions/accordions.js?v=ac-1"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=me-5"></script>
   <script src="../components/date-pickers/date-pickers.js?v=me-5"></script>
@@ -4317,7 +4289,7 @@
   <script src="icon-tiles.js?v=it-1"></script>
   <script src="amounts.js?v=na-2"></script>
   <script src="inputs.js?v=in-2"></script>
-  <script src="accordions.js?v=na-1"></script>
+  <script src="accordions.js?v=ac-1"></script>
   <script src="pagination.js?v=na-2"></script>
   <script src="dividers.js?v=dv-2"></script>
   <script src="command-menu.js?v=na-1"></script>
@@ -4351,7 +4323,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=es-2"></script>
+  <script src="studio.js?v=ac-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

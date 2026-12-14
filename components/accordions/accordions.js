@@ -10,7 +10,8 @@
  *   }]
  * })
  *
- * lines: [{ label, value, mono }]
+ * lines: [{ label, value }] or [{ label, amount }] (amount is a number, shown with the Riyal sign)
+ * meta: text, or a node such as createAmount()
  * options: [{ label, checked }]  — compact filters, rendered as checkboxes
  * state: "collapsed" | "hover" | "focus" | "expanded" | "loading" | "disabled"
  */
@@ -132,14 +133,14 @@
       if (item.meta && variant !== "detail") {
         const meta = document.createElement("span");
         meta.className = "accordion-meta";
-        meta.textContent = item.meta;
+        meta.append(item.meta);
         trigger.append(meta);
       }
 
       if (variant === "detail" && item.meta) {
         const aside = document.createElement("span");
         aside.className = "accordion-aside";
-        aside.textContent = item.meta;
+        aside.append(item.meta);
         trigger.append(aside);
       }
 
@@ -185,11 +186,11 @@
         item.lines.forEach((line) => {
           const rowLine = document.createElement("div");
           rowLine.className = "accordion-line";
-          if (line.mono) rowLine.dataset.mono = "true";
           const name = document.createElement("span");
           name.textContent = line.label;
           const value = document.createElement("span");
-          value.textContent = line.value;
+          if (line.amount !== undefined && window.createAmount) value.append(window.createAmount(line.amount, { size: "s", whole: true }));
+          else value.textContent = line.value;
           rowLine.append(name, value);
           lines.append(rowLine);
         });

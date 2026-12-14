@@ -10,52 +10,33 @@
   ];
 
   const anatomy = [
-    ["1", "Leading icon (optional)", "40 × 40 tile. Use in settings and cards, not in FAQs."],
-    ["2", "Title and subtitle", "Title 16/600. Subtitle 13/400 summarises what is inside."],
+    ["1", "Leading icon (optional)", "An icon tile. Use in settings and cards, not in FAQs."],
+    ["2", "Title and subtitle", "The title names the section; the subtitle summarises what is inside."],
     ["3", "Meta (optional)", "A badge or count, e.g. \"3 set\". Updates when content changes."],
-    ["4", "Chevron", "18 px, right-aligned, rotates 180° in 300 ms."],
+    ["4", "Chevron", "On the end, turns 180° when the section opens."],
     ["5", "Content", "Indented to the title. Height animates; never jumps."],
-    ["6", "Hit area", "The full row: min 56 px web, 64 px mobile."],
+    ["6", "Hit area", "The whole header row is the button."],
   ];
 
   const states = [
-    ["Collapsed", "bg white · 15/500", "Default.", { state: "collapsed" }],
-    ["Hover", "bg #F7FAF9", "Web only. Cursor pointer on the whole row.", { state: "hover" }],
-    ["Focus", "3 px ring rgba(11,143,110,.25)", "Keyboard. Enter or Space toggles; arrow keys move between headers.", { state: "focus" }],
-    ["Expanded", "title 600 · chevron 180°", "aria-expanded is true. Title becomes semibold.", { state: "expanded" }],
-    ["Loading", "spinner before chevron", "Content fetched on first open, e.g. card transactions.", { state: "loading" }],
-    ["Disabled", "45% opacity", "Section not available for this role. Add a reason in the subtitle.", { state: "disabled" }],
-  ];
-
-  const sizes = [
-    ["Header height", "56 px", "44 px", "64 pt"],
-    ["Title", "15 / 500", "11 Mono caps", "16 / 500"],
-    ["Subtitle", "13 / 400", "—", "14 / 400"],
-    ["Padding", "16 px", "2 px", "16 pt"],
-    ["Chevron", "18 px", "16 px", "16 on 28 circle"],
-    ["Corner radius", "16 px (card)", "—", "20 pt (card)"],
-    ["Animation", "300 ms", "300 ms", "300 ms + haptic"],
-  ];
-
-  const when = [
-    ["FAQs and help", "Many questions where people look for one answer. Divided style, one open at a time."],
-    ["Settings groups", "Related controls behind a clear summary. Card style, several open."],
-    ["Filters", "Long filter lists in a drawer or bottom sheet. Compact style with counts."],
-    ["Secondary details", "Fees, approvals and references in transaction details. Main facts stay visible above."],
-  ];
-
-  const rules = [
-    ["Write titles people scan for: “Card limits”, not “More”. Summarise in the subtitle or meta.", "Hide the primary action or required fields inside a collapsed section."],
-    ["Open the most relevant section by default, e.g. the one with an error.", "Nest accordions more than one level."],
-    ["Keep the open state when the user leaves and comes back.", "Use an accordion for 1–2 short items; just show them."],
-    ["Pick one style per page: Divided, Card or Compact.", "Use accordions as navigation between pages; use tabs or the sidebar."],
+    ["Collapsed", "Default.", { state: "collapsed" }],
+    ["Hover", "Web only. Cursor pointer on the whole row.", { state: "hover" }],
+    ["Focus", "Keyboard. Enter or Space toggles; arrow keys move between headers.", { state: "focus" }],
+    ["Expanded", "aria-expanded is true. Title becomes semibold.", { state: "expanded" }],
+    ["Loading", "Content fetched on first open, e.g. card transactions.", { state: "loading" }],
+    ["Disabled", "Section not available for this role. Add a reason in the subtitle.", { state: "disabled" }],
   ];
 
   const mobileSpecs = [
-    ["Touch target", "Full row, 64 pt minimum height."],
-    ["Chevron", "On a 28 pt circle that turns ink when open, so the open state is clear at a glance."],
+    ["Touch target", "The full row."],
+    ["Chevron", "On a circle that turns ink when open, so the open state is clear at a glance."],
     ["Haptics", "Light impact on open and close (iOS UIImpactFeedback, Android CLOCK_TICK)."],
     ["Scrolling", "When a section opens below the fold, scroll so its header stays visible."],
+  ];
+
+  const faqAr = [
+    ["كم تستغرق التحويلات؟", "بين حسابات هلا: فوراً. إلى البنوك السعودية الأخرى: خلال دقائق عبر سريع."],
+    ["متى تصل مبيعات نقاط البيع إلى حسابي؟", "في يوم العمل التالي افتراضياً. مع التسوية الفورية خلال ثوانٍ مقابل 0.2% لكل عملية."],
   ];
 
   function el(tag, className, text) {
@@ -73,31 +54,46 @@
     return list.map(([title, body], index) => ({ title, body, open: index === openIndex }));
   }
 
-  function live(kicker, note) {
-    const card = el("div", "ac-panel");
-    const head = el("div", "ac-panel-head");
-    head.append(el("span", "ac-kicker", kicker), el("span", "ac-live", "Live"));
-    card.append(head, el("span", "ac-caption", note));
-    return card;
+  const { matrix, lines, rtl } = window.halaSpecimens;
+
+  function box(node) {
+    const wrap = el("div", "ac-box");
+    wrap.append(node);
+    return wrap;
   }
 
-  function fillAnatomy() {
-    const sample = mount("anatomy");
-    const frame = createAccordion({
-      variant: "card",
-      interactive: false,
-      items: [{
+  function label(name, note) {
+    const head = el("span", "spec-row", name);
+    if (note) head.append(el("small", "", note));
+    return head;
+  }
+
+  function arabic(node) {
+    return rtl(box(node));
+  }
+
+  function cardItems(icons) {
+    return [
+      {
         title: "Card limits",
         subtitle: "Daily, monthly and per transaction",
         meta: "3 set",
         icon: "cards",
         open: true,
-        lines: [
-          { label: "Daily", value: "SAR 5,000", mono: true },
-          { label: "Monthly", value: "SAR 40,000", mono: true },
-        ],
-      }],
-    });
+        lines: [{ label: "Daily", amount: 5000 }, { label: "Monthly", amount: 40000 }, { label: "Per transaction", amount: 2500 }],
+      },
+      { title: "Where it works", subtitle: "Online, in store, abroad", icon: "language", lines: [{ label: "Online", value: "On" }, { label: "In store", value: "On" }, { label: "Abroad", value: "Off" }] },
+      { title: "Notifications", subtitle: "Push and email", icon: "notifications", lines: [{ label: "Every payment", value: "Push" }, { label: "Declined payment", value: "Push + email" }] },
+    ].slice(0, icons);
+  }
+
+  function options(names, checked) {
+    return names.map((name, index) => ({ label: name, checked: index === checked }));
+  }
+
+  function fillAnatomy() {
+    const sample = mount("anatomy");
+    const frame = createAccordion({ variant: "card", interactive: false, items: [cardItems(1)[0]] });
     const notes = el("div", "ac-notes");
     anatomy.forEach(([n, title, body]) => {
       const row = el("div", "ac-note-row");
@@ -113,241 +109,83 @@
 
   function fillStates() {
     const root = mount("states");
-    states.forEach(([name, spec, use, item]) => {
-      const row = el("div", "ac-state");
-      const label = el("div");
-      label.append(el("strong", "", name), el("span", "ac-spec-label", spec));
-      const preview = el("div", "ac-state-card");
-      preview.append(createAccordion({
-        variant: "divided",
-        interactive: false,
-        items: [{
-          title: "How long do transfers take?",
-          body: "Between Hala accounts: instantly. To other Saudi banks: within minutes via sarie.",
-          ...item,
-        }],
-      }));
-      row.append(label, preview, el("p", "", use));
-      root.append(row);
+    const grid = matrix(["Divided", "Card"], states.map(([name, , item]) => [name, item]), (style, item) => {
+      const data = style === "Card"
+        ? { title: "Card limits", subtitle: "Daily, monthly and per transaction", meta: "3 set", icon: "cards", lines: [{ label: "Daily", amount: 5000 }] }
+        : { title: faq[0][0], body: "Between Hala accounts: instantly. To other Saudi banks: within minutes via sarie." };
+      return box(createAccordion({ variant: style.toLowerCase(), interactive: false, items: [{ ...data, ...item }] }));
     });
+    grid.querySelectorAll(".spec-row").forEach((head, index) => head.append(el("small", "", states[index][1])));
+    root.append(grid);
   }
 
   function fillVariants() {
-    const root = mount("variants");
-    const divided = live("A · Divided · FAQ, help", "One open at a time");
-    divided.append(createAccordion({
-      variant: "divided",
-      exclusive: true,
-      items: faqItems(faq, 0),
-    }));
-
-    const cards = live("B · Cards · Settings, forms", "Several can be open");
-    cards.append(createAccordion({
-      variant: "card",
-      exclusive: false,
-      items: [
-        {
-          title: "Card limits",
-          subtitle: "Daily, monthly and per transaction",
-          icon: "cards",
-          open: true,
-          lines: [
-            { label: "Daily", value: "SAR 5,000", mono: true },
-            { label: "Monthly", value: "SAR 40,000", mono: true },
-            { label: "Per transaction", value: "SAR 2,500", mono: true },
-          ],
-        },
-        {
-          title: "Where it works",
-          subtitle: "Online, in store, abroad",
-          icon: "language",
-          lines: [
-            { label: "Online", value: "On", mono: true },
-            { label: "In store", value: "On", mono: true },
-            { label: "Abroad", value: "Off", mono: true },
-          ],
-        },
-        {
-          title: "Notifications",
-          subtitle: "Push and email",
-          icon: "notifications",
-          lines: [
-            { label: "Every payment", value: "Push", mono: true },
-            { label: "Declined payment", value: "Push + email", mono: true },
-          ],
-        },
-      ],
-    }));
-
-    const compact = live("C · Compact · Filters, sidebar", "Header shows how many are selected");
-    compact.append(createAccordion({
-      variant: "compact",
-      exclusive: false,
-      items: [
-        {
-          title: "Status",
-          open: true,
-          options: [
-            { label: "Settled", checked: true },
-            { label: "Pending", checked: false },
-            { label: "Declined", checked: false },
-          ],
-        },
-        {
-          title: "Method",
-          options: [
-            { label: "mada", checked: true },
-            { label: "Visa", checked: false },
-            { label: "Apple Pay", checked: false },
-          ],
-        },
-        {
-          title: "Branch",
-          options: [
-            { label: "Olaya", checked: false },
-            { label: "Al Malqa", checked: false },
-            { label: "Jeddah Corniche", checked: false },
-          ],
-        },
-      ],
-    }));
-    root.append(divided, cards, compact);
+    mount("variants").append(lines([
+      [label("Divided", "FAQ and help. One open at a time."), box(createAccordion({ variant: "divided", exclusive: true, items: faqItems(faq, 0) }))],
+      [label("Divided · Arabic"), arabic(createAccordion({ variant: "divided", items: faqItems(faqAr, 0) }))],
+      [label("Card", "Settings and forms. Several can be open."), box(createAccordion({ variant: "card", exclusive: false, items: cardItems(3) }))],
+      [label("Card · Arabic"), arabic(createAccordion({
+        variant: "card",
+        items: [
+          { title: "حدود البطاقة", subtitle: "يومي وشهري ولكل عملية", meta: "3 محددة", icon: "cards", open: true, lines: [{ label: "يومي", amount: 5000 }, { label: "شهري", amount: 40000 }, { label: "لكل عملية", amount: 2500 }] },
+          { title: faqAr[0][0], subtitle: "بين حسابات هلا فوراً", icon: "language", body: faqAr[0][1] },
+        ],
+      }))],
+      [label("Compact", "Filters and sidebars. The header shows how many are selected."), box(createAccordion({
+        variant: "compact",
+        exclusive: false,
+        items: [
+          { title: "Status", open: true, options: options(["Settled", "Pending", "Declined"], 0) },
+          { title: "Method", options: options(["mada", "Visa", "Apple Pay"], 0) },
+          { title: "Branch", options: options(["Olaya", "Al Malqa", "Jeddah Corniche"], -1) },
+        ],
+      }))],
+      [label("Compact · Arabic"), arabic(createAccordion({
+        variant: "compact",
+        items: [{ title: "الحالة", open: true, options: options(["مُسوّى", "معلّق", "مرفوض"], 0) }],
+      }))],
+    ]));
   }
 
   function fillMobile() {
-    const root = mount("mobile");
-    const help = live("Grouped list · Help", "One open at a time");
-    const device = el("div", "ac-device");
-    device.append(el("h3", "", "Help"), el("span", "ac-group-label", "Payments"));
-    device.append(createAccordion({
-      variant: "grouped",
-      exclusive: true,
-      items: faqItems(faq.slice(0, 3), 1),
-    }));
-    help.append(device);
+    const help = createAccordion({ variant: "grouped", exclusive: true, items: faqItems(faq.slice(0, 3), 1) });
 
-    const detail = live("Card · Transaction details", "Several can be open");
     const sheet = el("div", "ac-device");
     const hero = el("div", "ac-hero");
-    hero.append(
-      el("span", "ac-avatar", "NT"),
-      el("span", "ac-party", "Nour Trading"),
-      el("span", "ac-amount", "− 25,000.00"),
-    );
-    if (window.createBadge) {
-      hero.append(createBadge({ label: "Pending approval", tone: "pending", variant: "subtle" }));
-    }
+    hero.append(el("span", "ac-avatar", "NT"), el("span", "ac-party", "Nour Trading"), window.createAmount(-25000, { signed: true, size: "xl" }));
+    if (window.createBadge) hero.append(createBadge({ label: "Pending approval", tone: "pending", variant: "subtle" }));
     sheet.append(hero, createAccordion({
       variant: "detail",
       exclusive: false,
       items: [
-        {
-          title: "Details",
-          meta: "Today, 09:30",
-          open: true,
-          lines: [
-            { label: "From", value: "Main · SA57 •• 1951", mono: true },
-            { label: "To", value: "SA03 •• 6080", mono: true },
-            { label: "Reference", value: "INV-2026-0912", mono: true },
-          ],
-        },
-        {
-          title: "Approvals",
-          meta: "1 of 2",
-          lines: [
-            { label: "Omar Bakr", value: "Approved" },
-            { label: "Abdulaziz Ali", value: "Waiting" },
-          ],
-        },
-        {
-          title: "Fees",
-          meta: "SAR 0.00",
-          lines: [
-            { label: "Transfer fee", value: "Free", mono: true },
-            { label: "VAT", value: "0.00", mono: true },
-          ],
-        },
+        { title: "Details", meta: "Today, 09:30", open: true, lines: [{ label: "From", value: "Main · SA57 •• 1951" }, { label: "To", value: "SA03 •• 6080" }, { label: "Reference", value: "INV-2026-0912" }] },
+        { title: "Approvals", meta: "1 of 2", lines: [{ label: "Omar Bakr", value: "Approved" }, { label: "Abdulaziz Ali", value: "Waiting" }] },
+        { title: "Fees", meta: window.createAmount(0, { size: "s" }), lines: [{ label: "Transfer fee", value: "Free" }, { label: "VAT", amount: 0 }] },
       ],
     }));
-    detail.append(sheet);
-    root.append(help, detail);
 
-    const specs = mount("mobile-specs");
-    mobileSpecs.forEach(([title, body]) => {
-      const card = el("div", "ac-spec");
-      card.append(el("strong", "", title), el("span", "", body));
-      specs.append(card);
-    });
-  }
+    const help2 = el("div", "ac-device");
+    help2.append(el("h3", "", "Help"), el("span", "ac-group-label", "Payments"), help);
 
-  function fillSizes() {
-    const root = mount("sizes");
-    const head = el("div", "ac-size");
-    ["Property", "Web · default", "Web · compact", "Mobile"].forEach((label) => {
-      head.append(el("b", "", label));
-    });
-    root.append(head);
-    sizes.forEach((row) => {
-      const line = el("div", "ac-size");
-      row.forEach((cell, index) => line.append(el(index ? "span" : "strong", "", cell)));
-      root.append(line);
-    });
-  }
-
-  function fillWhen() {
-    const use = mount("when");
-    when.forEach(([title, body]) => {
-      const card = el("div", "ac-card");
-      card.append(el("strong", "", title), el("span", "", body));
-      use.append(card);
-    });
-    const rulesRoot = mount("rules");
-    rules.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      rulesRoot.append(card);
-    });
-  }
-
-  function fillArabic() {
-    const root = mount("arabic");
-    if (!root) return;
-    const wrap = el("div", "ac-panel");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
-    wrap.style.fontFamily = "var(--font-arabic)";
-    wrap.append(createAccordion({
-      variant: "card",
-      items: [{
-        title: "حدود البطاقة",
-        subtitle: "يومي، شهري وعن كل عملية",
-        meta: "3 مضبوطة",
-        icon: "cards",
-        open: true,
-        lines: [
-          { label: "يومي", value: "5,000.00", mono: true },
-          { label: "شهري", value: "40,000.00", mono: true },
-        ],
-      }, {
-        title: "كم تستغرق التحويلات؟",
-        subtitle: "بين حسابات هلا فوراً",
-        body: "إلى البنوك السعودية الأخرى خلال دقائق عبر سريع.",
-      }],
+    const sheetAr = el("div", "ac-device");
+    sheetAr.append(createAccordion({
+      variant: "detail",
+      items: [{ title: "التفاصيل", meta: "اليوم، 09:30", open: true, lines: [{ label: "من", value: "Main · SA57 •• 1951" }, { label: "إلى", value: "SA03 •• 6080" }, { label: "المرجع", value: "INV-2026-0912" }] }],
     }));
-    root.append(wrap);
+    const groupedAr = el("div", "ac-device");
+    groupedAr.append(createAccordion({ variant: "grouped", items: faqItems(faqAr, 0) }));
+
+    mount("mobile").append(lines([
+      [label("Grouped", "Help. One open at a time."), help2],
+      [label("Grouped · Arabic"), rtl(groupedAr)],
+      [label("Detail", "Transaction details. Several can be open."), sheet],
+      [label("Detail · Arabic"), rtl(sheetAr)],
+    ]));
+    mount("mobile-specs").append(lines(mobileSpecs.map(([title, body]) => [title, el("span", "ac-text", body)])));
   }
 
   fillAnatomy();
   fillStates();
   fillVariants();
   fillMobile();
-  fillSizes();
-  fillWhen();
-  fillArabic();
 })();

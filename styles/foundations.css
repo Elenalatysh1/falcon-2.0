@@ -320,7 +320,7 @@
   --tracking-mask: 0.15em;
   --tracking-mask-strong: 0.2em;
 
-  --type-overline-family: var(--font-mono);
+  --type-overline-family: var(--font-sans);
   --type-overline-size: 11px;
   --type-overline-line: 14px;
   --type-overline-weight: 500;
@@ -681,7 +681,7 @@
   --icon-tile-nav: 40px;
   --icon-tile-feature: 56px;
   --icon-tile-radius-inline: var(--radius-s);
-  --icon-tile-radius-default: 10px;
+  --icon-tile-radius-default: var(--radius-m);
   --icon-tile-radius-nav: var(--radius-m);
   --icon-tile-radius-feature: var(--radius-l);
   --icon-gap-inline: 6px;

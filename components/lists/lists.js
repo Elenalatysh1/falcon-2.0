@@ -44,11 +44,13 @@
     return svg;
   }
 
-  function format(value) {
-    return Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function format(value, digits = 2) {
+    return Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
   function createAmount(value, options = {}) {
+    /* whole: no halalas for a round, non-zero figure, such as a limit. */
+    const digits = options.whole && value && Number.isInteger(value) ? 0 : 2;
     const node = el("span", "list-amount");
     const kind = options.kind || (options.signed && value > 0 ? "credit" : "plain");
     node.dataset.kind = kind;
@@ -64,8 +66,8 @@
       return node;
     }
     const sign = options.signed ? (value > 0 ? "+" : "−") : "";
-    node.append(mark, el("span", "list-digits", `${sign}${format(value)}`));
-    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value)} Saudi riyals`);
+    node.append(mark, el("span", "list-digits", `${sign}${format(value, digits)}`));
+    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)} Saudi riyals`);
     return node;
   }
 

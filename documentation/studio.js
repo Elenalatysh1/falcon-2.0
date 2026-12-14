@@ -4836,3 +4836,247 @@
     },
   });
 })();
+
+/* Accordions */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createAccordion) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    style: "card",
+    icon: "on",
+    subtitle: "on",
+    meta: "on",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const names = { divided: "Divided", card: "Card", compact: "Compact", grouped: "Grouped", detail: "Detail" };
+  const titles = {
+    en: { divided: "Help", card: "Card", compact: "Filters", grouped: "Help", detail: "Payment" },
+    ar: { divided: "المساعدة", card: "البطاقة", compact: "التصفية", grouped: "المساعدة", detail: "الدفعة" },
+  };
+
+  function items() {
+    const ar = state.lang === "ar";
+    const q = ar ? "كم تستغرق التحويلات؟" : "How long do transfers take?";
+    const a = ar ? "بين حسابات هلا: فوراً. إلى البنوك السعودية الأخرى: خلال دقائق عبر سريع." : "Between Hala accounts: instantly. To other Saudi banks: within minutes via sarie.";
+    if (state.style === "card") {
+      return [{
+        title: ar ? "حدود البطاقة" : "Card limits",
+        subtitle: state.subtitle === "on" ? (ar ? "يومي وشهري ولكل عملية" : "Daily, monthly and per transaction") : undefined,
+        meta: state.meta === "on" ? (ar ? "3 محددة" : "3 set") : undefined,
+        icon: state.icon === "on" ? "cards" : undefined,
+        open: true,
+        lines: [
+          { label: ar ? "يومي" : "Daily", amount: 5000 },
+          { label: ar ? "شهري" : "Monthly", amount: 40000 },
+          { label: ar ? "لكل عملية" : "Per transaction", amount: 2500 },
+        ],
+      }];
+    }
+    if (state.style === "compact") {
+      const list = ar ? ["مُسوّى", "معلّق", "مرفوض"] : ["Settled", "Pending", "Declined"];
+      return [{ title: ar ? "الحالة" : "Status", open: true, options: list.map((label, index) => ({ label, checked: index === 0 })) }];
+    }
+    if (state.style === "detail") {
+      return [{
+        title: ar ? "التفاصيل" : "Details",
+        meta: ar ? "اليوم، 09:30" : "Today, 09:30",
+        open: true,
+        lines: [
+          { label: ar ? "من" : "From", value: "Main · SA57 •• 1951" },
+          { label: ar ? "إلى" : "To", value: "SA03 •• 6080" },
+          { label: ar ? "المرجع" : "Reference", value: "INV-2026-0912" },
+        ],
+      }];
+    }
+    return [
+      { title: q, body: a, open: true },
+      { title: ar ? "متى تصل مبيعات نقاط البيع إلى حسابي؟" : "When do POS sales reach my account?", body: ar ? "في يوم العمل التالي افتراضياً." : "Next business day by default." },
+      { title: ar ? "ما المستندات المطلوبة؟" : "Which documents do I need?", body: ar ? "السجل التجاري وهوية المالك." : "Your CR and the owner's national ID or Iqama." },
+    ];
+  }
+
+  function content() {
+    const screen = el("div", "ac-screen");
+    screen.append(window.createAccordion({ variant: state.style, items: items() }));
+    return { title: titles[state.lang][state.style], address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const style = names[state.style];
+    return {
+      web: `createAccordion({ variant: "${state.style}", items: [{ title: "Card limits", body: "…" }] });`,
+      ios: `HalaAccordion(style: .${state.style}, title: "Card limits") { … }`,
+      android: `HalaAccordion(style = AccordionStyle.${style}, title = "Card limits") { … }`,
+    };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/accordions/accordions.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  function rowList(rows) {
+    const list = el("div", "studio-rows");
+    rows.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      list.append(row);
+    });
+    return list;
+  }
+
+  build({
+    page: "accordions",
+    title: "Accordions",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4165-14`,
+    source: `${REPO}/components/accordions`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; if (key === "style") props(); draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        const onOff = [["on", "On"], ["off", "Off"]];
+        const rows = [prop("Style", Object.entries(names), "style")];
+        if (state.style === "card") rows.push(prop("Show icon", onOff, "icon"), prop("Show subtitle", onOff, "subtitle"), prop("Show meta", onOff, "meta"));
+        api.props.replaceChildren(...rows);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use", "Accordions hide content. Use them only when hiding helps people scan.");
+      when.append(rowList([
+        ["FAQs and help", "Many questions where people look for one answer. Divided style, one open at a time."],
+        ["Settings groups", "Related controls behind a clear summary. Card style, several open."],
+        ["Filters", "Long filter lists in a drawer or bottom sheet. Compact style with counts."],
+        ["Secondary details", "Fees, approvals and references in transaction details. Main facts stay visible above."],
+      ]));
+      const dodont = section("Do and don't", "Four habits for accordions.");
+      const ddList = el("div", "bd-dd");
+      [
+        ["Write titles people scan for: “Card limits”, not “More”. Summarise in the subtitle or meta.", "Hide the primary action or required fields inside a collapsed section."],
+        ["Open the most relevant section by default, e.g. the one with an error.", "Nest accordions more than one level."],
+        ["Keep the open state when the user leaves and comes back.", "Use an accordion for 1–2 short items; just show them."],
+        ["Pick one style per page: Divided, Card or Compact.", "Use accordions as navigation between pages; use tabs or the sidebar."],
+      ].forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Accordion item", "Style", "Divided, Card, Compact, Grouped, Detail", code("createAccordion({ variant })")],
+          ["Accordion item", "State", "Collapsed, Hover, Focus, Expanded, Loading, Disabled", code("items[].state, open, loading, disabled")],
+          ["Accordion item", "Title, Body", "Text, English and Arabic", code("items[].title, body, lines")],
+          ["Accordion item", "Show icon", "On, Off", code("items[].icon")],
+          ["Accordion item", "Show subtitle", "On, Off", code("items[].subtitle")],
+          ["Accordion item", "Show meta", "On, Off", code("items[].meta")],
+          ["Accordion item", "Direction", "LTR, RTL", code('dir="rtl"')],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values. Web and mobile use the same parts at different sizes.");
+      specs.append(table(
+        ["Property", "Web · default", "Web · compact", "Mobile"],
+        [
+          ["Header height", "56", "44", "56"],
+          ["Title", "Divided 16 / 500, Card 15 / 600", "11 / 500 caps", "Grouped 16 / 500, Detail 15 / 600"],
+          ["Subtitle", "13 / 400", "—", "—"],
+          ["Padding", "Divided 4, Card 12", "0", "Grouped 0, Detail 16"],
+          ["Icon tile", "36, radius 12", "—", "—"],
+          ["Chevron", "18", "16", "Grouped 16 on a 28 circle, Detail 18"],
+          ["Corner radius", "16 (card)", "—", "20 (detail card)"],
+          ["Animation", "350 ms", "350 ms", "350 ms + haptic"],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What the header must do for everyone.");
+      ax.append(rowList([
+        ["Semantics", "The header is a button with aria-expanded and controls its panel."],
+        ["Keyboard", "Enter or Space toggles; arrow keys move between headers."],
+        ["Arabic and RTL", "The chevron moves to the left and the icon tile to the right. Card content is indented from the right. Amounts keep the Riyal sign on the left."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Sizes, type, meta badge and rows follow the Figma Accordion item; amounts use the Riyal sign."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and a states matrix."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
