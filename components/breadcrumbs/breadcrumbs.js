@@ -1,13 +1,10 @@
 /**
  * Breadcrumbs. Load vendor/hala-icons.js, then this script.
  *
- * createBreadcrumbAnatomy()
+ * createBreadcrumbs({ items, back, locale })
+ * createBreadcrumbItem({ label, current, onClick, home, state })
  * createBreadcrumbHeader()
- * createCollapsedBreadcrumb()
- * createTruncatedBreadcrumb()
- * createNarrowBreadcrumb()
- * createArabicBreadcrumb()
- * createMobileBreadcrumbs()
+ * createMobileBreadcrumbs()   needs specimens.js
  *
  * Web trails link every level except the current page. More than four
  * levels collapse the middle. Mobile uses a back button instead.
@@ -41,9 +38,7 @@
     return node;
   }
 
-  function live(label) {
-    return el("span", "bc-live", label || "Live");
-  }
+  const MAX_LEVELS = 4;
 
   function separator() {
     const node = el("span", "bc-sep");
@@ -53,63 +48,100 @@
     return node;
   }
 
-  function crumb(label, { current, onClick, home } = {}) {
-    const wrap = el("span", "bc-crumb");
-    const node = el(current || !onClick ? "span" : "button", current ? "bc-current" : "bc-link");
-    if (!current && onClick) node.type = "button";
-    if (current) node.setAttribute("aria-current", "page");
+  /* One step of a path (Figma Breadcrumb item). state renders an inert specimen: default | hover | focus | current. */
+  function createBreadcrumbItem({ label, current, onClick, home, state } = {}) {
+    const here = current || state === "current";
+    const node = el(here || !onClick ? "span" : "button", here ? "bc-current" : "bc-link");
+    if (node.tagName === "BUTTON") node.type = "button";
+    if (here && !state) node.setAttribute("aria-current", "page");
+    if (state && state !== "current") node.dataset.state = state;
     if (home) {
       const mark = icon("home", "inline");
       if (mark) node.append(mark);
     }
-    if (typeof label === "string") node.append(document.createTextNode(label));
-    else node.append(label);
+    const text = el("span", "bc-text");
+    text.append(typeof label === "string" ? document.createTextNode(label) : label);
+    if (!here && typeof label === "string") text.title = label;
+    node.append(text);
     if (onClick) node.addEventListener("click", onClick);
-    wrap.append(node);
-    return wrap;
+    return node;
   }
 
-  function fillNav(nav, items) {
-    nav.replaceChildren();
-    items.forEach((item, index) => {
-      if (index) nav.append(separator());
-      nav.append(crumb(item.label, item));
+  /* The "…" step: a menu with the hidden levels. */
+  function overflow(hidden, locale) {
+    const slot = el("span", "bc-slot");
+    const more = el("button", "bc-link bc-more", "…");
+    more.type = "button";
+    more.setAttribute("aria-label", locale === "ar" ? "إظهار المستويات المخفية" : "Show hidden levels");
+    const menu = el("div", "bc-menu");
+    menu.setAttribute("role", "menu");
+    hidden.forEach((entry, depth) => {
+      const item = el("button", "bc-item", entry.label);
+      item.type = "button";
+      item.setAttribute("role", "menuitem");
+      item.dataset.level = String(Math.min(depth + 1, 2));
+      const branch = icon("corner-down-right");
+      if (branch) item.prepend(branch);
+      item.addEventListener("click", () => {
+        set(false);
+        more.focus();
+        if (entry.onClick) entry.onClick();
+      });
+      menu.append(item);
     });
+    let open = false;
+    const outside = (event) => {
+      if (!slot.contains(event.target)) set(false);
+    };
+    function set(next) {
+      open = next;
+      more.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      document[open ? "addEventListener" : "removeEventListener"]("click", outside);
+    }
+    more.addEventListener("click", () => set(!open));
+    slot.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !open) return;
+      set(false);
+      more.focus();
+    });
+    slot.append(more, menu);
+    set(false);
+    return slot;
   }
 
-  function createBreadcrumbAnatomy() {
-    const root = el("div", "bc-stage");
-    root.dataset.sample = "true";
+  /**
+   * createBreadcrumbs({ items: [{ label, onClick, home }], back, locale })
+   * The last item is the current page. Past four levels the middle collapses into a menu.
+   * back: true is the narrow web form, a chevron and the parent only.
+   */
+  function createBreadcrumbs({ items = [], back, locale } = {}) {
     const nav = el("nav", "bc-nav");
-    nav.setAttribute("aria-label", "Breadcrumb");
-    const home = el("span", "bc-home", "Dashboard");
-    const mark = icon("home", "inline");
-    if (mark) home.prepend(mark);
-    nav.append(home, separator(), el("span", "bc-link", "Cards"), separator());
-    const current = el("span", "bc-current", "Marketing card •• 4417");
-    current.setAttribute("aria-current", "page");
-    nav.append(current);
-    const parts = el("div", "bc-parts");
-    [
-      ["Link", "Cards", "link", "Earlier level. Tertiary text."],
-      ["Hover", "Cards", "hover", "Ink text, underline."],
-      ["Focus", "Cards", "focus", "Keyboard ring around the link."],
-      ["Current", "Marketing card", "current", "Ink, semibold, not a link. aria-current=\"page\"."],
-      ["Separator", "", "separator", "Chevron, decorative, hidden from screen readers."],
-    ].forEach(([name, text, state, copy]) => {
-      const card = el("div", "bc-part");
-      card.append(el("span", "bc-overline", name));
-      const sample = el("span", "bc-sample", text);
-      sample.dataset.state = state;
-      if (state === "separator") {
-        const glyph = icon("chevron-right");
-        if (glyph) sample.append(glyph);
-      }
-      card.append(sample, el("p", "", copy));
-      parts.append(card);
+    nav.setAttribute("aria-label", locale === "ar" ? "مسار التنقل" : "Breadcrumb");
+    if (back) {
+      const parent = createBreadcrumbItem({ ...items[items.length - 2], current: false });
+      const chevron = separator();
+      chevron.classList.add("bc-back-chevron");
+      nav.append(chevron, parent);
+      return nav;
+    }
+    let path = items.map((item, index) => ({ ...item, current: index === items.length - 1 }));
+    if (path.length > MAX_LEVELS) path = [path[0], { hidden: path.slice(1, -2) }, ...path.slice(-2)];
+    path.forEach((item, index) => {
+      if (index) nav.append(separator());
+      nav.append(item.hidden ? overflow(item.hidden, locale) : createBreadcrumbItem(item));
     });
-    root.append(nav, parts);
-    return root;
+    return nav;
+  }
+
+  /* A line of text that may hold riyal amounts: numbers become amounts. */
+  function rich(tag, parts) {
+    const node = el(tag);
+    [].concat(parts).forEach((part) => {
+      if (typeof part === "number" && window.createAmount) node.append(window.createAmount(part, { size: "xs", signed: part < 0, whole: part > 0 }));
+      else node.append(document.createTextNode(String(part)));
+    });
+    return node;
   }
 
   function createBreadcrumbHeader() {
@@ -129,7 +161,7 @@
       {
         label: "Cards",
         title: "Cards",
-        sub: "5 cards · SAR 42,000 monthly limit",
+        sub: ["5 cards · ", 42000, " monthly limit"],
         action: "Create card",
         items: [
           ["Marketing card", "•• 4417 · Omar Bakr", 2],
@@ -144,7 +176,7 @@
         action: "Freeze card",
         items: [
           ["Transactions", "38 this month", 3],
-          ["Limits", "SAR 5,000 / month"],
+          ["Limits", [5000, " / month"]],
           ["Settings", "Online, ATM, abroad"],
         ],
       },
@@ -154,38 +186,32 @@
         sub: "Marketing card •• 4417 · October",
         action: "Export",
         items: [
-          ["Careem", "− 38.50 · Yesterday"],
-          ["Jarir Bookstore", "− 1,249.00 · Today"],
-          ["Google Ads", "− 2,000.00 · 12 Oct"],
+          ["Careem", [-38.5, " · Yesterday"]],
+          ["Jarir Bookstore", [-1249, " · Today"]],
+          ["Google Ads", [-2000, " · 12 Oct"]],
         ],
       },
     ];
     let level = 3;
     const root = el("div", "bc-stage");
-    const head = el("div", "bc-head");
-    head.dataset.end = "true";
-    head.append(live("Live"));
     const canvas = el("div", "bc-canvas");
-    const nav = el("nav", "bc-nav");
-    nav.setAttribute("aria-label", "Breadcrumb");
+    const trail = el("div");
     const body = el("div", "");
 
     function paint() {
       const page = pages[level];
-      fillNav(nav, pages.slice(0, level + 1).map((item, index) => ({
+      trail.replaceChildren(createBreadcrumbs({ items: pages.slice(0, level + 1).map((item, index) => ({
         label: item.label,
-        current: index === level,
         onClick: index === level ? null : () => {
           level = index;
           paint();
         },
-      })));
+      })) }));
       body.replaceChildren();
       const heading = el("div", "bc-heading");
       const copy = el("div", "");
-      copy.append(el("h3", "", page.title), el("p", "", page.sub));
-      const action = el("span", "bc-action", page.action);
-      if (page.primary) action.dataset.primary = "true";
+      copy.append(el("h3", "", page.title), rich("p", page.sub));
+      const action = window.createButton({ label: page.action, variant: page.primary ? "primary" : "secondary", size: "md" });
       heading.append(copy, action);
       const tiles = el("div", "bc-tiles");
       page.items.forEach(([title, sub, to]) => {
@@ -197,128 +223,15 @@
             paint();
           });
         }
-        tile.append(el("strong", "", title), el("span", "", sub));
+        tile.append(el("strong", "", title), rich("span", sub));
         tiles.append(tile);
       });
       body.append(heading, tiles);
     }
 
-    canvas.append(nav, body);
-    root.append(head, canvas);
+    canvas.append(trail, body);
+    root.append(canvas);
     paint();
-    return root;
-  }
-
-  function createCollapsedBreadcrumb() {
-    const root = el("div", "bc-stage");
-    const head = el("div", "bc-head");
-    head.append(el("span", "bc-kicker", "Collapsed middle"), live("Live"));
-    const nav = el("nav", "bc-nav");
-    nav.setAttribute("aria-label", "Breadcrumb");
-    const slot = el("span", "bc-slot");
-    const more = el("button", "bc-more", "…");
-    more.type = "button";
-    more.setAttribute("aria-label", "Show hidden levels");
-    const menu = el("div", "bc-menu");
-    menu.setAttribute("role", "menu");
-    menu.hidden = true;
-    [
-      ["Accept payments", "1"],
-      ["POS", "2"],
-    ].forEach(([label, depth]) => {
-      const item = el("button", "bc-item", label);
-      item.type = "button";
-      item.setAttribute("role", "menuitem");
-      item.dataset.level = depth;
-      const branch = icon("corner-down-right");
-      if (branch) item.prepend(branch);
-      item.addEventListener("click", () => {
-        open = false;
-        paint();
-        more.focus();
-      });
-      menu.append(item);
-    });
-    slot.append(more, menu);
-    let open = false;
-    function paint() {
-      more.setAttribute("aria-expanded", open ? "true" : "false");
-      menu.hidden = !open;
-    }
-    more.addEventListener("click", (event) => {
-      event.stopPropagation();
-      open = !open;
-      paint();
-    });
-    document.addEventListener("click", (event) => {
-      if (!open || slot.contains(event.target)) return;
-      open = false;
-      paint();
-    });
-    root.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || !open) return;
-      open = false;
-      paint();
-      more.focus();
-    });
-    nav.replaceChildren(
-      crumb("Dashboard"),
-      separator(),
-      slot,
-      separator(),
-      crumb("Jeddah Corniche"),
-      separator(),
-    );
-    const current = el("span", "bc-current", "Terminal T-0412");
-    current.setAttribute("aria-current", "page");
-    nav.append(current);
-    root.append(head, nav, el("p", "bc-note", "Full path: Dashboard › Accept payments › POS › Jeddah Corniche › Terminal T-0412"));
-    paint();
-    return root;
-  }
-
-  function createTruncatedBreadcrumb() {
-    const root = el("div", "bc-stage");
-    root.append(el("span", "bc-kicker", "Truncated name"));
-    const nav = el("nav", "bc-nav");
-    nav.setAttribute("aria-label", "Breadcrumb");
-    const name = el("span", "bc-clip", "Khamis Arabia Trading and Contracting Company");
-    name.title = "Khamis Arabia Trading and Contracting Company";
-    const current = el("span", "bc-current", "TRF-88213");
-    current.setAttribute("aria-current", "page");
-    nav.append(el("span", "bc-link", "Transfers"), separator(), name, separator(), current);
-    root.append(nav, el("p", "bc-note", "Hover the middle crumb to see the full name."));
-    return root;
-  }
-
-  function createNarrowBreadcrumb() {
-    const root = el("div", "bc-stage");
-    root.append(el("span", "bc-kicker", "< 600 px · parent only"));
-    const frame = el("div", "bc-narrow");
-    const back = el("span", "bc-parent", "Cards");
-    const glyph = icon("chevron-left", "inline");
-    if (glyph) back.prepend(glyph);
-    frame.append(back, el("strong", "", "Marketing card"));
-    root.append(frame, el("p", "bc-note", "Link color, leading chevron. The label is the parent name, not \"Back\"."));
-    return root;
-  }
-
-  function createArabicBreadcrumb() {
-    const root = el("div", "bc-stage");
-    root.dir = "rtl";
-    const kicker = el("span", "bc-kicker", "Arabic · RTL");
-    kicker.dir = "ltr";
-    const nav = el("nav", "bc-nav");
-    nav.setAttribute("aria-label", "مسار التنقل");
-    const current = el("span", "bc-current");
-    current.setAttribute("aria-current", "page");
-    current.append(document.createTextNode("بطاقة التسويق "));
-    const number = el("bdi", "bc-num", "•• 4417");
-    number.dir = "ltr";
-    current.append(number);
-    nav.append(el("span", "bc-link", "الرئيسية"), separator(), el("span", "bc-link", "البطاقات"), separator(), current);
-    const note = el("p", "bc-note", "الأرقام تبقى من اليسار إلى اليمين داخل المسار.");
-    root.append(kicker, nav, note);
     return root;
   }
 
@@ -336,35 +249,28 @@
         title: "Marketing card",
         rows: [
           ["Transactions", "38 this month", 2],
-          ["Limits", "SAR 5,000 / month"],
+          ["Limits", [5000, " / month"]],
           ["Card settings", "Online, ATM, abroad"],
         ],
       },
       {
         title: "Transactions",
         rows: [
-          ["Careem", "− 38.50 · Yesterday"],
-          ["Jarir Bookstore", "− 1,249.00 · Today"],
-          ["Google Ads", "− 2,000.00 · 12 Oct"],
+          ["Careem", [-38.5, " · Yesterday"]],
+          ["Jarir Bookstore", [-1249, " · Today"]],
+          ["Google Ads", [-2000, " · 12 Oct"]],
         ],
       },
     ];
     let depth = 1;
     const root = el("div", "bc-phones");
-    const notes = [
-      "Parent name next to the chevron; switch to \"Back\" if it is longer than 12 characters. Swipe from the left edge also goes back.",
-      "Arrow icon, title beside it. The system back gesture and button do the same.",
-    ];
-
     function phone(platform) {
-      const card = el("div", "bc-stage bc-phone-card");
-      const head = el("div", "bc-head");
-      head.append(el("span", "bc-kicker", platform === "ios" ? "iOS · back with parent name" : "Android · top app bar"), live("Live"));
+      const card = el("div", "bc-phone-card");
       const device = el("div", "bc-phone");
       const bar = el("div", "bc-bar");
       const screen = el("div", "bc-screen");
       device.append(bar, screen);
-      card.append(head, device, el("p", "bc-note", notes[platform === "ios" ? 0 : 1]));
+      card.append(device);
       card.paint = () => {
         const page = screens[depth];
         const parent = depth > 0 ? screens[depth - 1].title : "";
@@ -400,7 +306,7 @@
             });
           }
           const copy = el("div", "");
-          copy.append(el("strong", "", name), el("span", "", sub));
+          copy.append(el("strong", "", name), rich("span", sub));
           row.append(copy);
           if (to != null) {
             const next = icon("chevron-right");
@@ -419,16 +325,21 @@
       ios.paint();
       android.paint();
     }
-    root.append(ios, android);
+    const row = (name, note, card) => {
+      const label = el("span", "spec-row", name);
+      label.append(el("small", "", note));
+      return [label, card];
+    };
+    root.append(window.halaSpecimens.lines([
+      row("iOS · back with parent name", "Parent name next to the chevron; switch to \"Back\" if it is longer than 12 characters. Swipe from the left edge also goes back.", ios),
+      row("Android · top app bar", "Arrow icon, title beside it. The system back gesture and button do the same.", android),
+    ]));
     paint();
     return root;
   }
 
-  window.createBreadcrumbAnatomy = createBreadcrumbAnatomy;
+  window.createBreadcrumbItem = createBreadcrumbItem;
+  window.createBreadcrumbs = createBreadcrumbs;
   window.createBreadcrumbHeader = createBreadcrumbHeader;
-  window.createCollapsedBreadcrumb = createCollapsedBreadcrumb;
-  window.createTruncatedBreadcrumb = createTruncatedBreadcrumb;
-  window.createNarrowBreadcrumb = createNarrowBreadcrumb;
-  window.createArabicBreadcrumb = createArabicBreadcrumb;
   window.createMobileBreadcrumbs = createMobileBreadcrumbs;
 })();

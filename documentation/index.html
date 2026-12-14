@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="../components/tables/data-table.css?v=row-1">
   <link rel="stylesheet" href="../components/textarea/textarea.css?v=ta-2">
   <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=me-5">
-  <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=me-5">
+  <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=bc-2">
   <link rel="stylesheet" href="../components/loading/loading.css?v=ld-2">
   <link rel="stylesheet" href="../components/progress/progress.css?v=pg-1">
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=me-7">
@@ -61,7 +61,7 @@
   <link rel="stylesheet" href="tables.css?v=me-5">
   <link rel="stylesheet" href="textarea.css?v=ta-1">
   <link rel="stylesheet" href="time-picker.css?v=me-5">
-  <link rel="stylesheet" href="breadcrumbs.css?v=me-5">
+  <link rel="stylesheet" href="breadcrumbs.css?v=bc-2">
   <link rel="stylesheet" href="loading.css?v=ld-1">
   <link rel="stylesheet" href="progress.css?v=pg-1">
   <link rel="stylesheet" href="payment-cards.css?v=me-6">
@@ -83,7 +83,7 @@
   <link rel="stylesheet" href="summary-confirm.css?v=sc-2">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-6">
   <link rel="stylesheet" href="getting-started.css?v=me-5">
-  <link rel="stylesheet" href="studio.css?v=st-8">
+  <link rel="stylesheet" href="studio.css?v=bc-1">
   <link rel="stylesheet" href="shell.css?v=top-2">
 </head>
 <body class="docs">
@@ -2119,34 +2119,41 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Breadcrumbs</h1>
-            <p class="lede type-body-l">Breadcrumbs show where a page sits and let people go back up one or more levels. On web they appear on detail pages two or more levels deep. Mobile apps use a back button instead. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">Breadcrumbs show where a page sits and let people go back up one or more levels. On web they appear on detail pages two or more levels deep. Mobile apps use a back button instead.</p>
           </header>
           <main>
             <section class="wrap" id="breadcrumbs-states">
               <div class="titles">
                 <h2 class="doc-h2">Anatomy and states</h2>
-                <p class="sub type-body-m">14 px Plex Sans. Links in tertiary text, the current page in ink and not clickable. Chevron separators at 14 px, 6 px gap on each side.</p>
+                <p class="sub type-body-m">Links are secondary text; hover adds a soft fill and focus a dark ring. The current page is ink, semibold and not a link.</p>
               </div>
               <div data-crumbs="states"></div>
+            </section>
+            <section class="wrap" id="breadcrumbs-depth">
+              <div class="titles">
+                <h2 class="doc-h2">Path depth</h2>
+                <p class="sub type-body-m">Up to four levels show in full. Longer paths keep the first and the last two. Narrow web shows Back only.</p>
+              </div>
+              <div data-crumbs="depth"></div>
             </section>
             <section class="wrap" id="breadcrumbs-header">
               <div class="titles">
                 <h2 class="doc-h2">In the page header · web</h2>
-                <p class="sub type-body-m">Above the page title, 12 px gap. Click any crumb to move up; the page below changes with it.</p>
+                <p class="sub type-body-m">Above the page title. Click any crumb to move up; the page below changes with it.</p>
               </div>
               <div data-crumbs="header"></div>
             </section>
             <section class="wrap" id="breadcrumbs-long">
               <div class="titles">
                 <h2 class="doc-h2">Long paths and long names</h2>
-                <p class="sub type-body-m">With more than 4 levels, keep the first and the last two and collapse the middle into "…", which opens a menu. Long names are truncated at 200 px with a tooltip; the current page is never truncated.</p>
+                <p class="sub type-body-m">With more than 4 levels, keep the first and the last two and collapse the middle into "…", which opens a menu. Long names are truncated with a tooltip; the current page is never truncated.</p>
               </div>
               <div data-crumbs="long"></div>
             </section>
             <section class="wrap" id="breadcrumbs-narrow">
               <div class="titles">
                 <h2 class="doc-h2">Narrow web and Arabic</h2>
-                <p class="sub type-body-m">Below 600 px, show only a back link to the parent. In Arabic the order runs right to left and the chevrons point left.</p>
+                <p class="sub type-body-m">On narrow web, show only a back link to the parent. In Arabic the order runs right to left and the chevrons point left.</p>
               </div>
               <div data-crumbs="narrow"></div>
             </section>
@@ -2156,12 +2163,6 @@
                 <p class="sub type-body-m">No breadcrumbs. The back button carries the parent's name on iOS and an arrow on Android. Tap the rows to go deeper and back to see the title change.</p>
               </div>
               <div data-crumbs="mobile"></div>
-            </section>
-            <section class="wrap" id="breadcrumbs-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-              </div>
-              <div data-crumbs="rules"></div>
             </section>
           </main>
         </article>
@@ -4218,7 +4219,7 @@
   <script src="../components/tables/data-table.js?v=row-1"></script>
   <script src="../components/textarea/textarea.js?v=ta-2"></script>
   <script src="../components/time-picker/time-picker.js?v=me-5"></script>
-  <script src="../components/breadcrumbs/breadcrumbs.js?v=me-5"></script>
+  <script src="../components/breadcrumbs/breadcrumbs.js?v=bc-1"></script>
   <script src="../components/loading/loading.js?v=ld-2"></script>
   <script src="../components/progress/progress.js?v=pg-1"></script>
   <script src="../components/cards/payment-cards.js?v=me-8"></script>
@@ -4230,7 +4231,7 @@
   <script src="../components/confirm/confirm.js?v=ca-1"></script>
   <script src="../components/empty-states/empty-states.js?v=ac-2"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
-  <script src="../components/navigation/navigation.js?v=nv-1"></script>
+  <script src="../components/navigation/navigation.js?v=nv-2"></script>
   <script src="buttons.js?v=figma-7"></script>
   <script src="specimens.js?v=grp-4"></script>
   <script src="button-groups.js?v=grp-4"></script>
@@ -4253,7 +4254,7 @@
   <script src="tables.js?v=me-5"></script>
   <script src="textarea.js?v=ta-1"></script>
   <script src="time-picker.js?v=na-1"></script>
-  <script src="breadcrumbs.js?v=me-5"></script>
+  <script src="breadcrumbs.js?v=bc-1"></script>
   <script src="loading.js?v=ld-1"></script>
   <script src="progress.js?v=pg-2"></script>
   <script src="payment-cards.js?v=me-7"></script>
@@ -4275,7 +4276,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=nv-1"></script>
+  <script src="studio.js?v=bc-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

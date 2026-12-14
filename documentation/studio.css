@@ -1112,3 +1112,10 @@
 .studio-prop .button-group[data-kind="choice"] {
   gap: var(--space-1);
 }
+
+/* Do and don't list, shared by every component page. */
+.bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
+.bd-dd-item { display: flex; gap: var(--space-3); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+.bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
+.bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+@media (max-width: 760px) { .bd-dd { grid-template-columns: minmax(0, 1fr); } }

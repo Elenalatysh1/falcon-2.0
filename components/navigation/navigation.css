@@ -396,8 +396,6 @@
 
 /* Page inside the shell */
 .nv-page { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--space-8); }
-.nv-crumb { display: flex; align-items: center; gap: var(--space-1); color: var(--text-tertiary); font-size: var(--type-hint-size); }
-.nv-crumb [aria-current="page"] { color: var(--text-primary); font-weight: var(--font-weight-medium); }
 .nv-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .nv-page-titles { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .nv-title { margin: 0; font-size: var(--type-heading-l-size); line-height: var(--type-heading-l-line); font-weight: var(--font-weight-bold); color: var(--text-primary); }

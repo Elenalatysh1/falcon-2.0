@@ -5575,3 +5575,194 @@
     },
   });
 })();
+
+/* Breadcrumbs */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createBreadcrumbs) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    count: "3",
+    home: "off",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const NAMES = {
+    en: { 2: ["Home", "Review"], 3: ["Home", "Transfers", "Review"], 4: ["Home", "Payments", "Transfers", "Review"], collapsed: ["Home", "Payments", "Local", "Transfers", "Review"], back: ["Home", "Transfers", "Review"] },
+    ar: { 2: ["الرئيسية", "مراجعة"], 3: ["الرئيسية", "التحويلات", "مراجعة"], 4: ["الرئيسية", "المدفوعات", "التحويلات", "مراجعة"], collapsed: ["الرئيسية", "المدفوعات", "المحلية", "التحويلات", "مراجعة"], back: ["الرئيسية", "التحويلات", "مراجعة"] },
+  };
+
+  function content() {
+    const ar = state.lang === "ar";
+    const names = NAMES[state.lang][state.count];
+    const screen = el("div", "bc-screen-studio");
+    screen.dir = ar ? "rtl" : "ltr";
+    screen.lang = state.lang;
+    if (state.platform === "web") {
+      screen.append(window.createBreadcrumbs({ items: names.map((label, index) => ({ label, home: index === 0 && state.home === "on", onClick: index < names.length - 1 ? () => {} : null })), back: state.count === "back", locale: state.lang }));
+      screen.append(el("strong", "", names[names.length - 1]));
+    }
+    const rows = ar
+      ? [["المستلم", "المراعي", "store"], ["من حساب", "الحساب الجاري", "cards"], ["التاريخ", "اليوم", "calendar"], ["المرجع", "TRF-88213", "receipt"], ["الرسوم", "بدون رسوم", "transfers"]]
+      : [["Recipient", "Almarai", "store"], ["From account", "Current account", "cards"], ["Date", "Today", "calendar"], ["Reference", "TRF-88213", "receipt"], ["Fee", "No fee", "transfers"]];
+    screen.append(window.createList({ divided: true, items: rows.map(([title, subtitle, icon]) => window.createListItem({ title, subtitle, leading: { icon } })) }));
+    screen.append(window.createButton({ label: ar ? "تأكيد التحويل" : "Confirm transfer", variant: "primary", size: state.platform === "web" ? "md" : "lg" }));
+    return { title: names[names.length - 1], address: "business.hala.com", node: screen };
+  }
+
+  const snippets = () => ({
+    web: 'createBreadcrumbs({ items: [{ label: "Home", onClick }, { label: "Review" }]' + (state.count === "back" ? ", back: true" : "") + " });",
+    ios: '// No breadcrumbs on iOS: the top bar back button goes up.\nHalaTopBar("Review", type: .standard)',
+    android: '// No breadcrumbs on Android: the top bar back button goes up.\nHalaTopBar(title = "Review", type = TopBarType.Standard)',
+  });
+  const codeNotes = {
+    web: "Real API from components/breadcrumbs/breadcrumbs.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "breadcrumbs",
+    title: "Breadcrumbs",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=7870-5387`,
+    source: `${REPO}/components/breadcrumbs`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      api.props.replaceChildren(
+        prop("Count", [["2", "2"], ["3", "3"], ["4", "4"], ["collapsed", "Collapsed"], ["back", "Back"]], "count"),
+        prop("Home icon", [["off", "Off"], ["on", "On"]], "home"),
+      );
+
+      const when = section("When to use", "Show where a web page sits and let people go back up one or more levels.");
+      when.append(table(["Where", "Use"], [
+        ["Web pages two or more levels deep", "Breadcrumbs, at the top of the page header above the title"],
+        ["Narrow web", "Back: a chevron and the parent only"],
+        ["iOS and Android apps", "The top bar back button, not breadcrumbs"],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep pages easy to follow.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Use on web pages two or more levels deep: detail pages, settings sub-pages."],
+        [true, "Start from the section root (Dashboard, Cards), not from \"Home\" plus the company name."],
+        [true, "Use the same names as the sidebar and page titles."],
+        [true, "Make every crumb a link except the current page."],
+        [true, "Collapse the middle with \"…\" after 4 levels."],
+        [true, "On narrow web, show only the parent as a back link."],
+        [false, "Don't use breadcrumbs for steps in a flow; use a progress bar."],
+        [false, "Don't show breadcrumbs on top-level pages; the sidebar already says where you are."],
+        [false, "Don't add breadcrumbs in the mobile app; use the back button."],
+        [false, "Don't truncate the current page name."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(when, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Breadcrumbs", "Count", "2, 3, 4, Collapsed, Back", code("items, back")],
+        ["Breadcrumbs", "Direction", "LTR, RTL", code("locale, dir")],
+        ["Breadcrumb item", "Label, Label (Arabic)", "Text", code("label")],
+        ["Breadcrumb item", "Show home icon", "On, Off", code("home")],
+        ["Breadcrumb item", "State", "Default, Hover, Current, Focus", code("current")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Item", "Padding 2 and 4, radius 4", "Label 14 on 20, Medium; current SemiBold"],
+        ["Separator", "Chevron 16, gap 4", "Mirrors in Arabic"],
+        ["Home icon", "16, gap 4", "First step only"],
+        ["Truncation", "200", "Earlier levels only, with a tooltip"],
+        ["Collapse", "More than 4 levels", "First, …, last two"],
+        ["Back", "Under 600", "Chevron and parent"],
+        ["Page header", "12 above the title", "Breadcrumbs sit first"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What breadcrumbs must do for everyone.");
+      const rows = el("div", "studio-rows");
+      [["Landmark", "The path is a navigation landmark named Breadcrumb."],
+        ["Current page", "It has aria-current=\"page\" and is not a link."],
+        ["Separators", "Chevrons are hidden from screen readers."],
+        ["Collapsed", "\"…\" is a button named \"Show hidden levels\" with aria-expanded; Escape closes the menu."],
+        ["Arabic and RTL", "The path starts from the right and chevrons point left. Numbers stay left to right."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Breadcrumbs match Figma: secondary links with a soft hover fill, dark focus ring, 14 on 20 labels, plain … step, Back form in secondary text."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, path depth examples, rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

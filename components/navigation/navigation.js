@@ -441,14 +441,7 @@
     function paintPage() {
       const entry = SIDEBAR.find((item) => item.id === page) || SIDEBAR[0];
       pageEl.replaceChildren();
-      const crumb = el("nav", "nv-crumb");
-      crumb.setAttribute("aria-label", t.lang === "ar" ? "مسار التنقل" : "Breadcrumb");
-      crumb.append(el("span", "", t.home));
-      const sep = icon("next", "inline");
-      if (sep) crumb.append(sep);
-      const here = el("span", "", entry[t.lang]);
-      here.setAttribute("aria-current", "page");
-      crumb.append(here);
+      const crumb = window.createBreadcrumbs({ items: [{ label: t.home }, { label: entry[t.lang] }], locale: t.lang });
       const header = el("div", "nv-page-head");
       const titles = el("div", "nv-page-titles");
       titles.append(el("h3", "nv-title", entry[t.lang]), el("p", "nv-page-note", entry[`${t.lang}Note`]));
@@ -1003,7 +996,7 @@
         const bell = iconButton("notifications", t.notifications);
         bar.append(menu, el("strong", "", entry.en), bell, avatar(t.user, "sm"));
         const body = el("div", "nv-phone-body");
-        body.append(el("span", "nv-crumb", `${t.home} › ${entry.en}`));
+        body.append(window.createBreadcrumbs({ items: [{ label: t.home, onClick: () => {} }, { label: entry.en }], back: true }));
         body.append(el("span", "nv-bone"), el("span", "nv-bone nv-short"), el("span", "nv-bone nv-short"), el("span", "nv-bone nv-short"));
         phone.append(bar, body);
         if (bottom) {
