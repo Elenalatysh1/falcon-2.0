@@ -3407,14 +3407,15 @@
   if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
 
   const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  /* Names and notes stay short so nothing is cut on a phone. */
   const copy = {
     en: {
       title: "Activity",
-      rows: [["cards", "Olaya · Terminal 04", "mada •• 3391 · 14:22", 1240], ["receipt-text", "Web checkout", "Visa •• 8812 · 14:09", 389.5], ["send", "Almarai Supply Co.", "IBAN transfer · 10:42", -8250], ["pos", "Olaya · Terminal 02", "mada •• 1204 · 09:55", 86.25], ["payroll", "Payroll", "6 people · 09:00", -25000]],
+      rows: [["cards", "Olaya POS", 1240], ["receipt-text", "Checkout", 389.5], ["send", "Almarai", -8250], ["pos", "Terminal 2", 86.25], ["payroll", "Payroll", -25000]],
     },
     ar: {
       title: "العمليات",
-      rows: [["cards", "العليا · جهاز 04", "مدى •• 3391 · 14:22", 1240], ["receipt-text", "الدفع عبر الإنترنت", "فيزا •• 8812 · 14:09", 389.5], ["send", "شركة المراعي للتوريد", "تحويل · 10:42", -8250], ["pos", "العليا · جهاز 02", "مدى •• 1204 · 09:55", 86.25], ["payroll", "الرواتب", "6 أشخاص · 09:00", -25000]],
+      rows: [["cards", "العليا", 1240], ["receipt-text", "المتجر", 389.5], ["send", "المراعي", -8250], ["pos", "جهاز 2", 86.25], ["payroll", "الرواتب", -25000]],
     },
   };
 
@@ -3424,13 +3425,12 @@
     const t = copy[state.lang];
     const screen = el("div", "it-screen");
     screen.append(window.createList({
-      items: t.rows.map(([icon, title, subtitle, value]) => window.createListItem({
-        title,
-        subtitle,
-        leadingNode: window.createIconTile({ icon, ...tileOptions() }),
-        side: window.createAmount(value, { signed: true, kind: value > 0 ? "credit" : "plain", size: "s" }),
-        trailing: "none",
-      })),
+      items: t.rows.map(([icon, title, value]) => {
+        const item = window.createListItem({ title, leadingNode: window.createIconTile({ icon, ...tileOptions() }), trailing: "none" });
+        /* The amount sits under the name so neither is cut on a phone. */
+        item.querySelector(".list-copy").append(window.createAmount(value, { signed: true, kind: value > 0 ? "credit" : "plain", size: "s" }));
+        return item;
+      }),
     }));
     return { title: t.title, address: "app.hala.com", node: screen };
   }

@@ -63,6 +63,9 @@
   padding-bottom: var(--space-4);
 }
 
+[data-page="icon-tiles"] .it-screen .list-item { padding-inline: var(--space-2); }
+[data-page="icon-tiles"] .it-screen .list-copy > .list-amount { align-self: flex-start; }
+
 @media (max-width: 760px) {
   [data-page="icon-tiles"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
 }
