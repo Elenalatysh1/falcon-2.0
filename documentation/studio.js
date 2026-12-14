@@ -536,14 +536,10 @@
         const shot = el("div", "studio-stage");
         shot.append(device(state, (t, platform) => payButton(state, t, platform)));
         api.stage.replaceChildren(stageBar(), shot);
-        live.refresh();
         codeTab.refresh();
       }
 
       /* Overview */
-      const play = section("Code for this setup", "Follows the properties above. Web is the real API; iOS and Android are suggested.");
-      const live = codeBlock(snippets, codeNotes, state.platform === "web" ? "web" : state.platform);
-      play.append(live);
 
       const when = section("When to use");
       const rows = el("div", "studio-rows");
@@ -578,7 +574,7 @@
         oldRules.remove();
       }
       dodont.id = "button-usage";
-      panes.overview.append(when, dodont, play);
+      panes.overview.append(when, dodont);
 
 
 
@@ -717,7 +713,6 @@
         const platformChanged = platform !== state.platform;
         state.platform = platform;
         state.theme = theme;
-        live.setPlatform(platform);
         codeTab.setPlatform(platform);
         if (platformChanged) renderProps();
         draw();
