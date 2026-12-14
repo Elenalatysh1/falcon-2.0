@@ -5766,3 +5766,226 @@
     },
   });
 })();
+
+/* Pagination */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createPagination) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    pattern: "table",
+    end: "loading",
+    tone: "brand",
+    page: 5,
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+
+  let redraw = () => {};
+
+  function content() {
+    const ar = state.lang === "ar";
+    const lang = state.lang;
+    const web = state.platform === "web";
+    const screen = el("div", "pgz-screen");
+    screen.dir = ar ? "rtl" : "ltr";
+    screen.lang = lang;
+    const names = ar
+      ? [["البيك", 12], ["بنده", -105.7], ["الدانوب", -199.4], ["اس تي سي", 293.1], ["كودو", -386.8]]
+      : [["Al Baik", 12], ["Panda", -105.7], ["Danube", -199.4], ["STC Pay", 293.1], ["Kudu", -386.8]];
+    /* Fewer rows on a phone, so the loading rows below them are never cut. */
+    const rows = window.createList({
+      divided: true,
+      items: names.slice(0, web ? names.length : 3).map(([title, amount]) => window.createTransactionRow({ merchant: title, detail: ar ? "15 أكتوبر" : "15 Oct", amount: Math.abs(amount), flow: amount > 0 ? "in" : "out" })),
+    });
+    const go = (next) => { state.page = next; redraw(); };
+    if (state.pattern === "dots") {
+      const card = el("div", "pgz-card-art");
+      screen.append(card, window.createPagination({ kind: "dots", lang, tone: state.tone, page: ((state.page - 1) % 4) + 1, pages: 4, onPage: go }), rows);
+    } else {
+      screen.append(rows);
+      /* Phones do not show page numbers: the list loads more as it scrolls. */
+      if (!web || state.pattern === "scroll") screen.append(window.createListEnd({ state: state.end, lang }));
+      else if (state.pattern === "table") screen.append(window.createPagination({ lang, page: state.page, pages: 25, total: 248, size: 10, onPage: go }));
+      else if (state.pattern === "step") screen.append(window.createPagination({ kind: "step", lang, page: state.page, pages: 248, total: 248, size: 1, onPage: go }));
+      else screen.append(window.createPagination({ kind: "more", lang, page: 1, pages: 25, total: 248, size: 5 }));
+    }
+    return { title: ar ? "المعاملات" : "Transactions", address: "business.hala.com", node: screen };
+  }
+
+  const WEB = {
+    table: 'createPagination({ page: 5, pages: 25, total: 248, size: 10, onPage, onSize });',
+    step: 'createPagination({ kind: "step", page: 1, pages: 248, total: 248, size: 1, onPage });',
+    more: 'createPagination({ kind: "more", page: 1, total: 248, size: 5, onMore });',
+    dots: 'createPagination({ kind: "dots", page: 2, pages: 4, onPage });',
+    scroll: 'createListEnd({ state: "loading" }); // "failed", "end", "filtered"',
+  };
+  const snippets = () => ({
+    web: WEB[state.pattern] + (state.pattern === "dots" && state.tone === "neutral" ? ' // tone: "neutral"' : ""),
+    ios: state.pattern === "dots"
+      ? "HalaPageDots(count: 4, current: $page)"
+      : "// No page numbers on iOS. Load the next batch near the end.\nList {\n  ForEach(items) { row($0) }\n  HalaListEnd(state: .loading)\n}",
+    android: state.pattern === "dots"
+      ? "HalaPageDots(count = 4, current = page)"
+      : "// No page numbers on Android. Load the next batch near the end.\nLazyColumn {\n  items(items) { Row(it) }\n  item { HalaListEnd(state = ListEndState.Loading) }\n}",
+  });
+  const codeNotes = {
+    web: "Real API from components/pagination/pagination.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "pagination",
+    title: "Pagination",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4175-14`,
+    source: `${REPO}/components/pagination`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+      redraw = draw;
+
+      api.props.replaceChildren(
+        prop("Pattern", [["table", "Numbered"], ["step", "Previous / next"], ["more", "Load more"], ["dots", "Page dots"], ["scroll", "Infinite scroll"]], "pattern"),
+        prop("List end", [["loading", "Loading"], ["failed", "Failed"], ["end", "End"], ["filtered", "Filtered"]], "end"),
+        prop("Dots tone", [["brand", "Brand"], ["neutral", "Neutral"]], "tone"),
+      );
+
+      const which = section("Which pattern to use", "Pick by how people move through the list.");
+      which.append(table(["Pattern", "When", "Use it for"], [
+        ["Numbered pages", "Tables on web. Users jump, compare and come back to page 7.", "Transactions, statements, users"],
+        ["Load more", "Short feeds where totals matter less. Button at the end.", "Dashboard activity, comments"],
+        ["Infinite scroll", "Mobile lists. Loads the next batch before the end.", "Mobile activity, notifications"],
+        ["Previous / next", "Step through items one by one.", "Transaction detail, receipts"],
+        ["Steps", "Not pagination. Use a progress bar for flows.", "Onboarding, card request"],
+      ]));
+      const dodont = section("Do and don't", "Four habits for paging.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show the range and total: “41–50 of 248”. Keep the page in the URL so Back and shared links work."],
+        [false, "Use infinite scroll for web tables that people export or audit."],
+        [true, "Reset to page 1 when filters or search change."],
+        [false, "Put pagination above and below the same table."],
+        [true, "On mobile, prefetch before the end and show skeleton rows."],
+        [false, "Hide the arrows on the first or last page; disable them."],
+        [true, "Keep the first visible row in view when rows per page changes."],
+        [false, "Lose scroll position when someone opens a row and comes back."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma properties and the code that sets them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Page button", "State", "Default, Hover, Current, Focus, Gap", code("createPageButton")],
+        ["Page arrow", "Arrow, State, Direction", "Previous or Next; Default, Hover, Focus, Disabled", code("createPageArrow")],
+        ["Table pagination", "Size, Direction", "Full, Medium, Compact", code("layout, lang")],
+        ["Table pagination", "Shown, Total, Label", "Text", code("page, size, total")],
+        ["Card pager", "Shown, Total, Direction", "Text", code('kind: "card"')],
+        ["Previous / next", "Current, Total, Direction", "Text", code('kind: "step"')],
+        ["Page dots", "Tone, Count, Current", "Brand or Neutral; 3 to 5", code('kind: "dots", tone')],
+        ["List end state", "State, Message, Direction", "Loading, Failed, End, Filtered", code("createListEnd")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Page button and arrow", "36 × 36, radius 8, gap 4", "44 tap area. Numbers 15 mono"],
+        ["Page slots", "7 at most", "Gaps included"],
+        ["Table layout", "900 and up, 600 to 899, under 600", "Full, Medium, Compact"],
+        ["Web page size", "10, 25, 50", "10 by default"],
+        ["Mobile batch", "20 rows", "Prefetch 5 rows before the end"],
+        ["Mobile row", "64 or taller", ""],
+        ["Page dots", "6, active 18 × 6, gap 6", "Row 44 tall"],
+        ["List end", "Minimum 56, radius 12, padding 12", ""],
+        ["URL", "?page=5&size=25", "So Back and shared links work"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What pagination must do for everyone.");
+      const rows = el("div", "studio-rows");
+      [["Landmark", "Each pager is a navigation landmark with a name."],
+        ["Current page", "It has aria-current=\"page\"."],
+        ["Arrows", "They are named Previous and Next, and stay in place when disabled."],
+        ["Keyboard", "Every page and arrow is a button. Previous / next also takes J / K or the arrow keys while it has focus."],
+        ["List end", "Failed is announced as an alert; the others as a status."],
+        ["Arabic and RTL", "Page 1 sits on the right and Previous points right. Numbers stay left to right."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-13", "Figma", "Page dots got a Neutral tone for payment cards."],
+        ["2026-12-14", "Code", "Pagination matches Figma: ink current page, outlined arrows, segmented rows per page, three table layouts, card pager, Newer / Older and four list end states."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, rules and sizes moved into the tabs."]].sort((a, b) => b[0].localeCompare(a[0])).forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

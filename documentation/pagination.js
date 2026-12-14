@@ -1,115 +1,109 @@
 (function () {
   const page = document.querySelector('[data-page="pagination"]');
   if (!page || !window.createPagination) return;
+  const { el, lines, matrix, rtl } = window.halaSpecimens;
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
+  const mount = (name) => page.querySelector(`[data-pgz="${name}"]`);
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
     return node;
+  };
+  const wide = (...nodes) => {
+    const box = el("div", "pgz-wide");
+    box.append(...nodes);
+    return box;
+  };
+
+  /* A table pagination that moves when it is used. */
+  function live(options) {
+    const host = el("div", "pgz-wide");
+    const state = { page: options.page || 5, size: options.size || 10, total: options.total || 248 };
+    function paint() {
+      host.replaceChildren(createPagination({
+        ...options,
+        page: state.page,
+        size: state.size,
+        total: state.total,
+        pages: Math.ceil(state.total / state.size),
+        onPage: (next) => { state.page = next; paint(); },
+        /* Keep the first visible row in view when rows per page changes. */
+        onSize: (size) => { state.page = Math.floor(((state.page - 1) * state.size) / size) + 1; state.size = size; paint(); },
+      }));
+    }
+    paint();
+    return host;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-pgz="${name}"]`);
-  }
+  mount("table").append(live({}));
 
-  function pairs(host, items) {
-    items.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
-
-  const which = [
-    ["Numbered pages", "Tables on web. Users jump, compare and come back to page 7.", "Transactions, statements, users"],
-    ["Load more", "Short feeds where totals matter less. Button at the end.", "Dashboard activity, comments"],
-    ["Infinite scroll", "Mobile lists. Loads the next batch before the end.", "Mobile activity, notifications"],
-    ["Previous / next", "Step through items one by one.", "Transaction detail, receipts"],
-  ];
-
-  const guide = mount("which");
-  which.forEach(([title, body, use]) => {
-    const card = el("div", "pgz-card");
-    card.append(el("strong", "", title), el("p", "", body), el("span", "pgz-kicker", use));
-    guide.append(card);
+  const PAGE_STATES = { Default: "default", Hover: "hover", Current: "current", Focus: "focus", Gap: "gap" };
+  const numbers = matrix(Object.keys(PAGE_STATES), [["Page button", ""]], (column) => createPageButton({ number: 5, state: PAGE_STATES[column] }));
+  const ARROW_STATES = { Default: "default", Hover: "hover", Focus: "focus", Disabled: "disabled" };
+  const arrows = matrix(Object.keys(ARROW_STATES), [["Previous", "previous"], ["Next", "next"], ["Arabic · Previous", "previous:ar"], ["Arabic · Next", "next:ar"]], (column, value) => {
+    const [direction, lang] = value.split(":");
+    const node = createPageArrow({ direction, lang, state: ARROW_STATES[column] });
+    return lang ? rtl(node) : node;
   });
+  mount("states").append(numbers, arrows);
 
-  const table = mount("table");
-  let pageNo = 5;
-  function paintTable() {
-    table.replaceChildren(createPagination({
-      kind: "table",
-      page: pageNo,
-      pages: 25,
-      total: 248,
-      size: 10,
-      onPage: (next) => { pageNo = next; paintTable(); },
-    }));
+  mount("responsive").append(lines([
+    [label("Full", "Range, numbers and rows per page"), live({ layout: "full" })],
+    [label("Medium", "No rows per page"), live({ layout: "medium" })],
+    [label("Compact", "Range and arrows"), live({ layout: "compact" })],
+  ]));
+
+  function stepper(lang) {
+    const host = el("div", "pgz-card-width");
+    let item = 1;
+    const paint = () => host.replaceChildren(createPagination({ kind: "step", lang, page: item, pages: 248, total: 248, size: 1, onPage: (next) => { item = next; paint(); host.querySelector(".button:not(:disabled)")?.focus(); } }));
+    paint();
+    return host;
   }
-  paintTable();
+  const narrow = (node) => {
+    const box = el("div", "pgz-card-width");
+    box.append(node);
+    return box;
+  };
+  mount("variants").append(lines([
+    [label("Card pager", "Small lists in a card or drawer"), narrow(createPagination({ kind: "card", page: 1, size: 4, total: 12, pages: 3 }))],
+    [label("Previous / next", "Detail views. J / K or ← / →"), stepper("en")],
+    [label("Load more", "Short feeds"), narrow(createPagination({ kind: "more", label: "Show 3 more", page: 1, size: 4, total: 12, pages: 3 }))],
+  ]));
 
-  const states = mount("states");
-  [
-    ["Default", {}],
-    ["Hover", { state: "hover" }],
-    ["Current", { current: true }],
-    ["Focus", { state: "focus" }],
-    ["Disabled", { disabled: true }],
-  ].forEach(([label, flags]) => {
-    const card = el("div", "pgz-card");
-    const button = el("button", "pgz-page", "5");
-    button.type = "button";
-    if (flags.current) button.setAttribute("aria-current", "page");
-    if (flags.disabled) button.disabled = true;
-    if (flags.state) button.dataset.state = flags.state;
-    card.append(el("span", "pgz-kicker", label), button);
-    states.append(card);
-  });
+  const dots = (options) => createPagination({ kind: "dots", page: 2, pages: 4, ...options });
+  mount("dots").append(lines([
+    [label("Brand", "Onboarding and content carousels"), dots({})],
+    [label("Neutral", "Under payment cards"), dots({ tone: "neutral" })],
+    [label("3 and 5 items"), dots({ pages: 3, page: 1 }), dots({ pages: 5, page: 3 })],
+    [label("Arabic", "The first page is on the right"), rtl(dots({ lang: "ar" }), dots({ lang: "ar", tone: "neutral" }))],
+  ]));
 
-  const narrow = el("div", "pgz-card");
-  narrow.dataset.width = "narrow";
-  narrow.append(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10 }));
-  mount("responsive").append(narrow);
+  const end = (state, lang) => narrow(createListEnd({ state, lang }));
+  mount("ends").append(lines([
+    [label("Loading", "Loading the next batch"), end("loading")],
+    [label("Failed", "Retry sits in place"), end("failed")],
+    [label("End", "Start of the account"), end("end")],
+    [label("Filtered", "No more results"), end("filtered")],
+  ]));
 
-  mount("variants").append(
-    createPagination({ kind: "step", page: 3, pages: 12 }),
-    createPagination({ kind: "more", page: 1, pages: 8, total: 86, size: 10 }),
-  );
+  const phone = el("div", "pgz-phone");
+  const head = el("div", "pgz-phone-head");
+  head.append(el("strong", "type-title", "Activity"), el("span", "pgz-total", "20 of 100"));
+  phone.append(head, window.createList({
+    divided: true,
+    items: [["Al Baik · Olaya", 12], ["Panda", -105.7], ["Danube", -199.4], ["STC Pay top-up", 293.1], ["Kudu", -386.8]]
+      .map(([title, amount]) => window.createTransactionRow({ merchant: title, detail: "15 Oct", amount: Math.abs(amount), flow: amount > 0 ? "in" : "out" })),
+  }), createListEnd({ state: "loading" }));
+  mount("mobile").append(lines([[label("Infinite scroll", "Batch of 20 rows. After 2 screens, “Back to top” appears."), phone]]));
 
-  mount("dots").append(createPagination({ kind: "dots", page: 2, pages: 4 }));
-
-  const ends = mount("ends");
-  ["more", "start", "empty", "error"].forEach((kind) => ends.append(createListEnd({ kind })));
-
-  const phones = mount("mobile");
-  const phone = el("div", "pgz-card");
-  phone.append(el("span", "pgz-kicker", "Infinite scroll"), createListSkeleton({ rows: 2 }), createListEnd({ kind: "more" }));
-  phones.append(phone);
-
-  const arabic = mount("arabic");
-  const wrap = el("div", "pgz-card");
-  wrap.dir = "rtl";
-  wrap.lang = "ar";
-  wrap.style.fontFamily = "var(--font-arabic)";
-  wrap.append(
-    createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar" }),
-    createListEnd({ kind: "error", lang: "ar" }),
-    createListEnd({ kind: "start", lang: "ar" }),
-    createListEnd({ kind: "empty", lang: "ar" }),
-  );
-  arabic.append(wrap);
-
-  pairs(mount("rules"), [
-    ["Show the range and total: “41–50 of 248”. Keep the page in the URL so Back and shared links work.", "Use infinite scroll for web tables that people export or audit."],
-    ["Reset to page 1 when filters or search change.", "Put pagination above and below the same table."],
-    ["On mobile, prefetch before the end and show skeleton rows.", "Hide the arrows on the first or last page; disable them."],
-    ["Keep the first visible row in view when rows per page changes.", "Lose scroll position when someone opens a row and comes back."],
-  ]);
+  mount("arabic").append(lines([
+    [label("Table"), rtl(wide(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar", layout: "full" })))],
+    [label("Card pager"), rtl(narrow(createPagination({ kind: "card", page: 1, size: 4, total: 12, pages: 3, lang: "ar" })))],
+    [label("Previous / next"), rtl(stepper("ar"))],
+    [label("Compact"), rtl(narrow(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar", layout: "compact" })))],
+    [label("Failed"), rtl(end("failed", "ar"))],
+    [label("End"), rtl(end("end", "ar"))],
+    [label("Filtered"), rtl(end("filtered", "ar"))],
+  ]));
 })();
