@@ -211,16 +211,35 @@
   line-height: var(--type-caption-line);
 }
 
-/* Devices: drawn only with Hala DNA tokens (device-camera bezel, radius-phone, size-phone). */
+/* Devices. Size and radius are Hala DNA tokens. The metal frame colours are mockup art
+   (approved by the Design System Lead on 2026-12-14): they draw the phone frame only and never reach a component. */
 .studio-device {
+  --metal-dark: #0b3a2f;
+  --metal-mid: #1f7a62;
+  --metal-light: #9fdcc8;
+  --metal-deep: #05231c;
   position: relative;
   flex: none;
   height: var(--size-phone);
   aspect-ratio: 9 / 19;
   padding: var(--space-3);
   border-radius: calc(var(--radius-phone) + var(--space-3));
-  background: var(--device-camera);
-  box-shadow: var(--shadow-modal), inset 0 0 0 var(--border-width-step) var(--border-strong);
+  background: linear-gradient(118deg, var(--metal-deep) 0%, var(--metal-dark) 10%, var(--metal-mid) 24%, var(--metal-light) 30%, var(--metal-dark) 42%, var(--metal-dark) 58%, var(--metal-mid) 74%, var(--metal-light) 80%, var(--metal-dark) 92%, var(--metal-deep) 100%);
+  box-shadow: 0 44px 70px -30px rgba(6, 38, 31, 0.6), inset 0 0 0 1.5px var(--metal-light), inset 0 0 0 3px var(--metal-dark), inset 0 0 0 4px rgba(0, 0, 0, 0.25);
+}
+
+.studio-device[data-finish="ink"] {
+  --metal-dark: #14211d;
+  --metal-mid: #3d4a46;
+  --metal-light: #b9c6c1;
+  --metal-deep: #060c0a;
+}
+
+.studio-device[data-finish="mint"] {
+  --metal-dark: #a9d6c7;
+  --metal-mid: #e6f6f0;
+  --metal-light: #ffffff;
+  --metal-deep: #6fa996;
 }
 
 .studio-screen {
@@ -233,6 +252,7 @@
   border-radius: var(--radius-phone);
   background: var(--surface-canvas);
   color: var(--text-primary);
+  box-shadow: 0 0 0 4px #040706;
   font-family: var(--font-sans);
 }
 
