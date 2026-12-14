@@ -6655,3 +6655,187 @@
     },
   });
 })();
+
+/* Data tables */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createDataTable) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    web: "default",
+    mobile: "rows",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const WEB_STATES = [["default", "Default"], ["bulk", "Bulk"], ["loading", "Loading"], ["empty", "Empty"], ["error", "Error"]];
+  const MOBILE_STATES = [["rows", "Transaction rows"], ["table", "Data table"], ["loading", "Loading"]];
+  const PICKED = ["albaik-0", "stc-2", "careem-4"];
+
+  const webOptions = () => (state.web === "bulk" ? { selected: PICKED } : state.web === "default" ? {} : { state: state.web });
+  const snippets = () => ({
+    web: state.web === "bulk" ? 'createDataTable({ selected: ["albaik-0", "stc-2"] });' : state.web === "default" ? "createDataTable();" : `createDataTable({ state: "${state.web}" });`,
+    ios: 'List {\n  ForEach(days) { day in\n    Section(day.title) {\n      ForEach(day.rows) { HalaTransactionRow($0) }\n    }\n  }\n}',
+    android: 'LazyColumn {\n  items(rows, key = { it.id }) { row ->\n    HalaResponsiveRow(row, selected = row.id in picked)\n  }\n}',
+  });
+  const codeNotes = {
+    web: "Real API from components/tables/data-table.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  build({
+    page: "data-tables",
+    title: "Data tables",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4330-47702`,
+    source: `${REPO}/components/tables`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(name, list, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", name));
+        row.append(group({
+          kind: "choice", size: "sm", label: name,
+          options: list.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the state at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const web = state.platform === "web";
+        api.props.replaceChildren(web ? prop("State", WEB_STATES, "web") : prop("State", MOBILE_STATES, "mobile"));
+        const shot = el("div", "studio-stage");
+        let frame;
+        if (web) {
+          const node = window.createDataTable({ ...webOptions(), lang: state.lang });
+          frame = device(state, null, () => ({ title: "", address: "business.hala.com/transactions", node }));
+        } else {
+          frame = window.halaTablesPhone({ view: state.mobile, lang: state.lang, platform: state.platform, theme: state.theme });
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const parts = section("The seven parts", "When to use each one, where it goes and how it behaves.");
+      parts.append(table(["Part", "When", "Where", "How"], [
+        ["Table header cell", "Top of every Table column.", "Web tables at 600 px and wider.", "Overline label. Sorted shows the arrow; one sorted column at a time. Align End for amounts. Height and padding follow Table density."],
+        ["Table cell", "Inside a Table column, one per row.", "Web tables.", "Type sets the content: Text, Two-line, Avatar, Date, Amount, Status, Checkbox, Actions or Slot. State (Default, Hover, Selected) is set per row."],
+        ["Slot", "Custom content inside a Table cell (Type = Slot).", "Any column that needs a control.", "Prefer Amount, Status badge, Avatar, Button, Toggle or Icon button. Any HALA DNA component works."],
+        ["Table column", "Custom web-only tables: admin, reports, settings.", "Side by side in a row.", "Add a column, set its Type, give it a Priority so it hides at Tablet. Tables that must work on mobile use Responsive rows instead."],
+        ["Responsive row", "Data tables that also ship on mobile: Transactions, Cards, Payroll.", "Inside the Data table preset.", "Below 800 the date and method move under the merchant and the status moves under the amount. The merchant, amount and row menu stay aligned."],
+        ["Bulk bar", "While one or more rows are selected.", "Replaces the filters, at the top of the table.", "Count first, then actions; Destructive goes last, Clear ends the bar. Keep to three actions."],
+        ["Table filters", "Above every Data table.", "Web pages and phone screens.", "Built from Filters: search, filter pills, applied tags with Clear all, and the result count. On Mobile it becomes the Mobile filter row."],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep tables readable.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Build from Table columns and change Type, Priority or Content."],
+        [false, "Detach the table or draw cells by hand: you lose density, breakpoints and updates."],
+        [true, "End-align amounts in mono with the Riyal sign and their + / − sign."],
+        [false, "Centre amounts, drop the sign, or mirror the digits in Arabic."],
+        [true, "Give every column a Priority and switch to Transaction rows under 600 px."],
+        [false, "Squeeze or horizontally scroll the full table on a phone."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Data table", "State, Direction", "Default, Bulk, Loading, Empty, Error", code("createDataTable({ state, selected, lang })")],
+        ["Table column", "Type, Breakpoint, Direction", "Always, Tablet+, Desktop only", code("createColumnTable({ columns, rows, footer, density })")],
+        ["Table header cell", "Sort, State, Align", "Sorted · Default, Hover, Focus · Start, End", code("createHeaderCell({ label, sort, state, align })")],
+        ["Table cell", "Type, State", "Nine types · Default, Hover, Selected", code("createTableCell({ type, row, state })")],
+        ["Bulk bar", "Scope, Count, Direction", "Selected, Page, All results", code("createBulkBar({ count, scope, pageCount, total, lang })")],
+        ["Table filters", "State, Direction", "Default, Applied", code("createDataTable({ applied: true })")],
+      ]));
+      const platforms = section("Platforms", "One component, three implementations.");
+      platforms.append(table(["Platform", "Parts", "Notes"], [
+        ["Web", "Data table, Table column, Table header cell, Table cell, Responsive row, Bulk bar, Table filters", "Rows 44 / 56 / 64 by Table density · 44 px targets for checkbox, sort, row menu and pages · role table, row, columnheader with aria-sort · container queries restack below 800 and drop the outline at 600"],
+        ["iOS", "Same names · List with Transaction rows, Table on iPad", "44 pt rows minimum · swipe actions replace the row menu · EditMode for bulk selection · VoiceOver reads merchant, amount, status, then date"],
+        ["Android", "Same names · LazyColumn with Responsive rows", "48 dp rows minimum (Compact stays 48) · long-press starts selection and shows the bulk bar in the top app bar · contentDescription merges the row"],
+      ]));
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Row", "44 · 56 · 64", "Compact, Default, Comfortable"],
+        ["Header", "32 · 40 · 44", "Follows Table density"],
+        ["Cell padding", "12 · 16 · 20", "Follows Table density"],
+        ["Bulk bar", "56 tall", "Padding 16, gap 8; the info line adds 36"],
+        ["Skeleton row", "52 tall", "Padding 16, gap 24"],
+        ["Table outline", "Radius 16", "No outline on Mobile"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Roles", "role table, row and columnheader; the sorted column carries aria-sort."],
+        ["Keyboard", "Tab reaches the header box, sort, row boxes, row menus and pages. Space ticks a box."],
+        ["Targets", "Checkbox, sort, row menu and pages are at least 44 px."],
+        ["Status", "The selected count and the result count are announced when they change."],
+        ["Motion", "Rows rise in on a page change. Nothing moves with reduced motion."],
+        ["Arabic and RTL", "Columns mirror: the checkbox is on the right and the row menu on the left. The sort arrow follows the label. Amounts keep Latin digits, left to right, at the column’s end."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Data table follows Figma: Bulk bar scopes, Skeleton rows, Empty and Error states, and Table filters from the Filters parts."],
+        ["2026-12-14", "Docs", "New page layout: rules, parts and platforms moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

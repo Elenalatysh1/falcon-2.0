@@ -48,9 +48,10 @@
       selected: (count) => `${count} selected`, export: "Export", approve: "Approve", remove: "Delete", clear: "Clear",
       range: (from, to, total) => [`${from}–${to}`, ` of ${total}`], perPage: "Rows per page", prev: "Previous page", next: "Next page", page: (page) => `Page ${page}`,
       selectAll: "Select all on this page", selectRow: (name) => `Select ${name}`, rowMenu: (name) => `More actions for ${name}`,
-      emptyTitle: "No transactions match", emptyBody: "Try fewer filters or a different search.", emptyAction: "Clear filters",
+      emptyTitle: "No transactions match these filters", emptyBody: "Try another date range or clear the filters.", emptyAction: "Clear filters",
       errorTitle: "Couldn’t load transactions", errorBody: "Check your connection and try again.", errorAction: "Try again",
       loading: "Loading transactions",
+      pageSelected: (count) => `All ${count} transactions on this page are selected.`, selectResults: (total) => `Select all ${total} results`, clearSelection: "Clear selection",
       methods: { mada: "mada", visa: "Visa", bank: "Bank transfer", sadad: "SADAD" },
       statuses: { Settled: "Settled", Pending: "Pending", Processing: "Processing", Scheduled: "Scheduled", Declined: "Declined", Refunded: "Refunded" },
     },
@@ -63,9 +64,10 @@
       selected: (count) => `${count} محددة`, export: "تصدير", approve: "موافقة", remove: "حذف", clear: "إلغاء التحديد",
       range: (from, to, total) => [`${from}–${to}`, ` من ${total}`], perPage: "لكل صفحة", prev: "الصفحة السابقة", next: "الصفحة التالية", page: (page) => `الصفحة ${page}`,
       selectAll: "تحديد كل الصفحة", selectRow: (name) => `تحديد ${name}`, rowMenu: (name) => `إجراءات ${name}`,
-      emptyTitle: "لا توجد عمليات مطابقة", emptyBody: "جرّب فلاتر أقل أو بحثاً مختلفاً.", emptyAction: "مسح الفلاتر",
+      emptyTitle: "لا توجد عمليات تطابق هذه الفلاتر", emptyBody: "جرّب فترة أخرى أو امسح الفلاتر.", emptyAction: "مسح الفلاتر",
       errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال وحاول مرة أخرى.", errorAction: "حاول مجدداً",
       loading: "جارٍ تحميل العمليات",
+      pageSelected: (count) => `كل المعاملات الـ${count} في هذه الصفحة محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
       methods: { mada: "مدى", visa: "فيزا", bank: "تحويل بنكي", sadad: "سداد" },
       statuses: { Settled: "مُسدَّد", Pending: "معلّق", Processing: "قيد المعالجة", Scheduled: "مجدولة", Declined: "مرفوضة", Refunded: "مُسترد" },
     },
@@ -260,22 +262,48 @@
     return wrap;
   }
 
-  function filterPill(label, options = {}) {
-    const pill = el("button", "flt-pill");
-    pill.type = "button";
-    pill.dataset.key = options.key;
-    pill.dataset.state = options.applied ? "applied" : "default";
-    pill.setAttribute("aria-pressed", options.applied ? "true" : "false");
-    pill.append(el("span", "", label));
-    if (options.count) pill.append(el("span", "flt-count", String(options.count)));
-    const glyph = icon(options.applied && !options.count ? "x" : "chevron-down", "inline");
-    if (glyph) {
-      glyph.classList.add(options.applied && !options.count ? "flt-pill-x" : "flt-chevron");
-      pill.append(glyph);
+  /* The Bulk bar. scope: "selected" (some rows), "page" (the header box is ticked)
+     or "all" (every result, across pages). */
+  function createBulkBar(options = {}) {
+    const lang = options.lang === "ar" ? "ar" : "en";
+    const copy = COPY[lang];
+    const { count = 3, scope = "selected", pageCount = 10, total = TOTAL, onSelectAll, onClear } = options;
+    const wrap = el("div", "dt-bulk");
+    wrap.dataset.scope = scope;
+    if (options.lang) { wrap.lang = lang; wrap.dir = lang === "ar" ? "rtl" : "ltr"; }
+    wrap.setAttribute("role", "toolbar");
+    wrap.setAttribute("aria-label", copy.selected(count));
+    const bar = el("div", "dt-bulk-bar");
+    const mark = createChoice({ kind: "checkbox", visual: true, mixed: true });
+    const text = el("strong", "dt-bulk-count", copy.selected(count));
+    text.setAttribute("aria-live", "polite");
+    const actions = el("div", "dt-bulk-actions");
+    const clear = createButton({ label: copy.clear, variant: "ghost", size: "sm" });
+    clear.dataset.key = "bulk-clear";
+    if (onClear) clear.addEventListener("click", onClear);
+    actions.append(
+      createButton({ label: copy.export, variant: "secondary", size: "sm" }),
+      createButton({ label: copy.approve, variant: "secondary", size: "sm" }),
+      createButton({ label: copy.remove, variant: "destructive", size: "sm" }),
+      clear,
+    );
+    bar.append(mark, text, actions);
+    wrap.append(bar);
+    if (scope !== "selected") {
+      const info = el("div", "dt-bulk-info");
+      const link = el("button", "dt-bulk-link", scope === "page" ? copy.selectResults(total) : copy.clearSelection);
+      link.type = "button";
+      link.dataset.key = "bulk-all";
+      const act = scope === "page" ? onSelectAll : onClear;
+      if (act) link.addEventListener("click", act);
+      info.append(el("span", "", copy.pageSelected(pageCount)), link);
+      wrap.append(info);
     }
-    pill.addEventListener("click", options.onClick);
-    return pill;
+    return wrap;
   }
+
+  /* Data table methods behind the labels of the Filter sheet. */
+  const METHOD_KEY = { mada: "mada", Visa: "visa", Transfer: "bank", "Apple Pay": "applepay" };
 
   function createDataTable(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
@@ -285,8 +313,10 @@
       view: options.state || "default",
       query: "",
       date: true,
-      status: !!options.applied,
-      method: !!options.applied,
+      type: "All",
+      status: options.applied ? ["Settled"] : [],
+      method: options.applied ? ["mada"] : [],
+      sheet: null,
       sort: "desc",
       page: options.page || 1,
       size: options.pageSize || 10,
@@ -304,51 +334,47 @@
     root.append(top, card);
     let previousSelection = state.selected.size;
 
-    function list() {
+    function match(source) {
       const query = state.query.trim().toLowerCase();
-      const rows = ALL.filter((row) => {
+      return ALL.filter((row) => {
         if (state.date && row.when < TODAY - 30 * DAY) return false;
-        if (state.status && row.status !== "Settled") return false;
-        if (state.method && row.method !== "mada") return false;
+        if (source.type === "Money in" && row.amount <= 0) return false;
+        if (source.type === "Money out" && row.amount >= 0) return false;
+        if (source.status.length && !source.status.includes(row.status)) return false;
+        if (source.method.length && !source.method.some((name) => METHOD_KEY[name] === row.method)) return false;
         if (!query) return true;
         return [row.name, row.ar, row.sub, String(Math.abs(row.amount))].some((value) => value.toLowerCase().includes(query));
       });
-      return rows.sort((a, b) => (state.sort === "asc" ? a.when - b.when : b.when - a.when));
+    }
+
+    function list() {
+      return match(state).sort((a, b) => (state.sort === "asc" ? a.when - b.when : b.when - a.when));
     }
 
     function clearAll() {
       state.date = false;
-      state.status = false;
-      state.method = false;
+      state.type = "All";
+      state.status = [];
+      state.method = [];
       state.query = "";
       state.page = 1;
       state.focus = "search";
       paint();
     }
 
+    const toggled = (values, value) => (values.includes(value) ? values.filter((item) => item !== value) : [...values, value]);
+    function change(focus, apply) {
+      apply();
+      state.page = 1;
+      state.focus = focus;
+      paint();
+    }
+
+    /* Table filters: the Filter bar, and the Mobile filter row at phone width. */
     function paintTop(rows) {
       top.replaceChildren();
-      if (state.selected.size && state.view !== "loading") {
-        const bar = el("div", "dt-bulk");
-        bar.setAttribute("role", "toolbar");
-        bar.setAttribute("aria-label", copy.selected(state.selected.size));
-        const count = el("strong", "dt-bulk-count", copy.selected(state.selected.size));
-        count.setAttribute("aria-live", "polite");
-        const actions = el("div", "dt-bulk-actions");
-        actions.append(
-          createButton({ label: copy.export, variant: "secondary", size: "sm", icon: "download" }),
-          createButton({ label: copy.approve, variant: "secondary", size: "sm" }),
-          createButton({ label: copy.remove, variant: "destructive", size: "sm", icon: "delete" }),
-        );
-        const clear = createButton({ label: copy.clear, variant: "ghost", size: "sm" });
-        clear.dataset.key = "bulk-clear";
-        clear.addEventListener("click", () => { state.selected.clear(); state.focus = "select-all"; paint(); });
-        bar.append(count, actions, clear);
-        if (!previousSelection) cue(bar);
-        top.append(bar);
-        return;
-      }
-      if (options.filters === false) return;
+      root.querySelectorAll(":scope > .flt-scrim, :scope > .flt-sheet").forEach((node) => node.remove());
+      if (options.filters === false || (state.selected.size && state.view !== "loading")) return;
       const toolbar = el("div", "dt-toolbar");
       const search = el("label", "flt-search dt-search");
       const glyph = icon("search", "inline");
@@ -359,33 +385,84 @@
       input.setAttribute("aria-label", copy.search);
       input.value = state.query;
       input.dataset.key = "search";
-      input.addEventListener("input", () => { state.query = input.value; state.page = 1; state.focus = "search"; paint(); });
+      input.addEventListener("input", () => change("search", () => { state.query = input.value; }));
       search.append(input);
+
       const pills = el("div", "dt-pills");
+      const pill = (key, label, applied, many, onClick) => {
+        const node = window.createToolbarPill(lang, { key, label, applied, many, onClick, onClear: onClick });
+        node.querySelector(".flt-pill-main").setAttribute("aria-pressed", applied ? "true" : "false");
+        return node;
+      };
+      const statusName = (value) => copy.statuses[value] || value;
+      const methodName = (value) => copy.methods[METHOD_KEY[value]] || value;
       pills.append(
-        filterPill(copy.last30, { key: "pill-date", applied: state.date, onClick: () => { state.date = !state.date; state.page = 1; state.focus = "pill-date"; paint(); } }),
-        filterPill(state.status ? `${copy.keyStatus}: ${copy.statuses.Settled}` : copy.keyStatus, { key: "pill-status", applied: state.status, onClick: () => { state.status = !state.status; state.page = 1; state.focus = "pill-status"; paint(); } }),
-        filterPill(copy.keyMethod, { key: "pill-method", applied: state.method, count: state.method ? 1 : 0, onClick: () => { state.method = !state.method; state.page = 1; state.focus = "pill-method"; paint(); } }),
+        pill("pill-date", copy.last30, state.date, 0, () => change("pill-date", () => { state.date = !state.date; })),
+        pill("pill-status", state.status.length === 1 ? `${copy.keyStatus}: ${statusName(state.status[0])}` : copy.keyStatus, state.status.length > 0, state.status.length > 1 ? state.status.length : 0,
+          () => change("pill-status", () => { state.status = state.status.length ? [] : ["Settled"]; })),
+        pill("pill-method", copy.keyMethod, state.method.length > 0, state.method.length,
+          () => change("pill-method", () => { state.method = state.method.length ? [] : ["mada"]; })),
       );
+      const any = state.date || state.status.length || state.method.length || state.type !== "All";
+      if (any) {
+        const clear = createButton({ label: copy.clearAll, variant: "ghost", size: "md" });
+        clear.addEventListener("click", clearAll);
+        pills.append(clear);
+      }
       toolbar.append(search, pills);
+
       const tags = el("div", "dt-tags");
       const applied = [];
       if (state.date) applied.push([copy.keyDate, copy.last30, () => { state.date = false; }]);
-      if (state.status) applied.push([copy.keyStatus, copy.statuses.Settled, () => { state.status = false; }]);
-      if (state.method) applied.push([copy.keyMethod, copy.methods.mada, () => { state.method = false; }]);
+      state.status.forEach((value) => applied.push([copy.keyStatus, statusName(value), () => { state.status = toggled(state.status, value); }]));
+      state.method.forEach((value) => applied.push([copy.keyMethod, methodName(value), () => { state.method = toggled(state.method, value); }]));
       applied.forEach(([key, value, drop]) => {
-        tags.append(createBadge({ variant: "tag", key, label: value, dismissible: true, onDismiss: () => { drop(); state.page = 1; state.focus = "search"; paint(); } }));
+        tags.append(createBadge({ variant: "tag", key, label: value, dismissible: true, onDismiss: () => change("search", drop) }));
       });
-      if (applied.length) {
-        const clear = el("button", "flt-text", copy.clearAll);
-        clear.type = "button";
-        clear.addEventListener("click", clearAll);
-        tags.append(clear);
-      }
       const count = el("span", "dt-count", copy.count(rows.length, TOTAL));
       count.setAttribute("aria-live", "polite");
       tags.append(count);
-      top.append(toolbar, tags);
+
+      const phone = window.createMobileFilterRow(lang, { type: state.type, status: state.status, method: state.method, q: state.query }, {
+        search: (value) => change("search", () => { state.query = value; }),
+        open: () => change("sheet-close", () => { state.sheet = { type: state.type, status: [...state.status], method: [...state.method] }; }),
+        type: (value) => change(`type:${value}`, () => { state.type = value; }),
+        status: (value) => change(`status:${value}`, () => { state.status = toggled(state.status, value); }),
+      });
+      phone.classList.add("dt-mobile-filters");
+      top.append(toolbar, phone, tags);
+
+      if (!state.sheet) return;
+      const close = () => change("filters", () => { state.sheet = null; });
+      const redraw = (focus, apply) => { apply(); state.focus = focus; paint(); };
+      const scrim = el("button", "flt-scrim");
+      scrim.type = "button";
+      scrim.tabIndex = -1;
+      scrim.setAttribute("aria-label", lang === "ar" ? "إغلاق" : "Close");
+      scrim.addEventListener("click", close);
+      const sheet = window.createFilterSheetDialog(lang, state.sheet, match(state.sheet).length, {
+        type: (value) => redraw(`sheet-type:${value}`, () => { state.sheet.type = value; }),
+        status: (value) => redraw(`sheet-status:${value}`, () => { state.sheet.status = toggled(state.sheet.status, value); }),
+        method: (value) => redraw(`sheet-method:${value}`, () => { state.sheet.method = toggled(state.sheet.method, value); }),
+        reset: () => redraw("sheet-reset", () => { state.sheet = { type: "All", status: [], method: [] }; }),
+        apply: () => change("filters", () => { Object.assign(state, state.sheet); state.sheet = null; }),
+        close,
+      });
+      sheet.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } });
+      root.append(scrim, sheet);
+    }
+
+    function bulkBar(pageRows, total) {
+      const onPage = pageRows.filter((row) => state.selected.has(row.key)).length;
+      const full = pageRows.length > 0 && onPage === pageRows.length;
+      const scope = full && state.selected.size >= total && total > pageRows.length ? "all" : full ? "page" : "selected";
+      const bar = createBulkBar({
+        lang: options.lang, count: state.selected.size, scope, pageCount: pageRows.length, total,
+        onSelectAll: () => { list().forEach((row) => state.selected.add(row.key)); state.focus = "bulk-all"; paint(); },
+        onClear: () => { state.selected.clear(); state.focus = "select-all"; paint(); },
+      });
+      if (!previousSelection) cue(bar);
+      return bar;
     }
 
     function header(pageRows) {
@@ -475,7 +552,9 @@
         line.setAttribute("aria-hidden", "true");
         ["check", "merchant", "date", "method", "status", "amount", "menu"].forEach((key) => {
           const cell = el("span", `dt-cell dt-cell-${key}`);
-          if (key !== "menu") cell.append(el("span", `list-bone dt-bone dt-bone-${key}`));
+          if (key !== "menu") cell.append(el("span", `dt-bone dt-bone-${key}`));
+          if (key === "merchant") cell.prepend(el("span", "dt-bone dt-bone-avatar"));
+          if (key === "merchant") cell.append(el("span", "dt-bone dt-bone-line"));
           line.append(cell);
         });
         body.append(line);
@@ -486,9 +565,7 @@
     function message(kind) {
       const box = el("div", "dt-message");
       box.setAttribute("role", kind === "error" ? "alert" : "status");
-      const tile = el("span", "dt-message-tile");
-      const glyph = icon(kind === "error" ? "receipt" : "search", "feature");
-      if (glyph) tile.append(glyph);
+      const tile = window.createIconTile({ icon: "receipt", size: "feature", tone: "neutral" });
       box.append(tile, el("strong", "dt-message-title", kind === "error" ? copy.errorTitle : copy.emptyTitle), el("p", "dt-message-body", kind === "error" ? copy.errorBody : copy.emptyBody));
       const action = createButton({ label: kind === "error" ? copy.errorAction : copy.emptyAction, variant: kind === "error" ? "primary" : "secondary", size: "md" });
       action.dataset.key = "message-action";
@@ -522,8 +599,9 @@
       const view = state.view === "default" && !rows.length ? "empty" : state.view;
       root.dataset.state = view;
       paintTop(rows);
-      previousSelection = state.selected.size;
       card.replaceChildren();
+      if (state.selected.size && view !== "loading") card.append(bulkBar(pageRows, rows.length));
+      previousSelection = state.selected.size;
       const grid = el("div", "dt-grid");
       grid.setAttribute("role", "table");
       grid.setAttribute("aria-label", lang === "ar" ? "العمليات" : "Transactions");
@@ -540,9 +618,9 @@
       card.append(grid);
       if (view !== "error" && view !== "empty") card.append(footer(rows, pages));
       if (state.focus) {
-        const target = root.querySelector(`[data-key="${CSS.escape(state.focus)}"]`);
+        const target = [...root.querySelectorAll(`[data-key="${CSS.escape(state.focus)}"]`)].find((node) => node.getClientRects().length) || null;
         if (target) {
-          target.focus();
+          target.focus({ preventScroll: true });
           if (target.tagName === "INPUT") target.setSelectionRange(target.value.length, target.value.length);
         }
         state.focus = "";
@@ -578,6 +656,9 @@
     const track = (list) => list.map((column) => WIDTH[column.type] || WIDTH.text).join(" ");
     root.style.setProperty("--dt-cols-full", track(columns));
     root.style.setProperty("--dt-cols-tablet", track(columns.filter((column) => column.priority !== "desktop")));
+    /* Mobile keeps the "Always" columns: the identity takes what is left, the amount what it needs. */
+    const MOBILE = { avatar: "minmax(0, 1fr)", amount: "max-content" };
+    root.style.setProperty("--dt-cols-mobile", columns.filter((column) => !column.priority).map((column) => MOBILE[column.type] || WIDTH[column.type] || WIDTH.text).join(" "));
     const selected = new Set(options.selected || []);
 
     function rowNode(kind) {
@@ -654,6 +735,8 @@
   }
 
   window.createDataTable = createDataTable;
+  window.dataTableInitials = initials;
+  window.createBulkBar = createBulkBar;
   window.createColumnTable = createColumnTable;
   window.createHeaderCell = createHeaderCell;
   window.createTableCell = createTableCell;

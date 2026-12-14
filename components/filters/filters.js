@@ -285,6 +285,33 @@
     return glyph || el("span");
   }
 
+  /* The interactive Filter pill: a button, plus its own × once one value is set.
+     Data table uses it too. */
+  function toolbarPill(lang, options) {
+    const { key, label, applied, many, open, onClick, onClear } = options;
+    const wrap = el("span", "flt-pill");
+    if (applied) wrap.dataset.applied = "true";
+    wrap.dataset.open = open ? "true" : "false";
+    const button = el("button", "flt-pill-main");
+    button.type = "button";
+    button.dataset.key = key;
+    button.append(el("span", "", label));
+    if (many) button.append(counter(many), chevron());
+    else if (!applied) button.append(chevron());
+    if (onClick) button.addEventListener("click", onClick);
+    wrap.append(button);
+    if (applied && !many) {
+      wrap.dataset.clear = "true";
+      const clear = el("button", "flt-pill-clear");
+      clear.type = "button";
+      clear.setAttribute("aria-label", lang === "ar" ? `إزالة ${label}` : `Remove ${label}`);
+      clear.append(clearMark());
+      clear.addEventListener("click", onClear);
+      wrap.append(clear);
+    }
+    return wrap;
+  }
+
   function createFilterPill(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const state = options.state || "default";
@@ -635,33 +662,19 @@
     }
 
     function pill(key, label, applied, many, clearKey) {
-      const wrap = el("span", "flt-pill");
-      if (applied) wrap.dataset.applied = "true";
-      wrap.dataset.open = state.open === key ? "true" : "false";
-      const button = el("button", "flt-pill-main");
-      button.type = "button";
-      button.dataset.key = key;
-      button.setAttribute("aria-haspopup", "listbox");
-      button.setAttribute("aria-expanded", state.open === key ? "true" : "false");
-      button.append(el("span", "", label));
-      if (many) button.append(counter(many), chevron());
-      else if (!applied) button.append(chevron());
-      wrap.append(button);
-      if (applied && !many) {
-        wrap.dataset.clear = "true";
-        const clear = el("button", "flt-pill-clear");
-        clear.type = "button";
-        clear.setAttribute("aria-label", lang === "ar" ? `إزالة ${label}` : `Remove ${label}`);
-        clear.append(clearMark());
-        clear.addEventListener("click", () => {
+      const wrap = toolbarPill(lang, {
+        key, label, applied, many, open: state.open === key,
+        onClear: () => {
           if (clearKey === "date") state.date = "all";
           else state[clearKey] = [];
           state.open = null;
           pendingReturn = key;
           paint();
-        });
-        wrap.append(clear);
-      }
+        },
+      });
+      const button = wrap.querySelector(".flt-pill-main");
+      button.setAttribute("aria-haspopup", "listbox");
+      button.setAttribute("aria-expanded", state.open === key ? "true" : "false");
       button.addEventListener("click", () => {
         state.open = state.open === key ? null : key;
         state.more = false;
@@ -1319,6 +1332,10 @@
   }
 
   window.createFilterPill = createFilterPill;
+  /* Parts other components compose: Data table's Table filters. */
+  window.createToolbarPill = toolbarPill;
+  window.createMobileFilterRow = filterRow;
+  window.createFilterSheetDialog = filterSheet;
   window.createAppliedFilters = createAppliedFilters;
   window.createFilterDrawer = createFilterDrawer;
   window.createFilterRow = createFilterRow;

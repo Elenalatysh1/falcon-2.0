@@ -1,53 +1,34 @@
 (function () {
   const page = document.querySelector('[data-page="data-tables"]');
-  if (!page || !window.createDataTable || !window.createTransactionRow) return;
+  if (!page || !window.createDataTable || !window.createTransactionRow || !window.halaSpecimens) return;
+  const { el, matrix, lines } = window.halaSpecimens;
 
   const ROWS = window.DATA_TABLE_ROWS;
   const TONE = { Settled: "settled", Pending: "pending", Processing: "processing", Scheduled: "scheduled", Declined: "declined", Refunded: "refunded" };
   const AR = { Settled: "مُسدَّد", Pending: "معلّق", Declined: "مرفوضة", Refunded: "مُسترد" };
+  const PICKED = ["albaik-0", "stc-2", "careem-4"];
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
+  const mount = (name) => page.querySelector(`[data-dt="${name}"]`);
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
     return node;
-  }
+  };
+  const surface = (node, className) => {
+    const card = el("div", className ? `dtd-surface ${className}` : "dtd-surface");
+    card.append(node);
+    return card;
+  };
+  const group = (title, content) => {
+    const node = el("div", "dtd-group");
+    node.append(el("h3", "dtd-sub", title), content);
+    return node;
+  };
 
-  function mount(name) {
-    return page.querySelector(`[data-dt="${name}"]`);
-  }
-
-  function block(label, node, tag) {
-    const wrap = el("div", "dtd-block");
-    const head = el("div", "dtd-block-head");
-    head.append(el("span", "dtd-kicker", label));
-    if (tag) head.append(el("span", "dtd-live", tag));
-    wrap.append(head, node);
-    return wrap;
-  }
-
-  function segment(label, options, current, onPick) {
-    const group = el("div", "dtd-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", label);
-    function paint() {
-      group.replaceChildren();
-      options.forEach(([value, text]) => {
-        const button = el("button", "dtd-seg", text);
-        button.type = "button";
-        button.setAttribute("role", "radio");
-        button.setAttribute("aria-checked", value === current ? "true" : "false");
-        button.addEventListener("click", () => {
-          current = value;
-          paint();
-          onPick(value);
-          group.querySelector('[aria-checked="true"]').focus();
-        });
-        group.append(button);
-      });
-    }
-    paint();
-    return group;
+  /* Specimens don't take focus or join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input").forEach((control) => { control.tabIndex = -1; });
+    return node;
   }
 
   function reviewButton(row) {
@@ -56,51 +37,23 @@
     return button;
   }
 
-  function approvals(density) {
-    const total = ROWS.reduce((sum, row) => sum + Math.abs(row.amount), 0);
+  function approvals(density, rows = ROWS) {
+    const total = rows.reduce((sum, row) => sum + Math.abs(row.amount), 0);
     return createColumnTable({
       label: "Approvals",
       density,
-      rows: ROWS,
+      rows,
       columns: [
         { type: "checkbox" },
         { type: "avatar", label: "Requester" },
-        { type: "date", label: "Requested", sort: "desc" },
+        { type: "date", label: "Requested", sort: "desc", priority: "tablet" },
         { type: "status", label: "Status", priority: "desktop" },
         { type: "amount", label: "Amount" },
-        { type: "slot", label: "Action", render: reviewButton },
-        { type: "actions" },
+        { type: "slot", label: "Action", render: reviewButton, priority: "tablet" },
+        { type: "actions", priority: "tablet" },
       ],
-      footer: { label: `Total · ${ROWS.length} transactions`, total },
+      footer: { label: `Total · ${rows.length} transactions`, total },
     });
-  }
-
-  function fillWeb() {
-    const host = mount("web");
-    host.append(block("Preset · filtered, sorted by date", createDataTable({ applied: false }), "Live · filter, sort, select, page"));
-
-    const densityHost = el("div", "dtd-stack");
-    let density = "default";
-    const table = el("div");
-    table.append(approvals(density));
-    densityHost.append(
-      segment("Table density", [["compact", "Compact · 44"], ["default", "Default · 56"], ["comfortable", "Comfortable · 64"]], density, (value) => {
-        density = value;
-        table.replaceChildren(approvals(density));
-      }),
-      table,
-    );
-    host.append(block("Custom · Slot column (buttons), 10 rows, footer total · Table density", densityHost, "Live · density"));
-
-    const widthHost = el("div", "dtd-stack");
-    const frame = el("div", "dtd-frame");
-    frame.dataset.width = "desktop";
-    frame.append(createDataTable());
-    widthHost.append(
-      segment("Table breakpoint", [["desktop", "Desktop"], ["tablet", "Tablet · 760"], ["mobile", "Mobile · 390"]], "desktop", (value) => { frame.dataset.width = value; }),
-      frame,
-    );
-    host.append(block("Table breakpoint · Tablet moves date and method under the merchant; Mobile also drops the outline", widthHost, "Live · width"));
   }
 
   function txRow(row, ar) {
@@ -108,7 +61,7 @@
     return createTransactionRow({
       merchant: ar ? row.ar : row.name,
       detail: `${row.time} · ${row.last ? `${ar ? (row.method === "visa" ? "فيزا" : "مدى") : row.method === "visa" ? "Visa" : "mada"} •• ${row.last}` : ar ? "تحويل بنكي" : "Bank transfer"}`,
-      initials: row.name.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
+      initials: window.dataTableInitials(row.name),
       tone: row.tone,
       amount: Math.abs(row.amount),
       flow: declined ? "declined" : row.amount > 0 ? "in" : "out",
@@ -117,124 +70,84 @@
   }
 
   function dayList(ar) {
+    /* A day's total is the sum of its rows; a declined payment moves no money. */
+    const day = (text, rows) => [
+      createListHeader({ label: text, total: rows.filter((row) => row.status !== "Declined").reduce((sum, row) => sum + row.amount, 0) }),
+      ...rows.map((row) => txRow(row, ar)),
+    ];
     const items = [
-      createListHeader({ label: ar ? "اليوم · 19 أكتوبر" : "Today · 19 Oct", total: 2124.5 }),
-      ...ROWS.slice(0, 3).map((row) => txRow(row, ar)),
-      createListHeader({ label: ar ? "أمس · 18 أكتوبر" : "Yesterday · 18 Oct", total: 2124.5 }),
-      ...ROWS.slice(3, 6).map((row) => txRow(row, ar)),
+      ...day(ar ? "اليوم · 19 أكتوبر" : "Today · 19 Oct", ROWS.slice(0, 3)),
+      ...day(ar ? "أمس · 18 أكتوبر" : "Yesterday · 18 Oct", ROWS.slice(3, 6)),
     ];
     return createList({ label: ar ? "العمليات" : "Transactions", items, divided: true });
   }
 
-  function phone(title, body, caption, options = {}) {
-    const card = el("figure", "lst-phone-card");
-    const screen = el("div", "lst-phone");
-    if (options.ar) {
-      screen.dir = "rtl";
-      screen.lang = "ar";
-    }
-    const bar = el("div", "lst-phone-bar");
-    bar.append(el("span", "lst-phone-large", title));
-    const scroll = el("div", "lst-phone-scroll");
-    scroll.append(body);
-    screen.append(bar, scroll);
-    card.append(screen, el("figcaption", "lst-caption", caption));
-    return card;
+  /* Full tables take the whole column, under a sub-heading, so nothing is cut. */
+  function stack(name, groups) {
+    mount(name).append(...groups.map(([title, content]) => group(title, content)));
   }
 
-  function fillMobile() {
-    const host = mount("mobile");
-    host.append(
-      phone("Transactions", dayList(false), "iOS · Transaction rows"),
-      phone("العمليات", dayList(true), "Android · Arabic · Transaction rows", { ar: true }),
-      phone("Transactions", createDataTable({ state: "loading", filters: false }), "iOS · Data table · Loading at Mobile"),
-      phone("Transactions", createDataTable(), "Android · Data table at Mobile · filters, compact pagination"),
-    );
+  function fillWeb() {
+    stack("web", [
+      ["Preset", createDataTable()],
+      ["Filtered", createDataTable({ applied: true })],
+      ["Arabic", createDataTable({ lang: "ar", applied: true })],
+    ]);
   }
 
-  function specimen(name, when, where, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name));
-    [["When", when], ["Where", where], ["How", how]].forEach(([key, value]) => {
-      const line = el("p", "");
-      line.append(el("strong", "", `${key} `), document.createTextNode(value));
-      copy.append(line);
-    });
-    const stage = el("div", "lst-spec-stage dtd-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
+  function fillCustom() {
+    stack("custom", [
+      ["Default", approvals("default")],
+      ["Compact", approvals("compact", ROWS.slice(0, 4))],
+      ["Comfortable", approvals("comfortable", ROWS.slice(0, 4))],
+    ]);
   }
 
-  function row(...nodes) {
-    const wrap = el("div", "dtd-row");
-    wrap.append(...nodes);
-    return wrap;
+  function fillWidths() {
+    const at = (width) => {
+      const frame = el("div", "dtd-frame");
+      frame.dataset.width = width;
+      frame.append(createDataTable({ pageSize: 10 }));
+      return frame;
+    };
+    stack("widths", [["Desktop", at("desktop")], ["Tablet", at("tablet")], ["Mobile", at("mobile")]]);
   }
 
-  function fillComponents() {
-    const host = mount("components");
-    const bulk = createDataTable({ selected: ["albaik-0", "stc-2", "careem-4"], filters: false });
-    const filters = createDataTable({ applied: true });
-    host.append(
-      specimen("Table header cell", "Top of every Table column.", "Web tables at 600 px and wider.", "Overline label. Sorted shows the arrow; one sorted column at a time. Align End for amounts. Height and padding follow Table density.",
-        row(createHeaderCell({ label: "Merchant", sort: "none" }), createHeaderCell({ label: "Date", sort: "desc" }), createHeaderCell({ label: "Amount", sort: "none", align: "end" }))),
-      specimen("Table cell", "Inside a Table column, one per row.", "Web tables.", "Type sets the content: Text, Two-line, Avatar, Date, Amount, Status, Checkbox, Actions or Slot. State (Default, Hover, Selected) is set per row.",
-        row(...["avatar", "date", "status", "amount"].map((type) => createTableCell({ type, row: ROWS[0] })))),
-      specimen("Slot", "Custom content inside a Table cell (Type = Slot).", "Any column that needs a control.", "Prefer Amount, Status badge, Avatar, Button, Toggle or Icon button. Any HALA DNA component works.",
-        row(createTableCell({ type: "slot" }), createTableCell({ type: "slot", node: reviewButton(ROWS[0]) }))),
-      specimen("Table column", "Custom web-only tables: admin, reports, settings.", "Side by side in a row.", "Add a column, set its Type, give it a Priority so it hides at Tablet. Tables that must work on mobile use Responsive rows instead.",
-        el("p", "lst-quiet", "See the approvals table in Web · live: seven columns, Status has Priority Desktop only.")),
-      specimen("Responsive row", "Data tables that also ship on mobile: Transactions, Cards, Payroll.", "Inside the Data table preset.", "Below 800 the date and method move under the merchant and the status moves under the amount. The merchant, amount and row menu stay aligned.",
-        el("p", "lst-quiet", "Switch Table breakpoint in Web · live to see it restack.")),
-      specimen("Bulk bar", "While one or more rows are selected.", "Replaces the filters above the table.", "Count first, then actions; Destructive goes last, Clear ends the bar. Keep to three actions.", bulk.querySelector(".dt-top")),
-      specimen("Table filters", "Above every Data table.", "Web pages and phone screens.", "Built from Filters: search, filter pills, applied tags with Clear all, and the result count. On Mobile the pills wrap under the search.", filters.querySelector(".dt-top")),
-    );
-  }
-
-  function stateCell(name, node) {
-    const cell = el("div", "dtd-state");
-    cell.append(node, el("span", "lst-kicker", name));
-    return cell;
-  }
-
-  function fillStates() {
+  function fillParts() {
     const host = mount("states");
-    const headers = el("div", "dtd-states");
-    [["Default", { label: "Merchant" }], ["Hover", { label: "Merchant", state: "hover" }], ["Focus", { label: "Merchant", state: "focus" }], ["Sorted", { label: "Date", sort: "desc" }], ["Align end", { label: "Amount", align: "end" }]]
-      .forEach(([name, options]) => headers.append(stateCell(name, createHeaderCell(options))));
-    host.append(block("Header cell", headers));
-    ["default", "hover", "selected"].forEach((state) => {
-      const grid = el("div", "dtd-states dtd-cells");
-      ["avatar", "two-line", "text", "date", "status", "amount", "checkbox", "actions", "slot"].forEach((type) => {
-        grid.append(stateCell(type.replace("-", " "), createTableCell({ type, row: ROWS[1], state: state === "default" ? undefined : state })));
-      });
-      host.append(block(`Cell · ${state}`, grid));
-    });
-    host.append(block("Bulk bar", createDataTable({ selected: ["albaik-0", "stc-2", "careem-4"], filters: false }).querySelector(".dt-top")));
-    host.append(block("Data table · Loading", createDataTable({ state: "loading", filters: false })));
-    host.append(block("Data table · Empty", createDataTable({ state: "empty", filters: false, live: true })));
-    host.append(block("Data table · Error", createDataTable({ state: "error", filters: false }), "Live · Try again"));
-  }
+    const header = (options) => surface(createHeaderCell(options), "dtd-hug");
+    host.append(group("Table header cell", lines([
+      [label("Default"), header({ label: "Merchant" })],
+      [label("Hover", "Web only"), header({ label: "Merchant", state: "hover" })],
+      [label("Focus"), header({ label: "Merchant", state: "focus" })],
+      [label("Sorted"), header({ label: "Date", sort: "desc" })],
+      [label("Align end", "Amounts and numbers"), header({ label: "Amount", align: "end" })],
+      [label("Arabic"), Object.assign(header({ label: "التاريخ", sort: "desc" }), { dir: "rtl", lang: "ar" })],
+    ])));
 
-  function fillArabic() {
-    const host = mount("arabic");
-    host.append(block("العربية · مُفلترة", createDataTable({ lang: "ar", applied: true }), "Live"));
-    host.append(block("العربية · 3 محددة", createDataTable({ lang: "ar", selected: ["albaik-0", "stc-2", "careem-4"] })));
-  }
+    const types = [["Avatar", "avatar"], ["Two line", "two-line"], ["Text", "text"], ["Date", "date"], ["Status", "status"], ["Amount", "amount"], ["Checkbox", "checkbox"], ["Actions", "actions"], ["Slot", "slot"]];
+    const cells = matrix(["Default", "Hover", "Selected"], types, (state, type) => createTableCell({ type, row: ROWS[1], state: state === "Default" ? undefined : state.toLowerCase() }));
+    cells.classList.add("dtd-matrix");
+    host.append(group("Table cell", surface(cells)));
+    host.append(group("Slot", lines([
+      [label("Empty", "Swap it for any component"), createTableCell({ type: "slot" })],
+      [label("Button"), createTableCell({ type: "slot", node: reviewButton(ROWS[0]) })],
+    ])));
 
-  function fillPlatforms() {
-    const host = mount("platforms");
+    host.append(group("Bulk bar", lines([
+      [label("Selected", "Some rows"), surface(still(createBulkBar({ scope: "selected" })), "dtd-flush")],
+      [label("Page", "The header box is ticked"), surface(still(createBulkBar({ count: 25, scope: "page", pageCount: 25, total: 248 })), "dtd-flush")],
+      [label("All results", "Every row, across pages"), surface(still(createBulkBar({ count: 248, scope: "all", pageCount: 25, total: 248 })), "dtd-flush")],
+      [label("Arabic"), surface(still(createBulkBar({ lang: "ar", count: 25, scope: "page", pageCount: 25, total: 248 })), "dtd-flush")],
+    ])));
+
     [
-      ["Web", "Data table, Table column, Table header cell, Table cell, Responsive row, Bulk bar, Table filters", "Rows 44 / 56 / 64 by Table density · 44 px targets for checkbox, sort, row menu and pages · role table, row, columnheader with aria-sort · container queries restack below 800 and drop the outline at 600"],
-      ["iOS", "Same names · List with Transaction rows, Table on iPad", "44 pt rows minimum · swipe actions replace the row menu · EditMode for bulk selection · VoiceOver reads merchant, amount, status, then date"],
-      ["Android", "Same names · LazyColumn with Responsive rows", "48 dp rows minimum (Compact stays 48) · long-press starts selection and shows the bulk bar in the top app bar · contentDescription merges the row"],
-    ].forEach(([platform, api, notes]) => {
-      const line = el("div", "lst-platform");
-      line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(line);
-    });
+      ["Loading", createDataTable({ state: "loading", filters: false })],
+      ["Empty", createDataTable({ state: "empty", filters: false, live: true })],
+      ["Error", createDataTable({ state: "error", filters: false })],
+      ["Empty · Arabic", createDataTable({ lang: "ar", state: "empty", filters: false })],
+      ["Bulk · Arabic", createDataTable({ lang: "ar", selected: PICKED })],
+    ].forEach(([title, table]) => host.append(group(title, table)));
   }
 
   function fillMore() {
@@ -246,31 +159,52 @@
     host.append(createSpendTable(), split, phones);
   }
 
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Build from Table columns and change Type, Priority or Content.", "Detach the table or draw cells by hand: you lose density, breakpoints and updates."],
-      ["End-align amounts in mono with the Riyal sign and their + / − sign.", "Centre amounts, drop the sign, or mirror the digits in Arabic."],
-      ["Give every column a Priority and switch to Transaction rows under 600 px.", "Squeeze or horizontally scroll the full table on a phone."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
+  /* Phones are built from the studio blocks, which load after this script. */
+  const modes = { platform: "ios", theme: "light" };
+  const scroll = document.querySelector(".docs-scroll");
+  if (scroll?.dataset.platform === "android") modes.platform = "android";
+  if (scroll?.dataset.theme) modes.theme = scroll.dataset.theme;
+
+  function phone({ view = "rows", lang = "en", platform, theme }) {
+    const node = view === "rows" ? dayList(lang === "ar")
+      : createDataTable({ lang, state: view === "loading" ? "loading" : undefined, filters: view !== "loading" });
+    const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title: lang === "ar" ? "العمليات" : "Transactions", node }));
+    frame.querySelector(".studio-body").classList.add("dtd-phone-body");
+    return frame;
+  }
+  window.halaTablesPhone = phone;
+
+  const painters = [];
+  function host(options) {
+    const node = el("div", "dtd-phone");
+    painters.push(() => node.replaceChildren(phone({ ...options, ...modes })));
+    return node;
   }
 
-  fillWeb();
-  fillMobile();
-  fillComponents();
-  fillStates();
-  fillArabic();
-  fillPlatforms();
-  fillMore();
-  fillRules();
+  function fillPhones() {
+    mount("mobile").append(lines([
+      [label("Transaction rows", "A simple list, with day headers"), host({}), host({ lang: "ar" })],
+      [label("Data table", "When the screen needs filters, bulk actions or pages"), host({ view: "table" }), host({ view: "table", lang: "ar" })],
+      [label("Loading"), host({ view: "loading" })],
+    ]));
+    painters.forEach((paint) => paint());
+  }
+
+  /* Every script has run by then: filters, icon tiles and lists are used here. */
+  function ready() {
+    fillWeb();
+    fillCustom();
+    fillWidths();
+    fillParts();
+    fillPhones();
+    fillMore();
+  }
+  if (window.halaStudio) ready();
+  else window.addEventListener("DOMContentLoaded", ready);
+
+  document.addEventListener("docs:modes", (event) => {
+    modes.platform = event.detail.platform === "android" ? "android" : "ios";
+    modes.theme = event.detail.theme;
+    painters.forEach((paint) => paint());
+  });
 })();

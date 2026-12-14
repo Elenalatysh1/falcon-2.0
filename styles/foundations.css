@@ -367,8 +367,7 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-14: 56px;
-  /* Figma Dimension space/6, 10 and 14. Figma's code syntax for them
-     (--space-6 ...) is already taken by the 4px scale above. */
+  /* Temporary: becomes --space-6/10/14 in the spacing rename (Figma names, 2026-12-07). */
   --dim-space-6: 6px;
   --dim-space-10: 10px;
   --dim-space-14: 14px;

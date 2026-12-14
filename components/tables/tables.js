@@ -329,7 +329,9 @@
       } else {
         const bulk = el("div", "tbl-bulk");
         const sum = selected.reduce((total, row) => total + row.amount, 0);
-        bulk.append(el("strong", "", `${selected.length} selected`), el("span", "tbl-bulk-sum", `SAR ${money(sum)}`));
+        const sumNode = el("span", "tbl-bulk-sum");
+        sumNode.append(window.createAmount(sum));
+        bulk.append(el("strong", "", `${selected.length} selected`), sumNode);
         const approve = action("Approve", "primary");
         approve.dataset.key = "bulk-approve";
         approve.addEventListener("click", () => {
@@ -618,7 +620,9 @@
       const foot = el("div", "tbl-foot");
       const waiting = list.filter(pending).length;
       const total = list.reduce((sum, row) => sum + row.amount, 0);
-      foot.append(el("span", "", `${waiting} waiting for review · total SAR ${money(total)}`));
+      const summary = el("span", "", `${waiting} waiting for review · total `);
+      summary.append(window.createAmount(total));
+      foot.append(summary);
       const message = el("span", "tbl-msg", state.message);
       message.setAttribute("aria-live", "polite");
       const reset = el("button", "tbl-reset", "Reset demo");
@@ -804,11 +808,12 @@
       line.append(el("span", "", name), el("span", "tbl-mono tbl-end", String(qty)), el("span", "tbl-mono tbl-end", money(price)), el("span", "tbl-mono tbl-end", money(qty * price)));
       table.append(line);
     });
-    [["Subtotal", subtotal, false], ["VAT 15%", subtotal * 0.15, false], ["Total SAR", subtotal * 1.15, true]].forEach(([label, value, total]) => {
+    [["Subtotal", subtotal, false], ["VAT 15%", subtotal * 0.15, false], ["Total", subtotal * 1.15, true]].forEach(([label, value, total]) => {
       const line = el("div", "tbl-invoice-line tbl-sum");
       if (total) line.dataset.total = "true";
       const name = el("span", "tbl-end", label);
-      const amount = el("span", "tbl-mono tbl-end", money(value));
+      const amount = el("span", "tbl-mono tbl-end", total ? "" : money(value));
+      if (total) amount.append(window.createAmount(value));
       line.append(name, amount);
       table.append(line);
     });
