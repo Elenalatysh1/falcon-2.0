@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="icons.css?v=fg-1">
   <link rel="stylesheet" href="logo.css?v=me-5">
   <link rel="stylesheet" href="illustrations.css?v=me-5">
-  <link rel="stylesheet" href="../components/button/button.css?v=figma-3">
+  <link rel="stylesheet" href="../components/button/button.css?v=figma-4">
+  <link rel="stylesheet" href="../components/link/link.css?v=1">
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=hover-1">
   <link rel="stylesheet" href="../components/selection/selection.css?v=ca-1">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=me-5">
@@ -1164,14 +1165,14 @@
             <section class="wrap" id="button-dashboard">
               <div class="titles">
                 <h2 class="doc-h2">Small buttons · web dashboard</h2>
-                <p class="sub type-body-m">Toolbars, card headers and table rows in Hala Dashboard WEB.</p>
+                <p class="sub type-body-m">Toolbars, card headers and table rows in Hala Dashboard web.</p>
               </div>
               <div class="btn-split">
                 <div class="btn-panel btn-block">
                   <span class="kicker quiet">Toolbar · S 36</span>
                   <div class="btn-row" data-button="toolbar"></div>
-                  <span class="kicker quiet">Segmented · range</span>
-                  <div class="btn-track" data-button="ranges"></div>
+                  <span class="kicker quiet">Chips · 28</span>
+                  <div class="btn-row" data-button="chips"></div>
                 </div>
                 <div class="btn-panel btn-block">
                   <span class="kicker quiet">Inline · XS 28</span>
@@ -1182,32 +1183,42 @@
               </div>
             </section>
 
-            <section class="wrap" id="button-chips">
-              <div class="titles">
-                <h2 class="doc-h2">Chip as menu trigger</h2>
-                <p class="sub type-body-m">A chip opens a menu of filters or actions. Selected chips stay filled until cleared.</p>
-              </div>
-              <div class="btn-panel btn-block">
-                <span class="kicker quiet">Filter chips</span>
-                <div class="btn-row" data-button="chips"></div>
-              </div>
-            </section>
-
             <section class="wrap" id="button-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Small buttons · mobile</h2>
-                <p class="sub type-body-m">The visible button can be smaller, but the tap area is never under 44 × 44.</p>
+                <p class="sub type-body-m">The visible button can be smaller, but the tap area is never under 44 × 44 pt on iOS and 48 × 48 dp on Android.</p>
               </div>
               <div class="btn-split">
                 <div class="btn-panel btn-block">
+                  <span class="kicker quiet">Quick actions · 56</span>
+                  <div class="btn-quick" data-button="quick"></div>
                   <span class="kicker quiet">Top bar · 40</span>
                   <div class="btn-row" data-button="topbar"></div>
                 </div>
                 <div class="btn-panel btn-block">
                   <span class="kicker quiet">Amount chips · 36</span>
                   <div class="btn-row" data-button="amounts"></div>
-                  <span class="kicker quiet">Inline · 32</span>
+                  <span class="kicker quiet">Inline · S 36</span>
                   <div class="btn-row" data-button="mobile-inline"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="wrap" id="button-link">
+              <div class="titles">
+                <h2 class="doc-h2">Link</h2>
+                <p class="sub type-body-m">Underlined text for an action inside a sentence, an alert or a card. The underline keeps it recognisable without relying on colour. Use Button Ghost when the action stands alone and needs a 44 tap area.</p>
+              </div>
+              <div class="btn-split">
+                <div class="btn-panel btn-block">
+                  <span class="kicker quiet">Size S · Label/Small 14</span>
+                  <div class="btn-row" data-button="links"></div>
+                  <span class="kicker quiet">Arabic</span>
+                  <div class="btn-row" dir="rtl" lang="ar" data-button="links-ar"></div>
+                </div>
+                <div class="btn-panel btn-block">
+                  <span class="kicker quiet">Link or Ghost button</span>
+                  <div class="btn-block" data-button="link-or-ghost"></div>
                 </div>
               </div>
             </section>
@@ -1215,11 +1226,25 @@
             <section class="wrap" id="button-quick">
               <div class="titles">
                 <h2 class="doc-h2">Quick action shapes</h2>
-                <p class="sub type-body-m">Stacked icon plus label, 56 tap area. Home shortcuts on mobile.</p>
+                <p class="sub type-body-m">Circle for actions on one card or account (Freeze, Details, PIN, Limits); Square for the home service grid. Tonal by default, Ink for the one key action, Outline on white. Toggled shows the on state: Freeze → Unfreeze.</p>
               </div>
               <div class="btn-panel btn-block">
-                <span class="kicker quiet">Quick actions · 56</span>
-                <div class="btn-quick" data-button="quick"></div>
+                <span class="kicker quiet">Shapes and variants</span>
+                <div class="btn-cluster" data-button="quick-shapes"></div>
+                <span class="kicker quiet">Outline states · Freeze</span>
+                <div class="btn-cluster" data-button="quick-states"></div>
+                <span class="kicker quiet">In context · card detail</span>
+                <div class="btn-quick" data-button="quick-context"></div>
+              </div>
+            </section>
+
+            <section class="wrap" id="button-chips">
+              <div class="titles">
+                <h2 class="doc-h2">Chip as menu trigger</h2>
+                <p class="sub type-body-m">Turn on Show chevron when a chip opens a menu: the account switcher (“Business ▾”) in the web top bar and mobile header, or a period picker. The chevron sits at the end in both directions.</p>
+              </div>
+              <div class="btn-panel btn-block">
+                <div class="btn-row" data-button="menu-chips"></div>
               </div>
             </section>
 
@@ -4826,7 +4851,8 @@
   <script src="foundations.js?v=me-5"></script>
   <script src="icons.js?v=fg-1"></script>
   <script src="logo.js?v=me-5"></script>
-  <script src="../components/button/button.js?v=figma-3"></script>
+  <script src="../components/button/button.js?v=figma-4"></script>
+  <script src="../components/link/link.js?v=1"></script>
   <script src="../components/button-groups/button-groups.js?v=me-5"></script>
   <script src="../components/selection/selection.js?v=ca-1"></script>
   <script src="../components/feedback/feedback.js?v=me-5"></script>
@@ -4858,7 +4884,7 @@
   <script src="../components/empty-states/empty-states.js?v=me-5"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
   <script src="../components/navigation/navigation.js?v=me-5"></script>
-  <script src="buttons.js?v=figma-3"></script>
+  <script src="buttons.js?v=figma-4"></script>
   <script src="button-groups.js?v=me-5"></script>
   <script src="selection.js?v=ca-1"></script>
   <script src="feedback.js?v=ca-1"></script>
@@ -4901,7 +4927,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=st-9"></script>
+  <script src="studio.js?v=st-10"></script>
   <script src="docs.js?v=top-4"></script>
 </body>
 </html>

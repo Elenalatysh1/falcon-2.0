@@ -1,0 +1,24 @@
+/* Link (Figma "Link"): underlined text for an action inside a sentence, an alert or a card.
+   Label/Small (14 / Medium), text/selected, underline, 2 px block padding, 24 high.
+   On a coloured surface, set color to the surface tone. Use Button Ghost when the
+   action stands alone and needs a 44 tap area. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-0-5) 0;
+  font-family: inherit;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-selected);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-0-5);
+  border-radius: var(--radius-xs);
+}

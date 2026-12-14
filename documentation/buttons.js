@@ -2,7 +2,7 @@
   const page = document.querySelector('[data-page="button"]');
   if (!page || !window.createButton) return;
 
-  const state = { range: 1, chips: { Settled: true }, amount: 2 };
+  const state = { chips: { Settled: true }, amount: 2 };
 
   const sizes = [
     ["Large", "H 52 · 15/600 (16 on mobile and in Arabic) · px 28", "lg", "Mobile main actions, full width at the bottom of the screen."],
@@ -15,6 +15,7 @@
     ["Primary", "primary", "Confirm", "The main action. One per screen."],
     ["Ink", "ink", "Continue", "Neutral main action when the gradient competes with a card or chart."],
     ["Secondary", "secondary", "Cancel", "Next to a primary, or for less important actions."],
+    ["Quiet", "quiet", "Cancel", "Grey fill (background/sunken), no border."],
     ["Tonal", "tonal", "Top up", "Helpful actions inside cards: Top up, Add CR."],
     ["Ghost", "ghost", "Skip", "Low emphasis: View all, Skip, Edit."],
     ["Destructive", "destructive", "Freeze", "Freeze card, delete, cancel order. Ask to confirm first."],
@@ -36,10 +37,12 @@
   const rules = [
     [true, "One primary button per screen. Pair it with Secondary or Ghost."],
     [true, 'Labels are verbs that name the result: "Send \u20C1 25,000", not "OK".'],
+    [false, 'Don\'t use vague labels like "OK" or "Submit".'],
     [true, "On mobile, keep main actions at the bottom within thumb reach, full width."],
     [true, "The arrow button is only for moving between steps, and always has an aria-label."],
     [false, "Don't put two gradient buttons side by side."],
     [false, "Don't use X-small on mobile; tap areas must be at least 44 × 44 pt on iOS and 48 × 48 dp on Android."],
+    [false, "Don't ship an icon-only button without a tooltip and aria-label."],
   ];
 
   function el(tag, className, text) {
@@ -106,12 +109,13 @@
   }
 
   function fillArrows() {
+    /* Figma Arrow button section: the Arrow button (120 × 52) and Icon button sizes L, M, S. */
     const shapes = mount("arrow-shapes");
     [
-      ["Wide 120×52\nweb onboarding", { shape: "wide", size: "lg" }],
-      ["56 · mobile", { size: "lg", touch: true }],
-      ["44 · web", { size: "md" }],
-      ["36 · compact", { size: "sm" }],
+      ["Wide 120 × 52\nweb onboarding", { shape: "wide", size: "lg" }],
+      ["L 52", { size: "lg" }],
+      ["M 44", { size: "md" }],
+      ["S 36", { size: "sm" }],
     ].forEach(([label, options]) => {
       const item = el("div", "btn-arrow");
       item.append(createButton({ variant: "primary", icon: "forward", iconOnly: true, ariaLabel: "Next step", ...options }));
@@ -120,21 +124,16 @@
     });
 
     const directions = mount("arrow-variants");
-    [
-      ["Gradient", { variant: "primary", icon: "forward", ariaLabel: "Next step" }],
-      ["Ink", { variant: "ink", icon: "forward", ariaLabel: "Next step" }],
-      ["Tonal", { variant: "tonal", icon: "forward", ariaLabel: "Next step" }],
-      ["Outline", { variant: "secondary", icon: "forward", ariaLabel: "Next step" }],
-      ["Back", { variant: "secondary", icon: "back", quiet: true, ariaLabel: "Back" }],
-    ].forEach(([label, options]) => {
+    [["Primary", "primary"], ["Ink", "ink"], ["Tonal", "tonal"], ["Secondary", "secondary"], ["Quiet", "quiet"]].forEach(([label, variant]) => {
       const item = el("div", "btn-arrow");
-      item.append(createButton({ size: "lg", iconOnly: true, ...options }));
+      item.append(createButton({ variant, size: "lg", icon: "forward", iconOnly: true, ariaLabel: "Next step" }));
       item.append(el("span", "btn-caption", label));
       directions.append(item);
     });
 
+    /* Arrow button states in Figma: Default, Hover, Pressed, Focus, Disabled (no Loading). */
     const arrowStates = mount("arrow-states");
-    states.forEach((name, index) => {
+    ["Default", "Hover", "Pressed", "Focus", "Disabled"].forEach((name) => {
       const key = name.toLowerCase();
       const item = el("div", "btn-arrow");
       const button = createButton({
@@ -145,7 +144,6 @@
         iconOnly: true,
         ariaLabel: "Next step",
         state: key === "hover" || key === "pressed" || key === "focus" ? key : "",
-        loading: key === "loading",
         disabled: key === "disabled",
       });
       button.tabIndex = -1;
@@ -157,30 +155,11 @@
   function fillToolbar() {
     const root = mount("toolbar");
     root.append(
-      createButton({ label: "Filter", variant: "secondary", size: "sm", icon: "filter", badge: "2" }),
+      createButton({ label: "Filter", variant: "secondary", size: "sm" }),
       createButton({ label: "1 – 14 Oct", variant: "secondary", size: "sm", icon: "calendar", trailingIcon: "expand" }),
       createButton({ label: "Export", variant: "secondary", size: "sm", icon: "download" }),
       createButton({ label: "New transfer", variant: "ink", size: "sm", icon: "add" })
     );
-  }
-
-  function fillRanges() {
-    const root = mount("ranges");
-    root.replaceChildren();
-    ["7D", "30D", "90D", "12M"].forEach((label, index) => {
-      const button = createButton({
-        label,
-        variant: "ghost",
-        size: "xs",
-        role: "segment",
-        selected: state.range === index,
-      });
-      button.addEventListener("click", () => {
-        state.range = index;
-        fillRanges();
-      });
-      root.append(button);
-    });
   }
 
   function fillInline() {
@@ -225,7 +204,6 @@
         size: "xs",
         role: "chip",
         selected: on,
-        icon: on ? "confirm" : "",
       });
       button.addEventListener("click", () => {
         state.chips[label] = !state.chips[label];
@@ -235,16 +213,38 @@
     });
   }
 
+  function quick(label, icon, variant, extra = {}) {
+    return createButton({ label, icon, variant, size: "lg", stack: true, ...extra });
+  }
+
   function fillQuick() {
     const root = mount("quick");
-    [
-      ["Transfer", "transfers", "primary"],
-      ["Pay bills", "file", "tonal"],
-      ["Top up", "add", "tonal"],
-      ["More", "layout-grid", "tonal"],
-    ].forEach(([label, icon, variant]) => {
-      root.append(createButton({ label, icon, variant, size: "lg", stack: true }));
-    });
+    [["Transfer", "transfers", "primary"], ["Pay bills", "file", "tonal"], ["Top up", "add", "tonal"], ["More", "more", "tonal"]]
+      .forEach(([label, icon, variant]) => root.append(quick(label, icon, variant)));
+
+    const shapes = mount("quick-shapes");
+    [["Circle · Tonal", "tonal", "circle"], ["Circle · Ink", "ink", "circle"], ["Circle · Outline", "outline", "circle"],
+      ["Circle · Primary", "primary", "circle"], ["Square · Ink", "ink", "square"], ["Square · Tonal", "tonal", "square"]]
+      .forEach(([caption, variant, shape]) => {
+        const item = el("div", "btn-arrow");
+        item.append(quick("Transfer", "transfers", variant, { shape }), el("span", "btn-caption", caption));
+        shapes.append(item);
+      });
+
+    const states = mount("quick-states");
+    [["Default", "Freeze", {}], ["Hover", "Freeze", { state: "hover" }], ["Pressed", "Freeze", { state: "pressed" }],
+      ["Focus", "Freeze", { state: "focus" }], ["Toggled", "Unfreeze", { selected: true }], ["Disabled", "Freeze", { disabled: true }]]
+      .forEach(([caption, label, extra]) => {
+        const item = el("div", "btn-arrow");
+        const button = quick(label, "freeze", "outline", { shape: "circle", ...extra });
+        button.tabIndex = -1;
+        item.append(button, el("span", "kicker quiet", caption));
+        states.append(item);
+      });
+
+    const context = mount("quick-context");
+    [["Freeze", "freeze"], ["Details", "show"], ["PIN", "lock"], ["Limits", "filter"]]
+      .forEach(([label, icon]) => context.append(quick(label, icon, "outline", { shape: "circle" })));
   }
 
   function fillTopbar() {
@@ -252,8 +252,8 @@
     root.append(
       createButton({ variant: "ghost", size: "md", shape: "round", icon: "previous", iconOnly: true, ariaLabel: "Back" }),
       createButton({ variant: "ghost", size: "md", shape: "round", icon: "close", iconOnly: true, ariaLabel: "Close" }),
-      createButton({ variant: "ghost", size: "md", shape: "round", icon: "notifications", iconOnly: true, ariaLabel: "Notifications", dot: true }),
-      createButton({ label: "Done", variant: "ghost", size: "sm", role: "inline" })
+      createButton({ variant: "ghost", size: "md", shape: "round", icon: "notifications", iconOnly: true, ariaLabel: "Notifications" }),
+      createButton({ label: "Done", variant: "ghost", size: "sm" })
     );
   }
 
@@ -279,10 +279,33 @@
   function fillMobileInline() {
     const root = mount("mobile-inline");
     root.append(
-      createButton({ label: "Copy IBAN", variant: "tonal", size: "sm", role: "inline", icon: "copy" }),
-      createButton({ label: "Share", variant: "secondary", size: "sm", role: "inline", icon: "share" }),
-      createButton({ label: "See all", variant: "ghost", size: "sm", role: "inline" })
+      createButton({ label: "Copy IBAN", variant: "tonal", size: "sm", icon: "copy" }),
+      createButton({ label: "Share", variant: "secondary", size: "sm", icon: "share" }),
+      createButton({ label: "See all", variant: "ghost", size: "sm" })
     );
+  }
+
+  function fillLinks() {
+    if (!window.createLink) return;
+    mount("links").append(window.createLink({ label: "View details" }));
+    mount("links-ar").append(window.createLink({ label: "عرض التفاصيل" }));
+    const root = mount("link-or-ghost");
+    const sentence = el("p", "btn-help");
+    sentence.append("Your card was frozen on 12 Oct. ", window.createLink({ label: "View details" }));
+    root.append(el("span", "btn-caption", "Link · inside a sentence"), sentence,
+      el("span", "btn-caption", "Ghost button · standalone, 44 tap"), createButton({ label: "View details", variant: "ghost", size: "lg" }));
+  }
+
+  function fillMenuChips() {
+    const root = mount("menu-chips");
+    root.append(
+      createButton({ label: "Business", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand" }),
+      createButton({ label: "Business", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand", state: "hover" }),
+      createButton({ label: "Last 30 days", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand", selected: true })
+    );
+    const rtl = el("span"); rtl.dir = "rtl"; rtl.lang = "ar";
+    rtl.append(createButton({ label: "الأعمال", variant: "secondary", size: "xs", role: "chip", trailingIcon: "expand" }));
+    root.append(rtl);
   }
 
   function fillArabic() {
@@ -332,7 +355,6 @@
   fillSpecs();
   fillArrows();
   fillToolbar();
-  fillRanges();
   fillInline();
   fillIconButtons();
   fillChips();
@@ -340,6 +362,8 @@
   fillTopbar();
   fillAmounts();
   fillMobileInline();
+  fillLinks();
+  fillMenuChips();
   fillArabic();
   fillRules();
 })();

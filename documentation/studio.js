@@ -570,6 +570,14 @@
       dontCard.append(dontSample, el("b", "", "Don't"), el("p", "", "Don't put two primary buttons on one screen. Make the second one Secondary or Ghost."));
       ddGrid.append(doCard, dontCard);
       dodont.append(ddGrid);
+      /* One Do and don't: the full rule list moves here from the end of Usage. */
+      const oldRules = document.querySelector('[data-page="button"] #button-usage');
+      if (oldRules) {
+        const list = oldRules.querySelector('[data-button="rules"]');
+        if (list) dodont.append(list);
+        oldRules.remove();
+      }
+      dodont.id = "button-usage";
       panes.overview.append(when, dodont, play);
 
       /* Usage: the existing detailed sections are already inside. Add a short intro. */
