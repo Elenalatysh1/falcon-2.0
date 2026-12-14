@@ -1,60 +1,32 @@
 /* Loading chapter. Controls come from components/loading. */
 
-[data-page="loading"] .ld-pair,
-[data-page="loading"] .ld-rules {
-  display: grid;
-  gap: var(--space-3);
-  align-items: start;
-}
+[data-page="loading"] .ld-lines-list { align-items: start; padding: var(--space-6) var(--space-7); background: var(--surface-card); border-radius: var(--radius-2xl); }
+[data-page="loading"] .ld-lines-list > .spec-items > * { min-width: 0; }
+[data-page="loading"] .ld-lines-list > .spec-items > :is(.ld-col, .ld-stage:not(.ld-phone-card), .ld-skeleton[data-shape="table-row"], .ld-skeleton[data-shape="list-row"]) { flex: 1 1 100%; }
+[data-page="loading"] .ld-lines-list > .spec-items > .spec-items[dir="rtl"] { flex: 0 1 100%; }
+[data-page="loading"] .ld-lines-list [dir="rtl"] > :is(.ld-col, .list) { flex: 1; min-width: 0; }
+[data-page="loading"] .ld-col { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+[data-page="loading"] .ld-lines-list .ld-stage { padding: 0; }
+[data-page="loading"] .ld-lines-list .spec-items > .ld-phone-card { flex: 0 1 calc(var(--space-14) * 6); }
+[data-page="loading"] .ld-lines-list .spec-items > .ld-stage[data-part="card"] { flex: 0 1 calc(var(--space-14) * 6); }
+[data-page="loading"] .ld-lines-list .ld-parts { padding: 0; }
+[data-page="loading"] [data-load="which"] { display: flex; flex-direction: column; gap: var(--space-3); }
+[data-page="loading"] .ld-screen { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-4); }
+[data-page="loading"] .ld-screen .ld-skeleton[data-shape="list-row"] { border-radius: var(--radius-l); }
+[data-page="loading"] .ld-screen-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-l); background: var(--surface-card); }
+[data-page="loading"] .ld-screen-card .ld-btn { width: 100%; }
+[data-page="loading"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
+[data-page="loading"] .bd-dd-item { display: flex; gap: var(--space-3); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+[data-page="loading"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
+[data-page="loading"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
 
-[data-page="loading"] .ld-pair {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 6 + var(--space-4)), 1fr));
-}
-
-[data-page="loading"] .ld-rules-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-[data-page="loading"] .ld-rules {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5), 1fr));
-}
-
-[data-page="loading"] .ld-rule {
-  background: var(--surface-card);
-  border-radius: var(--radius-group);
-  padding: var(--space-4) var(--space-5);
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-[data-page="loading"] .ld-rule-mark {
-  width: var(--size-badge-feature);
-  height: var(--size-badge-feature);
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-bold);
-}
-
-[data-page="loading"] .ld-rule-mark[data-ok="true"] {
-  background: var(--action-soft);
-  color: var(--brand-action);
-}
-
-[data-page="loading"] .ld-rule-mark[data-ok="false"] {
-  background: var(--status-error-tint);
-  color: var(--status-danger);
-}
-
-[data-page="loading"] .ld-rule span:last-child {
-  font-size: var(--type-compact-size);
-  line-height: var(--type-body-s-line);
+@media (max-width: 760px) {
+  [data-page="loading"] .ld-lines-list { padding: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+  [data-page="loading"] .ld-thead,
+  [data-page="loading"] .ld-trow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  [data-page="loading"] .ld-thead > :nth-child(2n),
+  [data-page="loading"] .ld-trow > :nth-child(2n) { display: none; }
+  [data-page="loading"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 900px) {
@@ -63,3 +35,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The sample phones grow with their rows, so no row is cut. */
+[data-page="loading"] .ld-lines-list .ld-phone { height: auto; min-height: calc(var(--space-14) * 7); }
+[data-page="loading"] .ld-lines-list .ld-phone[data-end="true"] { min-height: 0; }
+[data-page="loading"] .ld-lines-list .ld-phone { flex: none; overflow: visible; }
+[data-page="loading"] .ld-screen-card .ld-field b { white-space: nowrap; }
+[data-page="loading"] .ld-screen .ld-skeleton[data-shape="table-row"] { gap: var(--space-3); padding: 0; }
+[data-page="loading"] .ld-lines-list .ld-phone:not([data-pad], [data-end]) { padding-bottom: var(--pad-card-mobile); }

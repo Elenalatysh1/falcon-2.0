@@ -2,12 +2,6 @@
   const page = document.querySelector('[data-page="loading"]');
   if (!page || !window.createLoadingGuide) return;
 
-  const rules = [
-    ["Match skeletons to the real layout and replace them in place.", "Put a spinner over a whole table, or let the layout jump when data lands."],
-    ["Show skeletons after 300 ms; switch to an error state after 10 s.", "Keep skeletons on screen forever when a request fails."],
-    ["Pulse slowly (1.2 s) and stop under Reduce motion.", "Use a fast shimmer or skeletons for buttons and actions."],
-  ];
-
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -19,40 +13,78 @@
     return page.querySelector(`[data-load="${name}"]`);
   }
 
-  mount("which").append(createLoadingGuide());
-  mount("parts").append(createSkeletonParts());
-  mount("screens").append(createSkeletonScreens());
-  mount("spinners").append(createLoadingIndicators());
+  const { lines, rtl } = window.halaSpecimens;
 
-  const controls = el("div", "ld-pair");
-  controls.append(createLoadingButtons(), createLoadingFields());
-  mount("buttons").append(controls);
-
-  mount("mobile").append(createLoadingPhones());
-
-  const arabic = mount("arabic");
-  if (arabic) {
-    const wrap = el("div");
-    wrap.dir = "rtl";
-    wrap.lang = "ar";
+  function arabic(node) {
+    const wrap = rtl(node);
     wrap.style.fontFamily = "var(--font-arabic)";
-    wrap.append(el("span", "ld-kicker", "العمليات · جارٍ التحميل"), createListSkeleton({ rows: 3 }));
-    arabic.append(wrap);
+    return wrap;
   }
 
-  const ruleGrid = el("div", "ld-rules");
-  rules.forEach(([yes, no], index) => {
-    const card = el("div", "lst-rule");
-    card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-    [[true, yes], [false, no]].forEach(([ok, text]) => {
-      const line = el("div", "lst-rule-line");
-      line.dataset.ok = ok ? "true" : "false";
-      line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-      card.append(line);
-    });
-    ruleGrid.append(card);
-  });
-  const block = el("div", "ld-rules-block");
-  block.append(createLoadingTimeline(), ruleGrid);
-  mount("rules").append(block);
+  function group(name, rows) {
+    const list = lines(rows);
+    list.classList.add("ld-lines-list");
+    mount(name).append(list);
+  }
+
+  function stack(...nodes) {
+    const node = el("div", "ld-col");
+    node.append(...nodes);
+    return node;
+  }
+
+  mount("which").append(createLoadingGuide(), createLoadingTimeline());
+
+  /* Figma shapes first, then what you can compose from them. */
+  const shape = (name, direction) => createSkeleton({ shape: name, direction });
+  group("parts", [
+    ["Line", shape("line")],
+    ["Circle", shape("circle")],
+    ["Block", shape("block")],
+    ["List row", shape("list-row")],
+    ["Table row", shape("table-row")],
+    ["Composed", stack(createSkeletonParts())],
+    ["Arabic", arabic(stack(shape("list-row"), shape("table-row")))],
+  ]);
+
+  const screens = createSkeletonScreens();
+  const part = (name) => screens.querySelector(`[data-part="${name}"]`);
+  group("screens", [
+    ["Reload", screens.querySelector(".ld-toolbar")],
+    ["Dashboard", part("dashboard")],
+    ["Card details", part("card")],
+    ["Transactions table", part("table")],
+    ["Arabic", arabic(stack(shape("table-row"), shape("table-row"), shape("table-row")))],
+  ]);
+
+  const [ring, inline, top] = createLoadingIndicators().children;
+  const arabicInline = el("span", "ld-inline");
+  arabicInline.append(createSpinner({ size: "s" }), document.createTextNode("جارٍ الحفظ"));
+  group("spinners", [
+    ["Small", createSpinner({ size: "s" })],
+    ["Medium", createSpinner({ size: "m" })],
+    ["Large", createSpinner({ size: "l" })],
+    ["On dark", ring],
+    ["Inline", inline],
+    ["Top bar", top],
+    ["Arabic", arabic(arabicInline)],
+  ]);
+
+  const arabicButton = el("button", "ld-btn");
+  arabicButton.type = "button";
+  arabicButton.dataset.variant = "secondary";
+  arabicButton.append(createSpinner({ size: "s" }), el("span", "ld-btn-label", "جارٍ التصدير"));
+  group("buttons", [
+    ["Buttons", createLoadingButtons()],
+    ["Fields", createLoadingFields()],
+    ["Arabic", arabic(arabicButton)],
+  ]);
+
+  const [home, pull, more] = createLoadingPhones().children;
+  group("mobile", [
+    ["First load", home],
+    ["Pull to refresh", pull],
+    ["Loading more", more],
+    ["Arabic", arabic(createListSkeleton({ rows: 3, label: "جارٍ التحميل" }))],
+  ]);
 })();

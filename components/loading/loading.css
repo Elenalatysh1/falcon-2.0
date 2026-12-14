@@ -15,29 +15,8 @@
   padding: var(--space-6) var(--space-7);
 }
 
-.ld-kicker,
-.ld-time,
-.ld-spec {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  line-height: var(--type-overline-line);
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
-
 .ld-time {
-  color: var(--brand-action);
-  text-transform: none;
-  letter-spacing: var(--type-overline-tracking);
-}
-
-.ld-spec {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: var(--font-weight-regular);
+  font-size: var(--type-caption-size);
   color: var(--text-tertiary);
 }
 
@@ -50,20 +29,6 @@
 
 .ld-head[data-end="true"] {
   justify-content: flex-end;
-}
-
-.ld-live {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-badge);
-  background: var(--action-soft);
-  color: var(--brand-action);
-  font-family: var(--font-mono);
-  font-size: var(--type-badge-feature-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex: none;
 }
 
 .ld-note {
@@ -179,7 +144,6 @@
 }
 
 .ld-meter-label {
-  font-family: var(--font-mono);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-medium);
   color: var(--text-tertiary);
@@ -214,19 +178,36 @@
 .ld-bone {
   display: block;
   flex: none;
-  border-radius: var(--radius-badge);
-  background: linear-gradient(
-    90deg,
-    var(--border-input-muted) 0%,
-    var(--border-input-muted) 40%,
-    var(--surface-input-readonly) 50%,
-    var(--border-input-muted) 60%,
-    var(--border-input-muted) 100%
-  );
-  background-size: 300% 100%;
-  animation: ld-shim var(--motion-skeleton) var(--ease-standard) infinite;
-  animation-delay: calc(var(--ld-i, 0) * var(--motion-instant) / 2);
+  border-radius: var(--radius-xs);
+  background: var(--skeleton-base);
+  animation: ld-pulse var(--motion-skeleton) var(--ease-standard) infinite;
 }
+
+/* Figma Skeleton: Shape = Line, Circle, Block, List row, Table row. */
+.ld-skeleton { min-width: 0; }
+.ld-skeleton[data-shape="line"] { width: calc(var(--space-1) * 40); max-width: 100%; height: var(--space-3); }
+.ld-skeleton[data-shape="circle"] { width: var(--size-avatar-sm); height: var(--size-avatar-sm); border-radius: var(--radius-pill); }
+.ld-skeleton[data-shape="block"] { width: calc(var(--space-1) * 60); max-width: 100%; height: calc(var(--space-1) * 30); border-radius: var(--radius-m); }
+.ld-skeleton[data-shape="list-row"],
+.ld-skeleton[data-shape="table-row"] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-card);
+}
+.ld-skeleton[data-shape="list-row"] { gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.ld-skeleton[data-shape="table-row"] {
+  height: calc(var(--space-1) * 13);
+  gap: var(--space-6);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+.ld-skeleton .ld-bone { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.ld-skeleton .ld-bone[style*="--size-avatar"] { flex: none; }
+.ld-skeleton[data-shape="list-row"], .ld-skeleton[data-shape="table-row"] { min-width: 0; contain: inline-size; }
+.ld-skeleton .ld-sk-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ld-skeleton .ld-sk-space { flex: 1; min-width: 0; }
 
 .ld-toolbar {
   display: flex;
@@ -421,11 +402,8 @@
 .ld-thead {
   padding: var(--space-3) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
-  font-family: var(--font-mono);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
   color: var(--text-label);
 }
 
@@ -526,8 +504,8 @@
   width: var(--icon-default);
   height: var(--icon-default);
   border-radius: var(--radius-pill);
-  border: var(--border-width-emphasis) solid color-mix(in srgb, var(--action-primary) 18%, transparent);
-  border-top-color: var(--action-primary);
+  border: var(--border-width-emphasis) solid color-mix(in srgb, var(--text-tertiary) 25%, transparent);
+  border-top-color: var(--text-primary);
   animation: ld-spin var(--motion-spin) linear infinite;
   flex: none;
   box-sizing: border-box;
@@ -538,25 +516,9 @@
   height: var(--icon-inline);
 }
 
-.ld-spin[data-size="field"] {
-  width: var(--size-check);
-  height: var(--size-check);
-}
-
-.ld-spin[data-size="pull"] {
+.ld-spin[data-size="lg"] {
   width: var(--space-6);
   height: var(--space-6);
-}
-
-.ld-spin[data-size="guide"] {
-  width: var(--size-switch);
-  height: var(--size-switch);
-}
-
-.ld-spin[data-size="lg"] {
-  width: var(--size-sm);
-  height: var(--size-sm);
-  border-width: calc(var(--border-width) + var(--border-width-emphasis));
 }
 
 .ld-spin[data-tone="inverse"] {
@@ -1002,7 +964,6 @@
 .ld-tick[data-tone="strong"] i { background: var(--action-primary); }
 
 .ld-tick strong {
-  font-family: var(--font-mono);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-medium);
 }
@@ -1019,9 +980,8 @@
   outline-offset: var(--space-1);
 }
 
-@keyframes ld-shim {
-  from { background-position: 150% 0; }
-  to { background-position: -50% 0; }
+@keyframes ld-pulse {
+  50% { opacity: 0.55; }
 }
 
 @keyframes ld-spin {
@@ -1053,3 +1013,16 @@
     animation: none;
   }
 }
+
+.ld-btn .list-amount,
+.ld-kpi .list-amount,
+.ld-fact .list-amount,
+.ld-balance .list-amount { color: inherit; }
+.ld-btn .list-amount { font-size: inherit; line-height: inherit; }
+.ld-kpi .list-amount { font-size: var(--type-heading-m-size); font-weight: var(--font-weight-semibold); }
+.ld-kpi .list-amount .list-sar { width: var(--icon-default); height: var(--icon-default); }
+.ld-balance strong .list-amount { font-size: inherit; line-height: inherit; font-weight: inherit; }
+.ld-balance strong .list-amount .list-sar { width: var(--size-amount-sign-m); height: var(--size-amount-sign-m); }
+.ld-amt .list-amount[data-kind="credit"] { color: var(--status-credit); }
+/* The checkbox keeps its square when a row is narrow. */
+.ld-skeleton[data-shape="table-row"] .ld-bone:first-child { flex: none; }

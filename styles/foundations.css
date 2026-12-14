@@ -132,6 +132,8 @@
   --status-info-solid: #2F5BD3;
   --status-warning-strong: #B45309;
   --ref-error-450: #E5484D;
+  /* Figma skeleton/base. */
+  --skeleton-base: #E1E8E5;
   --status-error: #E02424;
   /* Figma status/error/solid: the same red in Light and Dark, for fills under white glyphs. */
   --status-error-solid: #E02424;
@@ -629,8 +631,8 @@
   --motion-sheet-exit: 310ms;
   --motion-backdrop-exit: 130ms;
   --motion-stagger: 50ms;
-  --motion-spin: 800ms;
-  --motion-skeleton: 1400ms;
+  --motion-spin: 1000ms;
+  --motion-skeleton: 1200ms;
   --motion-dots: 1200ms;
   --motion-progress: 1300ms;
   /* Motion patterns (HeroUI-style): press, popover, indicator, stagger. */
@@ -790,6 +792,8 @@
 /* Dark mode — Figma Color collection, Dark */
 [data-theme="dark"] {
   color-scheme: dark;
+
+  --skeleton-base: #262626;
 
   --text-primary: #FFFFFF;
   --text-secondary: #E5E5E5;

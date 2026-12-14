@@ -285,18 +285,16 @@
 .list-bone {
   display: block;
   flex: none;
-  border-radius: var(--radius-badge);
-  background: linear-gradient(90deg, var(--border-input-muted) 0%, var(--border-input-muted) 40%, var(--surface-input-readonly) 50%, var(--border-input-muted) 60%, var(--border-input-muted) 100%);
-  background-size: 300% 100%;
-  animation: list-shim var(--motion-skeleton) var(--ease-standard) infinite;
+  border-radius: var(--radius-xs);
+  background: var(--skeleton-base);
+  animation: list-pulse var(--motion-skeleton) var(--ease-standard) infinite;
 }
 .list-bone-lead { width: var(--size-avatar-m); height: var(--size-avatar-m); border-radius: var(--radius-pill); }
 .list-bone-title { width: 60%; height: var(--space-3); }
 .list-bone-sub { width: 40%; height: var(--space-3); margin-top: var(--space-1); }
 .list-bone-end { width: var(--space-14); height: var(--space-3); }
-@keyframes list-shim {
-  from { background-position: 150% 0; }
-  to { background-position: -50% 0; }
+@keyframes list-pulse {
+  50% { opacity: 0.55; }
 }
 
 /* Motion: rows rise in when a list appears after a user action (data-motion="enter"). */

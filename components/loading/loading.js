@@ -1,6 +1,8 @@
 /**
  * Loading. Load vendor/hala-icons.js, then this script.
  *
+ * createSkeleton({ shape: "line" | "circle" | "block" | "list-row" | "table-row", direction: "rtl" })
+ * createSpinner({ size: "s" | "m" | "l", tone: "inverse" })
  * createLoadingGuide()
  * createSkeletonParts()
  * createSkeletonScreens()
@@ -43,8 +45,15 @@
     return node;
   }
 
-  function live(label) {
-    return el("span", "ld-live", label || "Live");
+  /* Amounts: the Riyal sign and Mono digits, from Lists. */
+  function money(text, size) {
+    const value = text.replace(/^SAR\s*/, "").replace(/\s+/g, "");
+    if (!window.createAmount) return el("span", "", value);
+    const node = window.createAmount(0, { size: size || "s" });
+    node.querySelector(".list-digits").textContent = value;
+    if (value.startsWith("+")) node.dataset.kind = "credit";
+    node.setAttribute("aria-label", `${value} Saudi riyals`);
+    return node;
   }
 
   function bone(width, height, radius) {
@@ -119,6 +128,42 @@
     } else fn(session.loaded);
   }
 
+  const WIDTH = (units) => `calc(var(--space-1) * ${units})`;
+
+  function createSkeleton(options = {}) {
+    const shape = options.shape || "line";
+    let node;
+    if (shape === "list-row" || shape === "table-row") {
+      node = el("div", "ld-skeleton");
+      node.setAttribute("aria-hidden", "true");
+      if (shape === "list-row") {
+        const copy = el("div", "ld-sk-copy");
+        copy.append(bone(WIDTH(35), "var(--space-3)"), bone(WIDTH(22.5), WIDTH(2.5)));
+        node.append(bone("var(--size-avatar-sm)", "var(--size-avatar-sm)", "var(--radius-pill)"), copy, bone(WIDTH(16), "var(--space-3)"));
+      } else {
+        node.append(
+          bone("var(--space-4)", "var(--space-4)"),
+          bone(WIDTH(22), "var(--space-3)"),
+          bone(WIDTH(50), "var(--space-3)"),
+          bone(WIDTH(30), "var(--space-3)"),
+          bone(WIDTH(16), "var(--space-5)", "var(--radius-pill)"),
+          el("span", "ld-sk-space"),
+          bone(WIDTH(24), "var(--space-3)"),
+        );
+      }
+    } else {
+      node = bone();
+      node.classList.add("ld-skeleton");
+    }
+    node.dataset.shape = shape;
+    if (options.direction) node.dir = options.direction;
+    return node;
+  }
+
+  function createSpinner(options = {}) {
+    return spinner({ s: "sm", l: "lg" }[options.size], options.tone, options.label);
+  }
+
   function lines(widths, height) {
     const col = el("div", "ld-lines");
     widths.forEach((width) => col.append(bone(width, height || "var(--type-overline-size)")));
@@ -130,7 +175,7 @@
     const items = [
       ["Under 300 ms", "Nothing", "Show the result directly. A flash of loader feels slower than none.", el("span", "ld-dash", "—")],
       ["0.3 – 1 s · known layout", "Skeleton", "Pages, lists, cards, charts. Shows the shape of what is coming.", lines(["70%", "100%", "45%"])],
-      ["0.3 – 3 s · small area", "Spinner", "Inside a button, a field, a refresh, or a small widget.", spinner("guide")],
+      ["0.3 – 3 s · small area", "Spinner", "Inside a button, a field, a refresh, or a small widget.", spinner("lg")],
       ["Background action", "Inline dots or top bar", "Saving, syncing, switching account. Doesn't block the screen.", null],
       ["Over 3 s", "Progress bar", "Uploads, payroll runs, exports. Show percent and time left.", null],
     ];
@@ -172,11 +217,11 @@
       ["Button", "H 40 · pill · 120 w", bone("calc(var(--space-14) * 2 + var(--space-2))", "var(--size-md)", "var(--radius-pill)")],
       ["Card / media", "r 16–20 · real ratio", bone("100%", "var(--space-14)", "var(--radius-control)")],
     ];
-    samples.forEach(([name, spec, sample]) => {
+    samples.forEach(([name, , sample]) => {
       const part = el("div", "ld-part");
       const preview = el("div", "ld-preview");
       preview.append(sample);
-      part.append(preview, el("strong", "", name), el("span", "ld-spec", spec));
+      part.append(preview, el("strong", "", name));
       root.append(part);
     });
     return root;
@@ -252,8 +297,6 @@
     toolbar.append(reload);
 
     const dash = el("div", "ld-stage");
-    const dashHead = el("div", "ld-head");
-    dashHead.append(el("span", "ld-kicker", "Dashboard · KPI + chart"), live());
     const kpis = el("div", "ld-kpis");
     const kpiSlots = ["Balance", "POS sales", "To approve"].map((label) => {
       const card = el("div", "ld-kpi");
@@ -267,23 +310,19 @@
     panelHead.append(el("strong", "", "POS sales"), el("span", "", "Last 30 days"));
     const chartSlot = el("div", "ld-chart-slot");
     panel.append(panelHead, chartSlot);
-    dash.append(dashHead, kpis, panel);
+    dash.append(kpis, panel);
 
     const card = el("div", "ld-stage");
-    const cardHead = el("div", "ld-head");
-    cardHead.append(el("span", "ld-kicker", "Card details"), live());
     const cardSlot = el("div", "ld-facts");
-    card.append(cardHead, cardSlot);
+    card.append(cardSlot);
 
     const tableCard = el("div", "ld-stage");
-    const tableHead = el("div", "ld-head");
-    tableHead.append(el("span", "ld-kicker", "Transactions table"), live());
     const table = el("div", "ld-table");
     const columns = el("div", "ld-thead");
     ["Merchant", "Date", "Amount", "Status"].forEach((name) => columns.append(el("span", "", name)));
     const body = el("div", "");
     table.append(columns, body);
-    tableCard.append(tableHead, table);
+    tableCard.append(table);
 
     const values = ["SAR 175,000.00", "SAR 184,320.00", "3"];
     const facts = [
@@ -300,7 +339,7 @@
     function paint(loaded) {
       kpiSlots.forEach((slot, index) => {
         slot.replaceChildren(loaded
-          ? fade(el("span", "ld-amount", values[index]))
+          ? fade(index < 2 ? money(values[index], "m") : el("span", "ld-amount", values[index]))
           : bone("75%", "var(--type-body-m-line)", "var(--radius-s)"));
       });
       chartSlot.replaceChildren(loaded ? fade(chart()) : chartBars());
@@ -311,8 +350,7 @@
         block.append(face);
         facts.forEach(([label, value, mono]) => {
           const row = el("div", "ld-fact");
-          const amount = el("b", "", value);
-          if (mono) amount.dataset.mono = "true";
+          const amount = mono ? money(value) : el("b", "", value);
           row.append(el("span", "", label), amount);
           block.append(row);
         });
@@ -346,8 +384,8 @@
         }
         const who = el("div", "ld-who");
         who.append(el("span", "ld-avatar", initials(row[0])), el("strong", "", row[0]));
-        const amount = el("span", "ld-amt", row[2]);
-        if (row[2].startsWith("+")) amount.dataset.in = "true";
+        const amount = el("span", "ld-amt");
+        amount.append(money(row[2]));
         const status = el("span", "ld-status", row[3]);
         const pip = el("span", "ld-pip");
         pip.dataset.tone = row[4];
@@ -357,6 +395,9 @@
     }
 
     watch(paint);
+    dash.dataset.part = "dashboard";
+    card.dataset.part = "card";
+    tableCard.dataset.part = "table";
     const grid = el("div", "ld-screens");
     grid.append(dash, card);
     root.append(toolbar, grid, tableCard);
@@ -366,15 +407,13 @@
   function createLoadingIndicators() {
     const root = el("div", "ld-trio");
     const ring = el("div", "ld-stage");
-    ring.append(el("span", "ld-kicker", "Ring · 16 / 20 / 32"));
     const sizes = el("div", "ld-actions");
     const ink = el("span", "ld-ink");
-    ink.append(spinner("pull", "inverse"));
-    sizes.append(spinner("sm"), spinner(), spinner("lg"), ink);
-    ring.append(sizes, el("p", "ld-note", "Green on light surfaces, white on ink or gradient. 0.8 s per turn, linear."));
+    ink.append(spinner("lg", "inverse"));
+    sizes.append(ink);
+    ring.append(sizes, el("p", "ld-note", "Icon colour on light surfaces, white on ink or gradient. 1 s per turn, linear."));
 
     const inline = el("div", "ld-stage");
-    inline.append(el("span", "ld-kicker", "Inline · saving and syncing"));
     const saving = el("span", "ld-inline");
     saving.append(dots(true), document.createTextNode("Saving changes"));
     const syncing = el("span", "ld-inline");
@@ -387,7 +426,6 @@
     inline.append(saving, syncing, saved);
 
     const top = el("div", "ld-stage");
-    top.append(el("span", "ld-kicker", "Top bar · page change"));
     const frame = el("div", "ld-top");
     const strip = el("div", "ld-top-bar");
     strip.append(bar({ thin: true }));
@@ -414,14 +452,14 @@
 
   function createLoadingButtons() {
     const root = el("div", "ld-stage");
-    const head = el("div", "ld-head");
-    head.append(el("span", "ld-kicker", "Buttons"), live());
     const row = el("div", "ld-actions");
 
     const send = el("button", "ld-btn");
     send.type = "button";
     send.dataset.variant = "primary";
-    const sendLabel = el("span", "ld-btn-label", "Send SAR 25,000");
+    const sendLabel = el("span", "ld-btn-label");
+    const sendText = () => [document.createTextNode("Send "), money("25,000")];
+    sendLabel.append(...sendText());
     const sendSpin = spinner(null, "inverse", false);
     sendSpin.classList.add("ld-btn-spin");
     sendSpin.hidden = true;
@@ -436,7 +474,7 @@
         if (mark) sendLabel.append(mark);
         sendLabel.append(document.createTextNode("Sent"));
       }, () => {
-        sendLabel.replaceChildren(document.createTextNode("Send SAR 25,000"));
+        sendLabel.replaceChildren(...sendText());
       });
     });
 
@@ -470,23 +508,22 @@
     });
 
     row.append(send, exportBtn, refresh);
-    root.append(head, row, el("p", "ld-note", "Primary: spinner replaces the label, width fixed. Secondary: spinner before a present-tense label (\"Exporting\"). Icon: the icon itself spins."));
+    root.append(row, el("p", "ld-note", "Primary: spinner replaces the label, width fixed. Secondary: spinner before a present-tense label (\"Exporting\"). Icon: the icon itself spins."));
     return root;
   }
 
   function createLoadingFields() {
     const root = el("div", "ld-stage");
-    root.append(el("span", "ld-kicker", "Fields · checking a value"));
     const iban = el("div", "ld-field");
     const ibanCopy = el("div", "");
     const ibanValue = el("b", "", "SA03 8000 0000 6080 1016 7519");
     ibanValue.dataset.mono = "true";
     ibanCopy.append(el("small", "", "IBAN"), ibanValue);
-    iban.append(ibanCopy, spinner("field", null, false));
+    iban.append(ibanCopy, spinner(null, null, false));
     const search = el("div", "ld-field");
     const searchCopy = el("div", "");
     searchCopy.append(el("small", "", "Search beneficiaries"), el("b", "", "Nour"));
-    search.append(searchCopy, spinner("field", null, false));
+    search.append(searchCopy, spinner(null, null, false));
     const menu = el("div", "ld-menu");
     menu.setAttribute("aria-hidden", "true");
     [["60%", "35%"], ["45%", "50%"], ["70%", "30%"]].forEach(([name, meta]) => {
@@ -508,6 +545,11 @@
     ["STC Pay", "11 Oct", "− 200.00"],
   ];
 
+  function withMoney(node, text, size) {
+    node.append(money(text, size));
+    return node;
+  }
+
   function activityRow(index, real) {
     const row = el("div", "ld-mrow");
     if (!real) {
@@ -521,20 +563,18 @@
     }
     const copy = el("div", "");
     copy.append(el("strong", "", real[0]), el("em", "", real[1]));
-    row.append(el("span", "ld-mavatar", real[0].slice(0, 2).toUpperCase()), copy, el("span", "ld-mamt", real[2]));
+    row.append(el("span", "ld-mavatar", real[0].slice(0, 2).toUpperCase()), copy, withMoney(el("span", "ld-mamt"), real[2]));
     return row;
   }
 
   function createLoadingPhones() {
     const root = el("div", "ld-phones");
     const homeCard = el("div", "ld-stage ld-phone-card");
-    const homeHead = el("div", "ld-head");
-    homeHead.append(el("span", "ld-kicker", "Home · first load"), live());
     const home = el("div", "ld-phone");
     home.dataset.pad = "true";
     const homeBody = el("div", "ld-home");
     home.append(homeBody);
-    homeCard.append(homeHead, home);
+    homeCard.append(home);
 
     function paint(loaded) {
       const name = loaded
@@ -542,7 +582,7 @@
         : bone("60%", "var(--space-6)", "var(--radius-s)");
       const balance = el("div", "ld-balance");
       const figure = loaded
-        ? fade(el("strong", "", "175,000.00"))
+        ? fade(withMoney(el("strong", ""), "175,000.00", "l"))
         : bone("75%", "var(--size-sm)", "var(--radius-s)");
       const chips = el("div", "ld-chips");
       ["Transfer", "Pay", "Cards"].forEach((label) => chips.append(el("span", "", label)));
@@ -556,11 +596,10 @@
     watch(paint);
 
     const pullCard = el("div", "ld-stage ld-phone-card");
-    pullCard.append(el("span", "ld-kicker", "Pull to refresh"));
     const pull = el("div", "ld-phone");
     pull.append(el("h3", "ld-phone-title", "Activity"));
     const pullSpin = el("div", "ld-pull");
-    pullSpin.append(spinner("pull", "quiet"));
+    pullSpin.append(spinner("lg", "quiet"));
     const dim = el("div", "ld-rows");
     dim.dataset.dim = "true";
     ACTIVITY.forEach((item, index) => dim.append(activityRow(index, item)));
@@ -568,13 +607,12 @@
     pullCard.append(pull);
 
     const moreCard = el("div", "ld-stage ld-phone-card");
-    moreCard.append(el("span", "ld-kicker", "Loading more · end of list"));
     const more = el("div", "ld-phone");
     more.dataset.end = "true";
     const older = el("div", "ld-rows");
-    ACTIVITY.slice(0, 3).forEach((item, index) => older.append(activityRow(index, item)));
+    ACTIVITY.forEach((item, index) => older.append(activityRow(index, item)));
     const foot = el("div", "ld-more", "Loading older transactions");
-    foot.prepend(spinner("field", null, false));
+    foot.prepend(spinner("sm", null, false));
     foot.setAttribute("role", "status");
     more.append(older, foot);
     moreCard.append(more);
@@ -600,6 +638,8 @@
     return root;
   }
 
+  window.createSkeleton = createSkeleton;
+  window.createSpinner = createSpinner;
   window.createLoadingGuide = createLoadingGuide;
   window.createSkeletonParts = createSkeletonParts;
   window.createSkeletonScreens = createSkeletonScreens;

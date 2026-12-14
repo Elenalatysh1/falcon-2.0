@@ -4134,3 +4134,247 @@
     },
   });
 })();
+
+/* Loading */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createSkeleton || !window.createButtonGroup) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    loader: "skeleton",
+    size: "m",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const copy = {
+    en: { title: "Transactions", transfer: "Transfer", iban: "IBAN", check: "Looking up the account holder…", save: "Saving", send: "Sending" },
+    ar: { title: "العمليات", transfer: "تحويل", iban: "الآيبان", check: "جارٍ البحث عن صاحب الحساب…", save: "جارٍ الحفظ", send: "جارٍ الإرسال" },
+  };
+
+  function field() {
+    const t = copy[state.lang];
+    const screen = el("div", "ld-screen");
+    if (state.loader === "skeleton") {
+      screen.setAttribute("role", "status");
+      screen.setAttribute("aria-label", t.title);
+      const block = window.createSkeleton({ shape: "block" });
+      block.style.width = "100%";
+      screen.append(block);
+      const shape = state.platform === "web" ? "table-row" : "list-row";
+      for (let i = 0; i < (state.platform === "web" ? 6 : 5); i += 1) screen.append(window.createSkeleton({ shape }));
+      return { title: t.title, address: "app.hala.com", node: screen };
+    }
+    const spin = () => window.createSpinner({ size: state.size });
+    const card = el("div", "ld-screen-card");
+    const input = el("div", "ld-field");
+    const text = el("div", "");
+    const value = el("b", "", "SA•• •••• 7519");
+    value.dir = "ltr";
+    value.dataset.mono = "true";
+    text.append(el("small", "", t.iban), value);
+    input.append(text, spin());
+    card.append(input, el("p", "ld-note", t.check));
+    const saving = el("span", "ld-inline");
+    saving.append(spin(), document.createTextNode(t.save));
+    const saveCard = el("div", "ld-screen-card");
+    saveCard.append(saving);
+    const button = el("button", "ld-btn");
+    button.type = "button";
+    button.dataset.variant = "secondary";
+    button.setAttribute("aria-busy", "true");
+    button.append(spin(), el("span", "ld-btn-label", t.send));
+    screen.append(card, saveCard, button);
+    return { title: t.transfer, address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const size = state.size;
+    if (state.loader === "skeleton") {
+      return {
+        web: 'createSkeleton({ shape: "list-row" });',
+        ios: "HalaSkeleton(shape: .listRow)",
+        android: "HalaSkeleton(shape = SkeletonShape.ListRow)",
+      };
+    }
+    return {
+      web: `createSpinner({ size: "${size}" });`,
+      ios: `HalaSpinner(size: .${size})`,
+      android: `HalaSpinner(size = SpinnerSize.${size.toUpperCase()})`,
+    };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/loading/loading.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  const rules = [
+    ["Match skeletons to the real layout and replace them in place.", "Put a spinner over a whole table, or let the layout jump when data lands."],
+    ["Show skeletons after 300 ms; switch to an error state after 10 s.", "Keep skeletons on screen forever when a request fails."],
+    ["Pulse slowly (1.2 s) and stop under Reduce motion.", "Use a fast shimmer or skeletons for buttons and actions."],
+  ];
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "loading",
+    title: "Loading",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4245-28974`,
+    source: `${REPO}/components/loading`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; props(); draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        const list = [prop("Loader", [["skeleton", "Skeleton"], ["spinner", "Spinner"]], "loader")];
+        if (state.loader === "spinner") list.push(prop("Size", [["s", "S"], ["m", "M"], ["l", "L"]], "size"));
+        api.props.replaceChildren(...list);
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, field));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Skeleton", "Content takes longer than 300 ms and the layout is known: table rows, KPI cards, charts, transaction lists."],
+        ["Spinner", "An action is running and the result shape is unknown or short: button submit, pull to refresh, inline save."],
+      ]));
+      const dodont = section("Do and don't", "Habits that keep loading calm and honest.");
+      dodont.id = "loading-rules";
+      const ddList = el("div", "bd-dd");
+      rules.forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Skeleton", "Shape", "Line, Circle, Block, List row, Table row", code("createSkeleton({ shape })")],
+          ["Skeleton", "Direction", "LTR, RTL", code('direction: "rtl"')],
+          ["Spinner", "Size", "S, M, L", code("createSpinner({ size })")],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Skeleton fill", "skeleton/base", code("--skeleton-base")],
+          ["Pulse", "1.2 s, 100% to 55%; still under Reduce motion", code("--motion-skeleton")],
+          ["Line", "12 high (meta 10), radius/4", code("--space-3, --radius-xs")],
+          ["Circle", "38, size/avatar-small", code("--size-avatar-sm")],
+          ["Block", "radius/12", code("--radius-m")],
+          ["List row", "padding 12 and 16, gap 12", code("--space-3, --space-4")],
+          ["Table row", "52 high, padding 16, gap 24, border/quiet", code("--space-4, --space-6, --border-subtle")],
+          ["Spinner sizes", "S 16, M 20, L 24", code("--icon-inline, --icon-default, --space-6")],
+          ["Spinner colour", "Track icon/secondary at 25%, arc icon/primary", code("--text-tertiary, --text-primary")],
+          ["Spinner turn", "1 s, linear", code("--motion-spin")],
+          ["Composed: text line", "H 10–12, radius 6, 40–90% width", code("--space-3, --radius-xs")],
+          ["Composed: heading", "H 22, radius 8, 50% width", code("--radius-s")],
+          ["Composed: amount", "H 26, radius 8, Mono width", code("--radius-s")],
+          ["Composed: icon tile", "40 × 40, radius 12", code("--size-md, --radius-m")],
+          ["Composed: badge", "H 22, pill, 64 wide", code("--radius-pill")],
+          ["Composed: button", "H 40, pill, 120 wide", code("--size-md, --radius-pill")],
+          ["Composed: card or media", "radius 16–20, real ratio", code("--radius-control")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What waiting must do for everyone.");
+      ax.append(rowList([
+        ["Announcing", "A spinner or skeleton area is a status named Loading; the shapes themselves are hidden from screen readers."],
+        ["Reduce motion", "Skeletons and spinners hold still."],
+        ["Buttons", "A loading button keeps its width and cannot be pressed twice."],
+        ["Arabic and RTL", "Skeleton rows mirror with the content they stand in for: avatar and text on the right, amount on the left; the table row puts the checkbox on the right. Spinners never mirror."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Skeletons use skeleton/base with a 1.2 s pulse; spinners use icon colours, 16, 20 and 24, with a 1 s turn."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        if (platform !== state.platform) {
+          state.platform = platform;
+          props();
+        }
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();
