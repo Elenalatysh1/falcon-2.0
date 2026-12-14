@@ -28,7 +28,7 @@
   background: var(--surface-card);
 }
 .lst-box > .list-details { padding: 0 var(--space-4); }
-.spec-matrix .lst-box { justify-self: stretch; inline-size: 100%; }
+.spec-matrix .lst-box { justify-self: stretch; inline-size: 100%; border-color: transparent; background: transparent; }
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"]:has(> .lst-box) { flex: 0 1 calc(var(--space-14) * 9); }
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"]:has(> .lst-phone) { flex: 0 1 calc(var(--space-14) * 7); }
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"] > * { inline-size: 100%; }

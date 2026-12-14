@@ -143,7 +143,7 @@
   gap: var(--space-1);
 }
 .list-trailing { display: inline-flex; flex: none; color: var(--text-tertiary); }
-.list-trailing[data-kind="check"] { color: var(--brand-600); }
+.list-trailing[data-kind="check"] { color: var(--action-primary); }
 
 /* States: hover is web only, pressed is touch and click. */
 :is(button, a).list-item:hover,
@@ -151,7 +151,7 @@
 :is(button, a).list-item:active,
 .list-item[data-state="pressed"] { background: var(--surface-pressed); transform: scale(var(--motion-press-scale)); }
 .list-item:focus-visible,
-.list-item[data-state="focus"] { outline: var(--focus-ring); outline-offset: calc(var(--border-width-emphasis) * -1); }
+.list-item[data-state="focus"] { outline: var(--focus-ring); outline-color: var(--action-primary); outline-offset: calc(var(--border-width-emphasis) * -1); }
 .list-item[data-selected="true"] { background: var(--surface-selected); }
 .list-item[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
 .list-item[aria-disabled="true"] :is(.list-subtitle, .list-meta, .list-value, .list-trailing, .list-tile) { color: var(--text-disabled); }
@@ -194,8 +194,8 @@
 }
 
 /* Paired with a trailing control (more button, switch). */
-.list-with-end { display: flex; align-items: center; gap: var(--space-1); }
-.list-with-end > .list-item { flex: 1; min-width: 0; }
+.list-with-end { display: flex; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-4); }
+.list-with-end > .list-item { flex: 1; min-width: 0; padding-inline-end: var(--space-2); }
 
 /* Narrow: rows under the smallest phone width (320) tighten so the title keeps room. */
 .list-cell,
