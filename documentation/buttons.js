@@ -5,10 +5,10 @@
   const state = { range: 1, chips: { Settled: true }, amount: 2 };
 
   const sizes = [
-    ["Large", "H 52 · 16/600 · px 28", "lg", "Mobile main actions, full width at the bottom of the screen."],
-    ["Medium", "H 44 · 15/600 · px 22", "md", "Web forms, dialogs and onboarding."],
-    ["Small", "H 36 · 13.5/500 · px 14", "sm", "Dashboard toolbars and card headers."],
-    ["X-small", "H 28 · 12.5/600 · px 10", "xs", "Table rows and inline actions. Web only."],
+    ["Large", "H 52 · 15/600 (16 on mobile and in Arabic) · px 28", "lg", "Mobile main actions, full width at the bottom of the screen."],
+    ["Medium", "H 44 · 15/600 (16 on mobile and in Arabic) · px 20", "md", "Web forms, dialogs and onboarding."],
+    ["Small", "H 36 · 14/500 (15 in Arabic) · px 14", "sm", "Dashboard toolbars and card headers."],
+    ["X-small", "H 28 · 13/600 · px 10", "xs", "Table rows and inline actions. Web only."],
   ];
 
   const variants = [
@@ -25,17 +25,17 @@
   const states = ["Default", "Hover", "Pressed", "Focus", "Loading", "Disabled"];
 
   const stateSpecs = [
-    ["Default", "Resting look. Primary has a soft green shadow."],
-    ["Hover", "Web only. Slightly lighter; 150 ms ease."],
-    ["Pressed", "Darker, scales to 97%, shadow drops. On mobile this is the tap feedback."],
-    ["Focus", "Keyboard only. 2 px green ring with a 3 px white gap."],
-    ["Loading", "Label swaps to a spinner; width stays fixed so the layout does not jump. Not clickable."],
-    ["Disabled", "Fades to 45% with no shadow, as in Figma. Explain nearby why it is disabled."],
+    ["Default", "Resting look. No shadow."],
+    ["Hover", "Web only. Lighter fill (Action/Hover) and the brand shadow (Shadow/Brand); 200 ms (motion/fast)."],
+    ["Pressed", "Darker fill (Action/Pressed), no shadow. In code it also scales to 97% as tap feedback."],
+    ["Focus", "Keyboard only. 2 px green ring with a 4 px white gap (Focus/Ring)."],
+    ["Loading", "Label swaps to a spinner and the brand shadow shows; width stays fixed so the layout does not jump. Not clickable."],
+    ["Disabled", "Fades to 45% (opacity/45) with no shadow. Glass and Glass on media stay at 100%. Explain nearby why it is disabled."],
   ];
 
   const rules = [
     [true, "One primary button per screen. Pair it with Secondary or Ghost."],
-    [true, 'Labels are verbs that name the result: "Send SAR 25,000", not "OK".'],
+    [true, 'Labels are verbs that name the result: "Send \u20C1 25,000", not "OK".'],
     [true, "On mobile, keep main actions at the bottom within thumb reach, full width."],
     [true, "The arrow button is only for moving between steps, and always has an aria-label."],
     [false, "Don't put two gradient buttons side by side."],

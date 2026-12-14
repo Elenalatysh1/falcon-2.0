@@ -127,17 +127,25 @@
     const text = document.createElement("span");
     text.className = "button-label";
     text.textContent = label;
+    /* Show amount (Figma): the Amount text component after the label.
+       L and M use Amount size S, S and XS use Amount size XS, as in the library. */
+    let sum = null;
     if (amount != null && amount !== "" && !iconOnly) {
-      const sum = document.createElement("span");
-      sum.className = "button-amount";
-      const sign = document.createElement("span");
-      sign.className = "button-sar";
-      sign.setAttribute("aria-hidden", "true");
+      const amountSize = size === "lg" || size === "md" ? "s" : "xs";
+      if (window.createAmount) {
+        sum = window.createAmount(Number(amount), { size: amountSize });
+        sum.removeAttribute("aria-label");
+      } else {
+        sum = document.createElement("span");
+        sum.className = "list-amount";
+        sum.dataset.size = amountSize;
+        sum.textContent = String(amount);
+      }
+      sum.classList.add("button-amount");
       const spoken = document.createElement("span");
       spoken.className = "button-sr";
       spoken.textContent = ` ${amountLabel}`;
-      sum.append(sign, document.createTextNode(String(amount)), spoken);
-      text.append(sum);
+      sum.append(spoken);
     }
 
     if (stack && glyph) {
@@ -149,6 +157,7 @@
     } else {
       if (glyph && iconPosition !== "trailing") button.append(glyph);
       if (!iconOnly && label) button.append(text);
+      if (sum) button.append(sum);
       if (glyph && iconPosition === "trailing") button.append(glyph);
       if (trail) button.append(trail);
       if (badge) {

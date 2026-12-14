@@ -143,7 +143,7 @@
   white-space: nowrap;
 }
 .list-amount[data-size="s"] { font-size: var(--type-amount-m-size); line-height: var(--type-amount-m-line); }
-.list-amount[data-size="xs"] { font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); }
+.list-amount[data-size="xs"] { font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); font-weight: var(--font-weight-regular); } /* Figma Amount text XS: Mono/Caption Regular */
 .list-amount[data-size="m"] { font-size: var(--type-heading-m-size); line-height: var(--type-heading-m-line); font-weight: var(--font-weight-semibold); }
 .list-amount[data-size="xs"] .list-sar { width: var(--type-mono-caption-size); height: var(--type-mono-caption-size); }
 .list-amount[data-size="m"] .list-sar { width: var(--icon-default); height: var(--icon-default); }

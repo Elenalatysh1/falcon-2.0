@@ -84,7 +84,6 @@
     const ios = state.platform === "ios";
     const frame = el("div", "studio-device");
     frame.dataset.platform = state.platform;
-    frame.dataset.finish = state.finish;
     const screen = el("div", "studio-screen");
     screen.dataset.theme = state.theme;
     screen.dir = dir;
@@ -358,9 +357,26 @@
       const value = root.getPropertyValue(name);
       if (name.startsWith("--") && value) lines.push(`${name}:${value.trim()};`);
     }
+    /* Phones use the Mobile mode of the type and density tokens, which the site only turns on below 600 px. */
+    const mobile = [];
+    [...document.styleSheets].forEach((sheet) => {
+      let rules;
+      try { rules = sheet.cssRules; } catch (error) { return; }
+      [...rules].forEach((rule) => {
+        if (!rule.media || !/max-width:\s*599px/.test(rule.conditionText || rule.media.mediaText)) return;
+        [...rule.cssRules].forEach((inner) => {
+          if (inner.selectorText !== ":root") return;
+          for (let i = 0; i < inner.style.length; i += 1) {
+            const name = inner.style[i];
+            if (name.startsWith("--")) mobile.push(`${name}:${inner.style.getPropertyValue(name).trim()};`);
+          }
+        });
+      });
+    });
     const style = el("style");
     style.id = "studio-light-reset";
-    style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"] {${lines.join("")}}`;
+    style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"] {${lines.join("")}}`
+      + (mobile.length ? `.studio-screen:not(:lang(ar)) {${mobile.join("")}}` : "");
     document.head.append(style);
   }
 
@@ -379,7 +395,6 @@
     status: "default",
     showAmount: true,
     lang: "en",
-    finish: "ink",
     platform: scroll?.dataset.platform || "ios",
     theme: scroll?.dataset.theme || "light",
   };
@@ -389,7 +404,7 @@
   const variantName = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
   function payButton(options, t, platform) {
-    const size = platform === "web" && options.size === "lg" ? "md" : options.size;
+    const size = options.size;
     const loading = options.status === "loading";
     return window.createButton({
       label: loading ? (options.lang === "ar" ? "جاري الدفع…" : "Paying…") : t.button,
@@ -451,7 +466,7 @@
     android: "Suggested API. HalaButton is a proposed name until the Android developer confirms it.",
   };
 
-  const caption = { web: "Web, Chrome checkout", ios: "iPhone 16 Pro, iOS 26", android: "Pixel 9, Android 16" };
+  const caption = { web: "Web checkout", ios: "iOS app", android: "Android app" };
 
   build({
     page: "button",
@@ -547,12 +562,12 @@
       const doSample = el("div", "studio-dodont-sample");
       doSample.append(window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" }));
       const dontSample = el("div", "studio-dodont-sample");
-      dontSample.append(window.createButton({ label: "Pay SAR 44.00", variant: "primary", size: "md" }));
+      dontSample.append(window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" }), window.createButton({ label: "Save", variant: "primary", size: "md" }));
       const doCard = el("div", "studio-dodont");
       doCard.append(doSample, el("b", "", "Do"), el("p", "", "Show the amount with the riyal sign inside the button when the user pays."));
       const dontCard = el("div", "studio-dodont");
       dontCard.dataset.kind = "dont";
-      dontCard.append(dontSample, el("b", "", "Don't"), el("p", "", "Don't write the currency as letters, and don't put two primary buttons on one screen."));
+      dontCard.append(dontSample, el("b", "", "Don't"), el("p", "", "Don't put two primary buttons on one screen. Make the second one Secondary or Ghost."));
       ddGrid.append(doCard, dontCard);
       dodont.append(ddGrid);
       panes.overview.append(when, dodont, play);
@@ -571,11 +586,14 @@
         ["Figma property", "Values", "Default", "Web (createButton)", "iOS", "Android"],
         [
           ["Variant", "Primary, Ink, Secondary, Quiet, Tonal, Ghost, Destructive, Glass, Glass on media", "Primary", { text: "variant", code: true }, { text: "variant:", code: true }, { text: "variant =", code: true }],
-          ["Size", "XS, S, M, L", "L app, M web", { text: "size: xs | sm | md | lg", code: true }, { text: "size:", code: true }, { text: "size =", code: true }],
+          ["Size", "XS, S, M, L", "L", { text: "size: xs | sm | md | lg", code: true }, { text: "size:", code: true }, { text: "size =", code: true }],
           ["State", "Default, Hover, Pressed, Focus, Loading, Disabled", "Default", { text: "loading, disabled", code: true }, { text: ".disabled(), isLoading", code: true }, { text: "enabled, loading", code: true }],
           ["Show amount", "On / Off", "Off", { text: "amount: \"44.00\"", code: true }, { text: "amount:", code: true }, { text: "amount =", code: true }],
           ["Label", "Text", "Button", { text: "label", code: true }, { text: "title", code: true }, { text: "text =", code: true }],
-          ["Icon", "Leading / Trailing", "None", { text: "icon, iconPosition", code: true }, { text: "icon:", code: true }, { text: "icon =", code: true }],
+          ["Label (Arabic)", "Text", "متابعة", { text: "label when lang is ar", code: true }, { text: "localized title", code: true }, { text: "stringResource", code: true }],
+          ["Show leading icon + Leading icon swap", "On / Off, any icon", "Off", { text: "icon", code: true }, { text: "icon:", code: true }, { text: "icon =", code: true }],
+          ["Show trailing icon + Trailing icon swap", "On / Off, any icon", "Off", { text: "trailingIcon", code: true }, { text: "trailingIcon:", code: true }, { text: "trailingIcon =", code: true }],
+          ["Direction", "LTR, RTL", "LTR", { text: "dir on the page", code: true }, { text: "layoutDirection", code: true }, { text: "LayoutDirection", code: true }],
         ]
       ));
       panes.code.append(codeSection, propsSection);
@@ -583,16 +601,20 @@
       /* Specs */
       const specTable = section("Specs", "Figma values next to the code values. Figma is the source of truth.");
       specTable.append(table(
-        ["Spec", "Figma", "Code", "Match"],
+        ["Spec", "Figma (HALA DNA)", "Code", "Match"],
         [
-          ["Disabled look", "Faded to 45% (opacity/45), no shadow", { text: "opacity: var(--opacity-disabled)", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Show amount", "On / Off, riyal sign + Hala Mono after the label", { text: "amount: \"44.00\"", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Quiet", "A Variant", { text: "variant: \"quiet\"", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size L", "52 high, 16/600, padding 28", { text: "52 · 16/600 · 28", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size M", "44 high, 15/600, padding 22", { text: "44 · 15/600 · 22", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size S", "36 high, 13.5/500, padding 14", { text: "36 · 13.5/500 · 14", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Size XS", "28 high, 12.5/600, padding 10, web only", { text: "28 · 12.5/600 · 10", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Radius", "Pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size L", "52 high (size/control-mobile), padding space/28, Label/Medium 15 (16 on mobile and in Arabic)", { text: "size: \"lg\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size M", "44 high (size/control), padding space/20, Label/Medium 15 (16 on mobile and in Arabic)", { text: "size: \"md\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size S", "36 high (size/icon-tile-default), padding space/14, Label/Small 14 Medium (15 in Arabic)", { text: "size: \"sm\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Size XS", "28 high (space/28), padding space/10, gap space/6, Label/XSmall 13 SemiBold", { text: "size: \"xs\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Icon gap", "space/8 (space/6 on XS)", { text: "--gap-button-icon", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Radius", "radius/pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Primary fill", "Action/Primary, Action/Hover, Action/Pressed", { text: "--gradient-primary(-hover, -pressed)", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Shadow", "Shadow/Brand on Hover and Loading only", { text: "--shadow-brand", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Focus", "Focus/Ring: 2 px ring, 4 px white gap", { text: "--focus-ring, offset --space-1", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Disabled", "opacity/45, no shadow. Glass and Glass on media stay 100%", { text: "--opacity-disabled", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Show amount", "Amount text after the label: size S on L and M, size XS on S and XS", { text: "amount: \"44.00\"", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Quiet", "A Variant (fill background/sunken)", { text: "variant: \"quiet\"", code: true }, { text: "✓", className: "studio-ok" }],
         ]
       ));
       panes.specs.append(specTable);
@@ -633,17 +655,21 @@
         return box;
       };
       card("Touch target", "Even a Small button keeps a tap area of 44 pt on iOS and 48 dp on Android. The dashed box is the area a finger can hit.",
-        [[target("88px"), "iOS", "44 × 44 pt"], [target("96px"), "Android", "48 × 48 dp"]]);
+        [[target("calc(var(--target-ios) * 2)"), "iOS", "44 × 44 pt"], [target("calc(var(--target-android) * 2)"), "Android", "48 × 48 dp"]]);
       card("Focus (web)", "Tab reaches the button and Enter or Space presses it. The focus ring is always visible and never removed.",
         [[window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00", state: "focus" }), "Focus ring", "2 px, always visible"]]);
-      card("Screen readers", "The amount is read as riyals, never as letters. In Arabic: “ادفع، ٤٤ ريال، زر”. Loading sets aria-busy and says what is happening.",
-        [[window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" }), "VoiceOver reads", "“Pay, 44 riyals, button”"],
-          [window.createButton({ label: "Paying…", variant: "primary", size: "md", loading: true }), "While loading", "“Paying, please wait”"]]);
-      const gradient = getComputedStyle(document.documentElement).getPropertyValue("--gradient-primary");
+      const named = window.createButton({ label: "Pay", variant: "primary", size: "md", amount: "44.00" });
+      const busy = window.createButton({ label: "Paying…", variant: "primary", size: "md", loading: true });
+      card("Screen readers", "The riyal sign is hidden from screen readers and the word riyals is read after the amount (ريال in Arabic). Loading sets aria-busy, and the label says what is happening.",
+        [[named, "Accessible name", `“${named.textContent.replace(/\s+/g, " ").replace(/^Pay(?=\d)/, "Pay ")}”`],
+          [busy, "While loading", "aria-busy=\"true\""]]);
+      const rootStyle = getComputedStyle(document.documentElement);
+      const gradient = rootStyle.getPropertyValue("--gradient-primary");
+      const labelColor = rootStyle.getPropertyValue("--text-on-brand").trim();
       const stops = gradient.match(/#[0-9a-fA-F]{6}/g) || [];
       card("Contrast", "White label on both ends of the primary gradient, measured from the token. Button labels are 16 px or smaller, so they need 4.5 : 1.",
         stops.map((hex, index) => {
-          const value = ratio("#FFFFFF", hex);
+          const value = ratio(labelColor, hex);
           const ok = Number(value) >= 4.5;
           const swatch = el("div", "studio-ax-swatch", "Pay");
           swatch.style.background = hex;
@@ -664,13 +690,12 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow, Show amount is the amount option, and Quiet is a variant (quiet: true still works)."],
+      [["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow (Glass stays 100%), Show amount uses the Amount text component, Quiet is a variant (quiet: true still works), the default has no shadow, and Large keeps 28 padding on phones."],
         ["2026-12-14", "Docs", "New page layout: the component and its Figma properties at the top, a light or dark device, visual accessibility rules."],
         ["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
         ["2026-12-08", "Figma", "Liquid Glass: one recipe for every glass surface (Glass/Control)."],
-        ["2026-11-17", "Figma", "Show amount: riyal sign + Mono digits after the label."],
-        ["2026-11-08", "Figma", "Disabled: each variant fades to 45% with no shadow."],
-        ["2026-10-21", "Figma", "Glass and Glass on media variants."]].forEach(([date, where, text]) => {
+        ["2026-11-17", "Figma", "Show amount: the Amount text after the label."],
+        ["2026-11-08", "Figma", "Disabled: fades to 45% with no shadow (Glass variants stay 100%)."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;
