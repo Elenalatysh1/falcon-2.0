@@ -148,44 +148,47 @@
     });
   }
 
-  function fillAlertCols() {
-    const root = mount("alert-cols");
-    [
-      ["Subtle", "Default. Inside pages and forms."],
-      ["Outline", "On tinted or busy backgrounds."],
-      ["Filled", "Highest urgency. One per page."],
-    ].forEach(([title, copy]) => {
-      const item = el("div");
-      item.append(el("span", "fb-kicker", title), el("p", "", copy));
-      root.append(item);
-    });
-  }
+  const alertsAr = {
+    success: ["تم إرسال الرواتب", "42 راتباً في الطريق. معظم البنوك تودعها خلال ساعتين.", "عرض التقرير"],
+    warning: ["تجديد السجل", "ينتهي سجلك التجاري خلال 12 يوماً. جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة.", "تجديد السجل"],
+    error: ["فشل التحويل", "رفض بنك المستفيد رقم الآيبان. لم يُخصم أي مبلغ من حسابك.", "تعديل التحويل"],
+  };
+  const arTone = { subtle: "warning", outline: "success", filled: "error" };
 
   function fillAlerts() {
     const root = mount("alerts");
-    root.replaceChildren();
-    Object.keys(alerts).forEach((tone) => {
-      styles.forEach((style) => {
-        const id = tone + style;
-        if (s.hidden[id]) {
-          root.append(el("div"));
-          return;
-        }
-        root.append(createFeedback({
-          kind: "alert",
-          tone,
-          style,
-          title: alerts[tone][0],
-          description: money(alerts[tone][1]),
-          action: alerts[tone][2],
-          dismissible: true,
-          onDismiss: () => {
-            s.hidden[id] = true;
-            fillAlerts();
-          },
-        }));
+    const { matrix } = window.halaSpecimens;
+    const names = { Subtle: "subtle", Outline: "outline", Filled: "filled" };
+    const rows = [["Success", "success"], ["Info", "info"], ["Warning", "warning"], ["Error", "error"]];
+    const grid = matrix(Object.keys(names), rows, (column, tone) => {
+      const style = names[column];
+      const id = tone + style;
+      if (s.hidden[id]) return el("div");
+      return createFeedback({
+        kind: "alert",
+        tone,
+        style,
+        title: alerts[tone][0],
+        description: money(alerts[tone][1]),
+        action: alerts[tone][2],
+        dismissible: true,
+        onDismiss: () => {
+          s.hidden[id] = true;
+          fillAlerts();
+        },
       });
     });
+    grid.append(el("span", "spec-row", "Arabic"));
+    Object.values(names).forEach((style) => {
+      const tone = arTone[style];
+      const cell = window.halaSpecimens.rtl(createFeedback({
+        kind: "alert", tone, style, title: alertsAr[tone][0], description: money(alertsAr[tone][1]), action: alertsAr[tone][2], dismissible: true,
+      }));
+      cell.style.fontFamily = "var(--font-arabic)";
+      grid.append(cell);
+    });
+    grid.classList.add("fb-matrix");
+    root.replaceChildren(grid);
   }
 
   function fillCompact() {
@@ -404,16 +407,13 @@
   }
 
   function fillToastStatic() {
-    const root = mount("toast-static");
     [
-      ["Default", "success", "Changes saved", ""],
-      ["With action", "success", "Card frozen", "Undo"],
-      ["Info", "info", "Statement is generating", ""],
-      ["Error · stays", "error", "Upload failed", "Retry"],
-    ].forEach(([label, tone, title, action]) => {
-      const item = el("div");
-      item.append(el("span", "fb-kicker", label), createFeedback({ kind: "toast", tone, title, action, dismissible: tone === "error" }));
-      root.append(item);
+      ["static-default", "success", "Changes saved", ""],
+      ["static-action", "success", "Card frozen", "Undo"],
+      ["static-info", "info", "Statement is generating", ""],
+      ["static-error", "error", "Upload failed", "Retry"],
+    ].forEach(([name, tone, title, action]) => {
+      mount(name).append(createFeedback({ kind: "toast", tone, title, action, dismissible: tone === "error" }));
     });
   }
 
@@ -563,52 +563,90 @@
   }
 
   function fillActions() {
-    const root = mount("actions");
-    if (!root) return;
     const card = (options) => createFeedback({ kind: "notification", tone: "warning", title: "Approve 3 transfers", description: money("SAR 48,200 waiting for your approval since 9:12 am."), time: "now", dismissible: true, ...options });
-    root.append(
-      card({ action: "Review", secondary: "Later" }),
+    mount("actions-buttons").append(card({ action: "Review", secondary: "Later" }));
+    mount("actions-links").append(
       card({ actions: "links", action: "Add details", secondary: "Dismiss" }),
       card({ tone: "info", title: "VAT certificate expiring", description: "Upload the new certificate within 5 days to keep your limits.", time: "12m", actions: "links", action: "Add details", secondary: "Dismiss" }),
     );
   }
 
-  /* One Arabic row under each group, mirrored. */
-  function arabic(name, ...nodes) {
-    const host = mount(name);
-    if (!host) return;
-    const { lines, rtl } = window.halaSpecimens;
-    const wrap = rtl(...nodes);
-    wrap.style.fontFamily = "var(--font-arabic)";
-    const row = lines([["Arabic", wrap]]);
-    row.classList.add("fb-arabic");
-    host.append(row);
+  /* Label on the left, components on the right; Arabic is the last row of each group. */
+  function slot(name, className) {
+    const node = el("div", className || "fb-stack");
+    node.dataset.feedback = name;
+    return node;
   }
 
-  function fillArabic() {
+  function group(name, rows, ...arabicNodes) {
+    const { lines, rtl } = window.halaSpecimens;
+    if (arabicNodes.length) {
+      const wrap = rtl(...arabicNodes);
+      wrap.style.fontFamily = "var(--font-arabic)";
+      rows.push(["Arabic", wrap]);
+    }
+    const list = lines(rows);
+    list.classList.add("fb-lines");
+    mount(name).append(list);
+  }
+
+  function layout() {
     const make = createFeedback;
-    arabic("ar-alerts",
-      make({ kind: "alert", tone: "warning", title: "تجديد السجل", description: money("ينتهي سجلك التجاري خلال 12 يوماً. جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة."), dismissible: true }),
-      make({ kind: "alert", tone: "error", title: "فشل التحويل", description: "رفض بنك المستفيد رقم الآيبان. لم يُخصم أي مبلغ من حسابك.", action: "تعديل التحويل", dismissible: true }),
-    );
-    arabic("ar-compact",
-      make({ kind: "compact", tone: "info", title: "تصل التسوية غداً، 9 صباحاً", action: "تغيير" }),
-      make({ kind: "banner", tone: "warning", title: "ينتهي سجلك التجاري خلال 12 يوماً.", description: money("جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة."), action: "تجديد السجل", dismissible: true }),
-    );
     const note = (options) => make({ kind: "notification", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار اعتمادك SAR 48,200 منذ 9:12 ص."), time: "الآن", dismissible: true, ...options });
-    arabic("ar-notifications",
-      note({ action: "مراجعة", secondary: "لاحقاً" }),
-      note({ actions: "links", action: "أضف التفاصيل", secondary: "تجاهل" }),
-    );
-    arabic("ar-toasts",
-      make({ kind: "toast", tone: "success", title: "تم تجميد البطاقة", action: "تراجع" }),
-    );
-    arabic("ar-mobile",
-      make({ kind: "snackbar", tone: "success", title: "تم حذف المستفيد", action: "تراجع" }),
-      make({ kind: "snackbar", tone: "success", title: money("تمت جدولة تحويل SAR 25,000 يوم الأحد 18 أكتوبر، 9:00 ص."), action: "عرض", icon: false }),
-      make({ kind: "push", tone: "success", title: "تم استلام دفعة", description: money("وصل SAR 1,250.00 من نقطة بيع العليا · الكاشير 1"), time: "الآن", avatar: "H" }),
-      make({ kind: "inbox", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار الاعتماد SAR 48,200 منذ 9:12 ص"), time: "10:24", unread: true }),
-    );
+
+    group("rows-compact", [
+      ["Compact alert", slot("compact", "fb-compacts")],
+      ["Page banner", slot("banners")],
+    ],
+    make({ kind: "compact", tone: "info", title: "تصل التسوية غداً، 9 صباحاً", action: "تغيير" }),
+    make({ kind: "banner", tone: "warning", title: "ينتهي سجلك التجاري خلال 12 يوماً.", description: money("جدّده عبر واثق لتبقى التحويلات فوق SAR 50,000 متاحة."), action: "تجديد السجل", dismissible: true }));
+
+    const stack = slot("stack-row");
+    const tools = el("span", "fb-row");
+    tools.append(slot("add-task", "fb-row"), slot("clear-tasks", "fb-row"));
+    stack.append(tools, slot("stack", "fb-stage"));
+    group("rows-notifications", [
+      ["Stack, top-right", stack],
+      ["Notification centre", slot("center", "fb-center")],
+    ], note({ action: "مراجعة", secondary: "لاحقاً" }));
+
+    const live = slot("live-row");
+    const toastStage = el("div", "fb-toast-stage");
+    const placeholder = el("div", "fb-placeholder");
+    placeholder.append(el("span", "", "Page content"), el("span", "fb-line"), el("span", "fb-line"));
+    placeholder.lastChild.dataset.short = "true";
+    toastStage.append(placeholder, slot("toasts", "fb-toasts"));
+    live.append(slot("toast-buttons", "fb-row"), toastStage);
+    group("rows-toasts", [
+      ["Try it", live],
+      ["Success", slot("static-default")],
+      ["Action", slot("static-action")],
+      ["Info", slot("static-info")],
+      ["Error", slot("static-error")],
+    ], make({ kind: "toast", tone: "success", title: "تم تجميد البطاقة", action: "تراجع" }));
+
+    const people = slot("people-row");
+    people.append(slot("people", "fb-list"), slot("snack"));
+    const push = slot("push-row");
+    push.append(slot("simulate", "fb-row"), slot("push"), el("p", "fb-help", "Auto-hides after 4 seconds. Swipe up to dismiss, tap to open. The same design is used for push notifications on the lock screen."));
+    const inbox = slot("inbox-row");
+    inbox.append(slot("inbox", "fb-inbox"), el("p", "fb-help", "Tap a row to reveal Done. Tap again to clear it."));
+    group("rows-mobile", [
+      ["Snackbar types", slot("snack-types", "fb-snack-types")],
+      ["Snackbar", people],
+      ["In-app banner", push],
+      ["Inline alert", slot("mobile-alerts")],
+      ["Inbox", inbox],
+    ],
+    make({ kind: "snackbar", tone: "success", title: "تم حذف المستفيد", action: "تراجع" }),
+    make({ kind: "snackbar", tone: "success", title: money("تمت جدولة تحويل SAR 25,000 يوم الأحد 18 أكتوبر، 9:00 ص."), action: "عرض", icon: false }),
+    make({ kind: "push", tone: "success", title: "تم استلام دفعة", description: money("وصل SAR 1,250.00 من نقطة بيع العليا · الكاشير 1"), time: "الآن", avatar: "H" }),
+    make({ kind: "inbox", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار الاعتماد SAR 48,200 منذ 9:12 ص"), time: "10:24", unread: true }));
+
+    group("rows-actions", [
+      ["Buttons", slot("actions-buttons")],
+      ["Links", slot("actions-links")],
+    ], note({ actions: "links", action: "أضف التفاصيل", secondary: "تجاهل" }));
   }
 
   /* The four snackbar types. */
@@ -623,9 +661,9 @@
     );
   }
 
+  layout();
   fillGuide();
   fillTones();
-  fillAlertCols();
   fillAlerts();
   fillCompact();
   fillBanners();
@@ -639,7 +677,6 @@
   fillMobileAlerts();
   fillInbox();
   fillActions();
-  fillArabic();
   fillSnackTypes();
 
   mount("reset-alerts").append(button("Show closed alerts", "secondary", () => {

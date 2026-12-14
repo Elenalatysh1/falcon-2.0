@@ -541,7 +541,6 @@
 [data-page="feedback"] .feedback .list-sar { width: 0.85em; height: 0.85em; }
 
 [data-page="feedback"] .fb-snack-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
-[data-page="feedback"] .fb-arabic .feedback { width: min(100%, calc(var(--space-14) * 7)); text-align: right; }
 [data-page="feedback"] .fb-arabic { align-items: start; }
 
 @media (max-width: 760px) {
@@ -559,5 +558,28 @@
 [data-page="feedback"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
 @media (max-width: 760px) { [data-page="feedback"] .bd-dd { grid-template-columns: minmax(0, 1fr); } }
 
-[data-page="feedback"] .fb-arabic .feedback[data-kind="banner"] { width: 100%; }
 [data-page="feedback"] .fb-panel, [data-page="feedback"] .fb-split > *, [data-page="feedback"] .fb-phones > * { min-width: 0; }
+
+[data-page="feedback"] .fb-lines { align-items: start; }
+[data-page="feedback"] .fb-lines > .spec-items > :not(.fb-compacts):not(.spec-items) { flex: 0 1 calc(var(--space-14) * 10); min-width: 0; }
+[data-page="feedback"] .fb-lines > .spec-items > .fb-compacts { flex: 1; }
+[data-page="feedback"] .fb-lines > .spec-items > .spec-items { flex-direction: column; align-items: flex-start; }
+[data-page="feedback"] .fb-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+[data-page="feedback"] .fb-matrix { align-items: start; justify-items: stretch; }
+[data-page="feedback"] .fb-matrix .spec-items { align-items: stretch; }
+[data-page="feedback"] .fb-matrix .feedback { width: 100%; }
+[data-page="feedback"] [lang="ar"] .feedback { text-align: right; width: min(100%, calc(var(--space-14) * 10)); }
+[data-page="feedback"] .fb-matrix [lang="ar"] .feedback { width: 100%; }
+
+@media (max-width: 760px) {
+  [data-page="feedback"] .fb-matrix { grid-template-columns: minmax(0, 1fr); overflow-x: visible; }
+  [data-page="feedback"] .fb-matrix > span:empty,
+  [data-page="feedback"] .fb-matrix .spec-matrix-head { display: none; }
+}
+
+/* Arabic reads right to left but starts in the component column, as wide as the English above it. */
+[data-page="feedback"] .fb-lines > .spec-items > .spec-items[dir="rtl"] { flex: 0 1 calc(var(--space-14) * 10); align-items: stretch; }
+[data-page="feedback"] .fb-lines [dir="rtl"] > .feedback { width: 100%; }
+[data-page="feedback"] .fb-lines > .spec-items > .fb-stack:has(> .feedback[data-kind="banner"]),
+[data-page="feedback"] .fb-lines > .spec-items > [data-feedback="banners"] { flex: 1 1 100%; }
+[data-page="feedback"] [data-feedback="rows-compact"] .fb-lines > .spec-items > .spec-items[dir="rtl"] { flex: 1 1 100%; }

@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="button-groups.css?v=grp-6">
   <link rel="stylesheet" href="selection.css?v=se-3">
   <link rel="stylesheet" href="dropdown.css?v=dd-3">
-  <link rel="stylesheet" href="feedback.css?v=fb-1">
+  <link rel="stylesheet" href="feedback.css?v=fb-3">
   <link rel="stylesheet" href="badges.css?v=bd-2">
   <link rel="stylesheet" href="avatars.css?v=av-1">
   <link rel="stylesheet" href="icon-tiles.css?v=it-3">
@@ -1444,7 +1444,7 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Feedback</h1>
-            <p class="lede type-body-l">Alerts, notifications, toasts and snackbars. Pick by how urgent the message is and whether the user has to act. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Alerts, notifications, toasts and snackbars. Pick by how urgent the message is and whether the user has to act.</p>
           </header>
           <main>
             <section class="wrap" id="feedback-guide">
@@ -1464,118 +1464,45 @@
             <section class="wrap" id="feedback-alerts">
               <div class="titles">
                 <h2 class="doc-h2">Inline alerts</h2>
-                <p class="sub type-body-m">Sit in the page next to what they describe. They stay until the problem is fixed or the user closes them.</p>
+                <p class="sub type-body-m">Sit in the page next to what they describe. They stay until the problem is fixed or the user closes them. Subtle is the default, inside pages and forms; Outline sits on tinted or busy backgrounds; Filled is the highest urgency, one per page. Close an alert to try it, and Show closed alerts brings it back.</p>
               </div>
-              <div class="fb-title">
-                <span class="fb-live">Live</span>
-                <span data-feedback="reset-alerts"></span>
-              </div>
-              <div class="fb-cols" data-feedback="alert-cols"></div>
-              <div class="fb-alerts" data-feedback="alerts"></div>
-              <div class="fb-panel" data-feedback="ar-alerts"></div>
+              <div class="fb-panel" data-feedback="alerts"></div>
+              <div data-feedback="reset-alerts"></div>
             </section>
             <section class="wrap" id="feedback-compact">
               <div class="titles">
                 <h2 class="doc-h2">Compact alerts and page banners</h2>
                 <p class="sub type-body-m">Compact: one line inside cards and forms. Page banner: full width above the page header, for account- or system-wide notices.</p>
               </div>
-              <div class="fb-panel">
-                <span class="fb-kicker">Compact · one line, inside cards and forms</span>
-                <div class="fb-compacts" data-feedback="compact"></div>
-              </div>
-              <div class="fb-panel">
-                <span class="fb-kicker">Page banner · full width, above the page header</span>
-                <div data-feedback="banners"></div>
-              </div>
-              <div class="fb-panel" data-feedback="ar-compact"></div>
+              <div class="fb-panel" data-feedback="rows-compact"></div>
             </section>
             <section class="wrap" id="feedback-notifications">
               <div class="titles">
                 <h2 class="doc-h2">Notifications · web</h2>
-                <p class="sub type-body-m">Tasks that need action. They stay until the user closes them or acts. Maximum 3 visible; the rest go to the notification center.</p>
+                <p class="sub type-body-m">Tasks that need action. They stay until the user closes them or acts. Maximum 3 visible; the rest go to the notification center. The stack and the center below work: add a task, close it, mark items read.</p>
               </div>
-              <div class="fb-split">
-                <div class="fb-panel">
-                  <div class="fb-title">
-                    <span class="fb-live">Live · stack</span>
-                    <span class="fb-row"><span data-feedback="add-task"></span><span data-feedback="clear-tasks"></span></span>
-                  </div>
-                  <div class="fb-stage" data-feedback="stack"></div>
-                </div>
-                <div class="fb-panel">
-                  <span class="fb-live">Live · notification center</span>
-                  <div class="fb-center" data-feedback="center"></div>
-                </div>
-              </div>
-              <div class="fb-panel" data-feedback="ar-notifications"></div>
+              <div class="fb-panel" data-feedback="rows-notifications"></div>
             </section>
             <section class="wrap" id="feedback-toasts">
               <div class="titles">
                 <h2 class="doc-h2">Toasts · web</h2>
-                <p class="sub type-body-m">Short confirmation after the user does something. Bottom-right, auto-close after 4 seconds, or 6 seconds with an action. Errors stay until closed. Pausing on hover keeps them open while being read.</p>
+                <p class="sub type-body-m">Short confirmation after the user does something. Bottom-right, auto-close after 4 seconds, or 6 seconds with an action. Errors stay until closed. Pausing on hover keeps them open while being read. The buttons in the first row show a live toast.</p>
               </div>
-              <div class="fb-panel">
-                <div class="fb-title">
-                  <span class="fb-live">Live</span>
-                  <div class="fb-row" data-feedback="toast-buttons"></div>
-                </div>
-                <div class="fb-toast-stage">
-                  <div class="fb-placeholder">
-                    <span>Page content</span>
-                    <span class="fb-line"></span>
-                    <span class="fb-line" data-short="true"></span>
-                  </div>
-                  <div class="fb-toasts" data-feedback="toasts"></div>
-                </div>
-                <div class="fb-static" data-feedback="toast-static"></div>
-              </div>
-              <div class="fb-panel" data-feedback="ar-toasts"></div>
+              <div class="fb-panel" data-feedback="rows-toasts"></div>
             </section>
             <section class="wrap" id="feedback-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile app · iOS and Android</h2>
-                <p class="sub type-body-m">Snackbars replace toasts: dark, one line, at the bottom of the screen, with an optional Undo. In-app banners slide in from the top for things that happen in the background.</p>
+                <p class="sub type-body-m">Snackbars replace toasts: dark, one line, at the bottom of the screen, with an optional Undo. In-app banners slide in from the top for things that happen in the background. Copy or delete a beneficiary to see a snackbar, simulate a payment, and tap an inbox row.</p>
               </div>
-              <div class="fb-panel">
-                <span class="fb-kicker">Snackbar types</span>
-                <div class="fb-snack-types" data-feedback="snack-types"></div>
-              </div>
-              <div class="fb-phones">
-                <div class="fb-panel">
-                  <div class="fb-title">
-                    <span class="fb-kicker">Snackbar</span>
-                    <span class="fb-live">Live</span>
-                  </div>
-                  <div class="fb-list" data-feedback="people"></div>
-                  <div data-feedback="snack"></div>
-                </div>
-                <div class="fb-panel">
-                  <div class="fb-title">
-                    <span class="fb-kicker">In-app banner · top</span>
-                    <span data-feedback="simulate"></span>
-                  </div>
-                  <div data-feedback="push"></div>
-                  <p class="fb-help">Auto-hides after 4 seconds. Swipe up to dismiss, tap to open. The same design is used for push notifications on the lock screen.</p>
-                  <span class="fb-kicker">Inline alert · mobile</span>
-                  <div data-feedback="mobile-alerts"></div>
-                </div>
-                <div class="fb-panel">
-                  <div class="fb-title">
-                    <span class="fb-kicker">Inbox · swipe to act</span>
-                    <span class="fb-live">Live</span>
-                  </div>
-                  <div class="fb-inbox" data-feedback="inbox"></div>
-                  <p class="fb-help">Tap a row to reveal Done. Tap again to clear it.</p>
-                </div>
-              </div>
-              <div class="fb-panel" data-feedback="ar-mobile"></div>
+              <div class="fb-panel" data-feedback="rows-mobile"></div>
             </section>
             <section class="wrap" id="feedback-actions">
               <div class="titles">
                 <h2 class="doc-h2">Notification actions</h2>
                 <p class="sub type-body-m">Buttons (Ink + Ghost) for a clear next step. Links for task cards that stay until the user acts or dismisses them.</p>
               </div>
-              <div class="fb-cols" data-feedback="actions"></div>
+              <div class="fb-panel" data-feedback="rows-actions"></div>
             </section>
           </main>
         </article>
@@ -4412,7 +4339,7 @@
   <script src="specimens.js?v=grp-4"></script>
   <script src="button-groups.js?v=grp-4"></script>
   <script src="selection.js?v=se-3"></script>
-  <script src="feedback.js?v=fb-1"></script>
+  <script src="feedback.js?v=fb-2"></script>
   <script src="badges.js?v=bd-1"></script>
   <script src="avatars.js?v=av-1"></script>
   <script src="icon-tiles.js?v=it-1"></script>
