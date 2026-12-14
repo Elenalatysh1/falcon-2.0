@@ -4635,3 +4635,203 @@
     },
   });
 })();
+
+/* Empty states */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createEmptyState) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    size: "page",
+    icon: "on",
+    action: "on",
+    lang: "en",
+    platform: scroll?.dataset.platform || "ios",
+    theme: scroll?.dataset.theme || "light",
+  };
+  if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
+
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const titles = { en: "Activity", ar: "النشاط" };
+
+  function content() {
+    const screen = el("div", "es-screen");
+    const node = window.createEmptyState({ size: state.size, lang: state.lang, showIcon: state.icon === "on", showAction: state.action === "on" });
+    if (state.size === "inline") {
+      const card = el("div", "es-screen-card");
+      card.append(node);
+      screen.append(card);
+    } else screen.append(node);
+    return { title: titles[state.lang], address: "app.hala.com", node: screen };
+  }
+
+  function snippets() {
+    const size = state.size;
+    const icon = state.icon === "on";
+    const action = state.action === "on";
+    return {
+      web: `createEmptyState({ size: "${size}"${icon ? "" : ", showIcon: false"}${action ? "" : ", showAction: false"} });`,
+      ios: `HalaEmptyState(size: .${size}${icon ? "" : ", showIcon: false"}${action ? "" : ", showAction: false"})`,
+      android: `HalaEmptyState(size = EmptySize.${size === "page" ? "Page" : "Inline"}${icon ? "" : ", showIcon = false"}${action ? "" : ", showAction = false"})`,
+    };
+  }
+
+  const codeNotes = {
+    web: "Real API from components/empty-states/empty-states.js.",
+    ios: "Suggested API. The Hala names are proposed until the iOS developer confirms them.",
+    android: "Suggested API. The Hala names are proposed until the Android developer confirms them.",
+  };
+
+  function rowList(items) {
+    const rows = el("div", "studio-rows");
+    items.forEach(([h, p]) => {
+      const row = el("div");
+      row.append(el("b", "", h), el("span", "", p));
+      rows.append(row);
+    });
+    return rows;
+  }
+
+  build({
+    page: "empty-states",
+    title: "Empty states",
+    updated: "14 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4245-29065`,
+    source: `${REPO}/components/empty-states`,
+    fill(panes, api) {
+      lightReset();
+
+      function prop(label, items, key) {
+        const row = el("div", "studio-prop");
+        row.append(el("span", "", label));
+        row.append(group({
+          kind: "choice",
+          size: "sm",
+          label,
+          options: items.map(([value, text]) => ({ value, label: text })),
+          value: state[key],
+          onChange: (value) => { state[key] = value; draw(); },
+        }));
+        return row;
+      }
+
+      function props() {
+        api.props.replaceChildren(
+          prop("Size", [["inline", "Inline"], ["page", "Page"]], "size"),
+          prop("Show icon", [["on", "On"], ["off", "Off"]], "icon"),
+          prop("Show action", [["on", "On"], ["off", "Off"]], "action"),
+        );
+      }
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The snippet follows the properties at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, content));
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const when = section("When to use");
+      when.append(rowList([
+        ["Use", "A list, table, chart or page has nothing to show: empty tables, filtered results, new dashboards, Activity, Updates, Cards before the first card."],
+        ["Write", "Say what will appear and how to get it. One action that creates the first item; for no search results offer “Clear filters” instead."],
+      ]));
+      const dodont = section("Do and don't", "Habits that make an empty screen useful.");
+      const ddList = el("div", "bd-dd");
+      [
+        ["Say what will appear here and how to get it.", "Write only “No data” or leave a blank table."],
+        ["Offer one action that creates the first item.", "Add two or three competing buttons."],
+        ["For empty search or filter results, offer “Clear filters”.", "Show the first-use empty state when filters hid everything."],
+      ].forEach(([yes, no]) => {
+        [[true, yes], [false, no]].forEach(([ok, text]) => {
+          const item = el("div", "bd-dd-item");
+          const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+          mark.dataset.ok = ok ? "true" : "false";
+          mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+          item.append(mark, el("span", "", text));
+          ddList.append(item);
+        });
+      });
+      dodont.append(ddList);
+      panes.overview.append(when, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every Figma property and the code that sets it.");
+      mapping.append(table(
+        ["Figma component", "Property", "Values", "Web"],
+        [
+          ["Empty state", "Size", "Inline, Page", code("createEmptyState({ size })")],
+          ["Empty state", "Title, Body", "Text, English and Arabic", code("title, body, lang")],
+          ["Empty state", "Show icon", "On, Off", code("showIcon, icon")],
+          ["Empty state", "Show action", "On, Off", code("showAction, action, onAction")],
+          ["Empty state", "Direction", "LTR, RTL", code('lang: "ar"')],
+        ]
+      ));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Figma values and the tokens the code uses. Figma is the source of truth.");
+      specs.append(table(
+        ["Part", "Figma (HALA DNA)", "Code token"],
+        [
+          ["Inline spacing", "gap 12, padding 24", code("--space-3, --space-6")],
+          ["Page spacing", "gap 16, padding 48", code("--space-4, --space-12")],
+          ["Icon tile inline", "40, radius 12, tile/neutral", code("--icon-tile-nav, --tile-neutral")],
+          ["Icon tile page", "56, radius 16, tile/neutral", code("--icon-tile-feature, --tile-neutral")],
+          ["Inline text", "Label/Medium title, Body/Small body", code("--type-label-m-size, --type-body-s-size")],
+          ["Page text", "Title/Medium title, Body/Regular body", code("--type-title-size, --type-body-m-size")],
+          ["Action", "Inline: secondary 36. Page: primary 44", code("Button sm, md")],
+        ]
+      ));
+      panes.specs.append(specs);
+
+      const ax = section("Accessibility", "What an empty screen must do for everyone.");
+      ax.append(rowList([
+        ["Reading order", "Title, sentence, then the action. The icon is hidden from screen readers."],
+        ["Action", "A real button with a clear verb."],
+        ["Arabic and RTL", "Centred layout, so only the text changes; the action uses its RTL form."],
+      ]));
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-14", "Code", "Added the Empty state component from Figma; examples use the real Button and the Riyal sign."],
+        ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Inline and Page sizes."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      props();
+      draw();
+    },
+  });
+})();

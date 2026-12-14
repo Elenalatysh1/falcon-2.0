@@ -1,6 +1,8 @@
 /**
  * Empty and error states. Load vendor/hala-icons.js, then this script.
  *
+ * createEmptyState({ size, icon, title, body, action, showIcon, showAction, lang, onAction })
+ *   The Figma component. size "inline" | "page"; one action at most.
  * createEmptyAnatomy()
  * createEmptyCharts()
  * createEmptyTable()
@@ -47,10 +49,6 @@
     return node;
   }
 
-  function live() {
-    return el("span", "es-live", "Live");
-  }
-
   function svgEl(name, attrs) {
     const node = document.createElementNS(NS, name);
     Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
@@ -65,19 +63,33 @@
     return node;
   }
 
-  function cta(label, kind, onClick, glyph) {
-    const node = onClick ? el("button", "es-cta") : el("span", "es-cta");
-    node.dataset.kind = kind;
-    if (onClick) {
-      node.type = "button";
-      node.addEventListener("click", onClick);
-    }
-    if (glyph) {
-      const mark = icon(glyph);
-      if (mark) node.append(mark);
-    }
-    node.append(document.createTextNode(label));
+  function cta(label, kind, onClick, glyph, size = "sm") {
+    const node = window.createButton({ label, variant: kind === "primary" ? "primary" : "secondary", size, icon: glyph });
+    if (onClick) node.addEventListener("click", onClick);
     return node;
+  }
+
+  const STATE_COPY = {
+    en: ["No transactions yet", "Payments and transfers show up here as they happen.", "Send money"],
+    ar: ["لا توجد عمليات بعد", "ستظهر هنا المدفوعات والتحويلات عند حدوثها.", "إرسال أموال"],
+  };
+
+  function createEmptyState(options = {}) {
+    const lang = options.lang === "ar" ? "ar" : "en";
+    const size = options.size === "page" ? "page" : "inline";
+    const [title, body, action] = STATE_COPY[lang];
+    const root = el("div", "es-state");
+    root.dataset.size = size;
+    if (options.lang) {
+      root.lang = lang;
+      root.dir = lang === "ar" ? "rtl" : "ltr";
+    }
+    if (options.showIcon !== false) root.append(window.createIconTile({ icon: options.icon || "arrow-left-right", size: size === "page" ? "feature" : "nav", tone: "neutral" }));
+    const stack = el("div", "es-state-stack");
+    stack.append(el("strong", "es-state-title", options.title || title), el("p", "es-state-body", options.body || body));
+    root.append(stack);
+    if (options.showAction !== false) root.append(cta(options.action || action, size === "page" ? "primary" : "secondary", options.onAction, undefined, size === "page" ? "md" : "sm"));
+    return root;
   }
 
   function tabs(labels, get, set) {
@@ -105,19 +117,14 @@
   function createEmptyAnatomy() {
     const root = el("div", "es-stack");
     const board = el("div", "es-anatomy");
-    const sample = el("div", "es-sample");
-    const mark = tile("arrow-left-right", "brand");
-    mark.append(el("span", "es-num", "①"));
-    const title = el("h3", "", "No transactions yet");
-    title.append(el("span", "es-num", "②"));
-    const copy = el("p", "", "Payments you send and receive will appear here.");
-    copy.append(el("span", "es-num", "③"));
-    const action = cta("Add money", "primary");
-    action.append(el("span", "es-num", "④"));
-    sample.append(mark, title, copy, action);
+    const sample = createEmptyState({ size: "page", action: "Send money" });
+    sample.classList.add("es-sample");
+    [".list-tile", ".es-state-title", ".es-state-body", ".button"].forEach((part, index) => {
+      sample.querySelector(part).append(el("span", "es-num", "①②③④"[index]));
+    });
     const legend = el("div", "es-legend");
     [
-      ["①", "Icon", "64 px tile in a soft tint. Green for neutral, red for errors. No illustrations of people or money."],
+      ["①", "Icon", "A neutral icon tile, 56 on a page and 40 inline. No illustrations of people or money."],
       ["②", "Title", "What is going on, in plain words: \"No transactions yet\"."],
       ["③", "Description", "One sentence: why it is empty or what happens next."],
       ["④", "Action", "One button that fixes it. Skip it if there is nothing to do."],
@@ -132,9 +139,9 @@
 
     const types = el("div", "es-types");
     [
-      ["First use", "Nothing created yet. Explain the value, offer the first step.", "brand", "plus"],
+      ["First use", "Nothing created yet. Explain the value, offer the first step.", "neutral", "plus"],
       ["No results", "Search or filters match nothing. Offer to clear them.", "neutral", "search"],
-      ["All done", "User cleared everything. Positive, no action needed.", "brand", "check"],
+      ["All done", "User cleared everything. Positive, no action needed.", "neutral", "check"],
       ["Error", "Loading failed. Say it is safe and offer Retry.", "danger", "circle-alert"],
       ["No access", "User lacks permission. Say who can grant it.", "warning", "lock"],
       ["Offline", "No connection. Show cached data if possible.", "info", "wifi-off"],
@@ -158,7 +165,7 @@
       paint();
     });
     const toolbar = el("div", "es-toolbar");
-    toolbar.append(live(), switcher.bar);
+    toolbar.append(switcher.bar);
 
     const card = el("div", "es-stage");
     const head = el("div", "es-kpi-row");
@@ -191,7 +198,6 @@
         timer = setTimeout(() => { mode = "Data"; paint(); }, LOAD_MS);
       }, "refresh-cw"),
     );
-    errorMsg.querySelector(".es-cta").dataset.size = "sm";
     plot.append(chart, emptyMsg, errorMsg);
     const axis = el("div", "es-axis");
     ["15 Sep", "22 Sep", "29 Sep", "6 Oct", "14 Oct"].forEach((label) => axis.append(el("span", "", label)));
@@ -235,7 +241,7 @@
       const empty = mode === "Empty";
       const wait = mode === "Loading";
       const failed = mode === "Error";
-      kpi.textContent = data ? "SAR 184,320" : empty ? "SAR 0.00" : "—";
+      kpi.replaceChildren(data ? window.createAmount(184320, { size: "m" }) : empty ? window.createAmount(0, { size: "m" }) : document.createTextNode("—"));
       kpi.dataset.muted = data || empty ? "false" : "true";
       trend.replaceChildren();
       if (data) {
@@ -349,7 +355,8 @@
   function miniChart(kind, key) {
     if (kind === "kpi") {
       const slot = el("div", "es-kpi-slot");
-      const value = el("strong", "", key === "empty" ? "SAR 0.00" : key === "error" ? "—" : key === "access" ? "••••••" : "");
+      const value = el("strong", "", key === "error" ? "—" : key === "access" ? "••••••" : "");
+      if (key === "empty") value.append(window.createAmount(0, { size: "m" }));
       if (key !== "empty") value.dataset.muted = "true";
       slot.append(value);
       if (key === "loading") slot.append(el("i", "es-bone"));
@@ -398,7 +405,7 @@
     const grid = el("div", "es-notes");
     [
       ["Same size", "Empty, loading and error keep the card height. Nothing below moves."],
-      ["KPI values", "Zero is a real value: show \"SAR 0.00\". Unknown is \"—\", never 0."],
+      ["KPI values", "Zero is a real value: show it with the Riyal sign. Unknown is \"—\", never 0."],
       ["Loading", "Gray skeleton of the chart shape, pulsing. Never a spinner on its own."],
       ["Partial data", "Missing days are gaps in the line, not drops to zero."],
     ].forEach(([name, text]) => {
@@ -429,7 +436,7 @@
       paint();
     });
     const toolbar = el("div", "es-toolbar");
-    toolbar.append(live(), switcher.bar);
+    toolbar.append(switcher.bar);
 
     const card = el("div", "es-stage");
     const filters = el("div", "es-filters");
@@ -457,7 +464,7 @@
     function stateBlock(key) {
       const block = el("div", "es-empty");
       const specs = {
-        first: ["arrow-left-right", "brand", "No transactions yet", "Payments you send and receive will appear here. Add money or share your IBAN to get started.", "Add money", "primary", "Copy IBAN"],
+        first: ["arrow-left-right", "neutral", "No transactions yet", "Payments you send and receive will appear here. Add money or share your IBAN to get started.", "Add money", "primary", "Copy IBAN"],
         none: ["search-x", "neutral", "", "Try a different search, or clear the filters to see everything.", "Clear search and filters", "ink"],
         error: ["circle-alert", "danger", "Couldn't load transactions", "Something went wrong on our side. Your money and data are safe.", "Try again", "ink", "Contact support"],
         access: ["lock", "warning", "You don't have access to transactions", "Ask an account admin (Abdulaziz Ali) to give you the Viewer or Finance role.", "Request access", "ink"],
@@ -518,7 +525,8 @@
       }
       matches.forEach((row) => {
         const line = el("div", "es-trow");
-        const amount = el("span", "es-amt", row[2]);
+        const amount = el("span", "es-amt");
+        amount.append(window.createAmount(Number(row[2].replace(/[^0-9.]/g, "")) * (row[2].startsWith("−") ? -1 : 1), { signed: true, size: "s" }));
         const status = el("span", "es-status", row[3]);
         const pip = el("span", "es-pip");
         pip.dataset.tone = row[4];
@@ -565,9 +573,10 @@
       if (type === "access") badge.dataset.tone = "warning";
       if (type === "offline") badge.dataset.tone = "info";
       if (type === "first" || type === "done") badge.dataset.tone = "brand";
+      /* Figma: the empty tile is neutral; only problems keep a status tint. */
       top.append(el("strong", "", head), badge);
       const body = el("div", "es-widget-body");
-      const mark = tile(glyph, badge.dataset.tone, "es-badge");
+      const mark = tile(glyph, badge.dataset.tone === "brand" ? "neutral" : badge.dataset.tone, "es-badge");
       const copy = el("div", "");
       copy.append(el("strong", "", title), el("p", "", desc));
       if (link) {
@@ -596,7 +605,7 @@
       const mark = el("span", "es-code", code);
       mark.dataset.tone = tone;
       const actions = el("div", "es-actions");
-      actions.append(cta(primary, "ink"));
+      actions.append(cta(primary, "ink", undefined, undefined, "md"));
       if (secondary) actions.append(cta(secondary, "secondary"));
       card.append(mark, el("h3", "", title), el("p", "", desc), actions);
       root.append(card);
@@ -607,7 +616,7 @@
   function createEmptyPhones() {
     const root = el("div", "es-phones");
     const phones = [
-      { kicker: "First use · home", tone: "brand", icon: "plus", title: "Your account is ready", desc: "Add money or share your IBAN to receive your first payment.", button: "Add money", kind: "primary" },
+      { kicker: "First use · home", tone: "neutral", icon: "plus", title: "Your account is ready", desc: "Add money or share your IBAN to receive your first payment.", button: "Add money", kind: "primary" },
       { kicker: "No results · search", tone: "neutral", icon: "search-x", title: "No matches for \"Nour Tradng\"", desc: "Check the spelling or search by IBAN or amount.", button: "Clear search", kind: "secondary", search: true },
       { kicker: "Error · list", tone: "danger", icon: "circle-alert", title: "Couldn't load activity", desc: "Your money is safe. Pull down or tap to try again.", button: "Try again", kind: "ink", hint: true },
       { kicker: "Offline · cards", tone: "info", icon: "wifi-off", title: "Can't freeze cards offline", desc: "Card controls need a connection. Your cards keep their last settings.", button: "Open settings", kind: "secondary", banner: true },
@@ -630,7 +639,7 @@
       }
       const body = el("div", "es-phone-body");
       body.append(tile(item.icon, item.tone, "es-phone-tile"), el("h3", "", item.title), el("p", "", item.desc));
-      card.append(body, cta(item.button, item.kind));
+      card.append(body, cta(item.button, item.kind, undefined, undefined, "md"));
       if (item.hint) {
         const hint = el("div", "es-hint", "Pull down to refresh");
         const mark = icon("arrow-down");
@@ -678,6 +687,7 @@
     return root;
   }
 
+  window.createEmptyState = createEmptyState;
   window.createEmptyAnatomy = createEmptyAnatomy;
   window.createEmptyCharts = createEmptyCharts;
   window.createEmptyTable = createEmptyTable;
