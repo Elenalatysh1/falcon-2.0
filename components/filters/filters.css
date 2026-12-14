@@ -21,7 +21,7 @@
   gap: var(--icon-gap-inline);
   height: var(--size-control-web);
   margin: 0;
-  padding: 0 var(--space-3) 0 14px;
+  padding: 0 var(--space-3) 0 var(--dim-space-14);
   border: var(--border-width) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
@@ -111,8 +111,8 @@
 }
 
 .flt-pill:not([data-clear="true"]) .flt-pill-main {
-  margin-inline: -14px calc(var(--space-3) * -1);
-  padding-inline: 14px var(--space-3);
+  margin-inline: calc(var(--dim-space-14) * -1) calc(var(--space-3) * -1);
+  padding-inline: var(--dim-space-14) var(--space-3);
 }
 
 .flt-pill-x {
@@ -187,10 +187,10 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--dim-space-10);
   min-width: calc(var(--space-14) * 5);
   height: var(--space-12);
-  padding: 0 10px 0 14px;
+  padding: 0 var(--dim-space-10) 0 var(--pad-input-x);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
@@ -236,7 +236,7 @@
   width: 100%;
   min-height: var(--space-10);
   margin: 0;
-  padding: 0 10px;
+  padding: 0 var(--dim-space-10);
   border: 0;
   border-radius: var(--radius-s);
   background: transparent;
@@ -244,7 +244,7 @@
   font-size: var(--type-body-s-size);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--dim-space-10);
   text-align: start;
   cursor: pointer;
 }
@@ -301,7 +301,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  padding: 10px 10px var(--space-1) 0;
+  padding: var(--dim-space-10) var(--dim-space-10) var(--space-1) 0;
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -328,13 +328,13 @@
 }
 
 .flt-range .flt-presets {
-  gap: 6px;
+  gap: var(--dim-space-6);
 }
 
 /* Chip, role Filter: 36 high, mint when selected. */
 .button.flt-chip {
   --button-height: var(--icon-tile-default);
-  --button-pad: 14px;
+  --button-pad: var(--dim-space-14);
   --button-font: var(--type-compact-size);
   flex: none;
 }
@@ -490,7 +490,7 @@
 /* Input tag: 28 high, mint tint. */
 .flt-tags .badge[data-variant="tag"] {
   height: var(--space-7);
-  padding-inline: 10px var(--space-1);
+  padding-inline: var(--pad-badge-x) var(--space-1);
   border-color: transparent;
   background: var(--status-success-tint);
 }
@@ -661,7 +661,7 @@
 .flt-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--dim-space-10);
 }
 
 .flt-group-label {
@@ -681,7 +681,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  padding: 14px var(--space-5) 18px;
+  padding: var(--pad-modal-footer-top) var(--space-5) var(--pad-modal-footer-bottom);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -722,7 +722,7 @@
 .flt-delta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--dim-space-6);
 }
 
 .flt-delta[data-up="true"] > span:last-child {
@@ -812,7 +812,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: 6px;
+  padding-top: var(--dim-space-6);
   min-width: 0;
 }
 
@@ -910,7 +910,7 @@
   display: flex;
   justify-content: center;
   margin: 0;
-  padding: 10px 0 var(--space-1);
+  padding: var(--dim-space-10) 0 var(--space-1);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -919,7 +919,7 @@
 .flt-handle::before {
   content: "";
   width: var(--space-10);
-  height: 5px;
+  height: var(--size-handle-bar);
   border-radius: var(--radius-pill);
   background: var(--border-strong);
 }
