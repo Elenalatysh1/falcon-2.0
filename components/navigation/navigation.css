@@ -502,7 +502,7 @@
 }
 .nv-device[data-scrolled="true"] .nv-device-bar { background: var(--surface-card); border-bottom-color: var(--border-subtle); }
 .nv-device[data-scrolled="true"][data-style="glass"] .nv-device-bar {
-  background: var(--glass-fill);
+  background: var(--glass-fill-strong);
   border-bottom-color: transparent;
   box-shadow: var(--shadow-glass-highlight);
   backdrop-filter: blur(var(--glass-bar-blur));
@@ -555,7 +555,7 @@
 }
 .nv-appbar[data-scrolled="true"] { background: var(--surface-card); border-bottom-color: var(--border-subtle); }
 .nv-appbar[data-scrolled="true"][data-style="glass"] {
-  background: var(--glass-fill);
+  background: var(--glass-fill-strong);
   border-bottom-color: transparent;
   box-shadow: var(--shadow-glass-highlight);
   backdrop-filter: blur(var(--glass-bar-blur));
@@ -719,7 +719,7 @@
   box-shadow: var(--shadow-tabbar);
 }
 .nv-device[data-platform="ios"][data-style="glass"] .nv-tabbar[data-layout="floating"] .nv-tabbar-pill {
-  background: var(--glass-fill);
+  background: var(--glass-fill-strong);
   border: var(--border-width) solid var(--glass-stroke);
   box-shadow: var(--shadow-tabbar), var(--shadow-glass-highlight);
   backdrop-filter: blur(var(--glass-bar-blur));
