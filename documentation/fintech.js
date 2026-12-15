@@ -190,7 +190,7 @@
       ["Pending", -25000, "muted", true, "Pending", "Muted until it settles. The balance says what is still pending."],
       ["Declined", -420, "disabled", true, "Declined", "Struck through: it never left the account."],
       ["Refund", 38.5, "in", true, "Refund", "Money in, labelled so it is not mistaken for income."],
-      ["Foreign", 1200, "", false, "≈ SAR 4,503.00", "Original currency first, the SAR equivalent beside it."],
+      ["Foreign", 1200, "", false, "≈ SAR 4,503.00", "Original currency first, the riyal equivalent beside it."],
       ["Hidden", 0, "", false, "", "After Hide balances, or in a screenshot. The width stays fixed."],
       ["Zero", 0, "muted", false, "", "Show 0.00, not a dash, when a total is truly zero."],
     ].forEach(([name, value, tone, signed, tag, copy]) => {
