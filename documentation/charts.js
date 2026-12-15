@@ -1,361 +1,354 @@
 (function () {
   const page = document.querySelector('[data-page="charts"]');
-  if (!page || !window.createChartCard) return;
+  if (!page || !window.createChartCard || !window.halaSpecimens) return;
+  const { el, lines, rtl } = window.halaSpecimens;
 
-  const BRANCHES = [
-    { label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 412600, share: 100 },
-    { label: "Tahlia, Jeddah", labelAr: "التحلية، جدة", amount: 286400, share: 69 },
-    { label: "Corniche, Dammam", labelAr: "الكورنيش، الدمام", amount: 198200, share: 48 },
-    { label: "King Fahd, Riyadh", labelAr: "الملك فهد، الرياض", amount: 154800, share: 38 },
-  ];
+  const mount = (name) => page.querySelector(`[data-ch="${name}"]`);
+  const group = (title, ...content) => {
+    const node = el("div", "chd-group");
+    node.append(el("h3", "chd-sub", title), ...content);
+    return node;
+  };
+  const stack = (className, ...nodes) => {
+    const node = el("div", className);
+    node.append(...nodes);
+    return node;
+  };
+  const pair = (...nodes) => stack("chd-pair", ...nodes);
+  const view = (lang, ...nodes) => {
+    const node = stack("chd-view", ...nodes);
+    node.dir = lang === "ar" ? "rtl" : "ltr";
+    node.lang = lang;
+    return node;
+  };
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
+  /* Specimens don't take focus or join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input, a, [tabindex]").forEach((control) => { control.tabIndex = -1; });
     return node;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-ch="${name}"]`);
-  }
+  const T = {
+    en: {
+      scheme: "By card scheme", branches: "Top branches", all: "See all", counterparties: "Top counterparties",
+      category: "Spend by category · October", main: "Main account · today", up: "Up 120,530.20 since 22 Sep",
+      balance: "Total balance", moneyIn: "Money in", moneyOut: "Money out", pending: "Pending approvals", net: "Net",
+      balanceCaption: "vs 30 days ago", monthCaption: "October · vs September", pendingCaption: "Riyals waiting for you",
+      six: "6 months", twelve: "12 months", range: ["7 days", "30 days", "12 months"], sales: "Sales", rangeLabel: "Range",
+    },
+    ar: {
+      scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أهم الأطراف",
+      category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: "ارتفع 120,530.20 منذ 22 سبتمبر",
+      balance: "إجمالي الرصيد", moneyIn: "الأموال الواردة", moneyOut: "الأموال الصادرة", pending: "بانتظار الموافقة", net: "الصافي",
+      balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "ريالات بانتظارك",
+      six: "6 أشهر", twelve: "12 شهراً", range: ["7 أيام", "30 يوماً", "12 شهراً"], sales: "المبيعات", rangeLabel: "المدة",
+    },
+  };
 
-  function block(label, node, tag) {
-    const wrap = el("div", "dtd-block");
-    const head = el("div", "dtd-block-head");
-    head.append(el("span", "dtd-kicker", label));
-    if (tag) head.append(el("span", "dtd-live", tag));
-    wrap.append(head, node);
-    return wrap;
-  }
+  const BRANCHES = [
+    { label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 412600, share: 100 },
+    { label: "Al Malqa, Riyadh", labelAr: "الملقا، الرياض", amount: 318000, share: 77 },
+    { label: "Jeddah Corniche", labelAr: "كورنيش جدة", amount: 264300, share: 64 },
+  ];
+  const COUNTERPARTIES = [
+    { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "positive" },
+    { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "down" },
+    { label: "Careem Business", labelAr: "كريم للأعمال", amount: 2412.75, trend: "34%", shape: "rising", tone: "negative" },
+    { label: "Elm Software", labelAr: "علم", amount: 12000, trend: "0%", shape: "flat", tone: "neutral", trendTone: "flat" },
+  ];
+  const CATEGORIES = [
+    { label: "Suppliers", labelAr: "الموردون", value: 268400, percent: 49, tone: "1" },
+    { label: "Payroll", labelAr: "الرواتب", value: 182000, percent: 33, tone: "2" },
+    { label: "Advertising", labelAr: "الإعلان", value: 52000, percent: 9, tone: "3" },
+    { label: "Travel", labelAr: "السفر", value: 28300, percent: 5, tone: "4" },
+    { label: "Other", labelAr: "أخرى", value: 17500, percent: 3, tone: "muted" },
+  ];
 
-  function segment(label, options, current, onPick) {
-    const group = el("div", "dtd-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", label);
-    function paint() {
-      group.replaceChildren();
-      options.forEach(([value, text]) => {
-        const button = el("button", "dtd-seg", text);
-        button.type = "button";
-        button.setAttribute("role", "radio");
-        button.setAttribute("aria-checked", value === current ? "true" : "false");
-        button.addEventListener("click", () => {
-          current = value;
-          paint();
-          onPick(value);
-          group.querySelector('[aria-checked="true"]').focus();
-        });
-        group.append(button);
-      });
-    }
-    paint();
-    return group;
-  }
+  const label = (lang, row) => (lang === "ar" ? row.labelAr : row.label);
 
-  function specimen(name, when, where, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name));
-    [["When", when], ["Where", where], ["How", how]].forEach(([key, value]) => {
-      const line = el("p", "");
-      line.append(el("strong", "", `${key} `), document.createTextNode(value));
-      copy.append(line);
-    });
-    const stage = el("div", "lst-spec-stage dtd-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
-  }
-
-  function side(lang) {
-    const ar = lang === "ar";
-    const nav = el("nav", "chd-side");
-    const brand = el("img", "chd-wordmark");
-    brand.src = "../media/type=full, color=brand.svg";
-    brand.alt = "Hala";
-    nav.append(brand);
-    [["dashboard", "Dashboard", "لوحة التحكم"], ["analytics", "Analytics", "التحليلات"], ["transactions", "Transactions", "العمليات"]].forEach(([id, en, arLabel], index) => {
-      const item = el("a", "chd-nav", ar ? arLabel : en);
-      item.href = "#";
-      item.dataset.on = id === "analytics" || index === 1 ? "true" : "false";
-      nav.append(item);
-    });
-    return nav;
-  }
-
-  function schemes(lang) {
-    const box = el("section", "chd-panel");
-    box.append(el("h3", "chd-h", lang === "ar" ? "المبيعات حسب الشبكة" : "Sales by card scheme"), createShareBar({ lang }));
-    return box;
+  function schemes(lang, legend) {
+    return view(lang, el("h3", "chd-h", T[lang].scheme), createShareBar({ lang, legend }));
   }
 
   function branches(lang) {
-    const box = el("section", "chd-panel");
-    const head = el("div", "chd-panel-head");
-    head.append(el("h3", "chd-h", lang === "ar" ? "أعلى الفروع" : "Top branches"));
-    if (window.createButton) head.append(createButton({ label: lang === "ar" ? "عرض الكل" : "See all", variant: "ghost", size: "sm" }));
+    const box = view(lang);
+    const head = el("div", "chd-head");
+    head.append(el("h3", "chd-h", T[lang].branches), window.createLink ? window.createLink({ label: T[lang].all }) : el("span", "", T[lang].all));
     box.append(head);
     BRANCHES.forEach((row) => box.append(createRankedRow({ ...row, lang })));
     return box;
   }
 
   function analytics(lang, empty) {
-    const ar = lang === "ar";
-    const root = el("div", "chd-app");
-    root.lang = lang;
-    root.dir = ar ? "rtl" : "ltr";
-    const main = el("div", "chd-main");
-    const pageEl = el("div", "chd-page");
-    pageEl.append(
-      !empty && lang !== "ar" && window.createSalesFilters
-        ? createSalesFilters()
-        : createChartCard({ platform: "web", state: empty ? "empty" : "default", lang }),
-      schemes(lang),
-      branches(lang),
-    );
-    if (window.createNavWebTopBar) main.append(createNavWebTopBar({ locale: lang }), pageEl);
-    else main.append(pageEl);
-    root.append(side(lang), main);
-    return root;
+    return still(stack("chd-analytics",
+      createChartCard({ platform: "web", state: empty ? "empty" : "default", lang, selected: empty ? undefined : 6 }),
+      stack("chd-below", schemes(lang, "inline"), branches(lang)),
+    ));
   }
 
-  function salesApp(lang, extras) {
-    const wrap = el("div", "chd-app-sales");
-    wrap.lang = lang;
-    wrap.dir = lang === "ar" ? "rtl" : "ltr";
-    const counts = [7, 12, 12, 12];
-    let period = 0;
-    const ranges = el("div", "chd-ranges");
-    const host = el("div", "chd-sales-chart");
-    function paintRanges() {
-      ranges.replaceChildren();
-      ["7D", "1M", "3M", "1Y"].forEach((label, index) => {
-        const chip = window.createButton
-          ? createButton({ label, variant: "secondary", size: "sm", role: "chip", selected: index === period })
-          : el("button", "", label);
-        chip.addEventListener("click", () => {
-          period = index;
-          paintRanges();
-          paintChart();
-        });
-        ranges.append(chip);
-      });
-    }
-    function paintChart() {
-      host.replaceChildren(createChartCard({
-        platform: "app",
-        lang,
-        count: counts[period],
-        ...extras,
-      }));
-    }
-    paintRanges();
-    paintChart();
-    wrap.append(ranges, host, schemes(lang), branches(lang));
-    return wrap;
-  }
-
-  function phone(title, body, caption, lang) {
-    const card = el("figure", "lst-phone-card");
-    const screen = el("div", "lst-phone chd-phone");
-    screen.lang = lang || "en";
-    screen.dir = lang === "ar" ? "rtl" : "ltr";
-    screen.append(el("div", "chd-status", "9:41"));
-    const bar = el("div", "chd-phone-bar");
-    bar.append(el("span", "chd-phone-title", title));
-    screen.append(bar);
-    const scroll = el("div", "lst-phone-scroll chd-scroll");
-    scroll.append(body);
-    screen.append(scroll);
-    card.append(screen, el("figcaption", "lst-caption", caption));
+  function kpi(lang, spec) {
+    const card = el("div", "chd-kpi");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    const body = el("div", "chd-kpi-body");
+    body.append(el("span", "chd-caption", spec.label));
+    if (spec.count != null) body.append(el("span", "chd-count", String(spec.count)));
+    else body.append(createAmount(spec.value, { size: "m" }));
+    const row = el("div", "chd-kpi-row");
+    if (spec.trend) row.append(createBadge({ variant: "trend", tone: "up", icon: "arrow-up-right", label: spec.trend }));
+    row.append(el("span", "chd-caption", spec.caption));
+    body.append(row);
+    card.append(body);
+    if (spec.spark) card.append(createSparkline({ shape: spec.spark, tone: "positive" }));
     return card;
   }
 
-  function kpis(lang) {
-    const ar = lang === "ar";
-    const grid = el("div", "chd-kpis");
-    [
-      [ar ? "إجمالي الرصيد" : "Total balance", 1284530.2, ar ? "+ 4.2%" : "+ 4.2%", "up", [1180, 1195, 1172, 1210, 1236, 1221, 1248, 1262, 1240, 1270, 1284]],
-      [ar ? "وارد" : "Money in", 612000, "+ 3.7%", "up", [520, 498, 540, 565, 512, 590, 612]],
-      [ar ? "صادر" : "Money out", 548200, "+ 5.4%", "down", [470, 488, 455, 510, 530, 520, 548]],
-      [ar ? "بانتظار الموافقة" : "Pending approvals", 6, "71,300.25", "flat", [2, 4, 3, 5, 4, 7, 6], false],
-    ].forEach(([label, value, change, tone, values, currency]) => {
-      const card = el("div", "chd-kpi");
-      const head = el("div", "chd-kpi-head");
-      const delta = el("span", "ch-delta", change);
-      delta.dataset.up = tone === "down" ? "false" : tone === "up" ? "true" : "";
-      if (tone === "flat") delta.className = "ch-kicker";
-      head.append(el("span", "ch-kicker", label), delta);
-      card.append(
-        head,
-        currency === false ? el("span", "ch-stat-value", String(value)) : createAmount(value, { size: "m" }),
-        createSparkline({ values, tone }),
-      );
-      grid.append(card);
+  function cashFlow(lang, count) {
+    const t = T[lang];
+    const card = el("div", "chd-card");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    const head = el("div", "chd-card-head");
+    const sums = el("div", "chd-sums");
+    [[t.moneyIn, 5998000], [t.moneyOut, 5557000]].forEach(([name, value]) => {
+      const sum = el("div", "chd-sum");
+      sum.append(el("span", "chd-caption", name), createAmount(value, { size: "m" }));
+      sums.append(sum);
     });
-    return grid;
+    const net = el("div", "chd-sum");
+    net.append(el("span", "chd-caption", t.net), createAmount(441000, { size: "m", signed: true }));
+    sums.append(net);
+    head.append(sums, window.createButtonGroup({ kind: "segment", size: "sm", label: t.six, options: [{ value: "6", label: t.six }, { value: "12", label: t.twelve }], value: String(count) }));
+    const months = lang === "ar"
+      ? ["يناير", "", "", "أبريل", "", "", "يوليو", "", "", "أكتوبر", "", ""]
+      : ["Jan", "", "", "Apr", "", "", "Jul", "", "", "Oct", "", ""];
+    card.append(head, createBarChart({ count: 12, series: "pair", lang, labels: months }));
+    return card;
   }
 
-  function dashBoard(lang) {
-    const split = el("div", "chd-dash-grid");
-    const sparks = el("article", "ch-dash");
-    sparks.append(el("span", "ch-kicker", lang === "ar" ? "أهم الأطراف" : "Top counterparties"), createSparkRows({ lang }));
-    const meter = el("article", "ch-dash");
-    meter.append(createCategoryMeter({ lang }));
-    split.append(sparks, meter);
-    const stack = el("div", "dtd-stack");
-    stack.append(kpis(lang), createCashFlowChart({ lang }), createBalanceLine({ lang }), split);
-    return stack;
+  function balance(lang) {
+    const t = T[lang];
+    const card = el("div", "chd-card");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    const stat = el("div", "chd-kpi-body");
+    stat.append(el("span", "chd-caption", t.main), createAmount(1284530.2, { size: "l" }), el("span", "chd-caption", t.up));
+    card.append(stat, createLineChart({ lang }));
+    return card;
+  }
+
+  function counterparties(lang) {
+    const card = el("div", "chd-card");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    card.append(el("h3", "chd-h", T[lang].counterparties));
+    COUNTERPARTIES.forEach((row) => card.append(createRankedRow({
+      ...row, lang, style: "sparkline", trend: row.trend, trendTone: row.trendTone || "up",
+    })));
+    return card;
+  }
+
+  function categories(lang) {
+    const card = el("div", "chd-card");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    card.append(el("h3", "chd-h", T[lang].category), createShareBar({
+      lang, legend: "list",
+      segments: CATEGORIES.map((row) => ({ ...row, amount: row.value })),
+    }));
+    return card;
+  }
+
+  function dashboard(lang) {
+    const t = T[lang];
+    const tiles = el("div", "chd-kpis");
+    tiles.append(
+      kpi(lang, { label: t.balance, value: 1284530.2, trend: "4.2%", caption: t.balanceCaption, spark: "rising" }),
+      kpi(lang, { label: t.moneyIn, value: 612000, trend: "3.7%", caption: t.monthCaption, spark: "rising" }),
+      kpi(lang, { label: t.moneyOut, value: 548200, trend: "5.4%", caption: t.monthCaption, spark: "rising" }),
+      kpi(lang, { label: t.pending, count: 6, caption: t.pendingCaption }),
+    );
+    const split = el("div", "chd-split");
+    split.append(counterparties(lang), categories(lang));
+    return still(stack("chd-dash", tiles, cashFlow(lang, 12), balance(lang), split));
+  }
+
+  /* Phones are built from the studio blocks, which load after this script. */
+  const modes = { theme: "light" };
+  const scroll = document.querySelector(".docs-scroll");
+  if (scroll?.dataset.theme) modes.theme = scroll.dataset.theme;
+
+  function salesBody(lang, options = {}) {
+    const t = T[lang];
+    const body = el("div", "chd-screen");
+    const range = window.createButtonGroup({
+      kind: "segment", size: "sm", label: t.rangeLabel,
+      options: t.range.map((text, index) => ({ value: String(index), label: text })), value: "0",
+    });
+    const card = createChartCard({
+      platform: "app", lang, state: options.empty ? "empty" : "default", selected: options.selected,
+    });
+    body.append(range, card);
+    if (!options.empty) body.append(schemes(lang, "inline"), branches(lang));
+    return body;
+  }
+
+  function flowBody(lang) {
+    const t = T[lang];
+    const body = el("div", "chd-screen");
+    const months = lang === "ar" ? ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"] : ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+    const card = el("div", "chd-card");
+    const sums = el("div", "chd-sums");
+    [[t.moneyIn, 612000, "3.7%"], [t.moneyOut, 548200, "5.4%"]].forEach(([name, value, change]) => {
+      const sum = el("div", "chd-sum");
+      sum.append(el("span", "chd-caption", name), createAmount(value, { size: "m" }), createBadge({ variant: "trend", tone: "up", icon: "arrow-up-right", label: change }));
+      sums.append(sum);
+    });
+    card.append(sums, createBarChart({ count: 6, series: "pair", lang, labels: months }));
+    const list = el("div", "chd-card");
+    list.append(el("h3", "chd-h", t.counterparties));
+    [
+      { label: "Careem", labelAr: "كريم", amount: 98400, trend: "12.4%", shape: "rising", tone: "positive" },
+      { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 41250, trend: "6.0%", shape: "falling", tone: "positive", trendTone: "down" },
+      { label: "STC", labelAr: "إس تي سي", amount: 22900, trend: "0.0%", shape: "flat", tone: "neutral", trendTone: "flat" },
+    ].forEach((row) => list.append(createRankedRow({ ...row, lang, style: "stacked", trend: row.trend, trendTone: row.trendTone || "up" })));
+    body.append(card, list);
+    return body;
+  }
+
+  const PHONES = {
+    sales: { platform: "ios", lang: "en", titleKey: "sales", body: (lang) => salesBody(lang) },
+    tapped: { platform: "ios", lang: "en", titleKey: "sales", body: (lang) => salesBody(lang, { selected: 4 }) },
+    empty: { platform: "android", lang: "en", titleKey: "sales", body: (lang) => salesBody(lang, { empty: true }) },
+    flow: { platform: "android", lang: "en", title: "Cash flow", body: (lang) => flowBody(lang) },
+    "sales-ar": { platform: "ios", lang: "ar", titleKey: "sales", body: (lang) => salesBody(lang) },
+    "flow-ar": { platform: "android", lang: "ar", title: "التدفق النقدي", body: (lang) => flowBody(lang) },
+  };
+
+  function phone(name, theme) {
+    const spec = PHONES[name];
+    const frame = window.halaStudio.device(
+      { lang: spec.lang, platform: spec.platform, theme },
+      null,
+      () => ({ title: spec.title || T[spec.lang][spec.titleKey], node: spec.body(spec.lang) }),
+    );
+    frame.querySelector(".studio-body").classList.add("chd-body");
+    return still(frame);
+  }
+  window.halaChartPhone = phone;
+
+  const painters = [];
+  function host(name) {
+    const node = el("div", "chd-phone-host");
+    node.dataset.view = name;
+    painters.push(() => node.replaceChildren(phone(name, modes.theme)));
+    return node;
   }
 
   function fillWeb() {
     mount("web").append(
-      block("Analytics · Chart card with a hovered bar, then Share bar and Ranked row.", analytics("en"), "Live · tap a bar"),
-      block("The same page with no sales yet.", analytics("en", true)),
+      group("Analytics", analytics("en", false)),
+      group("No sales yet", still(createChartCard({ platform: "web", state: "empty" }))),
     );
   }
 
   function fillDash() {
-    mount("dash").append(
-      block("Cash flow, balance line, sparklines and spend meter — the same charts as Data and dashboards.", dashBoard("en"), "Live · hover a month or a day"),
-    );
+    mount("dash").append(dashboard("en"));
   }
 
   function fillMobile() {
     mount("mobile").append(
-      phone("Sales", salesApp("en"), "iOS · range switch, compact Chart card, schemes and branches", "en"),
-      phone("Sales", salesApp("en", { selected: 6 }), "Tapped bar shows its value", "en"),
-      phone("Sales", salesApp("en", { state: "empty" }), "Empty period", "en"),
-    );
-  }
-
-  function fillComponents() {
-    mount("components").append(
-      specimen("Chart card", "Showing a total over time with its trend.", "Web: Analytics and dashboard pages (full width). App: Sales tab, under the range switch.", "Default or Empty. Web header is the existing Chart filter header; app shows the total, Trend and two Key stats. Digits stay LTR in Arabic.", createChartCard({ platform: "web" })),
-      specimen("Bar chart", "Comparing a value across days, months or hours.", "Inside Chart card, or on its own in a card.", "7, 12 or 24 bars. Swap one to Selected for tap or hover. Latest period is on the left in Arabic.", createBarChart({ count: 7 })),
-      specimen("Share bar", "Showing parts of a whole, like sales by card scheme.", "Under the chart card, or inside a card detail.", "Set each segment width; the last one fills. Max 5 segments; group the rest as Other.", createShareBar()),
-      specimen("Ranked row", "Top-N lists such as top branches or merchants.", "Below the share bar, 3 to 5 rows plus See all.", "Leader bar = 100; others are their share of the leader. Amount is Riyal + mono. Reuses Progress bar.", createRankedRow({ label: "Olaya, Riyadh", amount: 412600, share: 100 })),
-      specimen("Cash flow", "Money in against money out over months.", "Dashboard overview, cash position.", "Paired bars, 6 or 12 months. Hover a month for In, Out and Net. Out uses inverse, not a second brand colour.", createCashFlowChart()),
-      specimen("Balance line", "Daily closing balance against a threshold.", "Dashboard, main account.", "30 days. Dashed payroll line at 340,000. Hover a day for the close.", createBalanceLine()),
-      specimen("Sparkline", "A tiny trend next to a figure.", "KPI tiles and counterpart rows.", "Up uses chart/1. Down uses status/danger. Flat uses text/tertiary.", createSparkRows()),
-      specimen("Category meter", "Parts of one spend total.", "Dashboard, spend by category.", "Max five parts. Last is Other. Same chart/1–4 as the share bar.", createCategoryMeter()),
+      group("Sales · iOS", pair(host("sales"), host("tapped"))),
+      group("Empty period and cash flow · Android", pair(host("empty"), host("flow"))),
     );
   }
 
   function fillStates() {
     const host = mount("states");
-    const bars = el("div", "chd-bar-states");
-    ["default", "current", "selected", "muted"].forEach((state) => {
-      const col = el("div", "chd-bar-cell");
-      const chart = createBarChart({ values: [0.4, 0.55, 0.92], labels: ["A", "B", "C"], selected: state === "selected" ? 2 : undefined });
-      if (state === "muted") {
-        [...chart.querySelectorAll(".ch-bar")].forEach((bar, index) => {
-          bar.dataset.state = index === 2 ? "current" : "muted";
-        });
-      }
-      col.append(chart, el("span", "lst-kicker", state));
-      bars.append(col);
+    const { matrix } = window.halaSpecimens;
+    const bars = matrix(["Default", "Current", "Selected", "Muted"], [["Single", "single"], ["Pair", "pair"]], (name, series) => {
+      /* Pair has no Current: the latest period is not told apart in a pair. */
+      if (series === "pair" && name === "Current") return el("span");
+      return still(createBar({ series, state: name.toLowerCase(), solo: true }));
     });
-    host.append(block("_Bar · Default / Current / Selected / Muted", bars, "Live · tap"));
-
-    const counts = el("div", "dtd-stack");
-    const frame = el("div", "chd-count");
-    function paint(count) {
-      frame.replaceChildren(createBarChart({ count: Number(count), lang: "en" }), createBarChart({ count: Number(count), lang: "ar" }));
-    }
-    paint(7);
-    counts.append(segment("Count", [["7", "7 days"], ["12", "12 months"], ["24", "24 hours"]], "7", paint), frame);
-    host.append(block("Bar chart · 7 / 12 / 24 · LTR + RTL", counts, "Live · count"));
-
-    const cards = el("div", "chd-grid");
-    cards.append(
-      createChartCard({ platform: "web" }),
-      createChartCard({ platform: "web", state: "empty" }),
-      createChartCard({ platform: "app" }),
-      createChartCard({ platform: "app", state: "empty" }),
+    const counts = [[7, "7 days"], [12, "12 months"], [24, "24 hours"]];
+    const barCharts = lines(counts.flatMap(([count, name]) => [
+      [name, still(createBarChart({ count, lang: "en", selected: count === 7 ? 6 : undefined }))],
+      [`${name} · Arabic`, still(createBarChart({ count, lang: "ar" }))],
+    ]));
+    const cards = lines([
+      ["Web", still(createChartCard({ platform: "web" })), still(createChartCard({ platform: "web", state: "empty" }))],
+      ["App", still(createChartCard({ platform: "app" })), still(createChartCard({ platform: "app", state: "empty" }))],
+      ["App · Arabic", still(createChartCard({ platform: "app", lang: "ar" })), still(createChartCard({ platform: "app", lang: "ar", state: "empty" }))],
+    ]);
+    const shares = lines([
+      ["Inline", still(createShareBar({ legend: "inline" }))],
+      ["Inline · Arabic", still(createShareBar({ legend: "inline", lang: "ar" }))],
+      ["List", still(createShareBar({ legend: "list", segments: CATEGORIES.map((row) => ({ ...row, amount: row.value })) }))],
+      ["List · Arabic", still(createShareBar({ legend: "list", lang: "ar", segments: CATEGORIES.map((row) => ({ ...row, amount: row.value })) }))],
+    ]);
+    const rank = (style, lang) => still(createRankedRow({ ...(style === "bar" ? BRANCHES[0] : COUNTERPARTIES[0]), style, lang, share: 100, trend: "12.4%" }));
+    const ranked = lines([
+      ["Bar", rank("bar", "en")],
+      ["Bar · Arabic", rank("bar", "ar")],
+      ["Sparkline", rank("sparkline", "en")],
+      ["Sparkline · Arabic", rank("sparkline", "ar")],
+      ["Sparkline stacked", rank("stacked", "en")],
+      ["Sparkline stacked · Arabic", rank("stacked", "ar")],
+    ]);
+    const sparks = lines([
+      ["Positive", ...["rising", "falling", "flat"].map((shape) => createSparkline({ shape, tone: "positive" }))],
+      ["Negative", ...["rising", "falling", "flat"].map((shape) => createSparkline({ shape, tone: "negative" }))],
+      ["Neutral", ...["rising", "falling", "flat"].map((shape) => createSparkline({ shape, tone: "neutral" }))],
+    ]);
+    const lineCharts = lines([
+      ["Threshold", still(createLineChart({}))],
+      ["Crosshair", still(createLineChart({ crosshair: true }))],
+      ["Threshold · Arabic", still(createLineChart({ lang: "ar" }))],
+    ]);
+    const legend = lines(["en", "ar"].map((lang) => [lang === "en" ? "Legend item" : "Legend item · Arabic", still(createLegendItem({ label: "mada", labelAr: "مدى", value: 38.8, tone: "1" }, { lang }))]));
+    host.append(
+      group("Bar", bars), group("Bar chart", barCharts), group("Chart card", cards), group("Share bar", shares),
+      group("Ranked row", ranked), group("Sparkline", sparks), group("Line chart", lineCharts), group("Legend item", legend),
     );
-    host.append(block("Chart card · Web / App · Default / Empty", cards));
-
-    const pair = el("div", "chd-row");
-    pair.append(createShareBar({ lang: "en" }), createShareBar({ lang: "ar" }));
-    host.append(block("Share bar · LTR + RTL", pair));
-
-    const ranks = el("div", "chd-col");
-    ranks.append(createRankedRow({ lang: "en" }), createRankedRow({ lang: "ar", labelAr: "العليا، الرياض" }));
-    host.append(block("Ranked row · LTR + RTL — Progress bar reused", ranks));
-
-    const dashPair = el("div", "chd-dash-grid");
-    dashPair.append(createCashFlowChart({ range: 6 }), createBalanceLine());
-    host.append(block("Cash flow + balance line · hover", dashPair, "Live"));
   }
 
   function fillArabic() {
     mount("arabic").append(
-      block("Arabic · latest period on the left; amounts stay LTR.", analytics("ar"), "Live"),
-      block("Arabic · cash flow and balance line. Months follow reading order; amounts stay LTR.", dashBoard("ar"), "Live"),
-      phone("المبيعات", salesApp("ar"), "App · Arabic", "ar"),
+      group("Analytics", analytics("ar", false)),
+      group("No sales yet", still(createChartCard({ platform: "web", state: "empty", lang: "ar" }))),
+      group("Dashboard", dashboard("ar")),
+      group("Phone app · Arabic", pair(host("sales-ar"), host("flow-ar"))),
     );
   }
 
   function fillResponsive() {
-    const host = mount("responsive");
-    const stack = el("div", "dtd-stack");
-    const frame = el("div", "dtd-frame chd-frame");
-    function paint(width) {
-      frame.dataset.width = width;
-      if (width === "desktop") frame.replaceChildren(analytics("en"));
-      else if (width === "tablet") frame.replaceChildren(salesApp("en"));
-      else frame.replaceChildren(salesApp("en"));
-    }
-    paint("desktop");
-    stack.append(
-      segment("Breakpoint", [["desktop", "Web"], ["tablet", "iPad app · 760"], ["mobile", "Phone app · 390"]], "desktop", paint),
-      frame,
+    const web = still(createChartCard({ platform: "web" }));
+    web.classList.add("chd-w-web");
+    const ipad = view("en", still(createChartCard({ platform: "app" })));
+    ipad.classList.add("chd-w-ipad");
+    const small = view("en", still(createChartCard({ platform: "app" })));
+    small.classList.add("chd-w-phone");
+    mount("responsive").append(
+      group("Web", web),
+      group("iPad app", ipad),
+      group("Phone app", small),
     );
-    host.append(block("Web uses the Chart card with the filter header; iPad and phone use the compact card under a range switch.", stack, "Live · width"));
   }
 
-  function fillPlatforms() {
-    const host = mount("platforms");
-    [
-      ["Web", "ChartCard, BarChart, ShareBar, RankedRow, CashFlowChart, BalanceLine, Sparkline, CategoryMeter", "Sales card uses the Chart filter header · dashboard uses cash flow, balance line, sparklines and the category meter · hover a month or a day · amounts use createAmount so digits never mirror"],
-      ["iOS", "Same names", "Compact Chart card under a range switch · tap a bar or a day for its value, tap outside to clear · VoiceOver reads “Thursday, 226,500 Saudi riyals” · 44 pt targets · Honour accessibilityReduceMotion"],
-      ["Android", "Same names", "Same hierarchy · 48 dp targets · contentDescription on each bar, day and Share segment · amounts set layoutDirection Ltr · Honour the animator duration scale"],
-    ].forEach(([platform, api, notes]) => {
-      const line = el("div", "lst-platform");
-      line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(line);
+  function ready() {
+    fillWeb();
+    fillDash();
+    fillMobile();
+    fillStates();
+    fillArabic();
+    fillResponsive();
+    painters.forEach((paint) => paint());
+    document.addEventListener("docs:modes", (event) => {
+      modes.theme = event.detail.theme;
+      painters.forEach((paint) => paint());
     });
   }
-
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Start bars at zero and keep one colour for past periods; highlight only the latest or tapped bar.", "Cut the axis or colour every bar differently — it exaggerates small changes."],
-      ["Group small shares into Other and keep segments to five or fewer.", "Show ten thin segments nobody can read or tap."],
-      ["Show the value on hover or tap in Riyal and mono, and the same total in the header.", "Make people estimate values from bar height alone."],
-      ["Pair money in with money out in the same month, and keep out on inverse — not a second brand green.", "Stack income and spend as one mint column or invent a new chart colour."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
-
-  fillWeb();
-  fillDash();
-  fillMobile();
-  fillComponents();
-  fillStates();
-  fillArabic();
-  fillResponsive();
-  fillPlatforms();
-  fillRules();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

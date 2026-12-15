@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="../components/money/money-entry.css?v=av-1">
   <link rel="stylesheet" href="../components/balance/balance.css?v=br-1">
   <link rel="stylesheet" href="../components/qr/qr.css?v=qr-1">
-  <link rel="stylesheet" href="../components/charts/charts.css?v=ch-5">
+  <link rel="stylesheet" href="../components/charts/charts.css?v=ch-6">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=ac-2">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=nv-2">
@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="money-entry.css?v=me-5">
   <link rel="stylesheet" href="balance-receipts.css?v=br-3">
   <link rel="stylesheet" href="qr-links.css?v=qr-1">
-  <link rel="stylesheet" href="charts.css?v=ch-4">
+  <link rel="stylesheet" href="charts.css?v=ch-5">
   <link rel="stylesheet" href="confirm-auth.css?v=ca-1">
   <link rel="stylesheet" href="empty-states.css?v=es-1">
   <link rel="stylesheet" href="navigation.css?v=nv-2">
@@ -2393,71 +2393,50 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Charts</h1>
-            <p class="lede type-body-l">Sales charts from Filters, plus the dashboard set from Data and dashboards: cash flow bars, a balance line, sparklines and a spend meter. Amounts stay left to right in Arabic. Every example with a “Live” tag works.</p>
+            <p class="lede type-body-l">How Hala shows money over time. Web: a full-width chart card with range, compare and series in the header, hover for a value, then sales by card scheme and top branches. App: a compact card with the total and trend, tap a bar for its value. Amounts use the Riyal sign and mono digits; time runs right-to-left in Arabic.</p>
           </header>
           <main>
             <section class="wrap" id="ch-web">
               <div class="titles">
                 <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">Analytics in App shell: Chart card with the existing Chart filter header, then Share bar and Ranked row. Tap a bar for its Riyal value.</p>
+                <p class="sub type-body-m">Analytics in the App shell: a Chart card with a hovered bar, then sales by card scheme and top branches. Next to it, the same page with no sales yet.</p>
               </div>
               <div data-ch="web"></div>
             </section>
             <section class="wrap" id="ch-dash">
               <div class="titles">
-                <h2 class="doc-h2">Dashboard · from Data and dashboards</h2>
-                <p class="sub type-body-m">Cash flow is money in against money out. The line is daily closing balance with a payroll threshold. Sparklines sit in a row; the meter is parts of one total. Hover a month or a day.</p>
+                <h2 class="doc-h2">Dashboard</h2>
+                <p class="sub type-body-m">The dashboard set from Data and dashboards: KPI tiles with a sparkline, cash flow bars, the balance line, spark rows and the category meter. White cards on the canvas.</p>
               </div>
               <div data-ch="dash"></div>
             </section>
             <section class="wrap" id="ch-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Sales tab with a range switch, compact Chart card, schemes and top branches. Empty keeps the card size.</p>
+                <p class="sub type-body-m">Sales tab with a range switch, a compact Chart card, schemes and top branches. An empty period keeps the card size.</p>
               </div>
               <div data-ch="mobile"></div>
-            </section>
-            <section class="wrap" id="ch-components">
-              <div class="titles">
-                <h2 class="doc-h2">Components</h2>
-                <p class="sub type-body-m">Sales card and the dashboard set, same names on Web, iOS and Android.</p>
-              </div>
-              <div data-ch="components"></div>
             </section>
             <section class="wrap" id="ch-states">
               <div class="titles">
                 <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">_Bar Default, Current, Selected and Muted. Bar counts 7, 12 and 24. Chart card Web and App, Default and Empty. Share bar and Ranked row in both directions.</p>
+                <p class="sub type-body-m">Every state and size, in both directions.</p>
               </div>
               <div data-ch="states"></div>
             </section>
             <section class="wrap" id="ch-arabic">
               <div class="titles">
                 <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Latest period on the left. Labels follow Arabic reading order; Riyal amounts and percents stay left-to-right.</p>
+                <p class="sub type-body-m">The latest period sits on the left, share segments start on the right, and labels follow Arabic order. Amounts and percentages stay left-to-right.</p>
               </div>
               <div data-ch="arabic"></div>
             </section>
             <section class="wrap" id="ch-responsive">
               <div class="titles">
                 <h2 class="doc-h2">Responsive · web, iPad app, phone app</h2>
-                <p class="sub type-body-m">Web uses the Chart card with the filter header. iPad and phone use the compact card under a range switch.</p>
+                <p class="sub type-body-m">Web uses the Chart card with the filter header; the iPad and phone app use the compact card under a range switch.</p>
               </div>
               <div data-ch="responsive"></div>
-            </section>
-            <section class="wrap" id="ch-platforms">
-              <div class="titles">
-                <h2 class="doc-h2">Platforms</h2>
-                <p class="sub type-body-m">One component, three implementations.</p>
-              </div>
-              <div data-ch="platforms"></div>
-            </section>
-            <section class="wrap" id="ch-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep a chart honest and a share readable.</p>
-              </div>
-              <div data-ch="rules"></div>
             </section>
           </main>
         </article>
@@ -4124,7 +4103,7 @@
   <script src="../components/balance/balance.js?v=br-1"></script>
   <script src="../components/qr/encode.js?v=qr-1"></script>
   <script src="../components/qr/qr.js?v=qr-1"></script>
-  <script src="../components/charts/charts.js?v=ch-5"></script>
+  <script src="../components/charts/charts.js?v=ch-6"></script>
   <script src="../components/confirm/confirm.js?v=ca-1"></script>
   <script src="../components/empty-states/empty-states.js?v=ac-2"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
@@ -4158,7 +4137,7 @@
   <script src="money-entry.js?v=me-5"></script>
   <script src="balance-receipts.js?v=ov-1"></script>
   <script src="qr-links.js?v=qr-1"></script>
-  <script src="charts.js?v=ch-4"></script>
+  <script src="charts.js?v=ch-5"></script>
   <script src="confirm-auth.js?v=ca-1"></script>
   <script src="empty-states.js?v=es-1"></script>
   <script src="navigation.js?v=nv-1"></script>
@@ -4173,7 +4152,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-3r"></script>
   <script src="how-to-use.js?v=hd-3"></script>
-  <script src="studio.js?v=fu-2"></script>
+  <script src="studio.js?v=ch-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

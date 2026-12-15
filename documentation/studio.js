@@ -7381,3 +7381,220 @@
     },
   });
 })();
+
+/* Charts */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createChartCard) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "card",
+    value: { card: "default", bar: "7", share: "inline", rank: "bar", spark: "rising" },
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["card", "Chart card"], ["bar", "Bar chart"], ["share", "Share bar"], ["rank", "Ranked row"], ["spark", "Sparkline"]];
+  const OPTIONS = {
+    card: [["default", "Default"], ["empty", "Empty"]],
+    bar: [["6", "6"], ["7", "7"], ["12", "12"], ["24", "24"]],
+    share: [["inline", "Inline"], ["list", "List"]],
+    rank: [["bar", "Bar"], ["sparkline", "Sparkline"], ["stacked", "Sparkline stacked"]],
+    spark: [["rising", "Rising"], ["falling", "Falling"], ["flat", "Flat"]],
+  };
+  const LABEL = { card: "State", bar: "Count", share: "Legend", rank: "Style", spark: "Shape" };
+
+  const snippets = () => ({
+    web: {
+      card: `createChartCard({ platform: "${state.platform === "web" ? "web" : "app"}", state: "${state.value.card}", selected: 6 });`,
+      bar: `createBarChart({ count: ${state.value.bar}, series: "single", selected: ${state.value.bar === "7" ? 6 : 0} });`,
+      share: `createShareBar({ legend: "${state.value.share}", segments: [{ label: "mada", value: 38.8, tone: "1" }, …] });`,
+      rank: `createRankedRow({ style: "${state.value.rank}", label: "Olaya, Riyadh", amount: 412600, share: 100 });`,
+      spark: `createSparkline({ shape: "${state.value.spark}", tone: "positive" });`,
+    }[state.part],
+    ios: 'Chart { ForEach(days) { BarMark(x: .value("Day", $0.day), y: .value("Sales", $0.total)) } }',
+    android: 'BarChart(values = days.map { it.total }, selected = selectedIndex, onSelect = { selectedIndex = it })',
+  });
+  const codeNotes = {
+    web: "Real API from components/charts/charts.js.",
+    ios: "Suggested: Swift Charts, styled with Hala tokens. Not confirmed by the iOS developer.",
+    android: "Suggested: a Compose chart, styled with Hala tokens. Not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const lang = state.lang;
+    const value = state.value[state.part];
+    const box = el("div", "chd-view");
+    box.dir = lang === "ar" ? "rtl" : "ltr";
+    if (state.part === "card") box.append(window.createChartCard({ platform: state.platform === "web" ? "web" : "app", state: value, lang, selected: value === "empty" ? undefined : 6 }));
+    else if (state.part === "bar") box.append(window.createBarChart({ count: Number(value), lang, selected: Number(value) === 7 ? 6 : undefined }));
+    else if (state.part === "share") box.append(window.createShareBar({ legend: value, lang, segments: value === "list" ? [
+      { label: "Suppliers", labelAr: "الموردون", value: 268400, percent: 49, amount: 268400, tone: "1" },
+      { label: "Payroll", labelAr: "الرواتب", value: 182000, percent: 33, amount: 182000, tone: "2" },
+      { label: "Advertising", labelAr: "الإعلان", value: 52000, percent: 9, amount: 52000, tone: "3" },
+      { label: "Travel", labelAr: "السفر", value: 28300, percent: 5, amount: 28300, tone: "4" },
+      { label: "Other", labelAr: "أخرى", value: 17500, percent: 3, amount: 17500, tone: "muted" },
+    ] : undefined }));
+    else if (state.part === "rank") box.append(window.createRankedRow({ style: value, lang, label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 412600, share: 100, trend: "12.4%" }));
+    else box.append(window.createSparkline({ shape: value, tone: "positive" }));
+    return box;
+  }
+
+  build({
+    page: "charts",
+    title: "Charts",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4403-109583`,
+    source: `${REPO}/components/charts`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        choose(LABEL[state.part], OPTIONS[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
+        const shot = el("div", "studio-stage");
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "المبيعات" : "Sales"), address: "business.hala.com/analytics", node: node() }));
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const bullets = (title, sub, items) => {
+        const block = section(title, sub);
+        const rows = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          rows.append(row);
+        });
+        block.append(rows);
+        return block;
+      };
+
+      const dodont = section("Do and don't", "Seven habits for charts, from the Figma board.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Start bars at zero, keep one colour for past periods, and highlight only the latest or tapped bar."],
+        [false, "Cut the axis or colour every bar differently."],
+        [true, "Group small shares into Other, five or fewer."],
+        [false, "Use ten thin segments."],
+        [true, "Show the value on hover or tap, in Riyal and mono, with the same total in the header."],
+        [false, "Make people estimate a value from the bar height."],
+        [true, "Show the number next to every chart, and colour a change by whether it is good for the business."],
+        [false, "Show a sparkline or a percentage without the amount."],
+        [true, "Use Share bar with the list legend for parts of one total, up to five, the last one Other."],
+        [false, "Use a pie or donut for more than three parts."],
+        [true, "Give a chart a loading skeleton, an empty state, and an error with Try again. Animate it on first appearance."],
+        [false, "Use more than two series colours plus the threshold, or animate every update."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+
+      const which = section("Which chart?", "Pick the chart from the question.");
+      which.append(table(["The question", "Use"], [
+        ["Compare money in and out for a period", "Bar chart · Pair"],
+        ["A balance changing over time", "Line chart"],
+        ["A trend inside a tile or a row", "Sparkline"],
+        ["Parts of one total", "Share bar · List"],
+        ["One number against a limit", "Progress bar"],
+      ]));
+      const mobile = bullets("Mobile chart rules", "On phones and the iPad app.", [
+        ["Range", "Show 6 months on phones and 12 on web."],
+        ["Tap", "Tap a bar to show its value; tap outside to close it."],
+        ["Size", "Keep a chart at least 160 high, and labels at least 11 pt."],
+        ["Total", "Pair every chart with its total, so it can be read without the chart."],
+        ["Scroll", "Swipe a chart sideways only when it does not fit. Don't pinch to zoom."],
+      ]);
+      panes.overview.append(which, mobile, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Chart card", "Platform, State, Direction", "Web, App; Default, Empty; LTR, RTL", code('createChartCard({ platform, state, lang })')],
+        ["Bar chart", "Count, Direction", "6, 7, 12, 24; LTR, RTL", code('createBarChart({ count, series, lang })')],
+        ["_Bar", "Series, State", "Single, Pair; Default, Current, Selected, Muted", code('createBar({ series, state })')],
+        ["Share bar", "Legend, Direction", "Inline, List; LTR, RTL", code('createShareBar({ legend, segments, lang })')],
+        ["Ranked row", "Style, Direction", "Bar, Sparkline, Sparkline stacked", code('createRankedRow({ style, label, amount, lang })')],
+        ["Sparkline", "Shape, Tone", "Rising, Falling, Flat; Positive, Negative, Neutral", code('createSparkline({ shape, tone })')],
+        ["Line chart", "Show threshold, Show crosshair, Direction", "On, Off; LTR, RTL", code('createLineChart({ threshold, crosshair, lang })')],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Bar chart", "Plot 160 high, grid line at the top and the middle, baseline at the bottom", "--chart-plot, --chart-grid, --border-default"],
+        ["Bar", "Single: online on top, POS under. Pair: money in and money out side by side", "--chart-1, --chart-2, --surface-inverse, --chart-bar-muted"],
+        ["Chart card, web", "Padding 24, gap 24, radius 16", "--space-6, --radius-l, --border-default"],
+        ["Chart card, app", "Padding 20, gap 16, radius 20, no border", "--space-5, --space-4, --radius-xl"],
+        ["Share bar", "Segments 10 high with a 3 gap, radius 5", "--chart-share-height, --chart-share-gap, --chart-share-radius"],
+        ["Legend swatch", "8 dot", "--chart-swatch"],
+        ["Ranked row", "Label, amount, then the bar or sparkline and trend", "--space-2, --size-input"],
+        ["Sparkline", "Area at 18% under a 2 line", "--chart-1, --status-error, --text-tertiary"],
+        ["Line chart", "Plot 160 high, dashed threshold with a label at the end", "--status-warning-solid, --chart-1"],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(bullets("Behaviour and accessibility", "Keyboard, screen readers and Arabic.", [
+        ["Bars", "Each bar is a button named with its day and value. Selected is announced with aria-pressed."],
+        ["Colour", "A change is never colour alone: the trend badge carries an arrow and the percent."],
+        ["Totals", "Every chart sits next to its total, so the numbers can be read without the chart."],
+        ["Arabic and RTL", "Time runs right to left, share segments start on the right, and the latest period sits on the left. Amounts and percentages stay left to right."],
+        ["Motion", "Bars and lines animate once on first appearance and not on every update. Respect reduced motion."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Charts follow Figma: single and pair bars, Bar chart counts, Chart card web and app, Share bar legends, three Ranked row styles, Sparkline shapes and tones, Line chart."],
+        ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added, Arabic as a row in each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
