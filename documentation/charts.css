@@ -54,3 +54,4 @@
 [data-page="charts"] .spec-items > .ch-rank[data-style="stacked"] { width: 100%; max-width: calc(var(--space-14) * 6 + var(--space-5) + var(--space-1) / 2); }
 [data-page="charts"] .chd-group > .ch-card[data-platform="web"] { max-width: calc(var(--space-14) * 13 - var(--space-2)); }
 [data-page="charts"] .chd-group > .ch-card.chd-w-web { max-width: 100%; }
+[data-page="charts"] .chd-legacy { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: calc(var(--space-14) * 19 - var(--space-2)); }

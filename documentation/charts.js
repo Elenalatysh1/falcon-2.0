@@ -122,7 +122,7 @@
     const months = lang === "ar"
       ? ["يناير", "", "", "أبريل", "", "", "يوليو", "", "", "أكتوبر", "", ""]
       : ["Jan", "", "", "Apr", "", "", "Jul", "", "", "Oct", "", ""];
-    card.append(head, createBarChart({ count: 12, series: "pair", lang, labels: months }));
+    card.append(head, createBarChart({ count: 12, series: "pair", lang, labels: months, axisAmounts: true }));
     return card;
   }
 
@@ -253,7 +253,11 @@
   }
 
   function fillDash() {
-    mount("dash").append(dashboard("en"));
+    const legacy = stack("chd-legacy", createCashFlowChart(), createBalanceLine(), createSparkRows(), createCategoryMeter());
+    mount("dash").append(
+      dashboard("en"),
+      group("Earlier dashboard charts · not in Figma", legacy),
+    );
   }
 
   function fillMobile() {

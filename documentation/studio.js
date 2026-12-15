@@ -7495,7 +7495,7 @@
         return block;
       };
 
-      const dodont = section("Do and don't", "Seven habits for charts, from the Figma board.");
+      const dodont = section("Do and don't", "Habits for charts: seven pairs from the Figma board, and one pair kept from the earlier page.");
       const list = el("div", "bd-dd");
       [
         [true, "Start bars at zero, keep one colour for past periods, and highlight only the latest or tapped bar."],
@@ -7510,6 +7510,8 @@
         [false, "Use a pie or donut for more than three parts."],
         [true, "Give a chart a loading skeleton, an empty state, and an error with Try again. Animate it on first appearance."],
         [false, "Use more than two series colours plus the threshold, or animate every update."],
+        [true, "Pair money in with money out in the same month, and keep out on inverse, not a second brand green. (Earlier page, not in Figma.)"],
+        [false, "Stack income and spend as one mint column or invent a new chart colour. (Earlier page, not in Figma.)"],
       ].forEach(([ok, text]) => {
         const entry = el("div", "bd-dd-item");
         const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
@@ -7548,6 +7550,8 @@
         ["Ranked row", "Style, Direction", "Bar, Sparkline, Sparkline stacked", code('createRankedRow({ style, label, amount, lang })')],
         ["Sparkline", "Shape, Tone", "Rising, Falling, Flat; Positive, Negative, Neutral", code('createSparkline({ shape, tone })')],
         ["Line chart", "Show threshold, Show crosshair, Direction", "On, Off; LTR, RTL", code('createLineChart({ threshold, crosshair, lang })')],
+        ["Not in Figma", "Kept from the earlier page", "Cash flow with a hover tip, balance line, spark rows, category meter", code('createCashFlowChart(), createBalanceLine(), createSparkRows(), createCategoryMeter()')],
+        ["Not in Figma", "Options on Bar chart", "Mute the other bars on select, values on the grid lines, In / Out / Net tip on a pair bar", code('createBarChart({ muteOthers, axisAmounts, flow })')],
       ]));
       panes.code.append(codeSection, mapping);
 
