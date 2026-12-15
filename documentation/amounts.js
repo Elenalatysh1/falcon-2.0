@@ -1,87 +1,240 @@
 (function () {
   const page = document.querySelector('[data-page="amounts"]');
-  if (!page || !window.createAmount) return;
+  if (!page || !window.createAmount || !window.createKeyStat || !window.halaSpecimens) return;
+  const { el, lines, matrix } = window.halaSpecimens;
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
+  const mount = (name) => page.querySelector(`[data-am="${name}"]`);
+  const group = (title, ...content) => {
+    const node = el("div", "amd-group");
+    node.append(el("h3", "amd-sub", title), ...content);
+    return node;
+  };
+  const stack = (className, ...nodes) => {
+    const node = el("div", className);
+    node.append(...nodes);
+    return node;
+  };
+  const view = (lang, ...nodes) => {
+    const node = stack("amd-view", ...nodes);
+    node.dir = lang === "ar" ? "rtl" : "ltr";
+    node.lang = lang;
+    return node;
+  };
+
+  /* Specimens don't take focus or join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input, a, [tabindex]").forEach((control) => { control.tabIndex = -1; });
     return node;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-am="${name}"]`);
-  }
+  const T = {
+    en: {
+      balance: "Available balance", balanceCaption: "received today", sales: "Total sales · 7 days", count: "Transactions",
+      previous: "vs previous period", recent: "Recent activity", settled: "Settled", pending: "Pending", total: "Total sales",
+      spent: "Spent this month", resets: "resets in 20 days", send: "Send money", activity: "Activity", available: "Available",
+      to: "To", account: "SA44 2000 •••• 8812 · Al Rajhi",
+    },
+    ar: {
+      balance: "الرصيد المتاح", balanceCaption: "استلمت اليوم", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
+      settled: "مُسدَّد", total: "إجمالي المبيعات",
+    },
+  };
 
-  function pairs(host, items) {
-    items.forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
+  const ACTIVITY = [
+    { name: "Almarai Supply Co.", nameAr: "شركة المراعي للتوريد", detail: "Transfer · 10:42", detailAr: "تحويل · 10:42", initials: "AS", tone: 1, status: "settled", amount: -8250 },
+    { name: "STC Business", detail: "SADAD · 25 Feb", initials: "ST", tone: 2, status: "pending", amount: -3120 },
+    { name: "POS settlement · Olaya", nameAr: "تسوية نقاط البيع · العليا", detail: "Today · 00:14", detailAr: "اليوم · 00:14", initials: "OL", tone: 3, status: "settled", amount: 21384.5 },
+  ];
+
+  function activityRow(row, lang) {
+    const t = T[lang];
+    const side = el("span", "amd-side");
+    side.append(
+      window.createBadge({ label: t[row.status], tone: row.status, variant: "subtle", size: "sm", icon: true }),
+      window.createAmount(row.amount, { signed: true, size: "s" }),
+    );
+    return window.createListItem({
+      title: lang === "ar" ? row.nameAr : row.name,
+      subtitle: lang === "ar" ? row.detailAr : row.detail,
+      leading: { initials: row.initials, tone: row.tone },
+      side,
+      trailing: "none",
     });
   }
 
-  const live = mount("live");
-  const kpi = el("div", "am-card");
-  kpi.append(el("span", "am-kicker", "POS sales · 30 days"), createAmount(184320, { size: "l" }));
-  if (window.createBadge) kpi.append(createBadge({ variant: "trend", tone: "up", icon: true, label: "12.4%" }));
-  live.append(kpi, createList({
-    items: [
-      createListItem({ title: "Al Baik · Olaya", leading: { initials: "AB", tone: 1 }, side: createAmount(86.25, { signed: true, kind: "credit", size: "s" }), trailing: "none" }),
-      createListItem({ title: "Jarir Bookstore", leading: { initials: "JB", tone: 2 }, side: createAmount(-1249, { signed: true, size: "s" }), trailing: "none" }),
-    ],
-  }));
+  function activity(lang, picks) {
+    const card = el("div", "amd-card");
+    card.dir = lang === "ar" ? "rtl" : "ltr";
+    card.lang = lang;
+    const list = window.createList({ items: (picks || ACTIVITY).map((row) => activityRow(row, lang)) });
+    card.append(el("h3", "amd-title", T[lang].recent), list);
+    return card;
+  }
 
-  const sizes = mount("sizes");
-  [["xs", "Caption · 13"], ["s", "Medium · 15"], ["m", "Drawer · 28"], ["l", "Large · 32"], ["xl", "Transfer · 38"]].forEach(([size, label]) => {
-    const card = el("div", "am-card");
-    card.append(el("span", "am-kicker", label), createAmount(25000, { size }));
-    sizes.append(card);
-  });
+  function kpi(lang, spec) {
+    const card = el("div", "amd-card");
+    card.append(window.createKeyStat({ size: "l", lang, trend: "12.4%", ...spec }));
+    return card;
+  }
 
-  const states = mount("states");
-  const row = el("div", "am-row");
-  [
-    ["Credit", createAmount(86.25, { signed: true, kind: "credit", size: "m" })],
-    ["Debit", createAmount(-1249, { signed: true, size: "m" })],
-    ["Muted", createAmount(184320, { kind: "muted", size: "m" })],
-    ["Masked", createAmount(184320, { masked: true, size: "m" })],
-  ].forEach(([name, node]) => {
-    const card = el("div", "am-card");
-    card.append(el("span", "am-kicker", name), node);
-    row.append(card);
-  });
-  states.append(row);
+  function kpis(lang) {
+    const t = T[lang];
+    const row = el("div", "amd-kpis");
+    row.append(
+      kpi(lang, { label: t.balance, value: 45000, caption: t.balanceCaption }),
+      kpi(lang, { label: t.sales, value: 288410, caption: t.previous }),
+      kpi(lang, { label: t.count, value: 5494, caption: t.previous, amount: { showCurrency: false, whole: true } }),
+    );
+    return row;
+  }
 
-  const mobile = mount("mobile");
-  const phone = el("div", "am-card");
-  phone.append(el("span", "am-kicker", "POS sales · 30 days"), createAmount(184320, { size: "l" }));
-  if (window.createBadge) phone.append(createBadge({ variant: "trend", tone: "up", icon: true, label: "12.4%" }));
-  phone.append(createList({
-    items: [
-      createListItem({ title: "Al Baik · Olaya", leading: { initials: "AB", tone: 1 }, side: createAmount(86.25, { signed: true, kind: "credit", size: "s" }), trailing: "none" }),
-      createListItem({ title: "Jarir Bookstore", leading: { initials: "JB", tone: 2 }, side: createAmount(-1249, { signed: true, size: "s" }), trailing: "none" }),
-    ],
-  }));
-  mobile.append(phone);
+  function fillSizes() {
+    mount("sizes").append(lines([
+      ["XS", window.createAmount(45000, { size: "xs" })],
+      ["S", window.createAmount(45000, { size: "s" })],
+      ["M", window.createAmount(45000, { size: "m" })],
+      ["L", window.createAmount(45000, { size: "l" })],
+      ["XL", window.createAmount(45000, { size: "xl" })],
+    ]));
+  }
 
-  const arabic = mount("arabic");
-  const wrap = el("div", "am-card");
-  wrap.dir = "rtl";
-  wrap.lang = "ar";
-  wrap.style.fontFamily = "var(--font-arabic)";
-  wrap.append(el("span", "am-kicker", "آخر العمليات"), createAmount(-25000, { signed: true, size: "l" }));
-  arabic.append(wrap);
+  function fillWeb() {
+    mount("web").append(stack("amd-stack", kpis("en"), activity("en")));
+  }
 
-  pairs(mount("rules"), [
-    ["Use Amount text for every amount: Riyal sign + mono digits.", "Type the currency as letters, or an amount by hand, in a text layer."],
-    ["Right-align amounts in rows and tables, in both directions.", "Flip the sign to the right of the number in Arabic."],
-    ["Hide every amount at once with Masked when the balance is hidden.", "Hide the balance but leave the trend or card balances visible."],
-  ]);
+  /* Phones: Send money on iOS and Activity on Android. */
+  const RECIPIENTS = [
+    { initials: "AS", name: "Almarai", tone: 1, account: T.en.account },
+    { initials: "ST", name: "STC", tone: 2, account: "SA12 1000 •••• 4410 · STC Bank" },
+    { initials: "KT", name: "Khamis", tone: 3, account: "SA70 4500 •••• 1190 · Al Inma" },
+  ];
+
+  function sendBody(lang) {
+    const t = T[lang];
+    const body = el("div", "amd-screen");
+    body.append(window.createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", lang, label: t.to }));
+    const money = el("div", "amd-send");
+    money.dir = lang === "ar" ? "rtl" : "ltr";
+    const available = el("div", "amd-available");
+    available.append(el("span", "", t.available), window.createAmount(45000, { size: "xs" }));
+    money.append(window.createAmount(8250, { size: "xl" }), available);
+    body.append(money);
+    return body;
+  }
+
+  function activityBody(lang) {
+    const t = T[lang];
+    const body = el("div", "amd-screen");
+    body.dir = lang === "ar" ? "rtl" : "ltr";
+    const spent = el("div", "amd-spent");
+    spent.append(window.createKeyStat({ size: "m", lang, label: t.spent, value: 6400, caption: t.resets }));
+    const rows = [
+      { merchant: "Olaya POS", detail: "mada •• 3391", icon: "cards", flow: "in", amount: 1240, status: { label: T.en.settled, tone: "settled", icon: true } },
+      { merchant: "Web checkout", detail: "Visa •• 8812", icon: "receipt", flow: "in", amount: 389.5, status: { label: T.en.settled, tone: "settled", icon: true } },
+      { merchant: "Almarai Supply", detail: "IBAN transfer", icon: "arrow-up", flow: "out", amount: 8250, status: { label: T.en.pending, tone: "pending", icon: true } },
+    ];
+    const list = window.createList({
+      items: [
+        ...rows.map((row) => window.createTransactionRow({ ...row, tone: 1 })),
+        window.createSkeleton({ shape: "list-row" }),
+        window.createSkeleton({ shape: "list-row" }),
+      ],
+    });
+    const card = el("div", "amd-list");
+    card.append(list);
+    body.append(spent, card);
+    return body;
+  }
+
+  const PHONES = {
+    send: { platform: "android", lang: "en", title: () => T.en.send, body: sendBody },
+    activity: { platform: "ios", lang: "en", title: () => T.en.activity, body: activityBody },
+  };
+
+  const modes = { theme: document.querySelector(".docs-scroll")?.dataset.theme || "light" };
+  function phone(name, theme) {
+    const spec = PHONES[name];
+    const frame = window.halaStudio.device(
+      { lang: spec.lang, platform: spec.platform, theme },
+      null,
+      () => ({ title: spec.title(), node: spec.body(spec.lang) }),
+    );
+    frame.querySelector(".studio-body").classList.add("amd-body");
+    return still(frame);
+  }
+  window.halaAmountPhone = phone;
+
+  const painters = [];
+  function host(name) {
+    const node = el("div", "amd-phone-host");
+    node.dataset.view = name;
+    painters.push(() => node.replaceChildren(phone(name, modes.theme)));
+    return node;
+  }
+
+  function fillMobile() {
+    mount("mobile").append(
+      group("Send money · Android", stack("amd-pair", host("send"))),
+      group("Activity · iOS", stack("amd-pair", host("activity"))),
+    );
+  }
+
+  const STATE_LABELS = [["Default · Show sparkline", "default"], ["Loading", "loading"], ["Empty", "empty"], ["Error", "error"]];
+
+  function keyStat(name, lang) {
+    const t = T[lang];
+    const base = { size: "m", lang, label: t.total, caption: t.previous };
+    if (name === "default") return still(window.createKeyStat({ ...base, value: 1240, trend: "12.4%", sparkline: true }));
+    return still(window.createKeyStat({ ...base, state: name }));
+  }
+
+  function fillStates() {
+    const kinds = lines([
+      ["Plain", window.createAmount(45000, { size: "m" })],
+      ["Credit", window.createAmount(1240, { size: "m", signed: true })],
+      ["Debit", window.createAmount(-8250, { size: "m", signed: true })],
+      ["Muted · reversed", window.createAmount(2150, { size: "m", kind: "muted" })],
+      ["Declined", window.createAmount(-2150, { size: "m", signed: true, kind: "declined" })],
+      ["Masked", window.createAmount(1240, { size: "m", masked: true })],
+    ]);
+    const currency = lines([
+      ["Riyal sign", window.createAmount(45000, { size: "m" })],
+      ["USD · $", window.createAmount(1240, { size: "m", currency: "usd" })],
+      ["EUR · €", window.createAmount(8250, { size: "m", currency: "eur" })],
+    ]);
+    const stats = matrix(STATE_LABELS.map(([label]) => label), [["English", "en"], ["Arabic", "ar"]], (column, lang) => {
+      const name = STATE_LABELS.find(([label]) => label === column)[1];
+      const cell = el("div", "amd-cell");
+      cell.append(view(lang, keyStat(name, lang)));
+      return cell;
+    });
+    mount("states").append(group("Amount text kinds", kinds), group("Currency", currency), group("Key stat · size M, stack", stats));
+  }
+
+  function fillArabic() {
+    const card = el("div", "amd-card");
+    card.append(window.createKeyStat({ size: "l", lang: "ar", label: T.ar.balance, value: 45000, trend: "12.4%", caption: T.ar.balanceCaption }));
+    const states = el("div", "amd-states");
+    states.dir = "rtl";
+    ["default", "loading", "empty", "error"].forEach((name) => states.append(view("ar", keyStat(name, "ar"))));
+    mount("arabic").append(
+      stack("amd-stack", card, activity("ar", [ACTIVITY[0], ACTIVITY[2]])),
+      group("Key stat · size M, stack", states),
+    );
+  }
+
+  function ready() {
+    fillSizes();
+    fillWeb();
+    fillMobile();
+    fillStates();
+    fillArabic();
+    painters.forEach((paint) => paint());
+    document.addEventListener("docs:modes", (event) => {
+      modes.theme = event.detail.theme;
+      painters.forEach((paint) => paint());
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

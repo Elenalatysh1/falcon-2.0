@@ -1,0 +1,102 @@
+/* Key stat: a label, a figure, an optional sparkline, a trend and a caption. Sizes S, M and L; Stack or Inline. */
+.key-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dim-space-6);
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.key-stat[dir="rtl"] { align-items: flex-start; }
+
+.key-stat[data-size="s"] { gap: calc(var(--space-1) / 2); }
+
+.key-stat-label {
+  color: var(--text-secondary);
+  font-size: var(--type-compact-size);
+  line-height: var(--type-compact-line);
+  font-weight: var(--font-weight-medium);
+}
+
+.key-stat[data-size="s"] .key-stat-label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--font-weight-regular);
+}
+
+.key-stat-value { display: flex; align-items: baseline; }
+.key-stat-text { font-family: var(--font-mono); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: var(--font-weight-semibold); }
+
+.key-stat-chart {
+  align-self: stretch;
+  padding-block: var(--dim-space-6);
+}
+
+.key-stat[data-size="s"] .key-stat-chart { padding-block: var(--dim-space-10); }
+.key-stat-chart .ch-spark { width: 100%; height: calc(var(--space-1) * 11); }
+
+.key-stat-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+}
+
+.key-stat-caption {
+  white-space: nowrap;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+/* Inline: the label and footer on one side, the figure on the other. */
+.key-stat[data-layout="inline"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.key-stat-lead { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--space-1) / 2); min-width: 0; }
+
+/* Loading, Empty and Error hold the height of a Key stat with its chart. */
+.key-stat[data-state="loading"] { gap: var(--space-3); align-items: stretch; }
+.key-stat-top { display: flex; flex-direction: column; gap: var(--space-2); }
+.key-stat .ld-skeleton.key-stat-sk-label { width: calc(var(--space-1) * 20); height: var(--space-3); border-radius: var(--radius-xs); }
+.key-stat .ld-skeleton.key-stat-sk-value { width: calc(var(--space-1) * 35); height: var(--space-7); border-radius: var(--radius-xs); }
+.key-stat[data-size="s"] .ld-skeleton.key-stat-sk-value { height: var(--space-5); }
+.key-stat .ld-skeleton.key-stat-sk-chart { width: 100%; max-width: none; height: calc(var(--space-1) * 17.5); border-radius: var(--radius-m); }
+.key-stat[data-size="s"] .ld-skeleton.key-stat-sk-chart { height: calc(var(--space-1) * 14.5); }
+.key-stat .ld-skeleton.key-stat-sk-footer { width: calc(var(--space-1) * 27.5); height: var(--space-4); border-radius: var(--radius-xs); }
+
+.key-stat[data-state="empty"],
+.key-stat[data-state="error"] { gap: var(--space-2); align-items: stretch; min-height: calc(var(--space-1) * 39.5); }
+.key-stat[data-size="s"][data-state="empty"],
+.key-stat[data-size="s"][data-state="error"] { min-height: calc(var(--space-1) * 34); }
+.key-stat[data-state="empty"] .key-stat-label,
+.key-stat[data-state="error"] .key-stat-label { align-self: flex-start; }
+
+.key-stat-middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.key-stat-dash { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: var(--font-weight-semibold); }
+.key-stat-note { color: var(--text-tertiary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+
+.key-stat-error {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) * 1.5);
+  color: var(--status-error-text);
+  font-size: var(--type-compact-size);
+  line-height: var(--type-compact-line);
+}
+
+.key-stat-error .hala-icon { width: var(--icon-inline); height: var(--icon-inline); }

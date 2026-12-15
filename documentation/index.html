@@ -35,11 +35,12 @@
   <link rel="stylesheet" href="../components/balance/balance.css?v=br-1">
   <link rel="stylesheet" href="../components/qr/qr.css?v=qr-1">
   <link rel="stylesheet" href="../components/charts/charts.css?v=ch-7">
+  <link rel="stylesheet" href="../components/key-stat/key-stat.css?v=ks-1">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=ac-2">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=nv-2">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
-  <link rel="stylesheet" href="../components/lists/lists.css?v=ls-7">
+  <link rel="stylesheet" href="../components/lists/lists.css?v=ls-8">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=pg-3">
   <link rel="stylesheet" href="../components/upload/upload.css?v=fu-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
@@ -71,12 +72,13 @@
   <link rel="stylesheet" href="balance-receipts.css?v=br-3">
   <link rel="stylesheet" href="qr-links.css?v=qr-1">
   <link rel="stylesheet" href="charts.css?v=ch-6">
+  <link rel="stylesheet" href="amounts.css?v=am-1">
   <link rel="stylesheet" href="confirm-auth.css?v=ca-1">
   <link rel="stylesheet" href="empty-states.css?v=es-1">
   <link rel="stylesheet" href="navigation.css?v=nv-2">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
   <link rel="stylesheet" href="lists.css?v=ls-6">
-  <link rel="stylesheet" href="next-align.css?v=na-3">
+  <link rel="stylesheet" href="next-align.css?v=na-4">
   <link rel="stylesheet" href="workflows.css?v=me-5">
   <link rel="stylesheet" href="fintech.css?v=me-5">
   <link rel="stylesheet" href="banking.css?v=me-5">
@@ -2845,36 +2847,36 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Amounts</h1>
-            <p class="lede type-body-l">Every amount in one component: the Riyal sign and mono digits in one left-to-right run, with credit, debit, muted and masked kinds. Key stat pairs an amount with its label and trend. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">Every amount in one component: the Riyal sign and mono digits in one left-to-right run, with credit, debit, muted and masked kinds. Key stat pairs an amount with its label and trend.</p>
           </header>
           <main>
-            <section class="wrap" id="amounts-live">
-              <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">KPI cards are a card + Key stat (Amount text L + Trend). Activity rows end with Amount text S, right-aligned.</p>
-              </div>
-              <div data-am="live"></div>
-            </section>
             <section class="wrap" id="amounts-sizes">
               <div class="titles">
                 <h2 class="doc-h2">Anatomy and sizes</h2>
                 <p class="sub type-body-m">Five sizes mapped to the Number styles; the Riyal sign scales with each one.</p>
               </div>
-              <div class="am-grid" data-am="sizes"></div>
+              <div data-am="sizes"></div>
             </section>
-            <section class="wrap" id="amounts-states">
+            <section class="wrap" id="amounts-web">
               <div class="titles">
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Credit, debit, muted and masked. Hide every amount at once when the balance is hidden.</p>
+                <h2 class="doc-h2">Web · live</h2>
+                <p class="sub type-body-m">KPI cards are a card + Key stat (Amount text L + Trend). Activity rows end with Amount text S, right-aligned.</p>
               </div>
-              <div data-am="states"></div>
+              <div data-am="web"></div>
             </section>
             <section class="wrap" id="amounts-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">KPI cards and activity rows use the same Amount text. Amounts stay a left-to-right run.</p>
+                <p class="sub type-body-m">The big amount on Send money is Amount text XL; the spend card uses Key stat M without a trend.</p>
               </div>
               <div data-am="mobile"></div>
+            </section>
+            <section class="wrap" id="amounts-states">
+              <div class="titles">
+                <h2 class="doc-h2">States</h2>
+                <p class="sub type-body-m">Credit adds + in green, Debit uses the true minus (−), Muted for reversed amounts, Declined is muted and struck through, Masked when the balance is hidden. Currency switches the sign: Riyal, $ or €.</p>
+              </div>
+              <div data-am="states"></div>
             </section>
             <section class="wrap" id="amounts-arabic">
               <div class="titles">
@@ -2882,13 +2884,6 @@
                 <p class="sub type-body-m">Amounts never mirror: the sign stays on the left of the digits, one left-to-right run, while labels and rows flip.</p>
               </div>
               <div data-am="arabic"></div>
-            </section>
-            <section class="wrap" id="amounts-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep every amount correct and readable.</p>
-              </div>
-              <div data-am="rules"></div>
             </section>
           </main>
         </article>
@@ -4081,7 +4076,7 @@
   <script src="../components/selection/selection.js?v=se-3"></script>
   <script src="../components/feedback/feedback.js?v=fb-1"></script>
   <script src="../components/badges/badges.js?v=bd-2"></script>
-  <script src="../components/lists/lists.js?v=ls-4"></script>
+  <script src="../components/lists/lists.js?v=ls-5"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
   <script src="../components/upload/upload.js?v=fu-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
@@ -4104,6 +4099,7 @@
   <script src="../components/qr/encode.js?v=qr-1"></script>
   <script src="../components/qr/qr.js?v=qr-1"></script>
   <script src="../components/charts/charts.js?v=ch-7"></script>
+  <script src="../components/key-stat/key-stat.js?v=ks-1"></script>
   <script src="../components/confirm/confirm.js?v=ca-1"></script>
   <script src="../components/empty-states/empty-states.js?v=ac-2"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
@@ -4116,7 +4112,7 @@
   <script src="badges.js?v=bd-2"></script>
   <script src="avatars.js?v=av-1"></script>
   <script src="icon-tiles.js?v=it-1"></script>
-  <script src="amounts.js?v=na-2r"></script>
+  <script src="amounts.js?v=am-1"></script>
   <script src="inputs.js?v=in-2"></script>
   <script src="accordions.js?v=ac-2"></script>
   <script src="pagination.js?v=pg-1"></script>
@@ -4152,7 +4148,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-3r"></script>
   <script src="how-to-use.js?v=hd-3"></script>
-  <script src="studio.js?v=ch-2"></script>
+  <script src="studio.js?v=am-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

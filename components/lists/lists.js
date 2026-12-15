@@ -7,7 +7,8 @@
  *   leading: { icon, tone } for an icon tile, or { initials, tone } for an avatar. tone 1–5 for avatars.
  *   trailing: "chevron" (default when the row opens something), "check", "none".
  *   lines follow the copy: title only, + subtitle, + meta.
- * createTransactionRow({ merchant, detail, amount, flow, status, density, initials, tone, masked, currency, state, onClick, end })
+ * createTransactionRow({ merchant, detail, amount, flow, status, density, initials, icon, tone, masked, currency, state, onClick, end })
+ *   icon: a name from the icon set for an icon tile (Figma Leading = Icon tile); without it the row shows initials.
  *   A List item preset. flow: "in" | "out" | "declined". status: { label, tone } from createBadge.
  *   density: "default" (two lines, status visible) | "compact" (one line, 48 tall). Declined always shows its badge.
  *   status: { label, tone } a status badge, amount: a number (masked hides it), action: a trailing button.
@@ -18,8 +19,10 @@
  * createListHeader({ label, total, sticky })          Groups rows (by day, by type). total is a signed number.
  * createDetailRow({ label, value, style })            Label and value. style: "text" | "mono" | "amount" | "total".
  * createListSkeleton({ rows })                        Loading state: Skeleton list rows (needs loading.js).
- * createAmount(value, { signed, kind, size, masked, maskedLabel, currency })  Riyal sign (or currency: "code" for SAR),
- *   + / − sign, mono digits that never mirror. size: "xl" | "l" | "m" | "s" | "xs". masked keeps the sign, hides the digits.
+ * createAmount(value, { signed, kind, size, masked, maskedLabel, currency, showCurrency })  Riyal sign (currency: "usd" or "eur" set $ or €;
+ *   currency: "code" sets the letters SAR), + / − sign, mono digits that never mirror. size: "xl" | "l" | "m" | "s" | "xs".
+ *   kind: "plain" | "credit" | "muted" | "declined" (muted and struck through). masked keeps the sign, hides the digits.
+ *   showCurrency: false drops the sign (Figma Show currency).
  *
  * state: "default" | "hover" | "pressed" | "focus" | "disabled" | "selected" renders an inert specimen.
  */
@@ -60,19 +63,24 @@
     const kind = options.kind || (options.signed && value > 0 ? "credit" : "plain");
     node.dataset.kind = kind;
     node.dataset.size = options.size || "s";
+    const SIGNS = { usd: "$", eur: "€" };
+    const WORDS = { usd: "US dollars", eur: "euros" };
     let mark;
     if (options.currency === "code") mark = el("span", "list-code", "SAR");
+    else if (SIGNS[options.currency]) mark = el("span", "list-cur", SIGNS[options.currency]);
     else mark = el("span", "list-sar");
     mark.setAttribute("aria-hidden", "true");
+    const unit = WORDS[options.currency] || "Saudi riyals";
+    const head = options.showCurrency === false ? [] : [mark];
     if (options.masked) {
       node.dataset.masked = "true";
-      node.append(mark, el("span", "list-digits", "••••••"));
+      node.append(...head, el("span", "list-digits", "••••••"));
       node.setAttribute("aria-label", options.maskedLabel || "Amount hidden");
       return node;
     }
     const sign = options.signed ? (value > 0 ? "+" : "−") : "";
-    node.append(mark, el("span", "list-digits", `${sign}${format(value, digits)}`));
-    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)} Saudi riyals`);
+    node.append(...head, el("span", "list-digits", `${sign}${format(value, digits)}`));
+    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)} ${unit}`);
     return node;
   }
 
@@ -175,7 +183,7 @@
       ...options,
       title: options.merchant,
       subtitle: compact ? "" : options.detail,
-      leading: { initials: options.initials || initials(options.merchant), tone: options.tone },
+      leading: options.icon ? { icon: options.icon, tone: options.tone } : { initials: options.initials || initials(options.merchant), tone: options.tone },
       side,
       trailing: "none",
       density: compact ? "compact" : "default",

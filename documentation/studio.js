@@ -7602,3 +7602,212 @@
     },
   });
 })();
+
+/* Amounts */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createAmount || !window.createKeyStat) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "amount",
+    value: { amount: "plain", stat: "default" },
+    size: { amount: "m", stat: "m" },
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["amount", "Amount text"], ["stat", "Key stat"]];
+  const OPTIONS = {
+    amount: [["plain", "Plain"], ["credit", "Credit"], ["debit", "Debit"], ["muted", "Muted"], ["declined", "Declined"], ["masked", "Masked"], ["usd", "USD"], ["eur", "EUR"]],
+    stat: [["default", "Default"], ["loading", "Loading"], ["empty", "Empty"], ["error", "Error"]],
+  };
+  const SIZES = { amount: [["xs", "XS"], ["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]], stat: [["s", "S"], ["m", "M"], ["l", "L"]] };
+  const LABEL = { amount: "Kind", stat: "State" };
+
+  const amountOptions = () => {
+    const v = state.value.amount;
+    const opts = { size: state.size.amount };
+    if (["credit", "debit", "muted", "declined"].includes(v)) opts.kind = v;
+    if (v === "credit" || v === "debit") opts.signed = true;
+    if (v === "masked") opts.masked = true;
+    if (v === "usd" || v === "eur") opts.currency = v;
+    return opts;
+  };
+  const statOptions = () => ({
+    label: state.lang === "ar" ? "إجمالي المبيعات" : "Total sales",
+    value: 1240,
+    size: state.size.stat,
+    state: state.value.stat,
+    lang: state.lang,
+    trend: "12.4%",
+    caption: state.lang === "ar" ? "مقارنة بالفترة السابقة" : "vs previous period",
+    sparkline: true,
+  });
+
+  const snippets = () => ({
+    web: state.part === "amount"
+      ? `createAmount(${state.value.amount === "masked" ? 1240 : state.value.amount === "debit" ? 8250 : 1240}, ${JSON.stringify(amountOptions()).replace(/"(\w+)":/g, "$1: ").replace(/,/g, ", ")});`
+      : `createKeyStat({ label: "Total sales", value: 1240, size: "${state.size.stat}", state: "${state.value.stat}", trend: "12.4%", caption: "vs previous period", sparkline: true });`,
+    ios: 'Text(amount, format: .currency(code: "SAR")).font(.halaNumber(.large)).monospacedDigit()',
+    android: 'AmountText(value = 1240.0, size = AmountSize.M, kind = AmountKind.Credit)',
+  });
+  const codeNotes = {
+    web: "Real API from components/lists/lists.js and components/key-stat/key-stat.js.",
+    ios: "Suggested: not confirmed by the iOS developer. The Riyal sign comes from the Hala font.",
+    android: "Suggested: not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const lang = state.lang;
+    const box = el("div", "amd-view");
+    box.dir = lang === "ar" ? "rtl" : "ltr";
+    if (state.part === "amount") {
+      const v = state.value.amount;
+      const number = v === "debit" ? 8250 : v === "declined" ? 2150 : v === "muted" ? 2150 : v === "credit" ? 1240 : v === "eur" ? 8250 : 1240;
+      box.append(window.createAmount(number, amountOptions()));
+    } else {
+      const card = el("div", "amd-card");
+      card.append(window.createKeyStat(statOptions()));
+      box.append(card);
+    }
+    return box;
+  }
+
+  build({
+    page: "amounts",
+    title: "Amounts",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4245-28607`,
+    source: `${REPO}/components/lists`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        choose("Size", SIZES[state.part], state.size[state.part], (value) => { state.size[state.part] = value; draw(); });
+        choose(LABEL[state.part], OPTIONS[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
+        const shot = el("div", "studio-stage");
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "النشاط" : "Activity"), address: "business.hala.com/dashboard", node: node() }));
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const bullets = (title, sub, items) => {
+        const block = section(title, sub);
+        const rows = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          rows.append(row);
+        });
+        block.append(rows);
+        return block;
+      };
+
+      const dodont = section("Do and don't", "Habits for amounts, from the Figma board.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Use Amount text for every amount: the Riyal sign and mono digits."],
+        [false, "Type the currency as letters, or an amount by hand, in a text layer."],
+        [true, "Right-align amounts in rows and tables, in both directions."],
+        [false, "Flip the sign to the right of the number in Arabic."],
+        [true, "Hide every amount at once with Masked when the balance is hidden."],
+        [false, "Hide the balance but leave the trend or card balances visible."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Amount text", "Size", "XS, S, M, L, XL", code('createAmount(value, { size })')],
+        ["Amount text", "Kind", "Plain, Credit, Debit, Muted, Declined", code('createAmount(value, { kind, signed })')],
+        ["Amount text", "Masked, Show currency, Currency", "Off, On; On, Off; SAR, USD, EUR", code('createAmount(value, { masked, showCurrency, currency })')],
+        ["Key stat", "Layout, Size", "Stack, Inline; S, M, L", code('createKeyStat({ layout, size })')],
+        ["Key stat", "State", "Default, Loading, Empty, Error", code('createKeyStat({ state })')],
+        ["Key stat", "Show trend, Show caption, Show sparkline", "On, Off", code('createKeyStat({ trend, caption, sparkline })')],
+        ["Key stat", "Empty text, Error text, Direction", "Text; LTR, RTL", code('createKeyStat({ emptyText, errorText, lang })')],
+        ["Not in Figma", "Currency as letters", "SAR code instead of the Riyal sign, for text channels", code('createAmount(value, { currency: "code" })')],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Amount text XS", "Digits Mono/Caption 13, sign 15", "--type-mono-caption-size, --type-body-m-size"],
+        ["Amount text S", "Digits Number/Medium 15, sign 17", "--type-amount-m-size, --type-body-l-size"],
+        ["Amount text M", "Digits Number/Drawer 28, sign 34", "--type-amount-drawer, --type-heading-xl-size"],
+        ["Amount text L", "Digits Number/Large 32, sign 34, tracking", "--type-amount-xl-size, --type-amount-xl-tracking"],
+        ["Amount text XL", "Digits Number/Transfer 38, sign 48", "--type-amount-transfer, --type-display-size"],
+        ["Credit and Debit", "Credit adds + in green, Debit uses the true minus (−)", "--text-selected, --text-primary"],
+        ["Muted and Declined", "Tertiary text, Declined struck through", "--text-tertiary"],
+        ["Key stat", "Gap 6 (S: 2), chart padding 6 (S: 10), sparkline 44 high", "--dim-space-6, --dim-space-10, --space-1"],
+        ["Key stat loading", "Skeleton blocks for label, value, chart and footer", "--space-1"],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(bullets("Behaviour and accessibility", "Screen readers, masked values and Arabic.", [
+        ["Reading", "An amount is read as one phrase with its unit, such as 1,240.00 Saudi riyals. The Riyal glyph itself is hidden from screen readers."],
+        ["Colour", "Credit and debit are never colour alone: the sign (+ or −) carries the meaning."],
+        ["Masked", "A masked amount is read as hidden, not as dots."],
+        ["Arabic and RTL", "The sign stays on the left of the digits, one left-to-right run. Labels and rows flip, amounts do not."],
+        ["Errors", "Key stat Error announces with role alert and offers Try again."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Amount text sizes follow Figma (M is 28, XS and S boxes are taller), Declined kind, USD and EUR currency, Show currency off. New Key stat component with Stack, Inline, Loading, Empty and Error."],
+        ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added, Arabic as a row in each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
