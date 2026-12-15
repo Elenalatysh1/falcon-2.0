@@ -7018,3 +7018,176 @@
     },
   });
 })();
+
+/* Time picker */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createTimeSlots) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    web: "slots",
+    mobile: scroll?.dataset.platform === "android" ? "dial" : "wheel",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const WEB = [["slots", "Slot list"], ["columns", "Columns"]];
+
+  const snippets = () => ({
+    web: state.web === "columns" ? "createTimeColumns();" : "createTimeSlots({ value: 10 * 60 });",
+    ios: 'DatePicker("Run at", selection: $time,\n           displayedComponents: .hourAndMinute)\n  .datePickerStyle(.wheel)',
+    android: "val time = rememberTimePickerState(initialHour = 16, is24Hour = false)\nTimePicker(state = time)",
+  });
+  const codeNotes = {
+    web: "Real API from components/time-picker/time-picker.js.",
+    ios: "Suggested: the system wheel, styled with Hala tokens. Not confirmed by the iOS developer.",
+    android: "Suggested: Material 3, styled with Hala tokens. Not confirmed by the Android developer.",
+  };
+
+  build({
+    page: "time-picker",
+    title: "Time picker",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=6083-134221`,
+    source: `${REPO}/components/time-picker`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the picker chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      /* Web offers two pickers; each phone platform has one. */
+      function draw() {
+        const web = state.platform === "web";
+        api.props.replaceChildren();
+        if (web) {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", "Picker"), group({
+            kind: "choice", size: "sm", label: "Picker",
+            options: WEB.map(([value, text]) => ({ value, label: text })),
+            value: state.web,
+            onChange: (value) => { state.web = value; draw(); },
+          }));
+          api.props.append(row);
+        }
+        const shot = el("div", "studio-stage");
+        let frame;
+        if (web) {
+          const node = state.web === "columns" ? window.createTimeColumns({ lang: state.lang }) : window.createTimeSlots({ lang: state.lang });
+          frame = device(state, null, () => ({ title: "", address: "business.hala.com/payroll", node }));
+        } else {
+          frame = window.halaTimePhone({ view: state.platform === "android" ? "dial" : "wheel", lang: state.lang, theme: state.theme });
+        }
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const which = section("Which picker to use", "Pick by how exact the time needs to be and where it is entered.");
+      which.append(table(["Case", "Web", "Mobile", "Example"], [
+        ["Fixed steps (15–60 min)", "Slot list under the field", "Same list in a bottom sheet", "Schedule transfer, appointment"],
+        ["Exact minutes", "Hour / minute columns", "iOS wheel · Android dial", "Payroll run, report schedule"],
+        ["Opening hours", "Day toggle + From–To rows", "Same rows, stacked", "Branch and POS hours"],
+        ["Filter by time", "Time range in the date range panel", "Preset chips, then sheet", "Transactions after 6 PM"],
+        ["Known exact time", "Typed field with mask hh:mm", "Typed field, numeric keyboard", "Time printed on a receipt"],
+      ]));
+      const dodont = section("Do and don't", "Four habits that keep times easy to pick and hard to get wrong.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show the time zone once on the page: “Riyadh time (GMT+3)”."],
+        [false, "Use minute steps of 1 when 5 or 30 is enough."],
+        [true, "Let people type the time as well as pick it, and offer quick picks (Now, 9:00 AM) first."],
+        [false, "Mix 12-hour and 24-hour on one screen, or hide AM/PM in 12-hour."],
+        [true, "Mark times that change the outcome: “Next day” after the cut-off, “+1” past midnight."],
+        [false, "Accept a closing time before the opening time; validate the range."],
+        [true, "Use Hala Mono for times so digits align in lists and columns."],
+        [false, "Use a time picker for a duration; use a number field with units."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(which, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Time field", "State, Direction", "Empty, Typing, Filled, Error, Disabled, Read-only", code('createInput({ trailingIcon: "clock", state })')],
+        ["Time slot list", "Note, Direction", "Text · LTR, RTL", code("createTimeSlots({ value, lang })")],
+        ["Time columns", "Title, Direction", "Text · LTR, RTL", code("createTimeColumns({ lang })")],
+        ["Opening hours row", "Day, Closed, State, Direction", "Open, Closed, Split shift, Past midnight", code("createOpeningHours({ lang })")],
+        ["Opening hours card", "Title, Summary, Note, Direction", "Text · LTR, RTL", code("createOpeningHours({ lang })")],
+        ["Time wheel", "Title, Note, Direction", "Text · LTR, RTL", code("createTimeWheel({ lang })")],
+        ["Time dial", "Direction", "LTR, RTL", code("createTimeDial({ lang })")],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Time field", "60 tall", "Helper under it: the time zone once, or why a time isn’t allowed"],
+        ["Slot list", "Options 44", "Menu radius 12, five rows shown"],
+        ["Time columns", "328 wide, cells 40", "Six rows shown, minutes step by 5"],
+        ["Opening hours", "Rows 56, times 36", "Week starts on Sunday"],
+        ["Time wheel", "Rows 44, five shown", "Three equal columns, selection radius 12"],
+        ["Time dial", "328 wide, face 256", "Chosen number 40, AM/PM 52 tall"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Typing", "The colon is added as people type, and typing filters the slot list."],
+        ["Keyboard", "Arrow keys move through slots, columns and wheels. Escape closes the list."],
+        ["Time zone", "Times are Riyadh time (GMT+3)."],
+        ["Arabic and RTL", "Layouts mirror; digits stay Western and in Hala Mono, read left to right. AM/PM become ص/م. The clock dial itself does not mirror."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Time picker follows Figma: field, slot list, columns, opening hours, wheel and dial, with Arabic copy."],
+        ["2026-12-15", "Docs", "New page layout: which picker and do and don’t moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

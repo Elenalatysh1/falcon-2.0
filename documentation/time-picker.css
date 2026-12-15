@@ -1,95 +1,30 @@
 /* Time picker chapter. Controls come from components/time-picker. */
 
-[data-page="time-picker"] .tp-pair,
-[data-page="time-picker"] .tp-phones,
-[data-page="time-picker"] .tp-bottom {
-  display: grid;
-  gap: var(--space-3);
-  align-items: start;
+[data-page="time-picker"] .tp-group { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+[data-page="time-picker"] [data-time="web"] > .tp-group:first-child,
+[data-page="time-picker"] [data-time="mobile"] > .tp-group:first-child { margin-top: 0; }
+[data-page="time-picker"] .tp-sub { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
+[data-page="time-picker"] .tp-field-box { width: 100%; max-width: calc(var(--space-14) * 6 - var(--space-2)); }
+[data-page="time-picker"] .tp-field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-14) * 4), 1fr)); max-width: calc(var(--space-14) * 18); gap: var(--space-4); }
+[data-page="time-picker"] .tp-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+[data-page="time-picker"] .tp-pair > .tp-slots,
+[data-page="time-picker"] .tp-pair > .tp-exact { flex: 0 1 calc(var(--space-14) * 6 - var(--space-2)); }
+
+/* A taller phone, so the dial and the sheet fit. */
+[data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-14) * 8); --size-phone: calc(var(--space-14) * 16); }
+[data-page="time-picker"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
+[data-page="time-picker"] .studio-top { grid-template-columns: minmax(0, 1fr); }
+
+/* A sheet sits on the bottom edge and a dialog in the middle, both over the scrim. */
+.studio-screen .studio-body.tp-wheel-body,
+.studio-screen .studio-body.tp-dial-body {
+  padding: 0;
+  background: var(--overlay-scrim);
 }
 
-[data-page="time-picker"] .tp-pair,
-[data-page="time-picker"] .tp-phones {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5 + var(--space-10)), 1fr));
-}
+.studio-screen .studio-body.tp-wheel-body { justify-content: flex-end; }
+.studio-screen .studio-body.tp-dial-body { justify-content: center; align-items: center; padding-inline: var(--space-2); }
 
-[data-page="time-picker"] .tp-bottom {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
-}
-
-[data-page="time-picker"] .tp-which {
-  background: var(--surface-card);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2) var(--space-5);
-}
-
-[data-page="time-picker"] .tp-which-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) 0;
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-[data-page="time-picker"] .tp-which-row:first-child {
-  border-top-color: transparent;
-}
-
-[data-page="time-picker"] .tp-which-row strong {
-  font-size: var(--type-compact-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-[data-page="time-picker"] .tp-which-row span {
-  color: var(--text-secondary);
-  font-size: var(--docs-type-caption-size);
-  line-height: var(--type-body-s-line);
-}
-
-[data-page="time-picker"] .tp-rules {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 4 + var(--space-8)), 1fr));
-  gap: var(--space-3);
-}
-
-[data-page="time-picker"] .tp-rule {
-  background: var(--surface-card);
-  border-radius: var(--radius-group);
-  padding: var(--space-4) var(--space-5);
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-[data-page="time-picker"] .tp-rule-mark {
-  width: var(--size-badge-feature);
-  height: var(--size-badge-feature);
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-bold);
-}
-
-[data-page="time-picker"] .tp-rule-mark[data-ok="true"] {
-  background: var(--action-soft);
-  color: var(--brand-action);
-}
-
-[data-page="time-picker"] .tp-rule-mark[data-ok="false"] {
-  background: var(--status-error-tint);
-  color: var(--status-danger);
-}
-
-[data-page="time-picker"] .tp-rule span:last-child {
-  font-size: var(--type-compact-size);
-  line-height: var(--type-body-s-line);
-}
-
-@media (max-width: 900px) {
-  [data-page="time-picker"] .tp-bottom {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 699px) {
+  [data-page="time-picker"] .tp-phone-host { zoom: 0.8; }
 }

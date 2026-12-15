@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../components/tables/tables.css?v=dt-8">
   <link rel="stylesheet" href="../components/tables/data-table.css?v=dt-9">
   <link rel="stylesheet" href="../components/textarea/textarea.css?v=ta-2">
-  <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=me-5">
+  <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=tp-1">
   <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=bc-3">
   <link rel="stylesheet" href="../components/loading/loading.css?v=ld-2">
   <link rel="stylesheet" href="../components/progress/progress.css?v=pg-1">
@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="filters.css?v=fl-1">
   <link rel="stylesheet" href="tables.css?v=dt-9">
   <link rel="stylesheet" href="textarea.css?v=ta-1">
-  <link rel="stylesheet" href="time-picker.css?v=me-5">
+  <link rel="stylesheet" href="time-picker.css?v=tp-1">
   <link rel="stylesheet" href="breadcrumbs.css?v=bc-3">
   <link rel="stylesheet" href="pagination.css?v=pg-1">
   <link rel="stylesheet" href="loading.css?v=ld-1">
@@ -2006,27 +2006,27 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Time picker</h1>
-            <p class="lede type-body-l">For scheduling transfers and payroll, setting branch opening hours, and filtering transactions by time. Times are shown in Riyadh time (GMT+3). The 12-hour format is the default in English and 24-hour is available as a setting. Every example with a "Live" tag works.</p>
+            <p class="lede type-body-l">For scheduling transfers and payroll, setting branch opening hours and filtering by time. Times are Riyadh time (GMT+3) in Hala Mono; 12-hour with AM/PM by default, 24-hour is a setting.</p>
           </header>
           <main>
             <section class="wrap" id="time-states">
               <div class="titles">
                 <h2 class="doc-h2">Field states</h2>
-                <p class="sub type-body-m">Same 60 px field as the other inputs, with a clock icon on the right. Times are in Mono so digits line up.</p>
+                <p class="sub type-body-m">People type hh:mm, and the colon is added, or pick from the clock. Times are in Mono so digits line up.</p>
               </div>
               <div data-time="states"></div>
             </section>
             <section class="wrap" id="time-web">
               <div class="titles">
                 <h2 class="doc-h2">Web · slots and columns</h2>
-                <p class="sub type-body-m">Use time slots when a fixed step is enough (scheduling, 30 min). Typing filters the list. Use hour and minute columns when you need exact minutes.</p>
+                <p class="sub type-body-m">Use time slots when a fixed step is enough (scheduling, 30 min). Typing filters the list, and slots after the cut-off are marked “Next day”. Use hour and minute columns when you need exact minutes; minutes step by 5 and the arrow keys move between items.</p>
               </div>
               <div data-time="web"></div>
             </section>
             <section class="wrap" id="time-hours">
               <div class="titles">
                 <h2 class="doc-h2">Opening hours</h2>
-                <p class="sub type-body-m">Branch hours decide when POS terminals and food delivery accept orders. Each day can be switched on or off, has a from–to range, and can have a second range for split shifts.</p>
+                <p class="sub type-body-m">Branch hours decide when POS terminals and food delivery accept orders. Each day can be switched on or off, has a from–to range, and can have a second range for split shifts. In this demo, pressing a time moves it forward by 30 minutes.</p>
               </div>
               <div data-time="hours"></div>
             </section>
@@ -2036,27 +2036,6 @@
                 <p class="sub type-body-m">iOS uses a wheel in a bottom sheet. Android uses the Material clock dial: tap the hour, then the minutes. Both have a keyboard-entry option for exact times.</p>
               </div>
               <div data-time="mobile"></div>
-            </section>
-            <section class="wrap" id="time-which">
-              <div class="titles">
-                <h2 class="doc-h2">Which picker to use</h2>
-                <p class="sub type-body-m">Pick by how exact the time needs to be and where it is entered.</p>
-              </div>
-              <div data-time="which"></div>
-            </section>
-            <section class="wrap" id="time-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Layouts mirror; digits stay Western and in Hala Mono, read left to right. AM/PM become ص/م. The clock dial itself does not mirror.</p>
-              </div>
-              <div data-time="arabic"></div>
-            </section>
-            <section class="wrap" id="time-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits that keep times easy to pick and hard to get wrong.</p>
-              </div>
-              <div data-time="rules"></div>
             </section>
           </main>
         </article>
@@ -4149,7 +4128,7 @@
   <script src="../components/tables/tables.js?v=dt-9"></script>
   <script src="../components/tables/data-table.js?v=dt-9"></script>
   <script src="../components/textarea/textarea.js?v=ta-2"></script>
-  <script src="../components/time-picker/time-picker.js?v=me-5"></script>
+  <script src="../components/time-picker/time-picker.js?v=tp-1"></script>
   <script src="../components/breadcrumbs/breadcrumbs.js?v=bc-1"></script>
   <script src="../components/loading/loading.js?v=ld-2"></script>
   <script src="../components/progress/progress.js?v=pg-1"></script>
@@ -4184,7 +4163,7 @@
   <script src="filters.js?v=fl-1"></script>
   <script src="tables.js?v=dt-9"></script>
   <script src="textarea.js?v=ta-1"></script>
-  <script src="time-picker.js?v=na-1"></script>
+  <script src="time-picker.js?v=tp-1"></script>
   <script src="breadcrumbs.js?v=bc-3"></script>
   <script src="loading.js?v=ld-1"></script>
   <script src="progress.js?v=pg-2"></script>
@@ -4207,7 +4186,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-1"></script>
   <script src="how-to-use.js?v=hd-1"></script>
-  <script src="studio.js?v=dp-1"></script>
+  <script src="studio.js?v=tp-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

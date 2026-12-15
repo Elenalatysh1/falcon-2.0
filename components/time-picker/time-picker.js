@@ -1,20 +1,63 @@
 /**
- * Time picker. Load vendor/hala-icons.js, button.js and selection.js, then this script.
+ * Time picker. Load vendor/hala-icons.js, button.js, button-groups.js, inputs.js and selection.js, then this script.
  *
- * createTimeFields()
- * createTimeSlots()
- * createTimeColumns()
- * createOpeningHours()
- * createTimeWheel()
- * createTimeDial()
+ * createTimeSlots({ value, lang })      quick picks, Time field and the slot menu
+ * createTimeColumns({ value, lang })    Time field and the hour, minute and AM/PM panel
+ * createOpeningHours({ lang })          one week of branch hours
+ * createTimeWheel({ value, lang })      iOS sheet
+ * createTimeDial({ value, lang })       Android dialog
  *
- * Times use 12-hour Mono by default. Slots step 30 minutes. Columns and the
- * Android dial step 5 minutes. The iOS wheel scrolls to a value.
+ * Times are 12-hour Mono by default. Slots step 30 minutes; columns and the dial step 5.
  */
 (function () {
   const DAY = 24 * 60;
   const CUTOFF = 16 * 60;
   const STEP = 30;
+
+  const COPY = {
+    en: {
+      am: "AM", pm: "PM", now: "Now", beforeCutoff: "Before cut-off", sendAt: "Send at", slots: "Time slots", openList: "Open time list",
+      nextDay: "Next day", after: "After the cut-off", cutoffNote: "Transfers after 4:00 PM go out the next business day.",
+      late: "After the cut-off · arrives Sun 18 Oct", soon: "Arrives within minutes · Thu 15 Oct", noSlot: "No slot matches. Use hh:mm, e.g. 09:30.",
+      payroll: "Payroll run time", hour: "HOUR", minute: "MIN", period: "AM/PM", done: "Done", twelve: "12h", twentyFour: "24h", format: "Clock format",
+      openPanel: "Open time columns",
+      days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], today: "today",
+      branch: "Olaya branch · opening hours", copyAll: "Copy Sunday to all days", from: "From", to: "To", closed: "Closed",
+      split: "+ Split shift", remove: "Remove range", invalid: "Closing must be after opening", change: "Click to change",
+      opening: "opening", closing: "closing", openOn: (day) => `Open on ${day}`,
+      summary: (open) => `Open ${open} ${open === 1 ? "day" : "days"} · closed ${7 - open}`,
+      zone: "All times are Riyadh time (GMT+3). Times past midnight show \"+1\".",
+      runAt: "Run at", sameDay: "Salaries arrive the same day.", nextBusiness: "After 4:00 PM · salaries arrive next business day.",
+      selectTime: "Select time", cancel: "Cancel", ok: "OK", keyboard: "Type time", hourName: "Hour", minuteName: "Minute", periodName: "AM or PM",
+    },
+    ar: {
+      am: "ص", pm: "م", now: "الآن", beforeCutoff: "قبل وقت الإيقاف", sendAt: "وقت الإرسال", slots: "المواعيد", openList: "فتح قائمة المواعيد",
+      nextDay: "اليوم التالي", after: "بعد وقت الإيقاف", cutoffNote: "التحويلات بعد 4:00 م تُرسل في يوم العمل التالي.",
+      late: "بعد وقت الإيقاف · يصل الأحد 18 أكتوبر", soon: "يصل خلال دقائق · الخميس 15 أكتوبر", noSlot: "لا يوجد موعد مطابق. اكتب الوقت مثل 09:30.",
+      payroll: "وقت تشغيل الرواتب", hour: "ساعة", minute: "دقيقة", period: "ص/م", done: "تم", twelve: "12 س", twentyFour: "24 س", format: "صيغة الوقت",
+      openPanel: "فتح أعمدة الوقت",
+      days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], today: "اليوم",
+      branch: "فرع العليا · ساعات العمل", copyAll: "نسخ الأحد لكل الأيام", from: "من", to: "إلى", closed: "مغلق",
+      split: "+ فترة ثانية", remove: "حذف الفترة", invalid: "يجب أن يكون الإغلاق بعد الفتح", change: "اضغط للتغيير",
+      opening: "وقت الفتح", closing: "وقت الإغلاق", openOn: (day) => `مفتوح يوم ${day}`,
+      summary: (open) => {
+        const days = (n) => (n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يوم`);
+        return `مفتوح ${days(open)} · مغلق ${days(7 - open)}`;
+      },
+      zone: "كل الأوقات بتوقيت الرياض (GMT+3). الأوقات بعد منتصف الليل تظهر \"+1\".",
+      runAt: "وقت التشغيل", sameDay: "تصل الرواتب في نفس اليوم.", nextBusiness: "بعد 4:00 م · تصل الرواتب في يوم العمل التالي.",
+      selectTime: "اختر الوقت", cancel: "إلغاء", ok: "موافق", keyboard: "كتابة الوقت", hourName: "الساعة", minuteName: "الدقيقة", periodName: "ص أو م",
+    },
+  };
+  const copyFor = (lang) => COPY[lang === "ar" ? "ar" : "en"];
+
+  function setLang(node, lang) {
+    if (lang === "ar") {
+      node.dir = "rtl";
+      node.lang = "ar";
+    }
+    return node;
+  }
 
   function pascal(kebab) {
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
@@ -41,140 +84,103 @@
     return node;
   }
 
-  function live(label) {
-    return el("span", "tp-live", label || "Live");
-  }
-
-  function clock(button) {
-    const glyph = icon("clock");
-    const node = button ? el("button", "tp-clock") : el("span", "tp-clock");
-    if (button) {
-      node.type = "button";
-      node.setAttribute("aria-label", "Open time list");
-    }
-    if (glyph) node.append(glyph);
-    return node;
-  }
-
   function pad(value) {
     return String(value).padStart(2, "0");
   }
 
-  function format12(minutes) {
+  function format12(minutes, t = COPY.en) {
     const normalized = ((minutes % DAY) + DAY) % DAY;
     const hour = Math.floor(normalized / 60);
     const minute = normalized % 60;
-    const suffix = hour < 12 ? "AM" : "PM";
-    const hour12 = hour % 12 || 12;
-    return `${pad(hour12)}:${pad(minute)} ${suffix}`;
+    return `${pad(hour % 12 || 12)}:${pad(minute)} ${hour < 12 ? t.am : t.pm}`;
   }
 
-  function formatClock(minutes, overnight) {
-    return format12(minutes) + (overnight ? " +1" : "");
+  function formatClock(minutes, overnight, t) {
+    return format12(minutes, t) + (overnight ? " +1" : "");
   }
 
   function stepTime(minutes) {
     return minutes + STEP > DAY + 180 ? 300 : minutes + STEP;
   }
-
   function centerIn(list, selected) {
     if (!list || !selected || !list.clientHeight) return;
     const delta = selected.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - selected.offsetHeight) / 2;
     list.scrollTop += delta;
   }
 
+  /* Scroll positions can only be set once the node has a height. */
   function whenShown(node, fn) {
-    queueMicrotask(() => {
-      const page = node.closest("[data-page]");
-      const run = () => {
-        if (!page || page.hasAttribute("hidden")) return false;
-        fn();
-        return true;
-      };
-      if (run()) return;
-      const observer = new MutationObserver(() => {
-        if (run()) observer.disconnect();
+    const observer = new ResizeObserver(() => {
+      if (!node.clientHeight) return;
+      observer.disconnect();
+      fn();
+    });
+    observer.observe(node);
+  }
+
+  function control(options) {
+    if (window.createButton) return window.createButton(options);
+    const node = el("button", "", options.label || options.ariaLabel);
+    node.type = "button";
+    return node;
+  }
+
+  /* The library text field with a clock on the end. The clock opens the picker when asked to. */
+  function timeField(label, value, onToggle, toggleLabel) {
+    const root = window.createInput({ label, value, trailingIcon: "clock", mono: true });
+    const input = root.querySelector("input");
+    input.setAttribute("autocomplete", "off");
+    const trail = root.querySelector(".input-trail");
+    if (trail && onToggle) {
+      trail.setAttribute("role", "button");
+      trail.setAttribute("aria-label", toggleLabel);
+      trail.tabIndex = 0;
+      trail.addEventListener("click", onToggle);
+      trail.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onToggle();
       });
-      if (page) observer.observe(page, { attributes: true, attributeFilter: ["hidden"] });
-    });
+    }
+    return { root, input, trail };
   }
 
-  function createTimeFields() {
-    const grid = el("div", "tp-fields");
-    const rows = [
-      ["Empty", "Opening time", "hh:mm", true, "", "Riyadh time"],
-      ["Focused · typing", "Opening time", "09:3", false, "focus", "Colon is added for you"],
-      ["Filled", "Opening time", "09:30 AM", false, "", "Riyadh time"],
-      ["Error", "Closing time", "08:00 AM", false, "error", "Must be after the opening time (09:30 AM)."],
-      ["Disabled", "Cut-off time", "04:00 PM", false, "disabled", "Set by the bank"],
-      ["Read only", "Last payroll run", "10:42 AM", false, "readonly", "1 Oct 2026"],
-    ];
-    rows.forEach(([kicker, label, value, placeholder, state, help]) => {
-      const card = el("div", "tp-card");
-      card.append(el("span", "tp-overline", kicker));
-      const field = el("div", "tp-field");
-      if (state) field.dataset.state = state;
-      const copy = el("div", "tp-field-copy");
-      copy.append(el("span", "tp-label", label));
-      const shown = el("span", "tp-value", value);
-      if (placeholder) shown.dataset.placeholder = "true";
-      copy.append(shown);
-      field.append(copy, clock(false));
-      card.append(field, el("p", "tp-help", help));
-      grid.append(card);
-    });
-    return grid;
-  }
-
-  function createTimeSlots() {
-    const root = el("div", "tp-stage");
-    root.dataset.tall = "true";
-    const head = el("div", "tp-head");
-    head.append(el("span", "tp-kicker", "Schedule transfer · slots"), live("Live"));
+  function createTimeSlots(options = {}) {
+    const t = copyFor(options.lang);
+    const root = setLang(el("div", "tp-slots"), options.lang);
     const quick = el("div", "tp-quick");
     const anchor = el("div", "tp-anchor");
-    const field = el("div", "tp-field");
-    const copy = el("div", "tp-field-copy");
-    copy.append(el("span", "tp-label", "Send at"));
-    const input = el("input", "tp-input");
-    input.type = "text";
-    input.placeholder = "hh:mm";
-    input.setAttribute("aria-label", "Send at");
-    input.setAttribute("autocomplete", "off");
-    copy.append(input);
-    const toggle = clock(true);
-    field.append(copy, toggle);
-    const help = el("p", "tp-help");
-    help.setAttribute("aria-live", "polite");
     const menu = el("div", "tp-menu");
     menu.setAttribute("role", "listbox");
-    menu.setAttribute("aria-label", "Time slots");
-    anchor.append(field, help, menu);
-    const callout = el("div", "tp-callout");
-    const info = icon("info");
-    if (info) callout.append(info);
-    const note = el("span");
-    note.append("Local transfers sent after ");
-    note.append(el("b", "", "4:00 PM"));
-    note.append(" arrive the next business day. Those slots are marked \"Next day\".");
-    callout.append(note);
+    menu.setAttribute("aria-label", t.slots);
+    const help = el("p", "tp-help");
+    help.setAttribute("aria-live", "polite");
 
     const slots = [];
     for (let time = 7 * 60; time <= 22 * 60; time += STEP) slots.push(time);
+    const unavailable = 17 * 60;
     const shortcuts = [
-      ["Now", 14 * 60 + 30],
-      ["9:00 AM", 9 * 60],
-      ["12:00 PM", 12 * 60],
-      ["Before cut-off", 15 * 60 + 30],
+      [t.now, 14 * 60 + 30],
+      [format12(9 * 60, t).replace(/^0/, ""), 9 * 60],
+      [format12(12 * 60, t), 12 * 60],
+      [t.beforeCutoff, 15 * 60 + 30],
     ];
-    let slot = 10 * 60;
+    let slot = options.value ?? 10 * 60;
     let query = null;
-    let open = true;
+    let open = options.open !== false;
+
+    const field = timeField(t.sendAt, format12(slot, t), () => {
+      open = !open;
+      query = null;
+      paint();
+      if (open) field.input.focus();
+    }, t.openList);
+    const input = field.input;
 
     function matches(time, text) {
       if (!text) return true;
       const typed = text.replace(/\s/g, "").toLowerCase();
-      const twelve = format12(time).replace(/\s/g, "").toLowerCase();
+      const twelve = format12(time, t).replace(/\s/g, "").toLowerCase();
       const twenty = `${pad(Math.floor(time / 60))}:${pad(time % 60)}`;
       return twelve.includes(typed) || twenty.includes(typed);
     }
@@ -182,41 +188,41 @@
     function pick(time) {
       slot = time;
       query = null;
+      input.focus();
       open = false;
       paint();
-      input.focus();
     }
 
     function paint() {
-      const shown = query == null ? format12(slot) : query;
-      if (document.activeElement !== input || input.value !== shown) input.value = shown;
-      field.dataset.open = open ? "true" : "false";
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      const shown = query == null ? format12(slot, t) : query;
+      if (input.value !== shown) input.value = shown;
+      field.trail?.setAttribute("aria-expanded", open ? "true" : "false");
       const late = slot >= CUTOFF;
-      help.textContent = late ? "After the cut-off · arrives Sun 18 Oct" : "Arrives within minutes · Thu 15 Oct";
+      help.textContent = late ? t.late : t.soon;
       help.dataset.tone = late ? "warn" : "";
       quick.replaceChildren();
       shortcuts.forEach(([label, time]) => {
-        const chip = el("button", "tp-chip", label);
-        chip.type = "button";
-        chip.setAttribute("aria-pressed", slot === time ? "true" : "false");
+        const chip = control({ label, role: "chip", variant: "secondary", size: "sm", selected: slot === time });
         chip.addEventListener("click", () => pick(time));
         quick.append(chip);
       });
       menu.hidden = !open;
       menu.replaceChildren();
       const visible = slots.filter((time) => matches(time, query == null ? "" : query));
-      if (!visible.length) {
-        menu.append(el("div", "tp-empty", "No slot matches. Use hh:mm, e.g. 09:30."));
-      }
+      if (!visible.length) menu.append(el("div", "tp-empty", t.noSlot));
       visible.forEach((time) => {
         const option = el("button", "tp-option");
         option.type = "button";
         option.setAttribute("role", "option");
         const on = time === slot;
         option.setAttribute("aria-selected", on ? "true" : "false");
-        option.append(el("span", "", format12(time)));
-        if (time >= CUTOFF) option.append(el("span", "tp-next", "Next day"));
+        const text = el("span", "tp-option-copy");
+        text.append(el("span", "", format12(time, t)));
+        option.append(text);
+        if (time === unavailable) {
+          option.disabled = true;
+          text.append(el("small", "", t.after));
+        } else if (time >= CUTOFF) option.append(el("span", "tp-next", t.nextDay));
         if (on) {
           const mark = el("span", "tp-check");
           const glyph = icon("check", "inline");
@@ -225,33 +231,39 @@
         }
         option.addEventListener("click", () => pick(time));
         option.addEventListener("keydown", (event) => {
-          const options = [...menu.querySelectorAll('[role="option"]')];
-          const index = options.indexOf(option);
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            const next = event.key === "ArrowDown" ? Math.min(options.length - 1, index + 1) : Math.max(0, index - 1);
-            options[next].focus();
-          }
-          if (event.key === "Enter") {
-            event.preventDefault();
-            pick(time);
-          }
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          const list = [...menu.querySelectorAll('[role="option"]:not(:disabled)')];
+          const index = list.indexOf(option);
+          const next = event.key === "ArrowDown" ? Math.min(list.length - 1, index + 1) : Math.max(0, index - 1);
+          list[next].focus();
         });
         menu.append(option);
       });
-      if (open) {
-        whenShown(menu, () => centerIn(menu, menu.querySelector('[aria-selected="true"]')));
-      }
+      if (open) whenShown(menu, () => centerIn(menu, menu.querySelector('[aria-selected="true"]')));
+    }
+
+    function close() {
+      query = null;
+      open = false;
+      paint();
     }
 
     input.addEventListener("focus", () => {
+      if (open) return;
       input.select();
       query = "";
       open = true;
       paint();
     });
+    input.addEventListener("click", () => {
+      if (open) return;
+      query = "";
+      open = true;
+      paint();
+    });
     input.addEventListener("input", () => {
-      let value = input.value.replace(/[^\d:apmAPM ]/g, "");
+      let value = input.value.replace(/[^\d:apmAPMصم ]/g, "");
       if (/^\d{3,}$/.test(value)) value = `${value.slice(0, 2)}:${value.slice(2, 4)}`;
       query = value;
       open = true;
@@ -259,111 +271,94 @@
       paint();
     });
     input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown" && open) {
-        event.preventDefault();
-        menu.querySelector('[role="option"]')?.focus();
-      }
-      if (event.key === "Escape") {
-        query = null;
-        open = false;
-        paint();
-      }
-    });
-    toggle.addEventListener("click", () => {
-      open = !open;
-      query = null;
-      paint();
-      if (open) input.focus();
-    });
-    document.addEventListener("click", (event) => {
-      if (!open || anchor.contains(event.target) || quick.contains(event.target)) return;
-      query = null;
-      open = false;
-      paint();
+      if (event.key !== "ArrowDown" || !open) return;
+      event.preventDefault();
+      menu.querySelector('[role="option"]:not(:disabled)')?.focus();
     });
     root.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || !open) return;
-      query = null;
-      open = false;
-      paint();
       input.focus();
+      close();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (options.open === false && open && !root.contains(event.target)) close();
     });
 
-    root.append(head, quick, anchor, callout);
+    anchor.append(field.root, help, menu);
+    root.append(quick, anchor, el("p", "tp-note", t.cutoffNote));
     paint();
     return root;
   }
 
-  function createTimeColumns() {
-    const root = el("div", "tp-stage");
-    const head = el("div", "tp-head");
-    head.append(el("span", "tp-kicker", "Exact time · columns"));
-    const tools = el("div", "tp-tools");
-    const seg = el("div", "tp-seg");
-    tools.append(seg, live("Live"));
-    head.append(tools);
-    const field = el("div", "tp-field");
-    field.dataset.state = "focus";
-    const copy = el("div", "tp-field-copy");
-    copy.append(el("span", "tp-label", "Payroll run time"));
-    const value = el("span", "tp-value");
-    value.setAttribute("aria-live", "polite");
-    copy.append(value);
-    field.append(copy, clock(false));
-    const columns = el("div", "tp-columns");
-    const note = el("p", "tp-note", "Minutes in steps of 5. Selected value in ink, keyboard arrows move between items.");
-    let hour = 9;
-    let minute = 30;
+  function createTimeColumns(options = {}) {
+    const t = copyFor(options.lang);
+    const root = setLang(el("div", "tp-exact"), options.lang);
+    const panel = el("div", "tp-panel");
+    let [hour, minute] = [9, 30];
     let suffix = "AM";
     let format = 12;
+    let open = true;
     let focusKey = "";
+
+    const field = timeField(t.payroll, `09:30 ${t.am}`, () => {
+      open = !open;
+      paint();
+    }, t.openPanel);
+    field.input.readOnly = true;
 
     function hour24() {
       if (format === 24) return hour;
       return (hour % 12) + (suffix === "PM" ? 12 : 0);
     }
 
+    function setFormat(mode) {
+      if (format === mode) return;
+      const current = hour24();
+      format = mode;
+      if (mode === 24) hour = current;
+      else {
+        hour = current % 12 || 12;
+        suffix = current < 12 ? "AM" : "PM";
+      }
+      focusKey = "";
+      paint();
+    }
+
     function paint() {
-      const display = format === 12 ? `${pad(hour)}:${pad(minute)} ${suffix}` : `${pad(hour)}:${pad(minute)}`;
-      value.textContent = display;
-      columns.dataset.format = String(format);
-      seg.replaceChildren();
-      [12, 24].forEach((mode) => {
-        const button = el("button", "", `${mode}h`);
-        button.type = "button";
-        button.setAttribute("aria-pressed", format === mode ? "true" : "false");
-        button.addEventListener("click", () => {
-          if (format === mode) return;
-          const current = hour24();
-          format = mode;
-          if (mode === 24) hour = current;
-          else {
-            hour = (current % 12) || 12;
-            suffix = current < 12 ? "AM" : "PM";
-          }
-          focusKey = "";
-          paint();
-        });
-        seg.append(button);
-      });
+      const word = suffix === "AM" ? t.am : t.pm;
+      field.input.value = format === 12 ? `${pad(hour)}:${pad(minute)} ${word}` : `${pad(hour)}:${pad(minute)}`;
+      field.trail?.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.hidden = !open;
+
+      const head = el("div", "tp-panel-head");
+      head.append(el("strong", "", t.payroll));
+      if (window.createButtonGroup) {
+        head.append(window.createButtonGroup({
+          kind: "segment", size: "sm", label: t.format,
+          options: [{ value: "12", label: t.twelve }, { value: "24", label: t.twentyFour }],
+          value: String(format),
+          onChange: (value) => setFormat(Number(value)),
+        }));
+      }
+
       const lists = [
-        ["Hour", format === 12 ? Array.from({ length: 12 }, (_, index) => index + 1) : Array.from({ length: 24 }, (_, index) => index), hour, (next) => { hour = next; }],
-        ["Min", Array.from({ length: 12 }, (_, index) => index * 5), minute, (next) => { minute = next; }],
+        [t.hour, t.hourName, format === 12 ? Array.from({ length: 12 }, (_, index) => index + 1) : Array.from({ length: 24 }, (_, index) => index), hour, (next) => { hour = next; }],
+        [t.minute, t.minuteName, Array.from({ length: 12 }, (_, index) => index * 5), minute, (next) => { minute = next; }],
       ];
-      if (format === 12) lists.push(["", ["AM", "PM"], suffix, (next) => { suffix = next; }]);
+      if (format === 12) lists.push([t.period, t.periodName, ["AM", "PM"], suffix, (next) => { suffix = next; }]);
       const row = el("div", "tp-col-row");
-      lists.forEach(([name, items, current, set], column) => {
+      lists.forEach(([name, aria, items, current, set], column) => {
         const col = el("div", "tp-col");
         col.append(el("span", "tp-col-name", name));
         const list = el("div", "tp-col-list");
         list.setAttribute("role", "listbox");
-        list.setAttribute("aria-label", name || "AM or PM");
+        list.setAttribute("aria-label", aria);
         items.forEach((item) => {
-          const tick = el("button", "tp-tick", item === "AM" || item === "PM" ? String(item) : pad(item));
+          const text = item === "AM" ? t.am : item === "PM" ? t.pm : pad(item);
+          const tick = el("button", "tp-tick", text);
           tick.type = "button";
           tick.setAttribute("role", "option");
-          const on = item === current;
-          tick.setAttribute("aria-selected", on ? "true" : "false");
+          tick.setAttribute("aria-selected", item === current ? "true" : "false");
           tick.dataset.key = `${column}-${item}`;
           tick.addEventListener("click", () => {
             focusKey = tick.dataset.key;
@@ -383,45 +378,57 @@
         col.append(list);
         row.append(col);
       });
-      const foot = el("div", "tp-col-foot");
-      const now = el("button", "tp-now", "Now");
-      now.type = "button";
+
+      const foot = el("div", "tp-panel-foot");
+      const now = control({ label: t.now, variant: "ghost", size: "sm" });
       now.addEventListener("click", () => {
         focusKey = "";
-        if (format === 12) {
-          hour = 2;
-          minute = 30;
-          suffix = "PM";
-        } else {
-          hour = 14;
-          minute = 30;
-        }
+        [hour, minute, suffix] = format === 12 ? [2, 30, "PM"] : [14, 30, suffix];
         paint();
       });
-      foot.append(now, el("span", "tp-done", "Done"));
-      columns.replaceChildren(row, foot);
-      whenShown(columns, () => {
-        if (focusKey) {
-          const next = columns.querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
-          if (!next) return;
-          next.focus();
-          centerIn(next.parentElement, next);
-          return;
-        }
-        columns.querySelectorAll(".tp-col-list").forEach((list) => {
-          centerIn(list, list.querySelector('[aria-selected="true"]'));
+      const done = control({ label: t.done, variant: "ink", size: "sm" });
+      done.addEventListener("click", () => {
+        open = false;
+        paint();
+        field.trail?.focus();
+      });
+      foot.append(now, done);
+      panel.replaceChildren(head, row, foot);
+      if (!open) return;
+      whenShown(panel, () => {
+        const next = focusKey && panel.querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
+        /* Whole rows only: the chosen one sits third from the top. */
+        panel.querySelectorAll(".tp-col-list").forEach((list) => {
+          const rows = [...list.children];
+          const at = rows.findIndex((row) => row.getAttribute("aria-selected") === "true");
+          if (at >= 0) list.scrollTop = rows[Math.max(0, at - 2)].offsetTop - rows[0].offsetTop;
         });
+        if (next) next.focus({ preventScroll: true });
       });
     }
 
-    root.append(head, field, columns, note);
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      open = false;
+      paint();
+      field.trail?.focus();
+    });
+    root.append(field.root, panel);
     paint();
     return root;
   }
 
-  function createOpeningHours() {
-    const root = el("div", "tp-stage");
-    const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function timeButton(label, value) {
+    const node = el("button", "tp-time");
+    node.type = "button";
+    node.append(el("span", "", label), el("b", "", value));
+    return node;
+  }
+
+  function createOpeningHours(options = {}) {
+    const t = copyFor(options.lang);
+    const root = setLang(el("div", "tp-hours"), options.lang);
+    const names = t.days;
     let days = [
       [[9 * 60, 23 * 60]],
       [[9 * 60, 23 * 60]],
@@ -434,15 +441,11 @@
     let focusKey = "";
     const head = el("div", "tp-hours-head");
     const titles = el("div", "");
-    titles.append(el("h3", "", "Olaya branch · opening hours"));
+    titles.append(el("h3", "", t.branch));
     const summary = el("p", "");
     summary.setAttribute("aria-live", "polite");
     titles.append(summary);
-    const actions = el("div", "tp-hours-actions");
-    const copy = window.createButton
-      ? createButton({ label: "Copy Sunday to all days", variant: "secondary", size: "sm" })
-      : el("button", "", "Copy Sunday to all days");
-    copy.type = "button";
+    const copy = control({ label: t.copyAll, variant: "secondary", size: "sm" });
     copy.addEventListener("click", () => {
       if (!days[0]) return;
       const source = days[0].map((range) => [...range]);
@@ -450,14 +453,13 @@
       focusKey = "";
       paint();
     });
-    actions.append(copy, live("Live"));
-    head.append(titles, actions);
-    const list = el("div", "");
-    const note = el("p", "tp-note tp-foot-note", "Click a time to move it forward by 30 minutes (demo). Ranges past midnight show \"+1\": 06:00 PM – 02:00 AM +1.");
+    head.append(titles, copy);
+    const list = el("div", "tp-days");
+    const note = el("p", "tp-hours-note", t.zone);
 
     function paint() {
       const openCount = days.filter(Boolean).length;
-      summary.textContent = `Open ${openCount} days · closed ${7 - openCount}`;
+      summary.textContent = t.summary(openCount);
       list.replaceChildren();
       days.forEach((ranges, index) => {
         const open = !!ranges;
@@ -465,13 +467,13 @@
         const row = el("div", "tp-day");
         row.dataset.open = open ? "true" : "false";
         if (today) row.dataset.today = "true";
-        row.append(el("span", "tp-day-name", today ? `${names[index]} · today` : names[index]));
+        row.append(el("span", "tp-day-name", today ? `${names[index]} · ${t.today}` : names[index]));
         const toggle = window.createChoice
           ? createChoice({
             kind: "switch",
             bare: true,
             checked: open,
-            label: `Open on ${names[index]}`,
+            label: t.openOn(names[index]),
             onChange: () => {
               days[index] = open ? null : [[9 * 60, 23 * 60]];
               focusKey = `switch-${index}`;
@@ -484,28 +486,26 @@
         row.append(toggle);
         const times = el("div", "tp-ranges");
         if (!open) {
-          times.append(el("span", "tp-closed", "Closed"));
+          times.append(el("span", "tp-closed", t.closed));
         } else {
           const invalid = ranges.some(([start, end]) => end <= start);
           ranges.forEach(([start, end], range) => {
             const group = el("div", "tp-range");
             const bad = end <= start;
-            const from = el("button", "tp-time", formatClock(start, false));
-            from.type = "button";
-            from.title = "Click to change";
+            const from = timeButton(t.from, formatClock(start, false, t));
+            from.title = t.change;
             from.dataset.key = `from-${index}-${range}`;
-            from.setAttribute("aria-label", `${names[index]} opening ${formatClock(start, false)}`);
+            from.setAttribute("aria-label", `${names[index]} ${t.opening} ${formatClock(start, false, t)}`);
             if (bad) from.dataset.error = "true";
             from.addEventListener("click", () => {
               days[index] = ranges.map((item, itemIndex) => (itemIndex === range ? [stepTime(item[0]) % DAY, item[1]] : [...item]));
               focusKey = from.dataset.key;
               paint();
             });
-            const to = el("button", "tp-time", formatClock(end, end >= DAY));
-            to.type = "button";
-            to.title = "Click to change";
+            const to = timeButton(t.to, formatClock(end, end >= DAY, t));
+            to.title = t.change;
             to.dataset.key = `to-${index}-${range}`;
-            to.setAttribute("aria-label", `${names[index]} closing ${formatClock(end, end >= DAY)}`);
+            to.setAttribute("aria-label", `${names[index]} ${t.closing} ${formatClock(end, end >= DAY, t)}`);
             if (bad) to.dataset.error = "true";
             to.addEventListener("click", () => {
               days[index] = ranges.map((item, itemIndex) => (itemIndex === range ? [item[0], stepTime(item[1])] : [...item]));
@@ -517,7 +517,7 @@
               const remove = el("button", "tp-remove");
               remove.type = "button";
               remove.dataset.key = `remove-${index}-${range}`;
-              remove.setAttribute("aria-label", "Remove range");
+              remove.setAttribute("aria-label", t.remove);
               const glyph = icon("x", "inline");
               if (glyph) remove.append(glyph);
               remove.addEventListener("click", () => {
@@ -530,7 +530,7 @@
             times.append(group);
           });
           if (ranges.length < 2) {
-            const add = el("button", "tp-split", "+ Split shift");
+            const add = el("button", "tp-split", t.split);
             add.type = "button";
             add.dataset.key = `add-${index}`;
             add.addEventListener("click", () => {
@@ -541,7 +541,7 @@
             });
             times.append(add);
           }
-          if (invalid) times.append(el("span", "tp-day-error", "Closing must be after opening"));
+          if (invalid) times.append(el("span", "tp-day-error", t.invalid));
         }
         row.append(times);
         list.append(row);
@@ -554,19 +554,13 @@
     return root;
   }
 
-  function createTimeWheel() {
-    const root = el("div", "tp-stage tp-phone-card");
-    const head = el("div", "tp-head");
-    head.append(el("span", "tp-kicker", "iOS · wheel"), live("Live · scroll"));
-    const phone = el("div", "tp-phone");
-    const ghost = el("div", "tp-ghost");
-    ghost.append(el("strong", "", "Schedule payroll"), el("span", ""));
-    const sheet = el("div", "tp-sheet");
-    sheet.append(el("span", "tp-grab"));
+  function createTimeWheel(options = {}) {
+    const t = copyFor(options.lang);
+    const root = setLang(el("div", "tp-sheet"), options.lang);
     const bar = el("div", "tp-sheet-head");
     const readout = el("span", "");
     readout.setAttribute("aria-live", "polite");
-    bar.append(el("strong", "", "Run at"), readout);
+    bar.append(el("strong", "", t.runAt), readout);
     const wheels = el("div", "tp-wheels");
     wheels.append(el("span", "tp-band"));
     const note = el("p", "tp-sheet-note");
@@ -577,9 +571,9 @@
     let minute = 30;
     let suffix = "AM";
     const columns = [
-      { name: "Hour", items: hours, get: () => hour, set: (value) => { hour = value; } },
-      { name: "Minute", items: minutes, get: () => minute, set: (value) => { minute = value; } },
-      { name: "AM or PM", items: suffixes, get: () => suffix, set: (value) => { suffix = value; } },
+      { name: t.hourName, items: hours, get: () => hour, set: (value) => { hour = value; } },
+      { name: t.minuteName, items: minutes, get: () => minute, set: (value) => { minute = value; } },
+      { name: t.periodName, items: suffixes, get: () => suffix, set: (value) => { suffix = value; } },
     ];
 
     function twentyFour() {
@@ -587,10 +581,8 @@
     }
 
     function paintLabels() {
-      readout.textContent = `${pad(hour)}:${pad(minute)} ${suffix}`;
-      note.textContent = twentyFour() >= 16
-        ? "After 4:00 PM · salaries arrive next business day"
-        : "Salaries arrive the same day";
+      readout.textContent = `${pad(hour)}:${pad(minute)} ${suffix === "AM" ? t.am : t.pm}`;
+      note.textContent = twentyFour() >= 16 ? t.nextBusiness : t.sameDay;
       columns.forEach((column) => {
         const index = column.items.indexOf(column.get());
         [...column.node.children].forEach((item, itemIndex) => {
@@ -606,7 +598,7 @@
       scroller.setAttribute("aria-label", column.name);
       scroller.append(el("div", "tp-wheel-pad"));
       column.items.forEach((item) => {
-        const row = el("div", "tp-wheel-item", column.name === "Minute" || column.name === "Hour" ? pad(item) : String(item));
+        const row = el("div", "tp-wheel-item", typeof item === "number" ? pad(item) : item === "AM" ? t.am : t.pm);
         row.dataset.item = "true";
         scroller.append(row);
       });
@@ -640,11 +632,10 @@
       });
       wheels.append(scroller);
     });
-    sheet.append(bar, wheels, note, el("div", "tp-confirm", "Done"));
-    phone.append(ghost, el("div", "tp-scrim"), sheet);
-    root.append(head, phone);
+    const done = control({ label: t.done, variant: "primary", size: "lg", block: true });
+    root.append(el("span", "tp-grab"), bar, wheels, note, done);
     paintLabels();
-    whenShown(phone, () => {
+    whenShown(root, () => {
       columns.forEach((column) => {
         const item = column.node.querySelector("[data-item]");
         const size = item ? item.offsetHeight : 0;
@@ -654,32 +645,31 @@
     return root;
   }
 
-  function createTimeDial() {
-    const root = el("div", "tp-stage tp-phone-card");
-    const head = el("div", "tp-head");
-    head.append(el("span", "tp-kicker", "Android · clock dial"), live("Live · tap"));
-    const phone = el("div", "tp-phone tp-dial-phone");
-    const dialog = el("div", "tp-dialog");
-    dialog.append(el("p", "", "Select time"));
+  function createTimeDial(options = {}) {
+    const t = copyFor(options.lang);
+    const dialog = setLang(el("div", "tp-dialog"), options.lang);
+    dialog.append(el("p", "tp-dialog-title", t.selectTime));
     const readout = el("div", "tp-readout");
     const hourButton = el("button", "tp-big");
     hourButton.type = "button";
-    hourButton.setAttribute("aria-label", "Hour");
+    hourButton.setAttribute("aria-label", t.hourName);
     const minuteButton = el("button", "tp-big");
     minuteButton.type = "button";
-    minuteButton.setAttribute("aria-label", "Minute");
+    minuteButton.setAttribute("aria-label", t.minuteName);
     const ampm = el("div", "tp-ampm");
-    readout.append(hourButton, el("span", "tp-colon", ":"), minuteButton, ampm);
+    readout.dir = "ltr";
+    readout.append(hourButton, el("span", "tp-colon", ":"), minuteButton);
     const dial = el("div", "tp-dial");
     const hand = el("span", "tp-hand");
     dial.append(hand, el("span", "tp-hub"));
     const foot = el("div", "tp-dial-foot");
-    const key = el("span", "tp-key");
-    key.title = "Type time";
+    const key = el("button", "tp-key");
+    key.type = "button";
+    key.setAttribute("aria-label", t.keyboard);
     const keyboard = icon("keyboard");
     if (keyboard) key.append(keyboard);
     const actions = el("div", "tp-dial-actions");
-    actions.append(el("span", "", "Cancel"), el("span", "", "OK"));
+    actions.append(control({ label: t.cancel, variant: "ghost", size: "sm" }), control({ label: t.ok, variant: "ghost", size: "sm" }));
     foot.append(key, actions);
     let mode = "hour";
     let hour = 4;
@@ -693,7 +683,7 @@
       minuteButton.setAttribute("aria-pressed", mode === "minute" ? "true" : "false");
       ampm.replaceChildren();
       ["AM", "PM"].forEach((label) => {
-        const button = el("button", "", label);
+        const button = el("button", "", label === "AM" ? t.am : t.pm);
         button.type = "button";
         button.setAttribute("aria-pressed", suffix === label ? "true" : "false");
         button.addEventListener("click", () => {
@@ -735,14 +725,11 @@
       mode = "minute";
       paint();
     });
-    dialog.append(readout, dial, foot);
-    phone.append(dialog);
-    root.append(head, phone);
+    dialog.append(readout, ampm, dial, foot);
     paint();
-    return root;
+    return dialog;
   }
 
-  window.createTimeFields = createTimeFields;
   window.createTimeSlots = createTimeSlots;
   window.createTimeColumns = createTimeColumns;
   window.createOpeningHours = createOpeningHours;
