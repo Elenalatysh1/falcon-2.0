@@ -92,12 +92,6 @@
     return node.isConnected && !node.closest("[hidden]");
   }
 
-  function money(amount, signed) {
-    const body = Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (!signed) return body;
-    return `${amount > 0 ? "+ " : "− "}${body}`;
-  }
-
   function shortDate(iso) {
     const parts = iso.split("-").map(Number);
     return `${parts[2]} ${MONTHS[parts[1] - 1]}`;
@@ -209,7 +203,8 @@
     file.lastChild.append(el("strong", "tbl-name", "Receipt"), el("span", "tbl-sub", "IMG_2041.jpg"));
     const art = el("span", "tbl-person");
     art.append(el("span", "tbl-mini"), el("span", "tbl-mono", "•• 4417"));
-    const amount = el("span", "tbl-amount", "+ 1,249.00");
+    const amount = el("span", "tbl-amount");
+    amount.append(window.createAmount(1249, { size: "s", signed: true, kind: "credit" }));
     amount.dataset.sign = "in";
     const number = el("span", "tbl-amount", "42");
     const when = el("span", "tbl-pair");
@@ -561,7 +556,9 @@
             cell.style.display = "flex";
             cell.style.justifyContent = "center";
           } else if (column.id === "amount") {
-            cell.append(el("span", "tbl-amount", `− ${money(row.amount)}`));
+            const outgoing = el("span", "tbl-amount");
+            outgoing.append(window.createAmount(-Math.abs(row.amount), { size: "s", signed: true }));
+            cell.append(outgoing);
             cell.style.display = "flex";
             cell.style.justifyContent = "flex-end";
           } else if (column.id === "status") {
@@ -805,15 +802,20 @@
     items.forEach(([name, qty, price]) => {
       const line = el("div", "tbl-invoice-line");
       line.setAttribute("role", "row");
-      line.append(el("span", "", name), el("span", "tbl-mono tbl-end", String(qty)), el("span", "tbl-mono tbl-end", money(price)), el("span", "tbl-mono tbl-end", money(qty * price)));
+      const cash = (value) => {
+        const cell = el("span", "tbl-mono tbl-end");
+        cell.append(window.createAmount(value, { size: "s" }));
+        return cell;
+      };
+      line.append(el("span", "", name), el("span", "tbl-mono tbl-end", String(qty)), cash(price), cash(qty * price));
       table.append(line);
     });
     [["Subtotal", subtotal, false], ["VAT 15%", subtotal * 0.15, false], ["Total", subtotal * 1.15, true]].forEach(([label, value, total]) => {
       const line = el("div", "tbl-invoice-line tbl-sum");
       if (total) line.dataset.total = "true";
       const name = el("span", "tbl-end", label);
-      const amount = el("span", "tbl-mono tbl-end", total ? "" : money(value));
-      if (total) amount.append(window.createAmount(value));
+      const amount = el("span", "tbl-mono tbl-end");
+      amount.append(window.createAmount(value, total ? {} : { size: "s" }));
       line.append(name, amount);
       table.append(line);
     });

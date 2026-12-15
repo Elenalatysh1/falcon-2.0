@@ -875,7 +875,7 @@
   });
   const formats = mount("formats");
   [
-    ["Sign", "− 1,249.00", "-1249.00"],
+    ["Sign", "−1,249.00 after the Riyal sign", "-1249.00"],
     ["Decimals", "25,000.00", "25000"],
     ["Separators", "175,000.00", "175.000,00"],
     ["Currency", "Riyal sign or SAR, before", "86.25 SR"],

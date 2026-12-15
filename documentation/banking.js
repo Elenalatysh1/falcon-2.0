@@ -824,7 +824,9 @@
     ["VAT 15%", "1,800.00", ""],
   ].forEach(([label, value, tone]) => {
     const line = el("div", "bk-fee-line");
-    const amount = el("span", "bk-mono", value);
+    const sign = value.startsWith("−") ? -1 : 1;
+    const amount = el("span", "bk-mono");
+    amount.append(window.createAmount(sign * Number(value.replace(/[^\d.]/g, "")), { size: "s", signed: sign < 0 }));
     if (tone === "success") amount.dataset.tone = "success";
     line.append(el("span", "", label), amount);
     mount("invoice").append(line);

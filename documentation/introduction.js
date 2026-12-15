@@ -128,7 +128,7 @@
   principles.append(el("p", "gs-kicker", "02 · Principles"), el("h2", "", "What every screen should do"));
   const principleGrid = el("div", "gs-principles");
   [
-    ["01", "Money first, always clear", "Balances, amounts and statuses are the most important content. Numbers use Plex Mono, have a sign and two decimals, and are never decorated.", "− 25,000.00 · Pending"],
+    ["01", "Money first, always clear", "Balances, amounts and statuses are the most important content. Numbers use Plex Mono, have a sign and two decimals, and are never decorated.", "−25,000.00 · Pending"],
     ["02", "One main action", "Each screen has one gradient button. Everything else is secondary, so the next step is always obvious.", "Send SAR 25,000"],
     ["03", "Calm by default", "White cards on a mint-gray background. Color is used only for status, data and the brand mark, never for decoration.", "#EEF3F1 · #FFFFFF"],
     ["04", "Say what happens", "Buttons are verbs, errors say how to fix them, and anything that moves money shows what happens next.", "“Arrives the next business day”"],

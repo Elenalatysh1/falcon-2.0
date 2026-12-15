@@ -374,7 +374,7 @@ function renderRoles(root) {
 
 const families = [
   ["Interface", "Hala DS Font", "--font-sans", "Aa", "Business banking for Saudi companies", "300 · 400 · 500 · 600 · 700", "ltr"],
-  ["Numbers and codes", "Hala Mono", "--font-mono", "0 1", "− 25,000.00 · SA57 •• 1951", "400 · 500 · 600", "ltr"],
+  ["Numbers and codes", "Hala Mono", "--font-mono", "0 1", "−25,000.00 · SA57 •• 1951", "400 · 500 · 600", "ltr"],
   ["Arabic", "Hala DS Font", "--font-arabic", "أب", "خدمات مصرفية للشركات", "400 · 500 · 600 · 700", "rtl"],
 ];
 
@@ -390,12 +390,12 @@ const scale = [
   ["Caption/Regular", "caption", "Meta, timestamps", "Today, 12:41 · mada", "13/16 · 400", "13/16 · 400"],
   ["Overline/Regular", "overline", "Section labels", "Accept payments", "11/14 · 500", "11/14 · 500"],
   ["Number/Large", "amount-xl", "Balances, totals", "175,000.00", "32/36 · 600", "30/34 · 600"],
-  ["Number/Medium", "amount-m", "List amounts, IBANs", "− 25,000.00", "15/20 · 500", "15/20 · 500"],
+  ["Number/Medium", "amount-m", "List amounts, IBANs", "−25,000.00", "15/20 · 500", "15/20 · 500"],
 ];
 
 const typeRules = [
   ["Numbers in Mono", "Amounts, IBANs, card digits, dates and codes use a Number style (Hala Mono) so columns line up."],
-  ["Amount format", "Sign, space, thousands comma, 2 decimals: “− 25,000.00”. The Riyal sign comes before the number."],
+  ["Amount format", "Riyal sign first, then the minus, then the number: “−25,000.00”. Thousands comma, 2 decimals, in English and Arabic alike."],
   ["Weights", "Use 400, 500, 600 and 700. 300 is only for the HALA wordmark in headers."],
   ["Mobile minimum", "Body 16 pt on iOS and Android to avoid zoom and to meet Dynamic Type."],
 ];

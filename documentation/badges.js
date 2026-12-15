@@ -109,12 +109,15 @@
     return node;
   }
 
-  /* "+ 86.25" or "184,320": sign, riyal sign, Hala Mono digits, always left to right. */
+  /* "+ 86.25" or "184,320": Riyal sign, then the sign, then Hala Mono digits, always left to right. */
   function money(value) {
-    const [sign, digits] = /^[+−]/.test(value) ? [value[0], value.slice(2)] : ["", value];
-    const node = el("span", "bd-money");
-    node.dir = "ltr";
-    node.append(sign, sar(), digits);
+    const sign = /^[+−]/.test(value) ? value[0] : "";
+    const digits = (sign ? value.slice(1) : value).trim().replace(/,/g, "");
+    const number = Number(digits);
+    const node = window.createAmount(sign === "−" ? -number : number, {
+      size: "s", signed: Boolean(sign), whole: !digits.includes("."), kind: sign === "+" ? "credit" : "plain",
+    });
+    node.classList.add("bd-money");
     return node;
   }
 

@@ -58,7 +58,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
 ## Type
 - IBM Plex Sans for UI, IBM Plex Mono for amounts, IBANs, card digits, dates and codes.
 - Arabic: IBM Plex Sans Arabic, no letter-spacing.
-- Money: "− 25,000.00" / "+ 86.25", "SAR" before the number, 2 decimals.
+- Money: Riyal sign, then the sign, then the digits: "−25,000.00" / "+86.25", 2 decimals. Never "SAR".
 
 ## Icons
 - Hala twotone icons from HALA DNA through icons/api.js, sizes 16/20/22/28. Use the approved list.
@@ -155,7 +155,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   golden.id = "how-essentials";
   golden.append(el("p", "gs-kicker", "For everyone · the 5 things that matter most"), el("h2", "", "The 5 things that matter most"));
   const goldenGrid = el("div", "gs-grid");
-  [["1", "Tokens, not values", "Use brand/600, never #0B8F6E."], ["2", "One primary per screen", "The gradient button is the single next step."], ["3", "Money in Mono", "“− 25,000.00” with sign and two decimals."], ["4", "RTL from day one", "Logical properties, mirrored arrows, Arabic font."], ["5", "Every state", "Default, hover, focus, error, disabled, loading, empty."]].forEach(([number, name, copy]) => {
+  [["1", "Tokens, not values", "Use brand/600, never #0B8F6E."], ["2", "One primary per screen", "The gradient button is the single next step."], ["3", "Money in Mono", "“−25,000.00” after the Riyal sign, two decimals."], ["4", "RTL from day one", "Logical properties, mirrored arrows, Arabic font."], ["5", "Every state", "Default, hover, focus, error, disabled, loading, empty."]].forEach(([number, name, copy]) => {
     const item = el("div", "gs-mini");
     item.append(el("span", "gs-principle-no", number), el("strong", "", name), el("span", "", copy));
     goldenGrid.append(item);
@@ -319,7 +319,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   content.append(el("p", "gs-kicker", "04 · Product and content"), el("h2", "", "Words and formats"));
   const tables = el("div", "gs-pair");
   const formats = el("div", "gs-panel gs-card");
-  [["Money", "SAR 25,000.00", "25000 SR"], ["Signed amount", "− 1,249.00", "-1249"], ["Date", "14/10/2026", "10/14/2026"], ["Relative date", "Today, 12:41", "14 Oct 2026 12:41:07"], ["Time", "04:00 PM", "16:00:00"], ["IBAN", "SA57 •• 1951", "SA5700000000001951"], ["Card", "•• 4417", "XXXX-XXXX-XXXX-4417"]].forEach(([name, ok, no]) => {
+  [["Money", "SAR 25,000.00", "25000 SR"], ["Signed amount", "−1,249.00 after the Riyal sign", "-1249"], ["Date", "14/10/2026", "10/14/2026"], ["Relative date", "Today, 12:41", "14 Oct 2026 12:41:07"], ["Time", "04:00 PM", "16:00:00"], ["IBAN", "SA57 •• 1951", "SA5700000000001951"], ["Card", "•• 4417", "XXXX-XXXX-XXXX-4417"]].forEach(([name, ok, no]) => {
     const row = el("div", "gs-table");
     row.append(el("b", "", name), el("span", "gs-ok", ok), el("span", "gs-no", no));
     formats.append(row);
