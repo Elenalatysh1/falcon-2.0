@@ -24,9 +24,11 @@
   animation: motion-pop-in var(--motion-fast) var(--ease-spring);
 }
 
+/* Amount text XL: the sign is Display/Large 48 in a 52 line, next to Number/Transfer 38. */
+.me-amount-row { min-block-size: var(--type-display-line); }
 .me-amount-row .me-amount-sign {
-  inline-size: var(--size-amount-sign);
-  block-size: var(--size-amount-sign);
+  inline-size: calc(var(--type-display-size) * 0.94);
+  block-size: var(--type-display-size);
 }
 
 .me-amount-input {
@@ -76,6 +78,8 @@
 }
 
 .me-amount[data-state="error"] .me-caption { color: var(--status-error-text); }
+.me-amount[data-state="warning"] .me-caption,
+.me-amount[data-state="warning"] .me-caption .list-amount { color: var(--status-warning-text); }
 
 .me-quick {
   display: flex;
@@ -88,6 +92,7 @@
   gap: var(--space-1);
   direction: ltr;
   font-family: var(--font-mono);
+  font-size: var(--type-amount-m-size);
 }
 
 .me-amount:lang(ar) .me-caption {
@@ -207,7 +212,7 @@ button.me-key:active:not(:disabled),
 .me-strip {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--dim-space-10);
   padding-block: var(--space-2);
   min-inline-size: 0;
 }
@@ -251,7 +256,7 @@ button.me-key:active:not(:disabled),
   gap: var(--icon-gap-inline);
   inline-size: var(--width-recipient);
   margin: 0;
-  padding: var(--space-1) 0;
+  padding: var(--space-1) 0 0;
   border: 0;
   border-radius: var(--radius-m);
   background: none;
@@ -348,6 +353,7 @@ button.me-key:active:not(:disabled),
 
 .me-recipient-name {
   max-inline-size: 100%;
+  line-height: var(--type-caption-line);
   overflow: hidden;
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
@@ -362,6 +368,7 @@ button.me-key:active:not(:disabled),
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-large-line);
   unicode-bidi: plaintext;
 }
 

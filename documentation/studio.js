@@ -7811,3 +7811,219 @@
     },
   });
 })();
+
+/* Money entry */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createAmountEntry || !window.createKeypad) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "entry",
+    value: { entry: "filled", pad: "amount", strip: "on", key: "digit" },
+    style: { pad: "plain", key: "plain" },
+    keyState: "default",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["entry", "Amount entry"], ["pad", "Keypad"], ["strip", "Recipient strip"], ["key", "Key"]];
+  const OPTIONS = {
+    entry: [["empty", "Empty"], ["filled", "Filled"], ["warning", "Warning"], ["error", "Error"]],
+    pad: [["amount", "Amount"], ["pin", "PIN"], ["phone", "Phone"]],
+    strip: [["on", "Shown"], ["off", "Hidden"]],
+    key: [["digit", "Digit"], ["decimal", "Decimal"], ["delete", "Delete"], ["empty", "Empty"], ["biometric", "Biometric"]],
+  };
+  const LABEL = { entry: "State", pad: "Type", strip: "Account", key: "Kind" };
+  const RECIPIENTS = [
+    { name: "Almarai", nameAr: "المراعي", initials: "AS", tone: 1, account: "SA44 2000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 2000 •••• 8812" },
+    { name: "STC", initials: "ST", tone: 2 },
+    { name: "Khamis", nameAr: "خميس", initials: "KT", tone: 3 },
+  ];
+
+  const snippets = () => ({
+    web: {
+      entry: `createAmountEntry({ value: ${state.value.entry === "empty" ? '""' : state.value.entry === "error" ? 52000 : 1250}, balance: 45000${state.value.entry === "warning" ? ', state: "warning"' : ""} });`,
+      pad: `createKeypad({ type: "${state.value.pad}", style: "${state.style.pad}", onKey: (kind, digit) => entry.press(kind, digit) });`,
+      strip: `createRecipientStrip({ recipients, selected: "Almarai", showAccount: ${state.value.strip === "on"} });`,
+      key: `createKey({ kind: "${state.value.key}", digit: "1", style: "${state.style.key}", state: "${state.keyState}" });`,
+    }[state.part],
+    ios: 'AmountEntry(value: $amount, balance: 45_000) { KeypadView(type: .amount) }',
+    android: 'AmountEntry(value = amount, balance = 45000.0) { Keypad(type = KeypadType.Amount) }',
+  });
+  const codeNotes = {
+    web: "Real API from components/money/money-entry.js.",
+    ios: "Suggested: not confirmed by the iOS developer.",
+    android: "Suggested: not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const lang = state.lang;
+    const box = el("div", "med-view");
+    box.dir = lang === "ar" ? "rtl" : "ltr";
+    if (state.part === "entry") {
+      const v = state.value.entry;
+      box.append(window.createAmountEntry({ value: v === "empty" ? "" : v === "error" ? 52000 : 1250, balance: 45000, lang, ...(v === "warning" ? { state: "warning" } : {}) }));
+    } else if (state.part === "pad") {
+      box.append(window.createKeypad({ type: state.value.pad, style: state.style.pad, lang }));
+    } else if (state.part === "strip") {
+      box.append(window.createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", showAccount: state.value.strip === "on", lang }));
+    } else {
+      const wrap = el("div", "med-key-stage");
+      wrap.append(window.createKey({ kind: state.value.key, digit: "1", letters: "ABC", style: state.style.key, state: state.keyState === "default" ? "specimen" : state.keyState, lang }));
+      box.append(wrap);
+    }
+    return box;
+  }
+
+  build({
+    page: "money-entry",
+    title: "Money entry",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4391-93323`,
+    source: `${REPO}/components/money`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        choose(LABEL[state.part], OPTIONS[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
+        if (state.part === "pad") choose("Style", [["plain", "Plain"], ["keys", "Keys"]], state.style.pad, (value) => { state.style.pad = value; draw(); });
+        if (state.part === "key") {
+          choose("Style", [["plain", "Plain"], ["keys", "Keys"]], state.style.key, (value) => { state.style.key = value; draw(); });
+          choose("State", [["default", "Default"], ["pressed", "Pressed"], ["disabled", "Disabled"]], state.keyState, (value) => { state.keyState = value; draw(); });
+        }
+        const shot = el("div", "studio-stage");
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "إرسال الأموال" : "Send money"), address: "business.hala.com/transfers", node: node() }));
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const bullets = (title, sub, items) => {
+        const block = section(title, sub);
+        const rows = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          rows.append(row);
+        });
+        block.append(rows);
+        return block;
+      };
+
+      const parts = bullets("Parts", "When, where and how each part is used.", [
+        ["Amount entry", "When: entering how much to send, pay or request. Where: app, top of Send money above the Keypad; web, inside the transfer form card. How: Empty shows a grey 0; Filled; Error when it exceeds the balance (red and the reason). The caption shows the available balance; quick amounts use the existing amount Chip. The number never mirrors."],
+        ["Keypad", "When: in-app number entry on phone and iPad. Where: under Amount entry (Amount, Plain), PIN screens (PIN, Keys), phone number entry (Phone, Keys). How: Western digits only. Never mirrors in Arabic, like the system keypads. Fills the screen width."],
+        ["Recipient strip", "When: picking who to send to in the app. Where: top of Send money, under the mobile top bar. How: New and recent recipients (set names, mark one Selected) and the chosen account in mono. On web use the Dropdown field (Combobox) with Contact options instead."],
+        ["Key", "Internal part, don't place it directly. Digit, Decimal, Delete, Empty and Biometric × Default, Pressed and Disabled × Plain and Keys. Used inside Keypad."],
+      ]);
+
+      const dodont = section("Do and don't", "Habits that keep money entry calm and safe, from the Figma board.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show the available balance under the amount and turn it red only when the amount is over it."],
+        [false, "Let people continue with an amount over the balance, or hide the reason."],
+        [true, "Keep the keypad in Western digits and the same layout in Arabic."],
+        [false, "Mirror the keypad or switch to Arabic-Indic digits — muscle memory breaks."],
+        [true, "Pick the recipient first; show their account in mono under the strip."],
+        [false, "Ask for the amount before people can see who receives it."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Amount entry", "State, Direction", "Empty, Filled, Error, Warning; LTR, RTL", code('createAmountEntry({ value, balance, state, lang })')],
+        ["Amount entry", "Show quick amounts, Show caption", "On, Off", code('createAmountEntry({ showQuick, showCaption })')],
+        ["Keypad", "Type, Style", "Amount, PIN, Phone; Plain, Keys", code('createKeypad({ type, style, lang, onKey })')],
+        ["_Key", "Kind, State, Style, Digit, Letters", "Digit, Decimal, Delete, Empty, Biometric; Default, Pressed, Disabled; Plain, Keys", code('createKey({ kind, digit, letters, style, state })')],
+        ["Recipient strip", "Direction, Show account, Label, Account", "LTR, RTL; On, Off; text", code('createRecipientStrip({ recipients, selected, showAccount, label, lang })')],
+        ["Not in code yet", "Keypad and _Key Style = POS", "Used for amounts on HALA PLUS", code('Not built: waiting for a decision')],
+        ["Not in code yet", "Amount entry Caption text", "Text, Arabic text", code('Not built: the caption reads Available')],
+      ]));
+      const platforms = bullets("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
+        ["Web", "Amount entry is a text input with inputmode decimal, aria-invalid and the caption as its description. Quick amounts are the amount Chip with aria-pressed. The web uses a Combobox for recipients and the system keyboard; Keypad and Recipient strip are for the app."],
+        ["iOS", "TextField with .keyboardType(.decimalPad) hidden behind a custom Keypad, ScrollView strip. Keys are 56 pt pill buttons with .sensoryFeedback(.selection). VoiceOver reads “1,250.00 Saudi riyals, more than your available balance”. The keypad keeps its layout in Arabic. Press scale on --motion-instant."],
+        ["Android", "BasicTextField with a custom Keypad, LazyRow strip. Keys are 56 dp with ripple and HapticFeedbackType.TextHandleMove. contentDescription on Delete and Face ID. The keypad sets layoutDirection Ltr in Arabic. Honours the animator duration scale."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Amount entry", "Amount text XL (232 × 52 for 1,250.00), gap 12, padding 16 top and bottom", "--type-display-size, --type-amount-transfer, --space-3, --space-4"],
+        ["Caption", "Body/Small, with the balance as Amount text XS", "--type-body-s-size, --type-mono-caption-size"],
+        ["Quick amount chip", "36 high, padding 14, gap 8, pill, Amount text S", "--type-amount-m-size, --space-2, --surface-sunken"],
+        ["Error and Warning", "Amount and caption in the status text colour", "--status-error-text, --status-warning-text"],
+        ["Keypad Plain", "Keys 56 high in three columns, rows 4 apart, padding 16 on the sides", "--size-key, --space-1, --space-4"],
+        ["Keypad Keys", "Keys 48 high, radius 8, gap 6 and 8, on a sunken tray", "--size-key-compact, --gap-keys, --surface-sunken"],
+        ["Key", "Digit Number/Keypad 26, letters 11 with 1.5 tracking, Pressed fills hover, Disabled uses the disabled text", "--type-amount-keypad, --surface-hover, --text-disabled"],
+        ["Recipient strip", "Item 76 wide, ring 64, gap 12, label Overline, name Label/XSmall, account Mono/Caption, strip gap 10", "--width-recipient, --size-recipient-ring, --dim-space-10, --space-3"],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(bullets("Behaviour and accessibility", "Keyboard, screen readers and Arabic.", [
+        ["Amount", "The amount input is named Amount in Saudi riyals and described by its caption. Error is announced with role alert and aria-invalid."],
+        ["Keypad", "Every key is a button. Delete and Face ID have a label. The digits stay Western and the layout never mirrors in Arabic."],
+        ["Quick amounts", "Each chip reads its amount with the unit and is a toggle with aria-pressed."],
+        ["Recipient strip", "A radio group named by its label. Arrow keys move the selection, and the chosen account is announced politely."],
+        ["Motion", "The amount and the selected check pop once. Respect reduced motion."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Amount entry follows Figma sizes (Amount text XL, chip padding, caption) and gets the Warning state. Recipient strip item height and gaps follow Figma."],
+        ["2026-12-15", "Docs", "New page layout: do and don't, parts and platform notes moved into the tabs, phone screens use the Figma Close, title, Done bar, Arabic as a row in each group."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

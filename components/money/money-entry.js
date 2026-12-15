@@ -3,7 +3,7 @@
  * Load vendor/hala-icons.js, lists.js (createAmount) and button.js (amount chips) first.
  *
  * createAmountEntry({ value, balance, quickAmounts, showQuick, showCaption, keypad, lang, state, onChange })
- *   value is a string or number. keypad: true when an in-app Keypad drives it (no system keyboard).
+ *   value is a string or number. state "empty" | "filled" | "error" | "warning" fixes the look as a specimen (warning is amber and never set by typing). keypad: true when an in-app Keypad drives it (no system keyboard).
  *   Returns the root with press(kind, digit), setValue(value), getValue() and getState().
  * createKeypad({ type, style, lang, label, onKey })  type "amount" | "pin" | "phone". style "plain" | "keys".
  *   Digits are Western and the layout never mirrors.

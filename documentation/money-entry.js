@@ -54,48 +54,22 @@
     },
   };
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
+  const { el, lines, matrix } = window.halaSpecimens;
 
   function mount(name) {
     return page.querySelector(`[data-me="${name}"]`);
   }
 
-  function block(label, node, tag) {
-    const wrap = el("div", "dtd-block");
-    const head = el("div", "dtd-block-head");
-    head.append(el("span", "dtd-kicker", label));
-    if (tag) head.append(el("span", "dtd-live", tag));
-    wrap.append(head, node);
-    return wrap;
-  }
+  const group = (title, ...content) => {
+    const node = el("div", "med-group");
+    node.append(el("h3", "med-group-title", title), ...content);
+    return node;
+  };
 
-  function segment(label, options, current, onPick) {
-    const group = el("div", "dtd-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", label);
-    function paint() {
-      group.replaceChildren();
-      options.forEach(([value, text]) => {
-        const button = el("button", "dtd-seg", text);
-        button.type = "button";
-        button.setAttribute("role", "radio");
-        button.setAttribute("aria-checked", value === current ? "true" : "false");
-        button.addEventListener("click", () => {
-          current = value;
-          paint();
-          onPick(value);
-          group.querySelector('[aria-checked="true"]').focus();
-        });
-        group.append(button);
-      });
-    }
-    paint();
-    return group;
+  /* Specimens don't join the tab order. */
+  function still(node) {
+    node.querySelectorAll("button, input, a, [tabindex]").forEach((control) => { control.tabIndex = -1; });
+    return node;
   }
 
   function transferForm(lang = "en") {
@@ -147,230 +121,181 @@
     return panel;
   }
 
-  function sendMoney(lang = "en", options = {}) {
-    const t = T[lang];
-    const body = el("div", "med-send");
-    body.lang = lang;
+  /* Phones: real screens from the studio device. The app bar follows Figma: Close, title, Done. */
+  const modes = { theme: document.querySelector(".docs-scroll")?.dataset.theme || "light" };
+
+  const PHONES = {
+    send: { platform: "ios", lang: "en", title: "Send money", body: (lang) => sendMoney(lang), foot: (lang) => sendFoot(lang) },
+    pin: { platform: "android", lang: "en", title: "Enter PIN", body: () => pinTop(), foot: () => pinKeys() },
+    arabic: { platform: "ios", lang: "ar", theme: "dark", title: "إرسال الأموال", body: (lang) => sendMoney(lang), foot: (lang) => sendFoot(lang) },
+  };
+
+  function sendMoney(lang) {
+    const body = el("div", "med-screen");
     body.dir = lang === "ar" ? "rtl" : "ltr";
-    const strip = createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", lang });
-    const next = createButton({ label: t.next, variant: "primary", size: "lg" });
-    next.classList.add("med-wide");
-    const amount = createAmountEntry({
-      value: options.value == null ? 1250 : options.value,
-      balance: BALANCE,
-      keypad: true,
-      lang,
-      onChange: (_, state) => { next.disabled = state !== "filled"; },
-    });
-    next.disabled = amount.getState() !== "filled";
-    const keypad = createKeypad({ type: "amount", lang, onKey: (kind, digit) => amount.press(kind === "digit" ? "digit" : kind, digit) });
-    const foot = el("div", "med-foot");
-    foot.append(next, keypad);
-    body.append(strip, amount, foot);
+    body.append(
+      createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", lang }),
+      createAmountEntry({ value: 1250, balance: BALANCE, keypad: true, lang }),
+    );
     return body;
   }
 
-  function pinEntry() {
-    const body = el("div", "med-pin");
-    let code = "482";
+  function sendFoot(lang) {
+    const foot = el("div", "med-foot");
+    foot.dir = lang === "ar" ? "rtl" : "ltr";
+    const next = createButton({ label: T[lang].next, variant: "primary", size: "lg" });
+    next.classList.add("med-wide");
+    foot.append(next, createKeypad({ type: "amount", lang }));
+    return foot;
+  }
+
+  function pinTop() {
+    const top = el("div", "med-pin-top");
     const host = el("div", "med-otp");
-    function paint() {
-      host.replaceChildren(createOtp({
-        length: 6,
-        value: code,
-        active: Math.min(code.length, 5),
-        interactive: false,
-        title: "Enter the code",
-        description: "Sent by SMS to +966 50 ••• •• 26",
-      }));
-    }
-    paint();
+    host.append(createOtp({
+      length: 6,
+      value: "482",
+      active: 3,
+      interactive: false,
+      title: "Enter the code",
+      description: "Sent by SMS to +966 50 ••• •• 26",
+    }));
     const resend = el("p", "med-resend");
     resend.append(document.createTextNode("Didn't get it? Resend in "), el("span", "med-mono", "0:40"));
-    const keypad = createKeypad({
-      type: "pin",
-      style: "keys",
-      label: "PIN keypad",
-      onKey: (kind, digit) => {
-        if (kind === "digit" && code.length < 6) code += digit;
-        if (kind === "delete") code = code.slice(0, -1);
-        paint();
-      },
-    });
-    const top = el("div", "med-pin-top");
     top.append(host, resend);
-    body.append(top, keypad);
-    return body;
+    return top;
   }
 
-  function phone(title, body, caption, options = {}) {
-    const card = el("figure", "lst-phone-card");
-    const screen = el("div", "lst-phone med-phone");
-    if (options.lang === "ar") {
-      screen.dir = "rtl";
-      screen.lang = "ar";
-    }
-    const bar = el("div", "med-phone-bar");
-    const close = createButton({ variant: "ghost", size: "sm", icon: "close", iconOnly: true, ariaLabel: options.lang === "ar" ? "إغلاق" : "Close" });
-    bar.append(close, el("span", "med-phone-title", title), createButton({ label: options.lang === "ar" ? "تم" : "Done", variant: "ghost", size: "sm", role: "inline" }));
-    screen.append(bar, body);
-    card.append(screen, el("figcaption", "lst-caption", caption));
-    return card;
+  function pinKeys() {
+    return createKeypad({ type: "pin", style: "keys", label: "PIN keypad" });
+  }
+
+  function phone(name, theme) {
+    const spec = PHONES[name];
+    const frame = window.halaStudio.device(
+      { lang: spec.lang, platform: spec.platform, theme: spec.theme || theme },
+      null,
+      () => ({ title: spec.title, node: spec.body(spec.lang), foot: spec.foot(spec.lang) }),
+    );
+    const bar = frame.querySelector(".studio-appbar");
+    const title = bar.querySelector("strong");
+    const close = createButton({ variant: "ghost", size: "sm", icon: "close", iconOnly: true, ariaLabel: spec.lang === "ar" ? "إغلاق" : "Close" });
+    const done = createButton({ label: spec.lang === "ar" ? "تم" : "Done", variant: "ghost", size: "sm", role: "inline" });
+    bar.replaceChildren(close, title, done);
+    frame.querySelector(".studio-body").classList.add("med-body");
+    return frame;
+  }
+
+  const painters = [];
+  function host(name) {
+    const node = el("div", "med-phone-host");
+    node.dataset.view = name;
+    painters.push(() => node.replaceChildren(phone(name, modes.theme)));
+    return node;
   }
 
   function fillWeb() {
-    const host = mount("web");
     const split = el("div", "med-split");
     split.append(transferForm(), combobox());
-    host.append(block("Transfer form · recipient combobox, Amount entry with quick amounts, reference and the action bar", split, "Live · type an amount"));
+    mount("web").append(split);
   }
 
   function fillMobile() {
     mount("mobile").append(
-      phone("Send money", sendMoney(), "iOS · Recipient strip, Amount entry and the Amount keypad"),
-      phone("Enter PIN", pinEntry(), "Android · PIN keypad with Keys and letters"),
-      phone("إرسال الأموال", sendMoney("ar"), "Arabic · the keypad and the amount do not mirror", { lang: "ar" }),
+      group("Send money · iOS", host("send")),
+      group("Enter PIN · Android", host("pin")),
+      group("Send money · Arabic · iOS · dark", host("arabic")),
     );
   }
 
-  function specimen(name, when, where, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name));
-    [["When", when], ["Where", where], ["How", how]].forEach(([key, value]) => {
-      const line = el("p", "");
-      line.append(el("strong", "", `${key} `), document.createTextNode(value));
-      copy.append(line);
-    });
-    const stage = el("div", "lst-spec-stage dtd-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
-  }
-
-  function keyRow() {
-    const row = el("div", "med-keys");
-    [["digit", "default"], ["digit", "pressed"], ["digit", "disabled"], ["delete", "default"], ["delete", "pressed"], ["delete", "disabled"], ["biometric", "default"], ["biometric", "pressed"], ["biometric", "disabled"]].forEach(([kind, state]) => {
-      const cell = el("div", "dtd-state med-key-cell");
-      cell.append(createKey({ kind, digit: "1", state: state === "default" ? "specimen" : state }), el("span", "lst-kicker", `${kind} · ${state}`));
-      row.append(cell);
-    });
-    return row;
-  }
-
-  function fillComponents() {
-    mount("components").append(
-      specimen("Amount entry", "Entering how much to send, pay or request.", "App: top of Send money above the Keypad. Web: inside the transfer form card.", "Empty shows a grey 0; Filled; Error when it exceeds the balance (red and the reason). The caption shows the available balance; quick amounts use the existing amount Chip. The number never mirrors.", createAmountEntry({ value: 1250, balance: BALANCE })),
-      specimen("Keypad", "In-app number entry on phone and iPad.", "Under Amount entry (Amount, Plain), PIN screens (PIN, Keys), phone number entry (Phone, Keys).", "Western digits only. Never mirrors in Arabic, like the system keypads. Fills the screen width.", createKeypad({ type: "amount" })),
-      specimen("Recipient strip", "Picking who to send to in the app.", "Top of Send money, under the mobile top bar.", "New and recent recipients, one Selected, and the chosen account in mono. On web use the Dropdown field (Combobox) with Contact options instead.", createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai" })),
-      specimen("Key", "Internal part. Don't place it directly.", "Inside Keypad.", "Digit, Decimal, Delete, Empty and Biometric × Default, Pressed and Disabled × Plain and Keys.", keyRow()),
-    );
-  }
-
-  function stateCell(name, node) {
-    const cell = el("div", "dtd-state med-state");
-    cell.append(node, el("span", "lst-kicker", name));
+  const cellOf = (node, className) => {
+    const cell = el("div", className || "med-cell");
+    cell.append(node);
     return cell;
+  };
+
+  function keyOf(kind, state) {
+    return createKey({ kind, digit: "1", state: state === "default" ? "specimen" : state });
   }
 
   function fillStates() {
     const host = mount("states");
-    const pads = el("div", "med-grid");
-    ["plain", "keys"].forEach((style) => ["amount", "pin", "phone"].forEach((type) => {
-      pads.append(stateCell(`${type} · ${style}`, createKeypad({ type, style, label: `${type} keypad, ${style}` })));
-    }));
-    host.append(block("Keypad · Amount, PIN, Phone × Plain, Keys", pads));
 
-    host.append(block("Key · Default, Pressed, Disabled", keyRow()));
-
-    const entries = el("div", "med-grid");
-    entries.dataset.cols = "2";
-    [["", "Empty"], ["1250", "Filled"], ["52000", "Error"]].forEach(([value, name]) => {
-      ["en", "ar"].forEach((lang) => {
-        entries.append(stateCell(`${name} · ${lang === "ar" ? "RTL" : "LTR"}`, createAmountEntry({ value, balance: BALANCE, lang })));
-      });
+    const pads = matrix(["Plain", "Keys"], [["Amount", "amount"], ["PIN", "pin"], ["Phone", "phone"]], (style, type) => {
+      return cellOf(still(createKeypad({ type, style: style.toLowerCase(), label: `${type} keypad, ${style}` })), "med-cell med-pad");
     });
-    host.append(block("Amount entry · Empty, Filled, Error in both directions", entries, "Live · type"));
 
-    const chips = el("div", "dtd-row");
-    [false, true].forEach((selected) => {
+    const keys = matrix(["Default", "Pressed", "Disabled"], [["Digit", "digit"], ["Delete", "delete"], ["Biometric", "biometric"]], (state, kind) => {
+      return cellOf(still(keyOf(kind, state.toLowerCase())), "med-cell med-key");
+    });
+
+    const ENTRIES = [["Empty", "", false], ["Filled", 1250, false], ["Warning", 1250, true], ["Error", 52000, false]];
+    const entries = matrix(["English", "Arabic"], ENTRIES.map(([label]) => [label, label]), (column, label) => {
+      const [, value, warning] = ENTRIES.find(([name]) => name === label);
+      const lang = column === "Arabic" ? "ar" : "en";
+      return cellOf(createAmountEntry({ value, balance: BALANCE, lang, ...(warning ? { state: "warning" } : {}) }), "med-cell med-entry");
+    });
+
+    const chips = lines([["Default", false], ["Selected", true]].map(([label, selected]) => {
       const chip = createButton({ label: "1,000", variant: "ghost", size: "sm", role: "amount", selected });
       chip.prepend(Object.assign(el("span", "list-sar"), { ariaHidden: "true" }));
-      chips.append(stateCell(selected ? "Selected" : "Default", chip));
-    });
-    host.append(block("Chip (role amount) · Default and Selected — the existing Button, reused", chips));
+      return [label, still(chip)];
+    }));
 
-    const strips = el("div", "med-grid");
-    strips.dataset.cols = "2";
-    strips.append(
-      stateCell("LTR", createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai" })),
-      stateCell("RTL", createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", lang: "ar" })),
+    const strips = lines([
+      ["English", cellOf(createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai" }), "med-cell med-strip")],
+      ["Arabic", cellOf(createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", lang: "ar" }), "med-cell med-strip")],
+    ]);
+
+    host.append(
+      group("Keypad · Amount, PIN, Phone", pads),
+      group("Key", keys),
+      group("Amount entry", entries),
+      group("Chip · role amount", chips),
+      group("Recipient strip", strips),
     );
-    host.append(block("Recipient strip · LTR and RTL", strips, "Live · arrow keys"));
   }
 
   function fillArabic() {
-    const host = mount("arabic");
     const split = el("div", "med-split");
     split.append(transferForm("ar"), combobox("ar"));
-    host.append(block("Arabic · the form mirrors, the amount and its digits do not", split, "Live"));
+    mount("arabic").append(split);
   }
 
   function fillResponsive() {
-    const host = mount("responsive");
-    const stack = el("div", "dtd-stack");
-    const frame = el("div", "dtd-frame med-frame");
-    frame.dataset.width = "desktop";
-    function paint(width) {
-      frame.dataset.width = width;
-      frame.replaceChildren(width === "desktop" ? transferForm() : sendMoney());
-    }
-    paint("desktop");
-    stack.append(
-      segment("Breakpoint", [["desktop", "Web"], ["tablet", "iPad app · 760"], ["mobile", "Phone app · 390"]], "desktop", paint),
-      frame,
+    const frames = el("div", "med-frames");
+    const desktop = el("div", "med-frame");
+    desktop.dataset.width = "desktop";
+    desktop.append(transferForm());
+    const tablet = el("div", "med-frame");
+    tablet.dataset.width = "tablet";
+    const tabletBody = el("div", "med-app");
+    tabletBody.append(sendMoney("en"), sendFoot("en"));
+    tablet.append(tabletBody);
+    const mobile = el("div", "med-frame");
+    mobile.dataset.width = "mobile";
+    const mobileBody = el("div", "med-app");
+    mobileBody.append(sendMoney("en"), sendFoot("en"));
+    mobile.append(mobileBody);
+    mount("responsive").append(
+      group("Web · desktop", desktop),
+      group("Send money · iPad app", tablet),
+      group("Send money · phone app", mobile),
     );
-    host.append(block("Web uses the form and combobox; the iPad and phone apps use the strip and the in-app keypad", stack, "Live · width"));
   }
 
-  function fillPlatforms() {
-    const host = mount("platforms");
-    [
-      ["Web", "AmountEntry, Keypad, Key, RecipientStrip", "Amount entry is a text input with inputmode decimal, aria-invalid and the caption as its description · quick amounts are the amount Chip with aria-pressed · the web uses a Combobox for recipients and the system keyboard · Keypad and Recipient strip are for the app"],
-      ["iOS", "Same names · TextField with .keyboardType(.decimalPad) hidden behind a custom Keypad, ScrollView strip", "Keys are 56 pt pill buttons with .sensoryFeedback(.selection) · VoiceOver reads \"1,250.00 Saudi riyals, more than your available balance\" · the keypad keeps its layout in Arabic · press scale on --motion-instant"],
-      ["Android", "Same names · BasicTextField with a custom Keypad, LazyRow strip", "Keys are 56 dp with ripple and HapticFeedbackType.TextHandleMove · contentDescription on Delete and Face ID · the keypad sets layoutDirection Ltr in Arabic · honours the animator duration scale"],
-    ].forEach(([platform, api, notes]) => {
-      const line = el("div", "lst-platform");
-      line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(line);
+  function ready() {
+    fillWeb();
+    fillMobile();
+    fillStates();
+    fillArabic();
+    fillResponsive();
+    painters.forEach((paint) => paint());
+    document.addEventListener("docs:modes", (event) => {
+      modes.theme = event.detail.theme;
+      painters.forEach((paint) => paint());
     });
   }
-
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Show the available balance under the amount and turn it red only when the amount is over it.", "Let people continue with an amount over the balance, or hide the reason."],
-      ["Keep the keypad in Western digits and the same layout in Arabic.", "Mirror the keypad or switch to Arabic-Indic digits — muscle memory breaks."],
-      ["Pick the recipient first; show their account in mono under the strip.", "Ask for the amount before people can see who receives it."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
-      });
-      host.append(card);
-    });
-  }
-
-  fillWeb();
-  fillMobile();
-  fillComponents();
-  fillStates();
-  fillArabic();
-  fillResponsive();
-  fillPlatforms();
-  fillRules();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();
