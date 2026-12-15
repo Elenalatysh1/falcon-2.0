@@ -103,3 +103,8 @@
 [data-page="money-entry"] .med-view { width: 100%; }
 [data-page="money-entry"] .med-key-stage { display: flex; justify-content: center; }
 [data-page="money-entry"] .med-key-stage .me-key { inline-size: calc(var(--space-14) * 2); }
+
+/* Responsive switcher and the studio phone */
+[data-page="money-entry"] .med-switcher { align-self: flex-start; margin-block-end: var(--space-2); }
+[data-page="money-entry"] [data-me="responsive"] { display: flex; flex-direction: column; }
+[data-page="money-entry"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }

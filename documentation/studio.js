@@ -7917,7 +7917,14 @@
           choose("State", [["default", "Default"], ["pressed", "Pressed"], ["disabled", "Disabled"]], state.keyState, (value) => { state.keyState = value; draw(); });
         }
         const shot = el("div", "studio-stage");
-        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "إرسال الأموال" : "Send money"), address: "business.hala.com/transfers", node: node() }));
+        const app = state.platform !== "web" && state.part === "entry";
+        const frame = device(state, null, () => ({
+          title: state.platform === "web" ? "" : (state.lang === "ar" ? "إرسال الأموال" : "Send money"),
+          address: "business.hala.com/transfers",
+          node: node(),
+          foot: app ? window.createKeypad({ type: "amount", lang: state.lang }) : undefined,
+        }));
+        if (state.platform !== "web" && window.halaMoneyBar) window.halaMoneyBar(frame, state.lang);
         shot.append(frame);
         api.stage.replaceChildren(stageBar(), shot);
         codeTab.refresh();

@@ -177,14 +177,21 @@
       null,
       () => ({ title: spec.title, node: spec.body(spec.lang), foot: spec.foot(spec.lang) }),
     );
+    figmaBar(frame, spec.lang);
+    return frame;
+  }
+
+  /* The Figma top bar for app screens: Close, title, Done. Also used by the studio phone. */
+  function figmaBar(frame, lang) {
     const bar = frame.querySelector(".studio-appbar");
     const title = bar.querySelector("strong");
-    const close = createButton({ variant: "ghost", size: "sm", icon: "close", iconOnly: true, ariaLabel: spec.lang === "ar" ? "إغلاق" : "Close" });
-    const done = createButton({ label: spec.lang === "ar" ? "تم" : "Done", variant: "ghost", size: "sm", role: "inline" });
+    const close = createButton({ variant: "ghost", size: "sm", icon: "close", iconOnly: true, ariaLabel: lang === "ar" ? "إغلاق" : "Close" });
+    const done = createButton({ label: lang === "ar" ? "تم" : "Done", variant: "ghost", size: "sm", role: "inline" });
     bar.replaceChildren(close, title, done);
     frame.querySelector(".studio-body").classList.add("med-body");
     return frame;
   }
+  window.halaMoneyBar = figmaBar;
 
   const painters = [];
   function host(name) {
@@ -264,24 +271,37 @@
 
   function fillResponsive() {
     const frames = el("div", "med-frames");
-    const desktop = el("div", "med-frame");
-    desktop.dataset.width = "desktop";
-    desktop.append(transferForm());
-    const tablet = el("div", "med-frame");
-    tablet.dataset.width = "tablet";
-    const tabletBody = el("div", "med-app");
-    tabletBody.append(sendMoney("en"), sendFoot("en"));
-    tablet.append(tabletBody);
-    const mobile = el("div", "med-frame");
-    mobile.dataset.width = "mobile";
-    const mobileBody = el("div", "med-app");
-    mobileBody.append(sendMoney("en"), sendFoot("en"));
-    mobile.append(mobileBody);
-    mount("responsive").append(
-      group("Web · desktop", desktop),
-      group("Send money · iPad app", tablet),
-      group("Send money · phone app", mobile),
-    );
+    const make = (width, body) => {
+      const frame = el("div", "med-frame");
+      frame.dataset.width = width;
+      frame.append(body);
+      return frame;
+    };
+    const app = () => {
+      const body = el("div", "med-app");
+      body.append(sendMoney("en"), sendFoot("en"));
+      return body;
+    };
+    const entries = [
+      ["desktop", "Web · desktop", () => transferForm()],
+      ["tablet", "Send money · iPad app", app],
+      ["mobile", "Send money · phone app", app],
+    ];
+    const groups = entries.map(([width, title, body]) => ({ width, node: group(title, make(width, body())) }));
+    function paint(choice) {
+      frames.replaceChildren(...groups.filter((item) => choice === "all" || item.width === choice).map((item) => item.node));
+    }
+    paint("all");
+    const switcher = window.createButtonGroup({
+      kind: "segment",
+      size: "sm",
+      label: "Breakpoint",
+      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Web" }, { value: "tablet", label: "iPad app · 760" }, { value: "mobile", label: "Phone app · 390" }],
+      value: "all",
+      onChange: paint,
+    });
+    switcher.classList.add("med-switcher");
+    mount("responsive").append(switcher, frames);
   }
 
   function ready() {
