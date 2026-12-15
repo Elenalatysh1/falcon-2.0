@@ -2,10 +2,13 @@
  * HALA DNA Balance & receipts: Balance hero, Account header, Balance header, Receipt card and the Perforated divider part.
  * Load vendor/hala-icons.js, button.js, badges.js and lists.js (createAmount, createDetails) first.
  *
- * createBalanceHero({ style, balance, received, label, iban, masked, showTrend, remember, lang, onToggle })
- *   style "plain" (on the page) | "card" (on the balance card). remember: a storage key that keeps the masked choice.
+ * createBalanceHero({ style, balance, received, label, iban, masked, showTrend, showOnHold, onHold, onHoldText, showActions, remember, lang, onToggle })
+ *   style "plain" (on the page) | "card" (on the balance card) | "hero" (full width on Home).
+ *   showOnHold adds the amount on hold; showActions adds Top Up and Transfer (Card adds More).
+ *   remember: a storage key that keeps the masked choice.
  * createAccountHeader({ style, greeting, company, initials, tone, lang, onSwitch })  style "greeting" | "compact".
- * createBalanceHeader({ account, balance, trend, masked, remember, lang, onTopUp, onTransfer })  Web dashboard.
+ * createBalanceHeader({ account, balance, trend, masked, layout, remember, lang, onTopUp, onTransfer })  Web dashboard.
+ *   layout "inline" (actions beside the balance) | "stacked" (actions under it).
  * createReceiptCard({ state, amount, recipient, bank, iban, date, reference, fee, total, lang, showActions, onConfirm })
  *   state "review" | "success" | "pending". Rows keep the same order in every state; Reference joins after review.
  *   showActions false hides the footer (printable receipt). Returns the root with setState(state).
@@ -26,6 +29,8 @@
       vs: "vs last month",
       topUp: "Top up",
       transfer: "Transfer",
+      more: "More",
+      onHold: "on hold · 2 card payments",
       greeting: "Good morning",
       switcher: "Switch account",
       notifications: "Notifications",
@@ -58,6 +63,8 @@
       vs: "مقارنة بالشهر الماضي",
       topUp: "إيداع",
       transfer: "تحويل",
+      more: "المزيد",
+      onHold: "معلّق · دفعتان بالبطاقة",
       greeting: "صباح الخير",
       switcher: "تبديل الحساب",
       notifications: "الإشعارات",
@@ -171,15 +178,29 @@
     return line;
   }
 
+  function glass(label, name, options = {}) {
+    const button = window.createButton({ label, variant: "glass", size: "sm", icon: name, iconOnly: options.iconOnly, ariaLabel: options.iconOnly ? label : undefined });
+    button.dataset.theme = "dark";
+    return button;
+  }
+
+  function onHoldLine(value, text, masked, copy) {
+    const line = el("p", "br-onhold");
+    line.append(amount(value, "xs", masked, copy), el("span", "", text));
+    return line;
+  }
+
   function createBalanceHero(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = copyFor(lang);
-    const style = options.style === "card" ? "card" : "plain";
+    const style = options.style === "card" || options.style === "hero" ? options.style : "plain";
     const { balance = 0, received = 0, showTrend = true, remember } = options;
     let masked = recall(remember, Boolean(options.masked));
+    const onDark = style !== "plain";
 
     const root = el("section", "br-hero");
     root.dataset.style = style;
+    if (style === "hero") root.dataset.theme = "dark";
     scope(root, lang);
     const label = el("p", "br-label", options.label || copy.available);
     label.id = `br-hero-${Math.random().toString(36).slice(2, 8)}`;
@@ -188,6 +209,7 @@
     const row = el("div", "br-amount-row");
     const value = el("div", "br-amount");
     const trend = el("div", "br-trend-slot");
+    const hold = el("div", "br-onhold-slot");
 
     if (style === "card") {
       const top = el("div", "br-card-top");
@@ -199,26 +221,26 @@
       root.append(label, row);
     }
     if (showTrend) root.append(trend);
+    if (options.showOnHold) root.append(hold);
 
     if (style === "card") {
       const account = el("div", "br-account");
       const iban = el("span", "br-iban", options.iban || "SA57 3010 •••• 1951");
-      const copyButton = el("button", "br-copy");
-      copyButton.type = "button";
-      const copyLabel = el("span", "", copy.copy);
-      const glyph = icon("copy", "inline");
-      if (glyph) copyButton.append(glyph);
-      copyButton.append(copyLabel);
+      const copyButton = glass(copy.copy, "copy");
+      copyButton.classList.add("br-copy");
+      const copyLabel = copyButton.querySelector(".button-label");
       const status = el("span", "br-sr");
       status.setAttribute("aria-live", "polite");
       copyButton.addEventListener("click", () => {
         if (navigator.clipboard) navigator.clipboard.writeText((options.ibanFull || iban.textContent).replace(/\s/g, "")).catch(() => {});
-        copyLabel.textContent = copy.copied;
+        if (copyLabel) copyLabel.textContent = copy.copied;
+        copyButton.setAttribute("aria-label", copy.copied);
         status.textContent = copy.copied;
         cue(copyButton);
         window.clearTimeout(copyButton.timer);
         copyButton.timer = window.setTimeout(() => {
-          copyLabel.textContent = copy.copy;
+          if (copyLabel) copyLabel.textContent = copy.copy;
+          copyButton.removeAttribute("aria-label");
           status.textContent = "";
         }, 2000);
       });
@@ -226,10 +248,18 @@
       root.append(el("hr", "br-rule"), account);
     }
 
+    if (options.showActions && onDark) {
+      const actions = el("div", "br-hero-actions");
+      if (style === "card") actions.append(glass(copy.transfer, "transfers"), glass(copy.topUp, "add"), glass(copy.more, "more", { iconOnly: true }));
+      else actions.append(glass(copy.topUp, "add"), glass(copy.transfer, "transfers"));
+      root.append(actions);
+    }
+
     function paint() {
       root.dataset.masked = masked ? "true" : "false";
       value.replaceChildren(amount(balance, "xl", masked, copy));
       trend.replaceChildren(trendLine(received, masked, copy));
+      if (options.showOnHold) hold.replaceChildren(onHoldLine(options.onHold == null ? 18400 : options.onHold, options.onHoldText || copy.onHold, masked, copy));
       toggle.paint(masked);
     }
 
@@ -308,6 +338,7 @@
     let masked = recall(remember, Boolean(options.masked));
 
     const root = el("section", "br-balance-header");
+    root.dataset.layout = options.layout === "stacked" ? "stacked" : "inline";
     scope(root, lang);
     const row = el("div", "br-bh-row");
     const left = el("div", "br-bh-balance");

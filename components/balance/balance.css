@@ -126,36 +126,37 @@
   line-height: var(--type-mono-caption-line);
 }
 
-.br-copy {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--icon-gap-inline);
-  margin: 0;
-  padding: var(--space-1) var(--pad-chip-x);
-  border: var(--border-width) solid var(--card-on-dark);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--card-on-dark);
-  font: inherit;
-  font-size: var(--type-body-s-size);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--type-body-s-line);
-  cursor: pointer;
-  transition: background-color var(--motion-instant) var(--ease-standard), transform var(--motion-instant) var(--ease-standard);
-}
-
-.br-copy { position: relative; }
-.br-copy::after {
-  content: "";
-  position: absolute;
-  inset: calc(var(--space-1) * -1) 0;
-}
-
-.br-copy:hover { background: var(--card-on-dark-hover); }
-.br-copy:active { transform: scale(var(--motion-press-scale)); }
-.br-copy:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.br-copy { flex: none; }
 .br-copy[data-motion] { animation: motion-pop-in var(--motion-popover) var(--ease-spring); }
+
+.br-onhold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.br-hero[data-style="card"] .br-onhold { color: var(--card-on-dark); }
+
+.br-hero-actions {
+  display: flex;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+}
+
+.br-hero-actions > .button:not([data-icon-only]) { flex: 1; min-inline-size: 0; }
+
+.br-hero[data-style="hero"] {
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  background: var(--gradient-balance);
+  color: var(--text-primary);
+}
+
+.br-hero[data-style="hero"] .br-trend,
+.br-hero[data-style="hero"] .br-trend > .hala-icon { color: var(--status-success-text); }
 
 /* Account header */
 .br-account-header {
@@ -263,6 +264,8 @@
   display: flex;
   gap: var(--space-3);
 }
+
+.br-balance-header[data-layout="stacked"] .br-bh-row { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 
 @container br-balance (max-width: 480px) {
   .br-bh-actions { flex: 1 1 100%; }

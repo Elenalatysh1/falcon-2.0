@@ -8257,3 +8257,203 @@
     },
   });
 })();
+
+/* Balance & receipts */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createBalanceHero) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "hero",
+    style: "card",
+    masked: false,
+    onHold: false,
+    actions: false,
+    header: "greeting",
+    layout: "inline",
+    receipt: "review",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["hero", "Balance hero"], ["account", "Account header"], ["header", "Balance header"], ["receipt", "Receipt card"], ["divider", "Perforated divider"]];
+  const RECEIPT = { amount: 1250, recipient: "Mohammed Alotaibi", bank: "Al Rajhi Bank", iban: "SA03 8000 •••• 4519", date: "19 Oct 2026, 12:41", reference: "TRX-4471-0938", fee: 0 };
+  const RECEIPT_AR = { amount: 1250, recipient: "محمد العتيبي", bank: "مصرف الراجحي", iban: "SA03 8000 •••• 4519", date: "19 أكتوبر 2026، 12:41", reference: "TRX-4471-0938", fee: 0 };
+
+  const snippet = () => ({
+    hero: `createBalanceHero({ style: "${state.style}", balance: 45000, received: 2530${state.masked ? ", masked: true" : ""}${state.onHold ? ", showOnHold: true" : ""}${state.actions ? ", showActions: true" : ""} });`,
+    account: `createAccountHeader({ style: "${state.header}", company: "Khamis Arabia Trading" });`,
+    header: `createBalanceHeader({ balance: 45000, trend: 8.1, layout: "${state.layout}"${state.masked ? ", masked: true" : ""} });`,
+    receipt: `createReceiptCard({ state: "${state.receipt}", amount: 1250, recipient, bank, iban, date, reference, fee: 0 });`,
+    divider: "createPerforatedDivider();",
+  }[state.part]);
+  const snippets = () => ({
+    web: snippet(),
+    ios: "BalanceHero(style: .card, balance: 45000, masked: false)",
+    android: "BalanceHero(style = Style.Card, balance = 45000, masked = false)",
+  });
+  const codeNotes = {
+    web: "Real API from components/balance/balance.js.",
+    ios: "Suggested: not confirmed by the iOS developer.",
+    android: "Suggested: not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const box = el("div", "brd-view");
+    box.dir = state.lang === "ar" ? "rtl" : "ltr";
+    const lang = state.lang;
+    if (state.part === "hero") box.append(window.createBalanceHero({ style: state.style, lang, masked: state.masked, balance: 45000, received: 2530, iban: "SA57 3010 •••• 1951", showOnHold: state.onHold, showActions: state.actions, label: state.style === "card" ? undefined : (lang === "ar" ? "هلا للأعمال · محمد" : "Hala Business · Muhammad") }));
+    else if (state.part === "account") box.append(window.createAccountHeader({ style: state.header, lang, company: lang === "ar" ? "خميس العربية للتجارة" : "Khamis Arabia Trading" }));
+    else if (state.part === "header") box.append(window.createBalanceHeader({ balance: 45000, trend: 8.1, lang, layout: state.layout, masked: state.masked }));
+    else if (state.part === "receipt") box.append(window.createReceiptCard({ state: state.receipt, lang, ...(lang === "ar" ? RECEIPT_AR : RECEIPT) }));
+    else box.append(window.createPerforatedDivider());
+    return box;
+  }
+
+  build({
+    page: "balance-receipts",
+    title: "Balance & receipts",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4393-100093`,
+    source: `${REPO}/components/balance`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        const onOff = (label, key) => choose(label, [["off", "Off"], ["on", "On"]], state[key] ? "on" : "off", (value) => { state[key] = value === "on"; draw(); });
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        if (state.part === "hero") {
+          choose("Style", [["plain", "Plain"], ["card", "Card"], ["hero", "Hero"]], state.style, (value) => { state.style = value; draw(); });
+          onOff("Masked", "masked");
+          if (state.style !== "plain") { onOff("Show on hold", "onHold"); onOff("Show actions", "actions"); }
+        }
+        if (state.part === "account") choose("Style", [["greeting", "Greeting"], ["compact", "Compact"]], state.header, (value) => { state.header = value; draw(); });
+        if (state.part === "header") {
+          choose("Layout", [["inline", "Inline"], ["stacked", "Stacked"]], state.layout, (value) => { state.layout = value; draw(); });
+          onOff("Masked", "masked");
+        }
+        if (state.part === "receipt") choose("State", [["review", "Review"], ["success", "Success"], ["pending", "Pending"]], state.receipt, (value) => { state.receipt = value; draw(); });
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, () => ({ title: state.platform === "web" ? "" : "Home", address: "business.hala.com/dashboard", node: node() })));
+        api.stage.replaceChildren(bar, shot);
+        codeTab.refresh();
+      }
+
+      const rows = (title, sub, items) => {
+        const block = section(title, sub);
+        const list = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          list.append(row);
+        });
+        block.append(list);
+        return block;
+      };
+
+      const parts = rows("Parts", "When, where and how each part is used.", [
+        ["Balance hero", "When: showing the balance at the top of the app Home. Where: App Home, first block under the Account header (Plain on the page, Card on a coloured surface, Hero full width). How: Shown or Hidden toggles masking with the eye. Show trend adds the change vs last month; Show on hold and Show actions add the held amount and Top Up, Transfer. Digits stay LTR in Arabic."],
+        ["Account header", "When: the top bar of the app: who is signed in and which company. Where: App Home (Greeting) and inner tabs (Compact). How: the switcher is the existing Chip with chevron. Compact adds support and settings icon buttons."],
+        ["Balance header", "When: the top of the web dashboard. Where: Web Desktop, first row of App shell Content. How: Inline puts the actions beside the balance, Stacked puts them under it. Arabic starts from the right; the amount stays LTR."],
+        ["Receipt card", "When: reviewing a transfer before confirming it, and the receipt after. Where: App: Content of the success screen. Web: the Overlay drawer. How: Review has Confirm; Success has Share and Download PDF; Pending has Track. Rows are Detail row with Amount and Total styles."],
+        ["Perforated divider", "When: separating a receipt header from its details. Where: inside Receipt card, or any ticket-like card. How: stretch to the card width. Notches use the page behind so they look cut out."],
+      ]);
+
+      const dodont = section("Do and don't", "Habits that keep balances private and receipts trustworthy, from the Figma board.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Let people hide the balance with the eye, and keep the choice next time."],
+        [false, "Show the balance with no way to mask it on a shared screen."],
+        [true, "Use the same Receipt card for review and for the receipt, rows in the same order."],
+        [false, "Reorder or drop rows between review and receipt — people compare them."],
+        [true, "Keep amounts, IBAN and reference in mono and left-to-right, also in Arabic."],
+        [false, "Mirror the IBAN or switch to Arabic-Indic digits on a receipt."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      const code = (text) => ({ text, code: true });
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      codeSection.append(codeTab);
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Balance hero", "Style, Masked, Direction", "Plain, Card, Hero; Off, On; LTR, RTL", code("createBalanceHero({ style, masked, lang })")],
+        ["Balance hero", "Show trend, Show on hold, Show actions, Label, IBAN, Trend text, On hold text", "On, Off; text", code("showTrend, showOnHold, showActions, label, iban, onHoldText")],
+        ["Account header", "Style, Direction, Hello", "Greeting, Compact; LTR, RTL; text", code("createAccountHeader({ style, greeting, lang })")],
+        ["Balance header", "Layout, Masked, Direction, Trend caption", "Inline, Stacked; Off, On; LTR, RTL", code("createBalanceHeader({ layout, masked, lang })")],
+        ["Receipt card", "State, Direction, Title, Recipient", "Review, Success, Pending; LTR, RTL; text", code("createReceiptCard({ state, recipient, lang })")],
+        ["Detail row", "Amount and Total styles (Lists)", "Amount, Total", code("createDetails([{ style: \"amount\", signed, kind }])")],
+      ]));
+      const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
+        ["Web", "BalanceHeader, ReceiptCard, PerforatedDivider. Balance header sits in App shell Content. The eye is an icon button with aria-pressed. Receipt card fills the existing Overlay drawer. The printable A4 reuses Receipt card without actions. Amounts use createAmount so digits never mirror."],
+        ["iOS", "AccountHeader, BalanceHero, ReceiptCard. Account header Greeting on Home, Compact on inner tabs. Balance hero Card on Home, Plain on iPad. The eye is 44 pt including the hit area. VoiceOver reads “45,000.00 Saudi riyals” or “Balance hidden”. Notches sample the canvas behind the card."],
+        ["Android", "AccountHeader, BalanceHero, ReceiptCard. Same hierarchy. 48 dp targets. contentDescription on the eye, Copy IBAN and Confirm with Face ID. The IBAN and reference set layoutDirection Ltr. Honours the animator duration scale."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Balance hero · Card", "358 wide, padding 20, gap 16, radius 24, gradient from card/purchase", "--gradient-balance, --radius-2xl, --card-on-dark"],
+        ["Balance hero · Hero", "390 wide, padding 16 / 16 / 24, gap 8, no radius, Dark colour mode", "--gradient-balance, --space-4, --space-6"],
+        ["Balance hero · Plain", "Label 14, amount 48 sign and 38 digits, eye 36", "--type-body-s-size, --text-secondary"],
+        ["Account header", "Greeting 66 high, Compact 52 high, icon buttons 36, switcher 28", "--space-2, --space-3"],
+        ["Balance header", "Inline gap 24, Stacked gap 16, actions 44 high", "--space-4, --space-6"],
+        ["Receipt card", "Radius 24, notch cut at the divider, rows in the same order in every state", "--radius-xl, --size-notch, --surface-card"],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(rows("Behaviour and accessibility", "Masking, screen readers and Arabic.", [
+        ["Eye", "Icon button with aria-pressed that is true while hidden. The label changes between Show balance and Hide balance, and the choice is remembered."],
+        ["Amounts", "Hidden amounts are announced as Balance hidden. Amounts, IBAN and reference stay mono and left to right in Arabic."],
+        ["Receipt", "The card is labelled by its title. Confirm moves it to Success and the status tile pops once; reduced motion shows the change without animation."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Balance hero gained Style Hero, Show on hold and Show actions; Copy IBAN is a Glass button. Balance header gained Layout Stacked. Detail row Amount can show a signed success value."],
+        ["2026-12-15", "Docs", "Page rebuilt in Figma order with the real App shell sidebar, studio phones and the Drawer read mode. Old Components, Platforms and Use / Don't moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+      draw();
+    },
+  });
+})();

@@ -212,7 +212,7 @@
     row.dataset.style = style;
     const label = el("dt", "list-detail-label", options.label);
     const value = el("dd", "list-detail-value");
-    if (style === "amount" || style === "total") value.append(createAmount(Number(options.value), { size: style === "total" ? "m" : "s" }));
+    if (style === "amount" || style === "total") value.append(createAmount(Number(options.value), { size: style === "total" ? "m" : "s", signed: options.signed, kind: options.kind }));
     else value.textContent = options.value;
     row.append(label, value);
     return row;

@@ -944,7 +944,7 @@
       SIDEBAR.filter((entry) => entry.group !== "manage").forEach((entry) => list.append(sideItem(entry, t, false, entry.id === "dashboard", null, options.state === "default" ? undefined : entry.id === "transactions" ? options.state : undefined)));
       return list;
     }
-    if (kind === "tabbar") return tabBar(t, { current: "cards", layout: options.layout, prefix: "studio-tab" });
+    if (kind === "tabbar") return tabBar(t, { current: options.current || "cards", layout: options.layout, prefix: "studio-tab" });
     return mobileBar({ locale: t.lang, type: options.type, platform: options.platform, back: true, scrolled: true, showLarge: false, title: t.lang === "ar" ? "البطاقات" : "Cards" });
   }
 
