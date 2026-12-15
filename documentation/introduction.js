@@ -140,7 +140,7 @@
     ["02", "One main action", "Each screen has one gradient button. Everything else is secondary, so the next step is always obvious.", "Send SAR 25,000"],
     ["03", "Calm by default", "White cards on a mint-gray background. Color is used only for status, data and the brand mark, never for decoration.", "#EEF3F1 · #FFFFFF"],
     ["04", "Say what happens", "Buttons are verbs, errors say how to fix them, and anything that moves money shows what happens next.", "“Arrives the next business day”"],
-    ["05", "Built for Saudi business", "Arabic and English are equally important. The layout mirrors for right-to-left, the week starts on Sunday, banks close Friday and Saturday, and VAT is always shown.", "RTL · SAR · 15% VAT"],
+    ["05", "Built for Saudi business", "Arabic and English are equally important. The layout mirrors for right-to-left, the week starts on Sunday, banks close Friday and Saturday, and VAT is always shown.", "RTL · Riyal sign · 15% VAT"],
     ["06", "Same on every screen", "One set of tokens and one component library. Web follows desktop patterns and mobile follows iOS and Android, but they look and read the same.", "Web · iOS · Android"],
   ].forEach(([number, name, copy, example]) => {
     const item = card("gs-card");

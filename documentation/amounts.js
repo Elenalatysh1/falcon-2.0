@@ -80,7 +80,7 @@
   arabic.append(wrap);
 
   pairs(mount("rules"), [
-    ["Use Amount text for every amount: Riyal sign + mono digits.", "Type “SAR” or an amount by hand in a text layer."],
+    ["Use Amount text for every amount: Riyal sign + mono digits.", "Type the currency as letters, or an amount by hand, in a text layer."],
     ["Right-align amounts in rows and tables, in both directions.", "Flip the sign to the right of the number in Arabic."],
     ["Hide every amount at once with Masked when the balance is hidden.", "Hide the balance but leave the trend or card balances visible."],
   ]);

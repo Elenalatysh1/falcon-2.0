@@ -6,8 +6,8 @@
   const INCOME = [412, 388, 455, 430, 498, 520, 476, 540, 565, 512, 590, 612];
   const SPEND = [365, 402, 398, 421, 450, 470, 488, 455, 510, 530, 520, 548];
   const ACCOUNTS = [
-    { id: "main", name: "Main account", type: "Current · SAR", last4: "7519", balance: 1284530.2, hold: 18400, iban: "SA03 8000 0000 6080 1016 7519", icon: "account", tone: "success" },
-    { id: "pay", name: "Payroll account", type: "Current · SAR", last4: "2086", balance: 268400, hold: 0, iban: "SA03 8000 0000 6080 1016 2086", icon: "users", tone: "info" },
+    { id: "main", name: "Main account", type: "Current account", last4: "7519", balance: 1284530.2, hold: 18400, iban: "SA03 8000 0000 6080 1016 7519", icon: "account", tone: "success" },
+    { id: "pay", name: "Payroll account", type: "Current account", last4: "2086", balance: 268400, hold: 0, iban: "SA03 8000 0000 6080 1016 2086", icon: "users", tone: "info" },
     { id: "sav", name: "Savings", type: "Savings · 4.1% p.a.", last4: "4410", balance: 520000, hold: 0, iban: "SA03 8000 0000 6080 1016 4410", icon: "savings", tone: "warning" },
   ];
   const store = { range: 12, bar: null, point: null, hide: false, account: "main", copied: false, loaded: false };

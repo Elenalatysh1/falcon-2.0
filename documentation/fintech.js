@@ -647,7 +647,7 @@
     ["Format", "success", "Separators as you type. Two decimals, nine digits."],
     ["Approval", "warning", "Over 20,000: an amber note, and the transfer can still be sent."],
     ["Error", "error", "Over the balance: the field turns red and the button stops."],
-    ["Paste", "info", "“SAR 1,250.5” pastes as 1,250.50."],
+    ["Paste", "info", "“1,250.5” pastes as 1,250.50."],
   ].forEach(([name, tone, copy]) => {
     const card = el("div", "ft-state");
     card.dataset.tone = tone;
@@ -876,7 +876,7 @@
     ["Color", "Same as the number, or muted beside a hero balance. Green only with money in."],
     ["Placement", "Before the number, in English and Arabic."],
     ["Fallback", "Use SAR in SMS, plain email, CSV, and anywhere the symbol can't render."],
-    ["Don't", "Don't use the old riyal ligature, redraw the sign, or mix the sign and SAR on one screen."],
+    ["Don't", "Don't use the old riyal ligature, redraw the sign, or mix the sign and the letters on one screen."],
   ].forEach(([title, copy]) => {
     const row = el("div", "ft-line");
     row.append(el("strong", "", title), el("span", "ft-use", copy));
@@ -887,8 +887,8 @@
     ["Sign", "−1,249.00 after the Riyal sign", "-1249.00"],
     ["Decimals", "25,000.00", "25000"],
     ["Separators", "175,000.00", "175.000,00"],
-    ["Currency", "Riyal sign or SAR, before", "86.25 SR"],
-    ["Large values", "SAR 1.2M, charts only", "SAR 1,2 million"],
+    ["Currency", "Riyal sign, before", "86.25 SR"],
+    ["Large values", "SAR 1.2M, charts only", "1.2 million"],
     ["Figures", "tabular-nums", "proportional"],
     ["Copy", "Send SAR 25,000.00", "Send money"],
   ].forEach(([title, ok, no]) => {
