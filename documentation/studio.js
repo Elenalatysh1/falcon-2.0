@@ -8034,3 +8034,226 @@
     },
   });
 })();
+
+/* Payment cards */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createPaymentCard) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "card",
+    product: "purchase",
+    size: "full",
+    cardState: "active",
+    side: "front",
+    ribbon: false,
+    contactless: false,
+    miniSize: "m",
+    carousel: "carousel",
+    option: "default",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PRODUCTS = [["purchase", "Purchase"], ["expense", "Expense"], ["corporate", "Corporate"], ["cash", "Cash"], ["platinum", "Platinum"], ["sdb", "SDB"], ["hurr-sadu", "Hurr Sadu"], ["hurr-najdi", "Hurr Najdi"], ["hurr-nafud", "Hurr Nafud"], ["hurr-asiri", "Hurr Asiri"]];
+  const STATES = ["active", "frozen", "inactive", "expired", "placeholder", "locked", "shipped", "cancelled", "replaced"];
+  const STATE_LABEL = { inactive: "Not activated" };
+  const PARTS = [["card", "Payment card"], ["mini", "Card mini"], ["carousel", "Card carousel"], ["option", "Design option"], ["offer", "Card offer summary"]];
+  const WALLET = [{ product: "purchase", last4: "3399", state: "active" }, { product: "expense", last4: "7710", state: "frozen" }, { product: "hurr-sadu", last4: "7710", state: "active" }];
+  const OFFER = { product: "platinum", name: "Platinum Purchase Card", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], reference: "042917001824", fees: [{ label: "Issuance fee", amount: 100 }, { label: "VAT (15%)", amount: 15 }, { label: "Launch offer", amount: -115, tone: "success" }] };
+  const cap = (value) => (STATE_LABEL[value] || value[0].toUpperCase() + value.slice(1));
+
+  const snippet = () => ({
+    card: `createPaymentCard({ product: "${state.product}", size: "${state.size}", state: "${state.cardState}"${state.side === "details" ? ', side: "details"' : ""}${state.ribbon ? ', ribbon: "Virtual"' : ""}${state.contactless ? ", contactless: true" : ""} });`,
+    mini: `createCardMini({ product: "${state.product}", size: "${state.miniSize}" });`,
+    carousel: `createCardCarousel({ cards, style: "${state.carousel}" });`,
+    option: `createDesignOption({ title, subtitle, product: "hurr-sadu", state: "${state.option}" });`,
+    offer: "createCardOfferSummary({ product, name, type, facts, reference, fees });",
+  }[state.part]);
+  const snippets = () => ({
+    web: snippet(),
+    ios: "PaymentCard(product: .purchase, size: .full, state: .active)",
+    android: "PaymentCard(product = Product.Purchase, size = Size.Full, state = State.Active)",
+  });
+  const codeNotes = {
+    web: "Real API from components/cards/payment-cards.js.",
+    ios: "Suggested: not confirmed by the iOS developer.",
+    android: "Suggested: not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const box = el("div", "pcd-view");
+    box.dir = state.lang === "ar" ? "rtl" : "ltr";
+    if (state.part === "card") {
+      box.append(window.createPaymentCard({ product: state.product, size: state.size, state: state.cardState, side: state.side, ribbon: state.ribbon ? "Virtual" : undefined, contactless: state.contactless, lang: state.lang }));
+    } else if (state.part === "mini") {
+      box.append(window.createCardMini({ product: state.product, size: state.miniSize }));
+    } else if (state.part === "carousel") {
+      box.append(window.createCardCarousel({ cards: WALLET, style: state.carousel, lang: state.lang }));
+    } else if (state.part === "option") {
+      box.append(window.createDesignOption({ title: "Sadu · Bedouin weave", subtitle: "السدو — نجد", titleAr: "السدو · نسيج البادية", subtitleAr: "Sadu · Najd", product: "hurr-sadu", state: state.option, lang: state.lang }));
+    } else {
+      box.append(window.createCardOfferSummary({ ...OFFER, lang: state.lang }));
+    }
+    return box;
+  }
+
+  build({
+    page: "payment-cards",
+    title: "Payment cards",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4386-80495`,
+    source: `${REPO}/components/cards`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        if (state.part === "card" || state.part === "mini") choose("Product", PRODUCTS, state.product, (value) => { state.product = value; draw(); });
+        if (state.part === "card") {
+          choose("Size", [["full", "Full"], ["medium", "Medium"]], state.size, (value) => { state.size = value; draw(); });
+          choose("State", STATES.map((value) => [value, cap(value)]), state.cardState, (value) => { state.cardState = value; draw(); });
+          choose("Side", [["front", "Front"], ["details", "Details"]], state.side, (value) => { state.side = value; draw(); });
+          choose("Show ribbon", [["off", "Off"], ["on", "On"]], state.ribbon ? "on" : "off", (value) => { state.ribbon = value === "on"; draw(); });
+          choose("Show contactless", [["off", "Off"], ["on", "On"]], state.contactless ? "on" : "off", (value) => { state.contactless = value === "on"; draw(); });
+        }
+        if (state.part === "mini") choose("Size", [["s", "S"], ["m", "M"], ["l", "L"]], state.miniSize, (value) => { state.miniSize = value; draw(); });
+        if (state.part === "carousel") choose("Style", [["carousel", "Carousel"], ["fanned", "Fanned"]], state.carousel, (value) => { state.carousel = value; draw(); });
+        if (state.part === "option") choose("State", [["default", "Default"], ["selected", "Selected"]], state.option, (value) => { state.option = value; draw(); });
+        const shot = el("div", "studio-stage");
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "البطاقات" : "Cards"), address: "business.hala.com/cards", node: node() }));
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const rows = (title, sub, items) => {
+        const block = section(title, sub);
+        const list = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          list.append(row);
+        });
+        block.append(list);
+        return block;
+      };
+
+      const parts = rows("Parts", "When, where and how each part is used.", [
+        ["Payment card", "When: showing one company card with its real artwork and status. Where: card detail, the cards grid on web, the carousel on mobile. How: pick Product, Size (Full or Medium) and State. Only the last four digits change. Frozen, Not activated, Expired, Locked, Shipped, Cancelled and Replaced add the frosted badge; Placeholder is the Add a card button."],
+        ["Card mini", "When: a card in a row, picker or summary where space is under 120. Where: list rows (S), Design option and Card offer summary (M), empty states (L). How: artwork only, no number, label or badge. Pair it with a title that names the card."],
+        ["Card carousel", "When: more than one card on mobile. Where: top of the Cards tab on iOS and Android. How: Carousel shows one card with neighbours peeking; Fanned stacks them. Dots follow reading direction and are buttons with names."],
+        ["Design option", "When: choosing a card design before ordering. Where: Choose a design step on mobile and in the web order panel. How: a radio row with Card mini M, title and subtitle. One option is always selected."],
+        ["Card offer summary", "When: the last step before ordering a card. Where: Review request on mobile, order side panel on web. How: Card mini, facts, reference number in mono, fee lines and a Total. Discounts use the success text colour with a minus sign."],
+      ]);
+
+      const dodont = section("Do and don't", "Habits that keep cards recognisable and trustworthy, from the Figma board.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Keep the chassis identical in Arabic — only the page around the card mirrors."],
+        [false, "Flip the card, move the logo to the left or put the number on the right for RTL."],
+        [true, "Show every state (Frozen, Not activated, Expired, Locked, Shipped, Cancelled, Replaced) with the frosted badge over the real artwork."],
+        [false, "Hide a frozen card or grey it out with no label — people must see which card is affected."],
+        [true, "Edit the last four digits only; use Card mini when space is under 120."],
+        [false, "Scale a full card down into a list row or type a full card number."],
+        [true, "Use the official network file top-left, 24 high: white on dark art, Visa Blue or colour on light art, mada black on light colour art. Show states with the veil over the whole card."],
+        [false, "Grey out, recolour, redraw or stretch the network mark on its own, or move it to the bottom."],
+        [true, "Keep the art clean: logo, product line, last 4, card type and the network mark only. When marks share a row, mada comes first and all are the same height."],
+        [false, "Draw a chip, cardholder name, full number, expiry, CVV, stripe or hologram on the card."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      const code = (text) => ({ text, code: true });
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      codeSection.append(codeTab);
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Payment card", "Product, Size, State, Side", "10 products; Full, Medium; Active, Frozen, Inactive, Expired, Placeholder, Locked, Shipped, Cancelled, Replaced; Front, Details", code("createPaymentCard({ product, size, state, side })")],
+        ["Payment card", "Show ribbon, Ribbon, Card number, Expiry, CVV, Name on card, Placeholder label", "On, Off; text", code("createPaymentCard({ ribbon, details, addLabel })")],
+        ["_Card face", "Label, Last four, Show product identifier, Product identifier, Show contactless", "text; On, Off", code("label, last4, tier, contactless")],
+        ["Card mini", "Product, Size", "10 products; S, M, L", code("createCardMini({ product, size })")],
+        ["Card carousel", "Style, Direction", "Carousel, Fanned; LTR, RTL", code("createCardCarousel({ cards, style, lang })")],
+        ["Design option", "Title, Subtitle, Title (Arabic), Subtitle (Arabic), State, Direction", "text; Default, Selected; LTR, RTL", code("createDesignOption({ title, subtitle, state, lang })")],
+        ["Card offer summary", "Card name, Card name (Arabic), Card type, Card type (Arabic), Direction", "text; LTR, RTL", code("createCardOfferSummary({ name, type, facts, fees, lang })")],
+        ["Not in code yet", "Add card pattern (live preview over the form)", "Pattern, not a component", code("Not built: waiting for a decision")],
+      ]));
+      const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
+        ["Web", "Artwork is an image; label and last four are live text; the network mark is the official file from media/networks (createNetworkMark). Aspect ratio var(--card-aspect), corner var(--radius-card). The card is role img with “Purchase card, Visa ending 3399, Frozen”. Design option is a radiogroup with arrow keys. Placeholder is a button. The card stays left to right inside an RTL page."],
+        ["iOS", "PaymentCard, CardMini, TabView(.page) carousel, Picker rows. VoiceOver reads the card as one element. The carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots. Frozen uses .ultraThinMaterial under the badge. .aspectRatio(336/212) and a continuous RoundedRectangle at 3.714% of the width. Network marks as PDF vector assets. Targets 44 pt."],
+        ["Android", "PaymentCard, CardMini, HorizontalPager, RadioButton rows. contentDescription on the card. The pager snaps with Material 3 emphasized easing and honours the animator duration scale. Ripple on Design option and Placeholder. Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(width × 0.03714). Network marks as VectorDrawables. Targets 48 dp."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Payment card", "Full 336 × 212, Medium 264 wide, aspect 1.586, corner 3.714% of the width, network mark 23 high 21 from the edges", "--card-width-full, --card-width-medium, --card-aspect, --radius-card, --card-unit"],
+        ["State veil and badge", "Frozen 38%, Not activated 45%, Expired 55%, Locked 22%, Shipped 18%, Cancelled 42%, Replaced 55%; badge pill, blur 6", "--card-tint-frozen, --card-tint-inactive, --card-tint-expired, --card-tint-locked, --card-tint-shipped, --card-tint-cancelled, --card-tint-replaced, --card-badge-blur"],
+        ["Show details", "Glass on media button over the art; the Details side is a dark veil with number, expiry, CVV, name and a copy button per field", "--glass-media-fill, --surface-inverse"],
+        ["Card mini", "S, M and L artwork only, same 1.586 ratio", "--radius-card"],
+        ["Card carousel", "One card with neighbours peeking, dots 6 and 18 wide, fan step 14", "--card-peek, --card-dot, --card-dot-active, --card-fan-step"],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(rows("Behaviour and accessibility", "Screen readers, contrast and Arabic.", [
+        ["Card", "The card is one image with a name like “Purchase card, Visa ending 3399, Frozen”. The badge text is part of that name."],
+        ["Carousel and options", "Dots are named buttons that follow reading direction. Design option is a radio group with arrow keys. Placeholder is a button."],
+        ["Arabic", "The card never mirrors; the page around it does."],
+        ["Contrast check (Figma)", "Number and label against the artwork under them (WCAG AA 4.5 or more for small text): Purchase 12.1 · Expense 6.2 · Corporate 9.4 · Cash 6.6 · Platinum 8.1 (product line 4.5) · SDB 14.6 · Sadu 12.3 · Najdi 11.1 (product line now ink) · Nafud 5.6 · Asiri 13.9. Fixed in that pass: SDB teal wave and Nafud lower dune moved out from under the number; Najdi product line switched from foil to ink (foil was 3.8)."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "Card art re-exported from Figma (Corporate now grey, Hurr cards with HALA bottom-right, mada black on Cash). States Locked, Shipped, Cancelled and Replaced, Show contactless, Side Details and Show details added. Corporate no longer shows Business by default."],
+        ["2026-12-15", "Docs", "Page rebuilt in Figma order: Anatomy first, Card details, phones with the Figma bar and Tab bar. Old Components, Platforms and Use / Don't moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();

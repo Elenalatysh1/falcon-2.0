@@ -158,6 +158,10 @@
 
 .pay-card[data-state="inactive"] .pay-tint { background: var(--card-tint-inactive); }
 .pay-card[data-state="expired"] .pay-tint { background: var(--card-tint-expired); }
+.pay-card[data-state="locked"] .pay-tint { background: var(--card-tint-locked); }
+.pay-card[data-state="shipped"] .pay-tint { background: var(--card-tint-shipped); }
+.pay-card[data-state="cancelled"] .pay-tint { background: var(--card-tint-cancelled); }
+.pay-card[data-state="replaced"] .pay-tint { background: var(--card-tint-replaced); }
 
 .pay-badge {
   position: absolute;
@@ -522,4 +526,86 @@ button.pay-option:focus-visible {
 :root[data-reduce-motion="true"] .pay-carousel[data-style="fanned"] .pay-slide,
 :root[data-reduce-motion="true"] .pay-dot::before {
   transition: none;
+}
+
+
+/* Show contactless: the tap icon on the right, in the card text colour. */
+.pay-contactless {
+  position: absolute;
+  inset-block-start: calc(var(--card-unit) * 92);
+  inset-inline-end: calc(var(--card-unit) * 21);
+  display: inline-flex;
+  color: var(--pay-text);
+}
+
+.pay-contactless .hala-icon {
+  inline-size: calc(var(--card-unit) * 24);
+  block-size: calc(var(--card-unit) * 24);
+}
+
+/* Show details sits over the art; Side=Details covers the face with a dark veil. */
+.pay-show {
+  position: absolute;
+  inset-block-start: calc(var(--card-unit) * 69);
+  inset-inline-end: calc(var(--card-unit) * 16);
+}
+
+.pay-details {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-inverse);
+  color: var(--card-on-dark);
+}
+
+.pay-field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--card-unit) * 8);
+}
+
+.pay-field-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--card-unit) * 2);
+}
+
+.pay-field-label {
+  font-size: calc(var(--card-unit) * 10);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.pay-field-value {
+  font-family: var(--font-mono);
+  font-size: calc(var(--card-unit) * 15);
+  letter-spacing: calc(var(--card-unit) * 0.5);
+  line-height: 1.2;
+}
+
+.pay-details > .pay-field,
+.pay-details-row,
+.pay-holder {
+  position: absolute;
+  inset-inline-start: calc(var(--card-unit) * 20);
+}
+
+.pay-details > .pay-field { inset-block-start: calc(var(--card-unit) * 20); }
+
+.pay-details-row {
+  inset-block-start: calc(var(--card-unit) * 67);
+  display: flex;
+  gap: calc(var(--card-unit) * 28);
+}
+
+.pay-holder {
+  inset-block-start: calc(var(--card-unit) * 114);
+  font-size: calc(var(--card-unit) * 10);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.pay-hide {
+  position: absolute;
+  inset-block-start: calc(var(--card-unit) * 16);
+  inset-inline-end: calc(var(--card-unit) * 16);
 }

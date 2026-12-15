@@ -442,6 +442,10 @@
   --card-tint-frozen: rgb(255 255 255 / 0.38);
   --card-tint-inactive: rgb(12 31 26 / 0.45);
   --card-tint-expired: rgb(255 255 255 / 0.55);
+  --card-tint-locked: rgb(255 255 255 / 0.22);
+  --card-tint-shipped: rgb(255 255 255 / 0.18);
+  --card-tint-cancelled: rgb(12 31 26 / 0.42);
+  --card-tint-replaced: rgb(255 255 255 / 0.55);
   /* Figma background blur 12; CSS blur() radius is half the Figma value. */
   --card-badge-blur: 6px;
   --card-dot: 6px;

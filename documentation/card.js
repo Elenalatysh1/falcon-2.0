@@ -3,7 +3,7 @@
   if (!page || !window.createButton || !window.createBadge || !window.createInput || !window.createButtonGroup || !window.createPaymentCard) return;
 
   const designs = [
-    ["Corporate · Green", "Visa Business", { product: "corporate", label: "Digital", last4: "4821" }],
+    ["Corporate · Green", "Visa Business", { product: "corporate", tier: "Business", label: "Digital", last4: "4821" }],
     ["Corporate · Lime", "mada debit card", { product: "corporate-mada", label: "Digital", last4: "2086" }],
     ["Corporate · Navy", "Visa Platinum Business", { product: "corporate-platinum", label: "Physical", last4: "7731" }],
   ];
@@ -117,7 +117,7 @@
     ];
     const stage = el("div", "bcard-stage");
     const holder = el("div", "bcard-anatomy");
-    holder.append(card({ product: "corporate", label: "Digital", last4: "3399" }));
+    holder.append(card({ product: "corporate", tier: "Business", label: "Digital", last4: "3399" }));
     const pins = parts.map(([n, , , x, y]) => {
       const pin = el("span", "bcard-pin", n);
       pin.dataset.float = "true";
@@ -210,7 +210,7 @@
     lineup.append(el("span", "kicker quiet", "Actual size on Web"));
     const strip = el("div", "bcard-lineup-row");
     [
-      ["full", "Full", "336 × 212", card({ product: "corporate", last4: "4821" })],
+      ["full", "Full", "336 × 212", card({ product: "corporate", tier: "Business", last4: "4821" })],
       ["medium", "Medium", "264 × 167", card({ product: "corporate-mada", last4: "2086", size: "medium" })],
       ["mini", "Mini L", "120 × 76", createCardMini({ product: "corporate-platinum", size: "l" })],
       ["mini", "Mini M", "88 × 56", createCardMini({ product: "corporate", size: "m" })],

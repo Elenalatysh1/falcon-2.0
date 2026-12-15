@@ -38,39 +38,6 @@
     return page.querySelector(`[data-pc="${name}"]`);
   }
 
-  function block(label, node, tag) {
-    const wrap = el("div", "dtd-block");
-    const head = el("div", "dtd-block-head");
-    head.append(el("span", "dtd-kicker", label));
-    if (tag) head.append(el("span", "dtd-live", tag));
-    wrap.append(head, node);
-    return wrap;
-  }
-
-  function segment(label, options, current, onPick) {
-    const group = el("div", "dtd-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", label);
-    function paint() {
-      group.replaceChildren();
-      options.forEach(([value, text]) => {
-        const button = el("button", "dtd-seg", text);
-        button.type = "button";
-        button.setAttribute("role", "radio");
-        button.setAttribute("aria-checked", value === current ? "true" : "false");
-        button.addEventListener("click", () => {
-          current = value;
-          paint();
-          onPick(value);
-          group.querySelector('[aria-checked="true"]').focus();
-        });
-        group.append(button);
-      });
-    }
-    paint();
-    return group;
-  }
-
   function actionRow(iconName, title, subtitle, onClick) {
     return createListItem({ title, subtitle, leading: { icon: iconName }, onClick: onClick || (() => {}) });
   }
@@ -143,21 +110,41 @@
     return root;
   }
 
-  function phone(title, body, caption, footer) {
-    const card = el("figure", "lst-phone-card");
-    const screen = el("div", "lst-phone");
-    const bar = el("div", "lst-phone-bar");
-    bar.append(el("span", "lst-phone-large", title));
-    const scroll = el("div", "lst-phone-scroll pcd-phone");
-    scroll.append(...[].concat(body));
-    screen.append(bar, scroll);
-    if (footer) {
-      const foot = el("div", "pcd-phone-foot");
-      foot.append(footer);
-      screen.append(foot);
-    }
-    card.append(screen, el("figcaption", "lst-caption", caption));
-    return card;
+
+  const group = (title, ...content) => {
+    const node = el("div", "pcd-group");
+    node.append(el("h3", "pcd-group-title", title), ...content);
+    return node;
+  };
+
+  const modes = { theme: document.querySelector(".docs-scroll")?.dataset.theme || "light" };
+  const painters = [];
+
+  /* A phone from the studio device with the Figma bar (back, title, bell) and the app Tab bar. */
+  function phone(platform, title, body, foot) {
+    const node = el("div", "pcd-phone-host");
+    painters.push(() => {
+      const frame = window.halaStudio.device({ lang: "en", platform, theme: modes.theme }, null, () => ({
+        title,
+        node: body(),
+        foot: footer(foot ? foot() : null, platform),
+      }));
+      const bar = frame.querySelector(".studio-appbar");
+      const bell = createButton({ variant: "ghost", size: "sm", icon: "notifications", iconOnly: true, ariaLabel: "Notifications" });
+      const last = bar.lastElementChild;
+      if (platform === "ios" && last && last !== bar.querySelector("strong")) last.replaceWith(bell);
+      else if (platform === "android") bar.append(bell);
+      frame.querySelector(".studio-body").classList.add("pcd-body");
+      node.replaceChildren(frame);
+    });
+    return node;
+  }
+
+  function footer(extra, platform) {
+    const wrap = el("div", "pcd-foot");
+    if (extra) wrap.append(extra);
+    if (window.createNavPart) wrap.append(window.createNavPart("tabbar", { locale: "en", state: "default", layout: "docked", type: "standard", platform }));
+    return wrap;
   }
 
   function wide(label, variant) {
@@ -166,96 +153,106 @@
     return button;
   }
 
+  function still(node) {
+    node.querySelectorAll("button, input, a, [tabindex]").forEach((control) => { control.tabIndex = -1; });
+    return node;
+  }
+
+  const ANATOMY = [
+    ["Visa on dark art", "Network mark top-left, 24 high, 21 from the edges. White Visa on dark art. Logo top-right, last 4 and card type on one bottom line.", { product: "purchase" }],
+    ["Visa on light art + identifier", "Visa Blue on light art. Show product identifier puts “Business” or “Platinum Business” under the mark, in the mark colour.", { product: "platinum", tier: "Platinum Business" }],
+    ["mada on colour art", "mada is black on light-colour art, where its green bar would vanish. Never narrower than 60, on Medium too.", { product: "cash" }],
+    ["Hurr collection", "Network mark top-left, Hurr mark top-right, HALA bottom-right. The pattern never runs under the number.", { product: "hurr-sadu" }],
+    ["Show contactless", "Off by default. Tap icon on the right in the card text colour. A library stand-in until Hala has the licensed EMVCo file.", { product: "corporate", contactless: true }],
+  ];
+
+  function fillAnatomy() {
+    const grid = el("div", "pcd-anatomy");
+    ANATOMY.forEach(([title, text, spec]) => {
+      const item = el("figure", "pcd-fig");
+      item.append(createPaymentCard(spec), el("strong", "", title), el("p", "", text));
+      grid.append(item);
+    });
+    mount("anatomy").append(grid);
+  }
+
   function fillWeb() {
-    mount("web").append(block("Cards page · grid, rows and the detail side panel", cardsPage(), "Live · pick a row, Freeze card"));
+    mount("web").append(cardsPage());
   }
 
   function fillMobile() {
     const host = mount("mobile");
-    const carousel = createCardCarousel({ cards: WALLET.map(({ product, last4, state }) => ({ product, last4, state })) });
-    const actions = el("div", "pcd-actions");
-    actions.append(
-      actionRow("freeze", "Freeze card", "Stop all spending instantly"),
-      actionRow("cards", "Card details", "Number, expiry and CVV"),
-    );
+    const actions = () => {
+      const list = el("div", "pcd-actions");
+      list.append(
+        actionRow("freeze", "Freeze card", "Stop all spending instantly"),
+        actionRow("cards", "Card details", "Number, expiry and CVV"),
+        actionRow("settings", "Card settings", "Limits, PIN and freeze"),
+      );
+      return list;
+    };
+    const cards = () => {
+      const wrap = el("div", "pcd-stack");
+      wrap.append(
+        createCardCarousel({ cards: WALLET.map(({ product, last4, state }) => ({ product, last4, state })) }),
+        createSpendMeter({ spent: 12000, limit: 20000 }),
+        actions(),
+      );
+      return wrap;
+    };
 
-    const preview = el("div", "pcd-preview");
-    let pick = DESIGNS[0].product;
-    const big = () => createPaymentCard({ product: pick, last4: "7710" });
-    let face = big();
-    preview.append(face);
-    const options = createDesignOptions({
-      options: DESIGNS,
-      selected: pick,
-      onChange: (option) => {
-        pick = option.product;
-        const next = big();
-        face.replaceWith(next);
-        face = next;
-      },
-    });
+    const design = () => {
+      const wrap = el("div", "pcd-stack");
+      let pick = DESIGNS[0].product;
+      const preview = el("div", "pcd-preview");
+      let face = createPaymentCard({ product: pick, last4: "7710" });
+      preview.append(face);
+      const options = createDesignOptions({
+        options: DESIGNS,
+        selected: pick,
+        onChange: (option) => {
+          pick = option.product;
+          const next = createPaymentCard({ product: pick, last4: "7710" });
+          face.replaceWith(next);
+          face = next;
+        },
+      });
+      wrap.append(el("p", "pcd-intro", "One Hurr Business Card, four regional designs. Your choice doesn’t change fees or limits."), preview, options);
+      return wrap;
+    };
 
-    const review = [
-      createStepper({ steps: ["Card", "Design", "Review"], current: 3, label: "Card request steps" }),
-      createCardOfferSummary(OFFER),
-      createChoice({ kind: "checkbox", label: "I agree to the card terms and fees." }),
-    ];
-    const agree = review[2];
-    const confirm = wide("Confirm request");
-    confirm.disabled = true;
-    agree.addEventListener("click", () => {
-      const on = agree.dataset.checked !== "true";
-      agree.dataset.checked = on ? "true" : "false";
-      agree.setAttribute("aria-checked", on ? "true" : "false");
-      const box = agree.querySelector(".choice-box");
-      box.replaceChildren();
-      if (on && window.drawChoiceIcon) box.append(drawChoiceIcon("confirm"));
-      confirm.disabled = !on;
-    });
+    const review = () => {
+      const wrap = el("div", "pcd-stack");
+      wrap.append(createStepper({ steps: ["Card", "Design", "Review"], current: 3, label: "Card request steps" }), createCardOfferSummary(OFFER));
+      return wrap;
+    };
+    const reviewFoot = () => {
+      const agree = createChoice({ kind: "checkbox", label: "I agree to the card terms and fees." });
+      const confirm = wide("Confirm request");
+      confirm.disabled = true;
+      agree.addEventListener("click", () => {
+        const on = agree.dataset.checked !== "true";
+        agree.dataset.checked = on ? "true" : "false";
+        agree.setAttribute("aria-checked", on ? "true" : "false");
+        const box = agree.querySelector(".choice-box");
+        box.replaceChildren();
+        if (on && window.drawChoiceIcon) box.append(drawChoiceIcon("confirm"));
+        confirm.disabled = !on;
+      });
+      const wrap = el("div", "pcd-agree");
+      wrap.append(agree, confirm);
+      return wrap;
+    };
 
     host.append(
-      phone("Cards", [carousel, createSpendMeter({ spent: 12000, limit: 20000 }), actions], "iOS · Card carousel with dots, Spend meter and actions"),
-      phone("Choose a design", [preview, options], "Android · Design option list, live preview", wide("Use this design")),
-      phone("Review request", review, "iOS · Stepper, Card offer summary and the terms checkbox", confirm),
+      group("Cards · iOS", phone("ios", "Cards", cards)),
+      group("Choose a design · Android", phone("android", "Choose a design", design, () => wide("Use this design"))),
+      group("Review request · iOS", phone("ios", "Review request", review, reviewFoot)),
     );
   }
 
-  function specimen(name, when, where, how, node) {
-    const card = el("div", "lst-spec");
-    const copy = el("div", "lst-spec-copy");
-    copy.append(el("h3", "", name));
-    [["When", when], ["Where", where], ["How", how]].forEach(([key, value]) => {
-      const line = el("p", "");
-      line.append(el("strong", "", `${key} `), document.createTextNode(value));
-      copy.append(line);
-    });
-    const stage = el("div", "lst-spec-stage dtd-stage");
-    stage.append(node);
-    card.append(copy, stage);
-    return card;
-  }
-
-  function minis() {
-    const row = el("div", "dtd-row");
-    ["s", "m", "l"].forEach((size) => row.append(createCardMini({ product: "purchase", size })));
-    return row;
-  }
-
-  function fillComponents() {
-    mount("components").append(
-      specimen("Payment card", "Showing one company card with its real artwork and status.", "Card detail, the cards grid on web, the carousel on mobile.", "Pick Product, Size (Full 336 or Medium 264) and State. Only the last four digits change. Frozen, Not activated and Expired add the frosted badge; Placeholder is the Add a card button.", createPaymentCard({ product: "purchase", state: "active", ribbon: "Virtual" })),
-      specimen("Card mini", "A card in a row, picker or summary where space is under 120.", "List rows (S), Design option and Card offer summary (M), empty states (L).", "Artwork only: no number, label or badge. Pair it with a title that names the card.", minis()),
-      specimen("Card carousel", "More than one card on mobile.", "Top of the Cards tab on iOS and Android.", "Carousel shows one card with neighbours peeking; Fanned stacks them. Dots follow reading direction and are buttons with names.", createCardCarousel({ cards: WALLET.map(({ product, last4, state }) => ({ product, last4, state })) })),
-      specimen("Design option", "Choosing a card design before ordering.", "Choose a design step on mobile and in the web order panel.", "A radio row with Card mini M, title and subtitle. One option is always selected.", createDesignOptions({ options: DESIGNS.slice(0, 2), selected: DESIGNS[0].product })),
-      specimen("Card offer summary", "The last step before ordering a card.", "Review request on mobile, order side panel on web.", "Card mini, facts, reference number in mono, fee lines and a Total. Discounts use the success text colour with a minus sign.", createCardOfferSummary(OFFER)),
-    );
-  }
-
-  function stateCell(name, node) {
-    const cell = el("div", "dtd-state pcd-state");
-    cell.append(node, el("span", "lst-kicker", name));
-    return cell;
-  }
+  const STATES = [["active", "Active"], ["frozen", "Frozen"], ["inactive", "Not activated"], ["expired", "Expired"], ["locked", "Locked"], ["shipped", "Shipped"], ["cancelled", "Cancelled"], ["replaced", "Replaced"], ["placeholder", "Placeholder"]];
+  const TEN = ["purchase", "expense", "corporate", "cash", "platinum", "sdb", "hurr-sadu", "hurr-najdi", "hurr-nafud", "hurr-asiri"];
 
   function grid(cols) {
     const node = el("div", "pcd-specimens");
@@ -266,98 +263,104 @@
   function fillStates() {
     const host = mount("states");
     const products = grid();
-    PRODUCTS.forEach((product) => products.append(stateCell(window.PAYMENT_CARD_PRODUCTS[product].name, createPaymentCard({ product, size: "medium" }))));
-    host.append(block("Product · all 10 at Medium", products));
+    TEN.forEach((product) => products.append(still(createPaymentCard({ product, size: "medium" }))));
 
     const states = grid();
-    [["active", "Active"], ["frozen", "Frozen"], ["inactive", "Not activated"], ["expired", "Expired"], ["placeholder", "Placeholder"]].forEach(([state, name]) => {
-      states.append(stateCell(name, createPaymentCard({ product: "purchase", state })));
-    });
-    states.append(stateCell("Show ribbon · Virtual", createPaymentCard({ product: "expense", ribbon: "Virtual" })));
-    host.append(block("Payment card · State and ribbon at Full", states));
+    STATES.forEach(([state]) => states.append(still(createPaymentCard({ product: "purchase", state }))));
 
-    const sizes = el("div", "pcd-sizes");
-    sizes.append(stateCell("Full · 336", createPaymentCard({ product: "cash", size: "full" })), stateCell("Medium · 264", createPaymentCard({ product: "cash", size: "medium" })));
-    ["l", "m", "s"].forEach((size) => sizes.append(stateCell(`Mini ${size.toUpperCase()}`, createCardMini({ product: "cash", size }))));
-    host.append(block("Size · Full, Medium and Card mini L, M, S", sizes));
+    const ribbon = grid();
+    ribbon.append(still(createPaymentCard({ product: "purchase", size: "medium", ribbon: "Virtual" })));
+
+    const minis = el("div", "pcd-sizes");
+    ["hurr-asiri", "purchase"].forEach((product) => ["s", "m", "l"].forEach((size) => minis.append(createCardMini({ product, size }))));
 
     const options = grid(2);
     [["en", "default"], ["en", "selected"], ["ar", "default"], ["ar", "selected"]].forEach(([lang, state]) => {
       const spec = DESIGNS[0];
-      options.append(stateCell(`${state === "selected" ? "Selected" : "Default"} · ${lang === "ar" ? "RTL" : "LTR"}`, createDesignOption({ ...spec, titleAr: "السدو", subtitleAr: "نسيج بدوي", state, lang })));
+      options.append(still(createDesignOption({ ...spec, titleAr: "السدو · نسيج البادية", subtitleAr: "Sadu · Najd", lang, state })));
     });
-    host.append(block("Design option · Default and Selected", options));
 
-    const carousels = grid(2);
     const cards = WALLET.map(({ product, last4, state }) => ({ product, last4, state }));
-    carousels.append(stateCell("Carousel", createCardCarousel({ cards })), stateCell("Fanned · tap to cycle", createCardCarousel({ cards, style: "fanned" })));
-    host.append(block("Card carousel · Style", carousels, "Live"));
+    const carousels = grid(2);
+    carousels.append(still(createCardCarousel({ cards })), still(createCardCarousel({ cards, style: "fanned" })));
+
+    host.append(
+      group("Card · all 10 products · Medium", products),
+      group("Payment card · states · Full", states),
+      group("Ribbon · Virtual · Medium", ribbon),
+      group("Card mini · S, M, L", minis),
+      group("Design option · default, selected · LTR, RTL", options),
+      group("Card carousel · carousel, fanned", carousels),
+    );
+  }
+
+  function fillDetails() {
+    const row = el("div", "pcd-anatomy");
+    [
+      ["1 · Front + Show details", "Show details is a Button, Glass on media, over the card art. Tapping asks for Face ID or PIN first.", { product: "purchase", onShowDetails: () => {} }],
+      ["2 · Side = Details", "Same art, face hidden, details in Card styles on a dark veil. Copy per field. Hides again after 30 s or when the app goes to the background.", { product: "purchase", side: "details" }],
+    ].forEach(([title, text, spec]) => {
+      const item = el("figure", "pcd-fig");
+      item.append(still(createPaymentCard(spec)), el("strong", "", title), el("p", "", text));
+      row.append(item);
+    });
+    mount("details").append(row);
   }
 
   function fillArabic() {
     const host = mount("arabic");
-    host.append(block("Arabic · the page mirrors, the card does not", cardsPage("ar"), "Live"));
-    const row = grid();
+    host.append(cardsPage("ar"));
+    const row = grid(3);
     [["purchase", "active"], ["expense", "frozen"], ["corporate", "inactive"]].forEach(([product, state]) => {
-      row.append(createPaymentCard({ product, state, size: "medium", lang: "ar" }));
+      row.append(still(createPaymentCard({ product, state, size: "medium", lang: "ar" })));
     });
     row.dir = "rtl";
-    host.append(block("Badges in Arabic · Frozen and Not activated", row));
+    host.append(group("Badges in Arabic · Frozen and Not activated", row));
   }
 
   function fillResponsive() {
-    const host = mount("responsive");
-    const stack = el("div", "dtd-stack");
-    const frame = el("div", "dtd-frame pcd-frame");
-    frame.dataset.width = "desktop";
-    const cards = el("div", "pcd-grid");
-    ["purchase", "expense", "corporate", "corporate-mada", "corporate-platinum", "cash", "platinum", "sdb"].forEach((product) => cards.append(createPaymentCard({ product, size: "medium" })));
-    frame.append(cards);
-    stack.append(
-      segment("Breakpoint", [["desktop", "Desktop"], ["tablet", "Tablet · 760"], ["mobile", "Mobile · 390"]], "desktop", (value) => { frame.dataset.width = value; }),
-      frame,
-    );
-    host.append(block("Breakpoint · 3 cards per row on Desktop, 2 on Tablet, 1 on Mobile", stack, "Live · width"));
-  }
-
-  function fillPlatforms() {
-    const host = mount("platforms");
-    [
-      ["Web", "Payment card, Card mini, Card carousel, Design option, Card offer summary", "Artwork is an image; label and last four are live text; the network mark is the official file from media/networks (createNetworkMark) · aspect-ratio var(--card-aspect), corner var(--radius-card) · the card is role img with \"Purchase card, Visa ending 3399, Frozen\" · Design option is a radiogroup with arrow keys · Placeholder is a button · the card stays left to right inside an RTL page"],
-      ["iOS", "Same names · PaymentCard, CardMini, TabView(.page) carousel, Picker rows", "VoiceOver reads the card as one element · the carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots · Frozen uses .ultraThinMaterial under the badge · .aspectRatio(336/212) and a continuous RoundedRectangle at 3.714% of the width · network marks as PDF vector assets · targets 44 pt"],
-      ["Android", "Same names · PaymentCard, CardMini, HorizontalPager, RadioButton rows", "contentDescription on the card · pager snaps with Material 3 emphasized easing and honours the animator duration scale · ripple on Design option and Placeholder · Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(width × 0.03714) · network marks as VectorDrawables · targets 48 dp"],
-    ].forEach(([platform, api, notes]) => {
-      const line = el("div", "lst-platform");
-      line.append(el("strong", "", platform), el("span", "lst-mono", api), el("span", "", notes));
-      host.append(line);
-    });
-  }
-
-  function fillRules() {
-    const host = mount("rules");
-    [
-      ["Keep the chassis identical in Arabic — only the page around the card mirrors.", "Flip the card, move the logo to the left or put the number on the right for RTL."],
-      ["Show Frozen, Not activated and Expired with the frosted badge over the real artwork.", "Hide a frozen card or grey it out with no label — people must see which card is affected."],
-      ["Edit the last four digits only; use Card mini when space is under 120.", "Scale a full card down into a list row or type a full card number."],
-    ].forEach(([yes, no], index) => {
-      const card = el("div", "lst-rule");
-      card.append(el("span", "lst-kicker", String(index + 1).padStart(2, "0")));
-      [[true, yes], [false, no]].forEach(([ok, text]) => {
-        const line = el("div", "lst-rule-line");
-        line.dataset.ok = ok ? "true" : "false";
-        line.append(el("strong", "", ok ? "Do" : "Don't"), el("p", "", text));
-        card.append(line);
+    const frames = el("div", "pcd-frames");
+    const make = (width, title) => {
+      const frame = el("div", "pcd-frame");
+      frame.dataset.width = width;
+      const cards = el("div", "pcd-cards");
+      [["purchase", "active"], ["expense", "frozen"], ["corporate", "inactive"]].forEach(([product, state]) => {
+        cards.append(still(createPaymentCard({ product, state, size: "medium" })));
       });
-      host.append(card);
+      frame.append(cards);
+      return { width, node: group(title, frame) };
+    };
+    const items = [make("desktop", "Web · desktop"), make("tablet", "Cards · iPad app"), make("mobile", "Cards · phone app")];
+    function paint(choice) {
+      frames.replaceChildren(...items.filter((item) => choice === "all" || item.width === choice).map((item) => item.node));
+    }
+    paint("all");
+    const switcher = window.createButtonGroup({
+      kind: "segment",
+      size: "sm",
+      label: "Breakpoint",
+      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Desktop" }, { value: "tablet", label: "iPad · 760" }, { value: "mobile", label: "Phone · 390" }],
+      value: "all",
+      onChange: paint,
     });
+    switcher.classList.add("pcd-switcher");
+    mount("responsive").append(switcher, frames);
   }
 
-  fillWeb();
-  fillMobile();
-  fillComponents();
-  fillStates();
-  fillArabic();
-  fillResponsive();
-  fillPlatforms();
-  fillRules();
+  function ready() {
+    fillAnatomy();
+    fillWeb();
+    fillMobile();
+    fillStates();
+    fillDetails();
+    fillArabic();
+    fillResponsive();
+    painters.forEach((paint) => paint());
+    document.addEventListener("docs:modes", (event) => {
+      modes.theme = event.detail.theme;
+      painters.forEach((paint) => paint());
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

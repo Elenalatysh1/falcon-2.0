@@ -8,6 +8,8 @@
  *   Hala logo top-right in the art; last 4 bottom-left; card type bottom-right.
  *   size "full" | "medium". state "active" | "frozen" | "inactive" | "expired" | "placeholder".
  *   scheme overrides the product's network: "Visa" | "mada" | "Mastercard". The card never mirrors in Arabic.
+ *   contactless: true shows the tap icon on the right (Show contactless). side "details" shows number, expiry, CVV and name with a copy button each and Hide;
+ *   onShowDetails adds the Show details button on the front.
  * createNetworkMark({ network, surface, mono, label })  network "visa" | "mada" | "mastercard", surface "light" | "dark" | "auto".
  *   mono: the single-colour mada on light art whose colour would swallow the green bar.
  *   "auto" follows data-theme, for marks on the page rather than on card art.
@@ -19,7 +21,7 @@
  */
 (function () {
   const ART = "../media/cards/";
-  const ART_VERSION = "iso-2";
+  const ART_VERSION = "fig-1";
   const MARKS = "../media/networks/";
   const NETWORKS = {
     visa: { name: "Visa", light: "visa.svg", dark: "visa-white.svg" },
@@ -29,10 +31,10 @@
   const PRODUCTS = {
     purchase: { name: "Purchase card", ar: "بطاقة المشتريات", scheme: "Visa", surface: "dark" },
     expense: { name: "Expense card", ar: "بطاقة المصاريف", scheme: "Visa", surface: "light" },
-    corporate: { name: "Corporate card", ar: "بطاقة الشركات", scheme: "Visa", surface: "dark", tier: "Business" },
+    corporate: { name: "Corporate card", ar: "بطاقة الشركات", scheme: "Visa", surface: "dark" },
     "corporate-platinum": { name: "Corporate card · Platinum", ar: "بطاقة الشركات البلاتينية", scheme: "Visa", surface: "dark", tier: "Platinum Business" },
     "corporate-mada": { name: "Corporate card · mada", ar: "بطاقة الشركات · مدى", scheme: "mada", surface: "light", mono: true },
-    cash: { name: "Cash card", ar: "بطاقة النقد", scheme: "mada", surface: "light" },
+    cash: { name: "Cash card", ar: "بطاقة النقد", scheme: "mada", surface: "light", mono: true },
     platinum: { name: "Platinum card", ar: "البطاقة البلاتينية", scheme: "Visa", surface: "light" },
     sdb: { name: "SDB Business card", ar: "بطاقة بنك التنمية الاجتماعية", scheme: "Visa", surface: "dark" },
     "hurr-sadu": { name: "Hurr Business · Sadu", ar: "حُر للأعمال · السدو", scheme: "Visa", surface: "dark", hurr: true },
@@ -42,7 +44,13 @@
   };
   const COPY = {
     en: {
-      states: { frozen: "Frozen", inactive: "Not activated", expired: "Expired" },
+      states: { frozen: "Frozen", inactive: "Not activated", expired: "Expired", locked: "Locked", shipped: "Shipped", cancelled: "Cancelled", replaced: "Replaced" },
+      showDetails: "Show details",
+      hide: "Hide",
+      number: "Card number",
+      validThru: "Valid thru",
+      cvv: "CVV",
+      copy: (field) => `Copy ${field}`,
       ending: (scheme, last4) => `${scheme} ending ${last4}`,
       add: "Add a card",
       cards: "Cards",
@@ -51,7 +59,13 @@
       reference: "Reference number",
     },
     ar: {
-      states: { frozen: "مجمّدة", inactive: "غير مفعّلة", expired: "منتهية" },
+      states: { frozen: "مجمّدة", inactive: "غير مفعّلة", expired: "منتهية", locked: "مقفلة", shipped: "تم الشحن", cancelled: "ملغاة", replaced: "تم الاستبدال" },
+      showDetails: "إظهار التفاصيل",
+      hide: "إخفاء",
+      number: "رقم البطاقة",
+      validThru: "صالحة حتى",
+      cvv: "رمز الأمان",
+      copy: (field) => `نسخ ${field}`,
       ending: (scheme, last4) => `${scheme} تنتهي بـ ${last4}`,
       add: "أضف بطاقة",
       cards: "البطاقات",
@@ -60,7 +74,7 @@
       reference: "الرقم المرجعي",
     },
   };
-  const STATE_ICON = { frozen: "freeze", inactive: "clock", expired: "calendar" };
+  const STATE_ICON = { frozen: "freeze", inactive: "clock", expired: "calendar", locked: "lock", shipped: "delivery", cancelled: "error", replaced: "refresh" };
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -176,7 +190,24 @@
     const number = el("span", "pay-number");
     number.append(el("span", "pay-dots", "••••"), el("span", "pay-last", last4));
     face.append(number);
+    if (options.contactless) {
+      const tap = icon("contactless", "default");
+      if (tap) {
+        const wrap = el("span", "pay-contactless");
+        wrap.append(tap);
+        face.append(wrap);
+      }
+    }
     if (options.ribbon) face.append(el("span", "pay-ribbon", options.ribbon));
+    if (options.side === "details") face.append(detailsSide(options, copy, lang));
+    if (options.onShowDetails && options.side !== "details") {
+      const show = window.createButton ? window.createButton({ label: copy.showDetails, variant: "glass-media", size: "sm", icon: "show" }) : null;
+      if (show) {
+        show.classList.add("pay-show");
+        show.addEventListener("click", options.onShowDetails);
+        face.append(show);
+      }
+    }
     if (status) {
       face.append(el("span", "pay-tint"));
       const badge = el("span", "pay-badge");
@@ -189,6 +220,32 @@
     }
     card.append(face);
     return card;
+  }
+
+  function detailsSide(options, copy, lang) {
+    const d = { number: "4847 2911 0283 3399", expiry: "08/29", cvv: "482", name: "SARA AL OTAIBI", ...(options.details || {}) };
+    const veil = el("span", "pay-details");
+    veil.lang = lang;
+    const copyButton = (field) => {
+      const button = window.createButton ? window.createButton({ variant: "glass-media", size: "sm", icon: "copy", iconOnly: true, ariaLabel: copy.copy(field) }) : el("button");
+      button.classList.add("pay-copy");
+      return button;
+    };
+    const field = (label, value, name, mono) => {
+      const group = el("span", "pay-field");
+      const text = el("span", "pay-field-text");
+      text.append(el("span", "pay-field-label", label), el("span", "pay-field-value", value));
+      group.append(text, copyButton(name));
+      return group;
+    };
+    const row = el("span", "pay-details-row");
+    row.append(field(copy.validThru, d.expiry, copy.validThru), field(copy.cvv, d.cvv, copy.cvv));
+    veil.append(field(copy.number, d.number, copy.number), row, el("span", "pay-holder", d.name));
+    const hide = window.createButton ? window.createButton({ label: copy.hide, variant: "glass-media", size: "sm", icon: "hide" }) : el("button", "", copy.hide);
+    hide.classList.add("pay-hide");
+    if (options.onHide) hide.addEventListener("click", options.onHide);
+    veil.append(hide);
+    return veil;
   }
 
   function createCardMini(options = {}) {
