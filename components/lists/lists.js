@@ -450,7 +450,24 @@
   window.createDetailRow = createDetailRow;
   window.createDetails = createDetails;
   window.createListSkeleton = createListSkeleton;
+  /* Copy with "SAR 25,000.00" in it, drawn with the Riyal sign. Returns the text when there is no amount. */
+  function createMoneyText(text, options = {}) {
+    const parts = String(text).split(/SAR\s?([\d•][\d,•]*(?:\.[\d•]+)?)/);
+    if (parts.length === 1) return text;
+    const out = document.createDocumentFragment();
+    parts.forEach((part, index) => {
+      if (index % 2) {
+        const node = createAmount(0, { size: options.size || "xs" });
+        node.querySelector(".list-digits").textContent = part;
+        node.setAttribute("aria-label", `${part} Saudi riyals`);
+        out.append(node);
+      } else if (part) out.append(part);
+    });
+    return out;
+  }
+
   window.createAmount = createAmount;
+  window.createMoneyText = createMoneyText;
   window.createAvatar = createAvatar;
   window.createIconTile = createIconTile;
 })();

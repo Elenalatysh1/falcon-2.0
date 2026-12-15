@@ -47,6 +47,14 @@
     Patterns: "help",
   };
 
+  /* Copy with "SAR 25,000.00" in it, drawn with the Riyal sign. */
+  function moneyEl(tag, className, text, size) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(window.createMoneyText ? window.createMoneyText(text, { size }) : text);
+    return node;
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -136,7 +144,7 @@
     ["06", "Same on every screen", "One set of tokens and one component library. Web follows desktop patterns and mobile follows iOS and Android, but they look and read the same.", "Web · iOS · Android"],
   ].forEach(([number, name, copy, example]) => {
     const item = card("gs-card");
-    item.append(el("span", "gs-principle-no", number), el("h3", "", name), el("p", "", copy), el("span", "gs-example", example));
+    item.append(el("span", "gs-principle-no", number), el("h3", "", name), el("p", "", copy), moneyEl("span", "gs-example", example));
     principleGrid.append(item);
   });
   principles.append(principleGrid);
@@ -169,7 +177,7 @@
   typeHead.append(el("strong", "", "Typography"), el("span", "gs-open", "Open →"));
   const sample = el("div", "gs-type-sample");
   sample.append(el("b", "", "Aa"), el("em", "", "01"), el("span", "", "أب"));
-  type.append(typeHead, sample, el("span", "gs-amount", "SAR 175,000.00"), el("span", "gs-note", "IBM Plex Sans, Plex Mono for numbers, Plex Sans Arabic."));
+  type.append(typeHead, sample, moneyEl("span", "gs-amount", "SAR 175,000.00", "s"), el("span", "gs-note", "IBM Plex Sans, Plex Mono for numbers, Plex Sans Arabic."));
   foundTop.append(color, type);
   const foundGrid = el("div", "gs-grid");
   [
@@ -238,7 +246,7 @@
     const list = el("ol", "gs-steps");
     steps.forEach((step, index) => {
       const row = el("li", "");
-      row.append(el("span", "gs-num", String(index + 1)), el("span", "", step));
+      row.append(el("span", "gs-num", String(index + 1)), moneyEl("span", "", step));
       list.append(row);
     });
     item.append(list);

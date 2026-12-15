@@ -78,6 +78,15 @@
     return parseFloat(String(input.value || "").replace(/,/g, "")) || 0;
   }
 
+  /* An element whose copy may hold "SAR 25,000.00", drawn with the Riyal sign. */
+  const moneyText = (text) => (window.createMoneyText ? window.createMoneyText(text) : text);
+
+  function moneyEl(tag, className, text) {
+    const node = el(tag, className);
+    node.append(window.createMoneyText ? window.createMoneyText(text) : text);
+    return node;
+  }
+
   function money(value, signed) {
     if (store.hide) return "••••••";
     const sign = signed && value > 0 ? "+ " : signed && value < 0 ? "− " : "";
@@ -172,7 +181,7 @@
       const row = el("div", "ft-size-row");
       const meta = el("div");
       meta.append(el("strong", "", name), el("span", "ft-spec", token));
-      row.append(meta, amountText(value, size), el("p", "ft-use", use));
+      row.append(meta, amountText(value, size), moneyEl("p", "ft-use", use));
       sizes.append(row);
     });
     [
@@ -192,7 +201,7 @@
           ? el("span", "ft-amount type-amount-m", "••••••")
           : amountText(value, "type-amount-m", tone, signed);
       if (tag && name !== "Foreign") row.append(createBadge({ label: tag, tone: statusTone[tag] || "neutral", size: "sm" }));
-      if (name === "Foreign" && !store.hide) row.append(createBadge({ label: tag, tone: "neutral", size: "sm" }));
+      if (name === "Foreign" && !store.hide) row.append(moneyEl("span", "ft-quiet", tag));
       card.append(el("span", "kicker quiet", name), row, el("span", "ft-use", copy));
       variants.append(card);
     });
@@ -286,11 +295,11 @@
     rows.forEach(([key, main, sub, mono]) => {
       const row = el("div", "ft-review-row");
       const valueNode = el("div", "ft-review-value");
-      const primary = el("strong", mono ? "ft-mono" : "", main);
+      const primary = moneyEl("strong", mono ? "ft-mono" : "", main);
       if (key === "Fee") primary.dataset.tone = "success";
       if (key === "Amount" && over) primary.dataset.tone = "error";
       valueNode.append(primary);
-      if (sub) valueNode.append(el("span", mono && key !== "To" ? "ft-mono" : "", sub));
+      if (sub) valueNode.append(moneyEl("span", mono && key !== "To" ? "ft-mono" : "", sub));
       row.append(el("span", "ft-review-key", key), valueNode);
       if (key === "Amount") {
         row.append(button({ label: "Edit", variant: "ghost", size: "sm" }, () => {
@@ -304,7 +313,7 @@
       list.append(row);
     });
     const total = el("div", "ft-total");
-    total.append(el("strong", "", "Total debited"), el("span", "ft-large ft-mono", amountLabel));
+    total.append(el("strong", "", "Total debited"), moneyEl("span", "ft-large ft-mono", amountLabel));
     list.append(total);
     const note = window.createFeedback ? createFeedback({
       kind: "alert",
@@ -340,7 +349,7 @@
     });
     sheet.append(el("span", "ft-handle"), hero, sheetRows, confirm);
     const caption = page.querySelector("[data-ft='timeline-caption']");
-    if (caption) caption.textContent = `Transfer TRF-88213 · ${amountLabel} to Nour Trading`;
+    if (caption) caption.replaceChildren(moneyText(`Transfer TRF-88213 · ${amountLabel} to Nour Trading`));
   }
 
   function stepMark(state) {
@@ -615,8 +624,8 @@
     amount: {
       limit: AVAILABLE,
       approval: APPROVAL,
-      available: "Free · arrives within minutes via sarie. Available SAR 45,000.00",
-      approvalNote: "Above SAR 20,000.00 needs approval from Abdulaziz Ali.",
+      available: "Free · arrives within minutes via sarie. Available \uE100 45,000.00",
+      approvalNote: "Above \uE100 20,000.00 needs approval from Abdulaziz Ali.",
       over: "Above your available balance. Lower the amount or add money.",
     },
     onChange() {
@@ -730,7 +739,7 @@
     const row = el("div", "ft-compact");
     const stack = el("div", "ft-stack");
     faces.forEach(([initials, faceTone]) => stack.append(avatar(initials, faceTone)));
-    row.append(stack, el("span", "", label), createBadge({ label: state, tone, size: "sm" }));
+    row.append(stack, moneyEl("span", "", label), createBadge({ label: state, tone, size: "sm" }));
     compact.append(row);
   });
   const chainTypes = mount("chain-types");
@@ -740,7 +749,7 @@
     ["Self-approval blocked", "The requester can never approve their own request, even with the role."],
   ].forEach(([title, copy]) => {
     const row = el("div", "ft-line");
-    row.append(el("strong", "", title), el("span", "ft-use", copy));
+    row.append(el("strong", "", title), moneyEl("span", "ft-use", copy));
     chainTypes.append(row);
   });
 
@@ -884,7 +893,7 @@
     ["Copy", "Send SAR 25,000.00", "Send money"],
   ].forEach(([title, ok, no]) => {
     const row = el("div", "ft-format");
-    row.append(el("strong", "", title), el("span", "ft-ok", ok), el("span", "ft-no", no));
+    row.append(el("strong", "", title), moneyEl("span", "ft-ok", ok), el("span", "ft-no", no));
     formats.append(row);
   });
 

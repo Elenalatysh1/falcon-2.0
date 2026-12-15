@@ -78,6 +78,14 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
     ["Copilot / others", ".github/copilot-instructions.md", ""],
   ];
 
+  /* Copy with "SAR 25,000.00" in it, drawn with the Riyal sign. */
+  function moneyEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(window.createMoneyText ? window.createMoneyText(text) : text);
+    return node;
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -241,7 +249,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   const prompts = el("div", "gs-pair");
   const promptCard = el("div", "gs-panel gs-card");
   promptCard.append(el("h3", "", "Prompt templates"));
-  [["Build a component", "Build a TransferAmountInput using HALA DNA.\nRead the HALA DNA rules and styles/foundations.css.\nInclude default, focus, filled, error (“Amount is above your daily limit”), and disabled.\nAmount in Mono, SAR prefix, RTL support."], ["Build a screen", "Build the “Order POS terminals” step 1 screen, web.\nUse HALA DNA components only: selection cards, a live order summary with VAT 15%, one primary button.\nNo new colors."], ["Review my code", "Review this file against HALA DNA.\nList hard-coded values, missing states, RTL issues, accessibility issues, and more than one primary button."], ["Mobile version", "Convert this web table to the HALA DNA mobile pattern:\nlist rows, amount and status on the right, 64 pt rows, 16 pt margins."]].forEach(([name, text]) => {
+  [["Build a component", "Build a TransferAmountInput using HALA DNA.\nRead the HALA DNA rules and styles/foundations.css.\nInclude default, focus, filled, error (“Amount is above your daily limit”), and disabled.\nAmount in Mono with the Riyal sign before it, RTL support."], ["Build a screen", "Build the “Order POS terminals” step 1 screen, web.\nUse HALA DNA components only: selection cards, a live order summary with VAT 15%, one primary button.\nNo new colors."], ["Review my code", "Review this file against HALA DNA.\nList hard-coded values, missing states, RTL issues, accessibility issues, and more than one primary button."], ["Mobile version", "Convert this web table to the HALA DNA mobile pattern:\nlist rows, amount and status on the right, 64 pt rows, 16 pt margins."]].forEach(([name, text]) => {
     const item = el("div", "gs-prompt");
     const head = el("header", "");
     const button = window.createButton
@@ -296,7 +304,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   tree.append(el("h3", "", "File structure"), el("pre", "gs-code gs-code-soft gs-tree", "HALA DNA (library)\n├─ 00 Cover\n├─ 01 Foundations\n├─ 02 Icons\n├─ 03 Components\n├─ 04 Patterns\n└─ 05 Templates\n\nProduct file\n├─ Ready for dev\n├─ In review\n└─ Exploration"), el("span", "gs-note", "Component names match code: Button, Input, Overlay."));
   const handoff = el("div", "gs-panel gs-card");
   handoff.append(el("h3", "", "Handoff checklist"));
-  ["Every state designed, including empty, error and loading", "Web and mobile frames, or a note saying why not", "Arabic frame for any new layout", "Only library components and variables", "Real copy, real amounts with SAR and decimals", "Interactions noted: what opens, what closes, what animates", "Edge cases: long names, 0 results, limit reached", "Linked to the ticket"].forEach((text) => {
+  ["Every state designed, including empty, error and loading", "Web and mobile frames, or a note saying why not", "Arabic frame for any new layout", "Only library components and variables", "Real copy, real amounts with the Riyal sign and decimals", "Interactions noted: what opens, what closes, what animates", "Edge cases: long names, 0 results, limit reached", "Linked to the ticket"].forEach((text) => {
     const row = el("div", "gs-line");
     row.append(el("span", "gs-num", "✓"), el("span", "", text));
     handoff.append(row);
@@ -321,7 +329,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   const formats = el("div", "gs-panel gs-card");
   [["Money", "SAR 25,000.00", "25000 SR"], ["Signed amount", "−1,249.00 after the Riyal sign", "-1249"], ["Date", "14/10/2026", "10/14/2026"], ["Relative date", "Today, 12:41", "14 Oct 2026 12:41:07"], ["Time", "04:00 PM", "16:00:00"], ["IBAN", "SA57 •• 1951", "SA5700000000001951"], ["Card", "•• 4417", "XXXX-XXXX-XXXX-4417"]].forEach(([name, ok, no]) => {
     const row = el("div", "gs-table");
-    row.append(el("b", "", name), el("span", "gs-ok", ok), el("span", "gs-no", no));
+    row.append(el("b", "", name), moneyEl("span", "gs-ok", ok), el("span", "gs-no", no));
     formats.append(row);
   });
   const words = el("div", "gs-panel gs-card");
@@ -330,7 +338,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
     const text = el("div", "");
     text.append(el("strong", "", name));
     const pair = el("div", "gs-line");
-    pair.append(el("span", "gs-ok", `✓ ${ok}`), el("span", "gs-no", `× ${no}`));
+    pair.append(moneyEl("span", "gs-ok", `✓ ${ok}`), el("span", "gs-no", `× ${no}`));
     text.append(pair);
     row.append(text);
     words.append(row);

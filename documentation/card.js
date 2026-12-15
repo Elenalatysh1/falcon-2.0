@@ -487,7 +487,9 @@
     fill.style.width = `${Math.round(ratio * 100)}%`;
     if (ratio > 0.85) fill.dataset.tone = "warning";
     track.append(fill);
-    meter.append(track, el("span", "bcard-mono bcard-quiet", spent));
+    const spentNode = el("span", "bcard-mono bcard-quiet");
+    spentNode.append(window.createMoneyText ? window.createMoneyText(spent) : spent);
+    meter.append(track, spentNode);
     const network = window.PAYMENT_CARD_PRODUCTS[product].scheme;
     const ending = el("span", "bcard-quiet");
     ending.append(`${who} · `, el("bdi", "bcard-mono", `${network} •• ${last}`));

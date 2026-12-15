@@ -69,6 +69,14 @@
     return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  /* Copy with "SAR 25,000.00" in it, drawn with the Riyal sign. */
+  const moneyText = (text) => (window.createMoneyText ? window.createMoneyText(text) : text);
+  function moneySpan(text, className) {
+    const node = el("span", className || "");
+    node.append(moneyText(text));
+    return node;
+  }
+
   function initials(name) {
     return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   }
@@ -121,7 +129,7 @@
 
   function toast(message) {
     const slot = mount("toast");
-    slot.replaceChildren(createFeedback({ kind: "toast", tone: "success", title: message }));
+    slot.replaceChildren(createFeedback({ kind: "toast", tone: "success", title: moneyText(message) }));
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => slot.replaceChildren(), 2600);
   }
@@ -310,7 +318,7 @@
   function paintLimits() {
     const root = mount("limits");
     const total = Object.values(store.lim).reduce((sum, value) => sum + value, 0);
-    mount("limit-total").textContent = `SAR ${money(total)}`;
+    mount("limit-total").replaceChildren(moneyText(`SAR ${money(total)}`));
     root.replaceChildren();
     limits.forEach(([key, label, spent]) => {
       const cap = store.lim[key];
@@ -334,7 +342,7 @@
       const copy = ratio >= 1
         ? `SAR ${money(spent)} spent. Limit reached, payments declined.`
         : `SAR ${money(spent)} of ${money(cap)}. ${Math.round(ratio * 100)}% used.`;
-      block.append(line, track, el("span", "", copy));
+      block.append(line, track, moneySpan(copy));
       root.append(block);
     });
   }
@@ -357,7 +365,7 @@
     foot.dataset.tone = tone;
     foot.replaceChildren(
       el("strong", "", ratio >= 1 ? "Limit reached. Payments declined." : ratio >= 0.75 ? "Close to limit" : "On track"),
-      el("span", "", ratio >= 1 ? `SAR ${money(spent - 5000)} over` : `SAR ${money(5000 - spent)} left`)
+      moneySpan(ratio >= 1 ? `SAR ${money(spent - 5000)} over` : `SAR ${money(5000 - spent)} left`)
     );
     const mobile = mount("mobile-meter");
     if (mobile) {
@@ -378,11 +386,11 @@
     mount("payroll-title").textContent = store.funded ? "Payroll fully funded" : "Payroll not fully funded";
     mount("payroll-have").textContent = `${money(have)} of 340,000.00`;
     const msg = mount("payroll-msg");
-    msg.textContent = store.funded ? "42 salaries will be paid on 25 Oct." : "Add SAR 71,600.00 by 24 Oct, 11:59 PM.";
+    msg.replaceChildren(moneyText(store.funded ? "42 salaries will be paid on 25 Oct." : "Add SAR 71,600.00 by 24 Oct, 11:59 PM."));
     msg.dataset.tone = store.funded ? "success" : "warning";
     const action = mount("payroll-action");
     const label = action.querySelector(".button-label");
-    if (label) label.textContent = store.funded ? "Reset demo" : "Add SAR 71,600.00";
+    if (label) label.replaceChildren(moneyText(store.funded ? "Reset demo" : "Add SAR 71,600.00"));
     action.dataset.variant = store.funded ? "secondary" : "primary";
   }
 
@@ -420,7 +428,7 @@
     const bar = mount("bulk-bar");
     bar.dataset.open = count ? "true" : "false";
     bar.querySelector("[data-count]").textContent = `${count} selected`;
-    bar.querySelector("[data-total]").textContent = `SAR ${money(total)}`;
+    bar.querySelector("[data-total]").replaceChildren(moneyText(`SAR ${money(total)}`));
     bar.querySelector("[data-approve]").textContent = `Approve ${count}`;
     mount("bulk-reset").hidden = Object.keys(store.done).length === 0;
     const mobile = mount("mobile-bulk");
@@ -428,7 +436,7 @@
     payments.forEach((row) => mobile.append(bulkRow(row, true)));
     const mobileBar = mount("mobile-bar");
     mobileBar.hidden = count === 0;
-    mobileBar.querySelector("[data-count]").textContent = `${count} selected · SAR ${money(total)}`;
+    mobileBar.querySelector("[data-count]").replaceChildren(moneyText(`${count} selected · SAR ${money(total)}`));
     mount("mobile-select").textContent = count ? "Clear" : "Select";
   }
 
@@ -509,11 +517,11 @@
       ["VAT 15% on fee", money(vat)],
     ].forEach(([key, value]) => {
       const line = el("div", "bk-fee-line");
-      line.append(el("span", "", key), el("span", "bk-mono", value));
+      line.append(el("span", "", key), moneySpan(value, "bk-mono"));
       rows.append(line);
     });
     const total = el("div", "bk-fee-line bk-total");
-    total.append(el("span", "", "Total debited"), el("span", "bk-mono", `SAR ${money(amount + fee + vat)}`));
+    total.append(el("span", "", "Total debited"), moneySpan(`SAR ${money(amount + fee + vat)}`, "bk-mono"));
     rows.append(total);
     mount("fee-note").textContent = intl
       ? "The recipient's bank may deduct its own charges. The exchange rate is on the next step."
@@ -536,7 +544,7 @@
       copy.append(el("strong", "", label), el("span", "", how));
       line.append(
         copy,
-        el("span", "bk-mono bk-ellipsis", on ? full : masked),
+        moneySpan(on ? full : masked, "bk-mono bk-ellipsis"),
         createBadge({ label: `${level} · ${detail}`, tone, size: "sm" }),
         button({
           label: on ? `Hide · ${secs(key)}s` : "Show",
@@ -715,6 +723,7 @@
     paintPayroll();
   }));
   mount("payroll-slot").querySelector(".button").dataset.bk = "payroll-action";
+  mount("payroll-slot").querySelector(".button-label").replaceChildren(moneyText("Add SAR 71,600.00"));
 
   mount("bulk-actions").append(
     button({ label: "Clear", variant: "ghost", size: "sm" }, () => { store.rows = {}; paintBulk(); }),
@@ -788,7 +797,7 @@
     })
   );
   mount("up-done").append(
-    createFeedback({ kind: "alert", tone: "success", title: "45 salaries ready for approval", description: "SAR 318,250.00. 3 rows saved as a draft to fix later." }),
+    createFeedback({ kind: "alert", tone: "success", title: "45 salaries ready for approval", description: moneyText("SAR 318,250.00. 3 rows saved as a draft to fix later.") }),
     button({ label: "Reset demo", variant: "ghost", size: "sm" }, () => { store.up = "idle"; paintUpload(); })
   );
 
@@ -796,7 +805,6 @@
     label: "Amount",
     value: "25000",
     format: "amount",
-    prefix: "SAR",
     emphasis: true,
     onChange() { paintFee(); },
   });
@@ -832,7 +840,7 @@
     mount("invoice").append(line);
   });
   const invoiceTotal = el("div", "bk-fee-line bk-total");
-  invoiceTotal.append(el("span", "", "Total incl. VAT"), el("span", "bk-mono", "SAR 13,800.00"));
+  invoiceTotal.append(el("span", "", "Total incl. VAT"), moneySpan("SAR 13,800.00", "bk-mono"));
   mount("invoice").append(invoiceTotal);
 
   const keys = mount("pin-keys");

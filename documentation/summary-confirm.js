@@ -162,6 +162,13 @@
     return createAmount(value, { size: size || "s" });
   }
 
+  /* Copy with "SAR 8,250.00" in it, drawn with the Riyal sign. */
+  function moneyEl(tag, className, text) {
+    const node = el(tag, className);
+    node.append(window.createMoneyText ? window.createMoneyText(text) : text);
+    return node;
+  }
+
   function moneyLabel(value) {
     return `SAR ${Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
@@ -295,9 +302,11 @@
     const body = el("div", "sc-body");
     body.append(heroCard(item), summaryCard(item), alertFor(item));
     const foot = el("div", "sc-foot");
+    const sendButton = button({ label: actionLabel(item), variant: "primary", size: "lg" }, openConfirm);
+    sendButton.querySelector(".button-label")?.replaceChildren(...[window.createMoneyText ? window.createMoneyText(actionLabel(item), { size: "s" }) : actionLabel(item)]);
     foot.append(
       button({ label: t.cancel, variant: "secondary", size: "lg" }),
-      button({ label: actionLabel(item), variant: "primary", size: "lg" }, openConfirm)
+      sendButton
     );
     pageNode.append(top, body, foot);
     return pageNode;
@@ -527,7 +536,7 @@
       ].forEach(([num, title, text]) => {
         const row = el("div", "sc-anatomy-row");
         const copyBlock = el("div", "sc-anatomy-copy");
-        copyBlock.append(el("strong", "", title), el("span", "", text));
+        copyBlock.append(el("strong", "", title), moneyEl("span", "", text));
         row.append(el("span", "sc-mark", num), copyBlock);
         anatomy.append(row);
       });
@@ -584,7 +593,7 @@
         const mark = el("strong", "", ok ? "Do" : "Don't");
         mark.className = "sc-rule";
         mark.dataset.ok = ok ? "true" : "false";
-        card.append(mark, el("span", "", text));
+        card.append(mark, moneyEl("span", "", text));
         rules.append(card);
       });
     }
