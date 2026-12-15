@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
   <link rel="stylesheet" href="../components/lists/lists.css?v=ls-7">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=pg-3">
-  <link rel="stylesheet" href="../components/upload/upload.css?v=na-1">
+  <link rel="stylesheet" href="../components/upload/upload.css?v=fu-1">
   <link rel="stylesheet" href="buttons.css?v=me-6">
   <link rel="stylesheet" href="specimens.css?v=grp-4">
   <link rel="stylesheet" href="button-groups.css?v=grp-6">
@@ -61,6 +61,7 @@
   <link rel="stylesheet" href="tables.css?v=dt-9">
   <link rel="stylesheet" href="textarea.css?v=ta-1">
   <link rel="stylesheet" href="time-picker.css?v=tp-1">
+  <link rel="stylesheet" href="file-upload.css?v=fu-1">
   <link rel="stylesheet" href="breadcrumbs.css?v=bc-3">
   <link rel="stylesheet" href="pagination.css?v=pg-1">
   <link rel="stylesheet" href="loading.css?v=ld-1">
@@ -75,7 +76,7 @@
   <link rel="stylesheet" href="navigation.css?v=nv-2">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
   <link rel="stylesheet" href="lists.css?v=ls-6">
-  <link rel="stylesheet" href="next-align.css?v=na-2">
+  <link rel="stylesheet" href="next-align.css?v=na-3">
   <link rel="stylesheet" href="workflows.css?v=me-5">
   <link rel="stylesheet" href="fintech.css?v=me-5">
   <link rel="stylesheet" href="banking.css?v=me-5">
@@ -2733,57 +2734,43 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">File upload</h1>
-            <p class="lede type-body-l">For KYB documents, receipts, payroll files and invoices. Every upload says what is accepted before the user chooses, shows progress, and says clearly what went wrong. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">For KYB documents, receipts, payroll files and invoices. Every upload says what is accepted before the user chooses, shows progress, and says clearly what went wrong.</p>
           </header>
           <main>
             <section class="wrap" id="upload-dropzone">
               <div class="titles">
                 <h2 class="doc-h2">Dropzone · web</h2>
-                <p class="sub type-body-m">State types, size and count limits before the user chooses a file.</p>
+                <p class="sub type-body-m">For several files at once. Failed files stay in the list with the reason and Retry; other files are never cleared.</p>
               </div>
-              <div class="upl-grid" data-upl="dropzone"></div>
+              <div data-upl="dropzone"></div>
             </section>
             <section class="wrap" id="upload-compact">
               <div class="titles">
                 <h2 class="doc-h2">Compact · in a form</h2>
-                <p class="sub type-body-m">A file row for done, progress and error. Progress for anything over 1 MB.</p>
+                <p class="sub type-body-m">One document inside a form, then the same row shows progress and the result.</p>
               </div>
-              <div class="upl-grid" data-upl="compact"></div>
+              <div data-upl="compact"></div>
             </section>
             <section class="wrap" id="upload-slots">
               <div class="titles">
                 <h2 class="doc-h2">Document slots · KYB</h2>
-                <p class="sub type-body-m">One slot per required document so missing items are obvious.</p>
+                <p class="sub type-body-m">One slot per required document, so the user always knows what is missing. Required → Uploading → In review → Approved, or Rejected with a reason.</p>
               </div>
-              <div class="upl-grid" data-upl="slots"></div>
+              <div data-upl="slots"></div>
             </section>
             <section class="wrap" id="upload-import">
               <div class="titles">
                 <h2 class="doc-h2">Data import · payroll CSV</h2>
-                <p class="sub type-body-m">Don’t start payroll from a file until every row is checked.</p>
+                <p class="sub type-body-m">Spreadsheets are checked before anything is paid. Offer the template, show the check result, and let the user fix or skip rows.</p>
               </div>
-              <div class="upl-grid" data-upl="import"></div>
+              <div data-upl="import"></div>
             </section>
             <section class="wrap" id="upload-mobile">
               <div class="titles">
                 <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-m">Offer the camera first for receipts and IDs.</p>
+                <p class="sub type-body-m">Tapping upload opens a source sheet: camera first, then photos, then files. Documents get a scan frame with edge detection.</p>
               </div>
               <div data-upl="mobile"></div>
-            </section>
-            <section class="wrap" id="upload-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">Rows mirror: file tile on the right, actions on the left, progress fills right to left. File names, sizes and percentages stay in Latin.</p>
-              </div>
-              <div data-upl="arabic"></div>
-            </section>
-            <section class="wrap" id="upload-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Four habits for uploads.</p>
-              </div>
-              <div data-upl="rules"></div>
             </section>
           </main>
         </article>
@@ -4117,7 +4104,7 @@
   <script src="../components/badges/badges.js?v=bd-2"></script>
   <script src="../components/lists/lists.js?v=ls-3"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
-  <script src="../components/upload/upload.js?v=na-1"></script>
+  <script src="../components/upload/upload.js?v=fu-1"></script>
   <script src="../components/inputs/inputs.js?v=dd-1"></script>
   <script src="../components/accordions/accordions.js?v=ac-1"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
@@ -4157,7 +4144,7 @@
   <script src="dividers.js?v=dv-2"></script>
   <script src="command-menu.js?v=cm-1"></script>
   <script src="dropdown.js?v=dd-2"></script>
-  <script src="file-upload.js?v=na-1"></script>
+  <script src="file-upload.js?v=fu-1"></script>
   <script src="date-pickers.js?v=dp-1"></script>
   <script src="overlays.js?v=ov-2"></script>
   <script src="filters.js?v=fl-1"></script>
@@ -4186,7 +4173,7 @@
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-2"></script>
   <script src="how-to-use.js?v=hd-2"></script>
-  <script src="studio.js?v=tp-1"></script>
+  <script src="studio.js?v=fu-1"></script>
   <script src="docs.js?v=top-5"></script>
 </body>
 </html>

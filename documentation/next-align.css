@@ -1,7 +1,6 @@
 [data-page="pagination"] .pgz-guide,
 [data-page="pagination"] .pgz-grid,
 [data-page="dropdown"] .ddn-grid,
-[data-page="file-upload"] .upl-grid,
 [data-page="avatars"] .av-grid,
 [data-page="icon-tiles"] .it-grid,
 [data-page="amounts"] .am-grid {
@@ -11,7 +10,6 @@
 
 [data-page="pagination"] .pgz-guide,
 [data-page="dropdown"] .ddn-grid,
-[data-page="file-upload"] .upl-grid,
 [data-page="avatars"] .av-grid,
 [data-page="icon-tiles"] .it-grid,
 [data-page="amounts"] .am-grid {
@@ -20,7 +18,6 @@
 
 [data-page="pagination"] .pgz-card,
 [data-page="dropdown"] .ddn-card,
-[data-page="file-upload"] .upl-card,
 [data-page="avatars"] .av-card,
 [data-page="icon-tiles"] .it-card,
 [data-page="amounts"] .am-card {
@@ -33,7 +30,6 @@
 
 [data-page="pagination"] .pgz-kicker,
 [data-page="dropdown"] .ddn-kicker,
-[data-page="file-upload"] .upl-kicker,
 [data-page="avatars"] .av-kicker,
 [data-page="icon-tiles"] .it-kicker,
 [data-page="amounts"] .am-kicker {
@@ -45,7 +41,6 @@
 
 [data-page="pagination"] .pgz-card p,
 [data-page="dropdown"] .ddn-card p,
-[data-page="file-upload"] .upl-card p,
 [data-page="avatars"] .av-card p,
 [data-page="icon-tiles"] .it-card p,
 [data-page="amounts"] .am-card p {

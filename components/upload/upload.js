@@ -1,11 +1,50 @@
 /**
- * File upload. Load vendor/hala-icons.js and button.js first.
+ * File upload. Load vendor/hala-icons.js, button.js, badges.js and lists.js first.
  *
- * createDropzone({ label, hint, accept, state, lang })
- * createFileRow({ name, size, state, progress, onRemove })
- * createDocumentSlot({ label, hint, state, file, lang })
+ * createDropzone({ size, state, title, hint, browse, lang, onFiles })
+ * createFileType(type)
+ * createFileRow({ name, type, meta, state, progress, preview, lang, onCancel, onRetry, onRemove })
+ * createDocumentSlot({ title, detail, status, progress, lang, onAction })
+ * createImportStat({ tone, count, label })
+ * createImportIssue({ row, name, reason, lang, onFix, onSkip })
+ *
+ * Figma names: Dropzone (Size Full | Compact, State Default | Drag over | Error | Disabled),
+ * File row (State Uploading | Uploaded | Failed, Show image preview), Document slot
+ * (Status Required | Uploading | In review | Approved | Rejected), Import stat (Tone Ready |
+ * Fix | Skipped), Import issue, File type (PDF | JPG | PNG | CSV).
  */
 (function () {
+  const COPY = {
+    en: {
+      title: "Drag files here",
+      hint: "PDF, JPG or PNG · up to 10 MB each · max 5 files",
+      browse: "Browse files",
+      cancel: "Cancel",
+      retry: "Retry",
+      remove: "Remove",
+      done: "Uploaded",
+      fix: "Fix",
+      skip: "Skip",
+      slot: { required: "Required", uploading: "Uploading", review: "In review", approved: "Approved", rejected: "Rejected" },
+      action: { required: "Upload", uploading: "Cancel", approved: "View", rejected: "Upload again" },
+      riyals: "riyals",
+    },
+    ar: {
+      title: "اسحب الملفات هنا",
+      hint: "PDF أو JPG أو PNG · حتى 10 ميجابايت للملف · 5 ملفات كحد أقصى",
+      browse: "تصفّح الملفات",
+      cancel: "إلغاء",
+      retry: "إعادة المحاولة",
+      remove: "حذف",
+      done: "تم الرفع",
+      fix: "تصحيح",
+      skip: "تخطٍّ",
+      slot: { required: "مطلوب", uploading: "جارٍ الرفع", review: "قيد المراجعة", approved: "مقبول", rejected: "مرفوض" },
+      action: { required: "رفع", uploading: "إلغاء", approved: "عرض", rejected: "رفع مجدداً" },
+      riyals: "ريال",
+    },
+  };
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -15,68 +54,220 @@
 
   function glyph(name) {
     const set = window.halaIcons;
-    const kebab = { upload: "upload", documents: "file", alert: "alert-circle", close: "x" }[name] || name;
-    const key = kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-    if (!set || !set.icons[key]) return null;
-    const svg = set.createElement(set.icons[key]);
+    if (!set || !set.icons[name]) return null;
+    const svg = set.createElement(set.icons[name]);
     svg.classList.add("hala-icon");
     svg.setAttribute("aria-hidden", "true");
     return svg;
   }
 
+  function direction(node, lang) {
+    if (lang === "ar") {
+      node.dir = "rtl";
+      node.lang = "ar";
+    }
+    return node;
+  }
+
+  /* File names, sizes and percentages stay Latin and read left to right. */
+  function latin(text, className) {
+    const node = el("bdi", className, text);
+    node.dir = "ltr";
+    return node;
+  }
+
+  function button(options, handler) {
+    const node = window.createButton(options);
+    if (handler) node.addEventListener("click", handler);
+    return node;
+  }
+
   function createDropzone(options = {}) {
-    const ar = options.lang === "ar";
-    const node = el("div", "upl-drop");
-    node.dataset.state = options.state || "empty";
+    const { size = "full", state = "default", lang = "en", onFiles } = options;
+    const t = COPY[lang];
+    const node = direction(el("div", "upl-drop"), lang);
+    node.dataset.size = size;
+    node.dataset.state = state;
     const tile = el("span", "upl-tile");
-    const mark = glyph(options.state === "error" ? "alert" : "upload");
+    tile.dataset.tone = size === "compact" ? "brand" : "neutral";
+    const mark = glyph(state === "error" ? "TriangleAlert" : "Upload");
     if (mark) tile.append(mark);
-    node.append(
-      tile,
-      el("strong", "", options.label || (ar ? "أسقط الملف هنا أو اختر" : "Drop a file here or choose")),
-      el("p", "", options.hint || (ar ? "PDF أو JPG · حتى 10 MB" : "PDF or JPG · up to 10 MB")),
-    );
+    const copy = el("div", "upl-copy");
+    copy.append(el("strong", "upl-title", options.title || t.title), el("span", "upl-hint", options.hint || t.hint));
+    node.append(tile, copy);
+
+    const browse = options.browse === undefined ? (size === "full" && state === "default" ? t.browse : "") : options.browse;
+    if (state === "disabled") return node;
+
+    const input = el("input");
+    input.type = "file";
+    input.multiple = true;
+    input.hidden = true;
+    input.addEventListener("change", () => {
+      if (onFiles) onFiles([...input.files]);
+      input.value = "";
+    });
+    node.append(input);
+    if (browse) node.append(button({ label: browse, variant: "secondary", size: "sm" }, () => input.click()));
+    else {
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      node.addEventListener("click", () => input.click());
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          input.click();
+        }
+      });
+    }
+
+    /* A real drag shows the Drag over state, then puts the state back. */
+    if (state === "default") {
+      node.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        node.dataset.state = "drag";
+      });
+      node.addEventListener("dragleave", () => { node.dataset.state = "default"; });
+      node.addEventListener("drop", (event) => {
+        event.preventDefault();
+        node.dataset.state = "default";
+        if (onFiles) onFiles([...event.dataTransfer.files]);
+      });
+    }
+    return node;
+  }
+
+  function createFileType(type = "pdf") {
+    const node = el("span", "upl-type", String(type).toUpperCase());
+    node.dataset.type = String(type).toLowerCase();
+    node.setAttribute("aria-hidden", "true");
     return node;
   }
 
   function createFileRow(options = {}) {
-    const row = el("div", "upl-row");
-    row.dataset.state = options.state || "done";
-    const tile = el("span", "upl-tile");
-    const mark = glyph(options.state === "error" ? "alert" : "documents");
-    if (mark) tile.append(mark);
-    const copy = el("div", "upl-copy");
-    copy.append(el("strong", "", options.name || "payroll.csv"), el("span", "", options.size || "248 KB"));
-    row.append(tile, copy);
-    if (options.state === "progress") {
-      const bar = el("span", "upl-bar");
-      const fill = el("span", "upl-fill");
-      fill.style.width = `${options.progress || 42}%`;
-      bar.append(fill);
-      copy.append(bar, el("span", "", `${options.progress || 42}%`));
+    const { state = "uploaded", lang = "en", progress = 64 } = options;
+    const t = COPY[lang];
+    const row = direction(el("div", "upl-row"), lang);
+    row.dataset.state = state;
+
+    const lead = el("span", "upl-lead");
+    lead.append(createFileType(options.type || "pdf"));
+    /* The picked image fills this well; the glyph stands in until there is one. */
+    if (options.preview && state !== "failed") {
+      const well = el("span", "upl-preview");
+      const picture = glyph("Image");
+      if (picture) well.append(picture);
+      lead.append(well);
     }
-    if (options.state === "error") copy.append(el("span", "upl-error", options.error || "File is over 10 MB. Compress it and try again."));
-    const remove = el("button", "upl-x");
-    remove.type = "button";
-    remove.setAttribute("aria-label", "Remove");
-    const close = glyph("close");
-    if (close) remove.append(close);
-    if (options.onRemove) remove.addEventListener("click", options.onRemove);
-    row.append(remove);
+
+    const copy = el("div", "upl-copy");
+    const head = el("div", "upl-name");
+    head.append(latin(options.name || "Contract-signed-final-v3.pdf", "upl-file"));
+    if (state === "uploading") head.append(latin(`${progress}%`, "upl-percent"));
+    copy.append(head);
+    if (state === "uploading") {
+      const track = el("span", "upl-track");
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(progress));
+      const bar = el("span", "upl-bar");
+      bar.style.width = `${progress}%`;
+      track.append(bar);
+      copy.append(track);
+    }
+    copy.append(el("span", "upl-meta", options.meta || ""));
+    row.append(lead, copy);
+
+    const tail = el("div", "upl-tail");
+    if (state === "uploading") {
+      tail.append(button({ label: t.cancel, icon: "close", iconOnly: true, variant: "quiet", size: "xs" }, options.onCancel));
+    } else {
+      if (state === "failed") tail.append(button({ label: t.retry, variant: "secondary", size: "xs" }, options.onRetry));
+      else {
+        const done = el("span", "upl-done");
+        done.setAttribute("role", "img");
+        done.setAttribute("aria-label", t.done);
+        const check = glyph("Check");
+        if (check) done.append(check);
+        tail.append(done);
+      }
+      tail.append(button({ label: t.remove, icon: "trash", iconOnly: true, variant: "quiet", size: "xs" }, options.onRemove));
+    }
+    row.append(tail);
     return row;
   }
 
+  const SLOT = {
+    required: { tone: "neutral", icon: "Upload", badge: "pending", action: { variant: "primary" } },
+    uploading: { tone: "info", icon: "Upload", badge: "processing", action: { variant: "ghost" } },
+    review: { tone: "warning", icon: "Clock", badge: "processing", action: null },
+    approved: { tone: "brand", icon: "TickCircle", badge: "settled", action: { variant: "secondary" } },
+    rejected: { tone: "error", icon: "TriangleAlert", badge: "declined", action: { variant: "ink" } },
+  };
+
   function createDocumentSlot(options = {}) {
-    const ar = options.lang === "ar";
-    const slot = el("div", "upl-slot");
-    slot.dataset.state = options.state || "empty";
-    slot.append(el("strong", "", options.label || (ar ? "السجل التجاري" : "Commercial registration")));
-    if (options.file) slot.append(createFileRow({ ...options.file, onRemove: options.onRemove }));
-    else slot.append(el("p", "", options.hint || (ar ? "PDF أو صورة · حتى 10 MB" : "PDF or photo · up to 10 MB")));
+    const { status = "required", lang = "en", progress = 64 } = options;
+    const t = COPY[lang];
+    const spec = SLOT[status];
+    const slot = direction(el("div", "upl-slot"), lang);
+    slot.dataset.status = status;
+
+    const tile = el("span", "upl-tile");
+    tile.dataset.tone = spec.tone;
+    tile.dataset.size = "slot";
+    const mark = glyph(spec.icon);
+    if (mark) tile.append(mark);
+
+    const copy = el("div", "upl-copy");
+    const head = el("div", "upl-slot-head");
+    head.append(el("strong", "upl-title", options.title || ""));
+    if (window.createBadge) head.append(window.createBadge({ label: t.slot[status], tone: spec.badge, variant: "subtle", size: "sm", icon: true }));
+    copy.append(head, el("span", "upl-hint", options.detail || ""));
+    if (status === "uploading") {
+      const track = el("span", "upl-track");
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(progress));
+      const bar = el("span", "upl-bar");
+      bar.style.width = `${progress}%`;
+      track.append(bar);
+      copy.append(track);
+    }
+    slot.append(tile, copy);
+    if (spec.action) slot.append(button({ label: t.action[status], variant: spec.action.variant, size: "sm" }, options.onAction));
     return slot;
   }
 
+  function createImportStat(options = {}) {
+    const node = el("div", "upl-stat");
+    node.dataset.tone = options.tone || "ready";
+    node.append(latin(String(options.count ?? 0), "upl-count"), el("span", "upl-label", options.label || ""));
+    return node;
+  }
+
+  function createImportIssue(options = {}) {
+    const lang = options.lang || "en";
+    const t = COPY[lang];
+    const node = direction(el("div", "upl-issue"), lang);
+    node.append(latin(`#${options.row ?? 7}`, "upl-row-no"));
+    const copy = el("div", "upl-copy");
+    copy.append(el("strong", "upl-who", options.name || ""), el("span", "upl-why", options.reason || ""));
+    const actions = el("div", "upl-tail");
+    actions.append(
+      button({ label: t.fix, variant: "secondary", size: "xs" }, options.onFix),
+      button({ label: t.skip, variant: "ghost", size: "xs" }, options.onSkip),
+    );
+    node.append(copy, actions);
+    return node;
+  }
+
   window.createDropzone = createDropzone;
+  window.createFileType = createFileType;
   window.createFileRow = createFileRow;
   window.createDocumentSlot = createDocumentSlot;
+  window.createImportStat = createImportStat;
+  window.createImportIssue = createImportIssue;
+  window.halaUploadCopy = COPY;
 })();

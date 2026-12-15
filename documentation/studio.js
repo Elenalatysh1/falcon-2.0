@@ -7191,3 +7191,193 @@
     },
   });
 })();
+
+/* File upload */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createDropzone) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "dropzone",
+    value: { dropzone: "default", compact: "default", row: "uploading", slot: "required", stat: "ready" },
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["dropzone", "Dropzone"], ["compact", "Compact dropzone"], ["row", "File row"], ["slot", "Document slot"], ["stat", "Import check"]];
+  const STATES = {
+    dropzone: [["default", "Default"], ["drag", "Drag over"], ["error", "Error"], ["disabled", "Disabled"]],
+    compact: [["default", "Default"], ["drag", "Drag over"], ["error", "Error"], ["disabled", "Disabled"]],
+    row: [["uploading", "Uploading"], ["uploaded", "Uploaded"], ["failed", "Failed"]],
+    slot: [["required", "Required"], ["uploading", "Uploading"], ["review", "In review"], ["approved", "Approved"], ["rejected", "Rejected"]],
+    stat: [["ready", "Ready"], ["fix", "Fix"], ["skipped", "Skipped"]],
+  };
+
+  const snippets = () => ({
+    web: {
+      dropzone: 'createDropzone({ state: "default", onFiles: (files) => upload(files) });',
+      compact: 'createDropzone({ size: "compact", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" });',
+      row: `createFileRow({ name: "Invoice-2041-Olaya.pdf", meta: "1.2 MB · Uploaded", state: "${state.value.row}" });`,
+      slot: `createDocumentSlot({ title: "Owner ID / Iqama", detail: "PDF, JPG or PNG · up to 10 MB", status: "${state.value.slot}" });`,
+      stat: `createImportStat({ tone: "${state.value.stat}", count: 39, label: "Ready to pay" });`,
+    }[state.part],
+    ios: 'PhotosPicker(selection: $items, matching: .images) { Label("Add photo", systemImage: "arrow.up.circle") }',
+    android: 'val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> upload(uris) }',
+  });
+  const codeNotes = {
+    web: "Real API from components/upload/upload.js.",
+    ios: "Suggested: the system photo picker, styled with Hala tokens. Not confirmed by the iOS developer.",
+    android: "Suggested: the system file picker, styled with Hala tokens. Not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const lang = state.lang;
+    const value = state.value[state.part];
+    const box = el("div", "upl-stack");
+    box.dir = lang === "ar" ? "rtl" : "ltr";
+    if (state.part === "dropzone" || state.part === "compact") {
+      const text = state.part === "compact" && lang === "en" ? { title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" } : {};
+      box.append(window.createDropzone({ size: state.part === "compact" ? "compact" : "full", state: value, lang, ...text }));
+    } else if (state.part === "row") {
+      const copy = lang === "ar"
+        ? { uploading: "2.1 ميجابايت · بقي 3 ث", uploaded: "1.2 ميجابايت · تم الرفع", failed: "كبير جداً · 14.2 ميجابايت. الحد 10 ميجابايت." }
+        : { uploading: "2.1 MB · 3 s left", uploaded: "1.2 MB · Uploaded", failed: "Too large · 14.2 MB. Max 10 MB." };
+      box.append(window.createFileRow({ lang, state: value, name: "Contract-signed-final-v3.pdf", meta: copy[value], progress: 64 }));
+    } else if (state.part === "slot") {
+      const title = lang === "ar" ? "هوية المالك / الإقامة" : "Owner ID / Iqama";
+      const detail = lang === "ar" ? "PDF أو JPG أو PNG · حتى 10 ميجابايت" : "PDF, JPG or PNG · up to 10 MB";
+      box.append(window.createDocumentSlot({ lang, status: value, title, detail, progress: 64 }));
+    } else {
+      const label = lang === "ar" ? "جاهز للدفع" : { ready: "Ready to pay", fix: "Need fixing", skipped: "Skipped" }[value];
+      box.append(window.createImportStat({ tone: value, count: value === "ready" ? 39 : value === "fix" ? 3 : 0, label }));
+    }
+    return box;
+  }
+
+  build({
+    page: "file-upload",
+    title: "File upload",
+    updated: "15 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4147-14`,
+    source: `${REPO}/components/upload`,
+    fill(panes, api) {
+      lightReset();
+
+      function stageBar() {
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        return bar;
+      }
+
+      const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        choose("State", STATES[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
+        const shot = el("div", "studio-stage");
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : "Upload", address: "business.hala.com/documents", node: node() }));
+        shot.append(frame);
+        api.stage.replaceChildren(stageBar(), shot);
+        codeTab.refresh();
+      }
+
+      const dodont = section("Do and don't", "Four habits for uploads.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "State types, size and count limits before the user chooses a file."],
+        [false, "Write “Upload failed”. Say why and what to do."],
+        [true, "Show progress and time left for anything over 1 MB, and let users cancel."],
+        [false, "Clear other files when one fails, or drop the failed one silently."],
+        [true, "Use one slot per required document so missing items are obvious."],
+        [false, "Start payroll or transfers from a file until every row is checked."],
+        [true, "On mobile, offer the camera first for receipts and IDs."],
+        [false, "Write “SAR” in totals. Use the Riyal sign with mono numbers."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(dodont);
+
+      codeSection.append(codeTab);
+      const code = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Dropzone", "Size, State, Direction", "Full, Compact; Default, Drag over, Error, Disabled", code('createDropzone({ size, state, lang })')],
+        ["File row", "State, Show image preview, Direction", "Uploading, Uploaded, Failed", code('createFileRow({ state, preview, lang })')],
+        ["Document slot", "Status, Direction", "Required, Uploading, In review, Approved, Rejected", code('createDocumentSlot({ status, lang })')],
+        ["Import stat", "Tone, Direction", "Ready, Fix, Skipped", code('createImportStat({ tone })')],
+        ["Import issue", "Direction", "LTR, RTL", code('createImportIssue({ row, name, reason, lang })')],
+        ["File type", "Type", "PDF, JPG, PNG, CSV", code('createFileType("pdf")')],
+      ]));
+      panes.code.append(codeSection, mapping);
+
+      const specs = section("Specs", "Sizes by part.");
+      specs.append(table(["Part", "Size", "Notes"], [
+        ["Dropzone, full", "Padding 32 · 24, radius 16, tile 40", "Dashed 1.5 border. Browse button only in Default"],
+        ["Dropzone, compact", "Padding 12, radius 8, tile 36", "One document inside a form"],
+        ["File row", "Padding 12 · 14, radius 12", "File type 32, track 4, actions 28"],
+        ["Document slot", "Padding 12 · 16, radius 12", "Status tile 36, one action on the end"],
+        ["Import stat", "Padding 12 · 14, radius 12", "Count in Hala Mono"],
+        ["Import issue", "Padding 10 · 14, radius 8", "Row number in Hala Mono, Fix and Skip at the end"],
+      ]));
+      panes.specs.append(specs);
+
+      const ax = section("Behaviour and accessibility", "Keyboard, screen readers and Arabic.");
+      const rows = el("div", "studio-rows");
+      [["Choosing files", "The whole dropzone and Browse files open the file chooser. Dragging over it shows Drag over."],
+        ["Progress", "The bar has role progressbar with its value. A failed file stays in the list with the reason and Retry."],
+        ["Actions", "Cancel, Retry and Remove are buttons with names, so each works from the keyboard."],
+        ["Arabic and RTL", "Rows mirror: file type on the right, actions on the left, progress fills right to left. File names, sizes and percentages stay Latin."]].forEach(([h, text]) => {
+        const row = el("div");
+        row.append(el("b", "", h), el("span", "", text));
+        rows.append(row);
+      });
+      ax.append(rows);
+      panes.accessibility.append(ax);
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-15", "Code", "File upload follows Figma: dropzone, file row, document slot, import check, with Arabic copy."],
+        ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+
+      draw();
+    },
+  });
+})();
