@@ -30,6 +30,15 @@
   ];
   /* In Figma every Arabic variant carries the default Arabic copy. */
   const STATES = ["default", "drag", "error", "disabled"];
+  /* Error and Disabled say the reason and the next step: a plain translation of the English Figma copy (to confirm). */
+  const AR_FULL = {
+    error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG أو PNG." },
+    disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." },
+  };
+  const AR_COMPACT = {
+    error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG." },
+    disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
+  };
   const COMPACT = [
     ["Default", { state: "default", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }],
     ["Drag over", { state: "drag", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }],
@@ -53,7 +62,7 @@
 
   function fillDropzone() {
     const ar = el("div", "upl-grid");
-    STATES.forEach((state) => ar.append(still(createDropzone({ lang: "ar", state }))));
+    STATES.forEach((state) => ar.append(still(createDropzone({ lang: "ar", state, ...AR_FULL[state] }))));
     const rowsEn = ["uploading", "uploaded", "failed"].map((state) => [state[0].toUpperCase() + state.slice(1), still(row("en", state, ROWS.en[state]))]);
     rowsEn.push(["With image", still(row("en", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 MB · Uploaded", preview: true }))]);
     const types = el("div", "upl-types");
@@ -94,7 +103,7 @@
 
   function fillCompact() {
     const ar = el("div", "upl-grid");
-    STATES.forEach((state) => ar.append(still(createDropzone({ size: "compact", lang: "ar", state }))));
+    STATES.forEach((state) => ar.append(still(createDropzone({ size: "compact", lang: "ar", state, ...AR_COMPACT[state] }))));
     const form = el("div", "upl-stack");
     form.append(
       createDropzone({ size: "compact", ...COMPACT[0][1] }),

@@ -7307,7 +7307,7 @@
         [true, "Use one slot per required document so missing items are obvious."],
         [false, "Start payroll or transfers from a file until every row is checked."],
         [true, "On mobile, offer the camera first for receipts and IDs."],
-        [false, "Write “SAR” in totals. Use the Riyal sign with mono numbers."],
+        [false, "Write the currency as letters in totals. Use the Riyal sign with mono numbers."],
       ].forEach(([ok, text]) => {
         const entry = el("div", "bd-dd-item");
         const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
