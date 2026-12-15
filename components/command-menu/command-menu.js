@@ -149,9 +149,9 @@
   function meta(item) {
     const node = el("span", "command-menu-meta");
     node.dir = "ltr";
-    node.append(el("span", "command-menu-sign", item.amount > 0 ? "+" : "−"));
+    /* The riyal sign leads and the sign follows it: ⃁ −123 (SAMA rule 4). */
     if (window.createAmount) {
-      node.append(window.createAmount(Math.abs(item.amount), { size: "s", kind: item.amount > 0 ? "credit" : "plain" }));
+      node.append(window.createAmount(item.amount, { size: "s", signed: true, kind: item.amount > 0 ? "credit" : "plain" }));
     }
     if (item.amount > 0) node.dataset.positive = "true";
     return node;
