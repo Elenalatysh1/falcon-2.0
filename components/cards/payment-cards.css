@@ -158,10 +158,10 @@
 
 .pay-card[data-state="inactive"] .pay-tint { background: var(--card-tint-inactive); }
 .pay-card[data-state="expired"] .pay-tint { background: var(--card-tint-expired); }
-.pay-card[data-state="locked"] .pay-tint { background: var(--card-tint-locked); }
-.pay-card[data-state="shipped"] .pay-tint { background: var(--card-tint-shipped); }
-.pay-card[data-state="cancelled"] .pay-tint { background: var(--card-tint-cancelled); }
-.pay-card[data-state="replaced"] .pay-tint { background: var(--card-tint-replaced); }
+.pay-card[data-state="locked"] .pay-tint { background: color-mix(in srgb, var(--card-on-dark) 22%, transparent); }
+.pay-card[data-state="shipped"] .pay-tint { background: color-mix(in srgb, var(--card-on-dark) 18%, transparent); }
+.pay-card[data-state="cancelled"] .pay-tint { background: color-mix(in srgb, var(--card-on-light) 42%, transparent); }
+.pay-card[data-state="replaced"] .pay-tint { background: color-mix(in srgb, var(--card-on-dark) 55%, transparent); }
 
 .pay-badge {
   position: absolute;

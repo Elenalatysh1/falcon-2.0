@@ -8218,7 +8218,7 @@
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Payment card", "Full 336 × 212, Medium 264 wide, aspect 1.586, corner 3.714% of the width, network mark 23 high 21 from the edges", "--card-width-full, --card-width-medium, --card-aspect, --radius-card, --card-unit"],
-        ["State veil and badge", "Frozen 38%, Not activated 45%, Expired 55%, Locked 22%, Shipped 18%, Cancelled 42%, Replaced 55%; badge pill, blur 6", "--card-tint-frozen, --card-tint-inactive, --card-tint-expired, --card-tint-locked, --card-tint-shipped, --card-tint-cancelled, --card-tint-replaced, --card-badge-blur"],
+        ["State veil and badge", "Frozen 38%, Not activated 45%, Expired 55%, Locked 22%, Shipped 18%, Cancelled 42%, Replaced 55%; badge pill, blur 6", "--card-tint-frozen, --card-tint-inactive, --card-tint-expired, --card-on-dark, --card-on-light, --card-badge-blur"],
         ["Show details", "Glass on media button over the art; the Details side is a dark veil with number, expiry, CVV, name and a copy button per field", "--glass-media-fill, --surface-inverse"],
         ["Card mini", "S, M and L artwork only, same 1.586 ratio", "--radius-card"],
         ["Card carousel", "One card with neighbours peeking, dots 6 and 18 wide, fan step 14", "--card-peek, --card-dot, --card-dot-active, --card-fan-step"],
