@@ -9,21 +9,7 @@ function el(tag, className, text) {
   return node;
 }
 
-function themed(mode, className) {
-  const node = el("div", className);
-  node.dataset.theme = mode;
-  return node;
-}
-
-const modes = [["light", "Light mode"], ["dark", "Dark mode"]];
-
 const rules = {
-  shadows: [
-    ["Leave cards flat on the canvas. Elevation means something floats above the page.", "Add a shadow to every card to separate it from the canvas."],
-    ["Pick the level by what floats: Floating for toasts and menus, Overlay for modals and date pickers, Dialog for the command menu.", "Use a black or hand-made shadow on Light screens. Light shadows are ink-tinted with a negative spread."],
-    ["Use the glow only under the gradient primary button.", "Blur the page behind an overlay. Use the backdrop color only."],
-    ["On Dark mode screens, use the Dark set. Dark surfaces also step lighter as they rise.", "Use the Light shadows on Dark mode. Ink-tinted shadows disappear on a dark background."],
-  ],
   motion: [
     ["Keep feedback instant (100 ms) and let big surfaces glide (300–480 ms).", "Slow down hover and press, or add bounce to routine actions."],
     ["Exit faster than you enter: about 65% of the enter time.", "Play the enter animation backwards for exits."],
@@ -49,45 +35,6 @@ function renderNotes(root, rows) {
     const card = el("div", "rule");
     card.append(el("strong", "", title), el("span", "use", body));
     root.append(card);
-  });
-}
-
-/* Shadows */
-
-const shadows = [
-  ["Flat", "none", "none", "--shadow-0", "Default card on canvas. No shadow."],
-  ["Raised", "Shadow/Raised", "Shadow/Dark/Raised", "--shadow-1", "Hover on clickable cards, segmented pill."],
-  ["Floating", "Shadow/Floating", "Shadow/Dark/Floating", "--shadow-2", "Toasts, menus, popovers."],
-  ["Overlay", "Shadow/Overlay", "Shadow/Dark/Overlay", "--shadow-3", "Modals, date pickers, sidebar."],
-  ["Dialog", "Shadow/Dialog", "Shadow/Dark/Dialog", "--shadow-4", "Command menu, large modals."],
-  ["Primary glow", "Shadow/Brand", "Shadow/Dark/Brand", "--shadow-brand", "Gradient primary button only."],
-  ["Card lift", "Shadow/Card", "Shadow/Dark/Card", "--shadow-card", "Payment card resting on the canvas."],
-  ["Floating tab bar", "Shadow/Tabbar", "Shadow/Dark/Tabbar", "--shadow-tabbar", "Floating pill tab bar over content."],
-];
-
-function renderShadows(root) {
-  modes.forEach(([mode, label], index) => {
-    const stage = themed(mode, "stage");
-    const kicker = el("span", "kicker quiet", label);
-    kicker.style.gridColumn = "1 / -1";
-    stage.append(kicker);
-    const notes = [];
-    shadows.forEach(([name, light, dark, variable, use]) => {
-      const card = el("div", "shadow-card");
-      card.style.boxShadow = `var(${variable})`;
-      const meta = el("div", "between");
-      meta.append(el("span", "grad-name", name), el("span", "tok", index ? dark : light));
-      const spec = el("span", "mono");
-      notes.push([spec, variable]);
-      card.append(meta, el("span", "use", `${variable} · ${use}`), spec);
-      stage.append(card);
-    });
-    root.append(stage);
-    requestAnimationFrame(() => {
-      notes.forEach(([spec, variable]) => {
-        spec.textContent = read(stage, variable);
-      });
-    });
   });
 }
 
@@ -176,7 +123,6 @@ function renderAnimations(root) {
 const page = (id) => document.querySelector(`[data-page="${id}"]`);
 const slot = (id, hook) => page(id).querySelector(hook);
 
-renderShadows(slot("shadows", "[data-shadows]"));
 renderMotion(slot("motion", "[data-motion]"));
 renderCurves(slot("motion", "[data-curves]"));
 renderAnimations(slot("motion", "[data-anim]"));

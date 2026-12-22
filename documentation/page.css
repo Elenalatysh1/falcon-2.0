@@ -246,11 +246,6 @@ input {
   color: var(--docs-text-tertiary);
 }
 
-.grad-name {
-  font-size: var(--docs-type-body-s-size);
-  font-weight: var(--font-weight-semibold);
-}
-
 .ellipsis {
   white-space: nowrap;
   overflow: hidden;
@@ -310,23 +305,6 @@ input {
   border-radius: var(--radius-24);
   background: var(--background-canvas);
   border: var(--stroke-default) solid var(--border-default);
-}
-
-.shadow-card {
-  background: var(--background-primary);
-  border-radius: var(--radius-20);
-  padding: var(--space-20);
-  min-height: 150px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.shadow-card .mono {
-  margin-top: auto;
-  font-size: var(--type-overline-size);
-  line-height: var(--type-caption-line);
-  word-break: break-word;
 }
 
 .play {
@@ -450,12 +428,6 @@ input {
   font-size: var(--type-body-regular-size);
   letter-spacing: var(--tracking-mask);
   box-shadow: var(--shadow-card);
-}
-
-.shadow-boards {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
 }
 
 .anim-row {

@@ -169,6 +169,18 @@
       row.append(card("default", ar), card("cart", ar), card("unavailable", ar));
       return row;
     };
+    const steppers = (ar) => {
+      const row = node("div", "lst-cards");
+      const lang = ar ? "ar" : "en";
+      row.append(
+        createQuantityStepper({ quantity: 1, lang }),
+        createQuantityStepper({ quantity: 3, lang }),
+        createQuantityStepper({ quantity: 1, min: 1, lang }),
+        createQuantityStepper({ quantity: 10, max: 10, lang }),
+        createQuantityStepper({ quantity: 2, surface: "raised", lang }),
+      );
+      return row;
+    };
     const facts = (ar) => createDetails(ar ? [
       { label: "طريقة الدفع", value: "تحويل بنكي" },
       { label: "المرجع", value: "TRF-88213", style: "mono" },
@@ -222,6 +234,8 @@
       [label("Product row · Arabic"), arabic(productAr({ selected: true }), productAr({ kind: "cart", quantity: 2, price: 36, unitPrice: 18 }))],
       [label("Product card", "Default, in cart, unavailable."), cards(false)],
       [label("Product card · Arabic"), rtl(cards(true))],
+      [label("Quantity stepper", "With a lowest value there is no bin. The button that cannot go further is faded."), steppers(false)],
+      [label("Quantity stepper · Arabic"), rtl(steppers(true))],
     ]));
   }
 

@@ -354,12 +354,16 @@
     return image;
   }
 
-  /* Private: the quantity pill inside Product row and Product card. */
+  /* The quantity pill. Without a min, one shows the bin and calls onRemove. */
   function stepper(options) {
     const root = el("span", "list-stepper");
-    root.dataset.surface = options.surface;
+    root.dataset.surface = options.surface === "raised" ? "raised" : "sunken";
+    root.setAttribute("role", "group");
+    const min = options.min;
+    const max = options.max ?? Infinity;
     const ar = options.lang === "ar";
-    let count = options.quantity || 1;
+    let count = options.quantity ?? min ?? 1;
+    root.setAttribute("aria-label", options.label || (ar ? "الكمية" : "Quantity"));
     const make = (className, label) => {
       const button = el("button", className);
       button.type = "button";
@@ -368,15 +372,27 @@
     };
     const less = make("list-step", ar ? "أقل" : "Decrease");
     const value = el("span", "list-step-count");
+    value.setAttribute("aria-live", "polite");
     const more = make("list-step list-step-more", ar ? "أكثر" : "Increase");
     more.append(icon("plus"));
     const paint = () => {
       value.textContent = String(count);
-      less.replaceChildren(icon(count > 1 ? "minus" : "trash-2"));
-      less.setAttribute("aria-label", count > 1 ? (ar ? "أقل" : "Decrease") : (ar ? "إزالة" : "Remove"));
+      const bin = min === undefined && count <= 1;
+      less.replaceChildren(icon(bin ? "trash-2" : "minus"));
+      less.setAttribute("aria-label", bin ? (ar ? "إزالة" : "Remove") : (ar ? "أقل" : "Decrease"));
+      less.disabled = min !== undefined && count <= min;
+      more.disabled = count >= max;
     };
-    less.addEventListener("click", () => { if (count > 1) { count -= 1; paint(); } });
-    more.addEventListener("click", () => { count += 1; paint(); });
+    const change = (next) => {
+      count = next;
+      paint();
+      options.onChange?.(count);
+    };
+    less.addEventListener("click", () => {
+      if (min === undefined && count <= 1) options.onRemove?.();
+      else change(count - 1);
+    });
+    more.addEventListener("click", () => change(count + 1));
     paint();
     root.append(less, value, more);
     return root;
@@ -434,7 +450,7 @@
     media.append(productImage("card"));
     if (state === "cart") media.append(stepper({ surface: "raised", quantity: options.quantity, lang: options.lang }));
     else if (state === "unavailable") {
-      if (window.createBadge) media.append(createBadge({ label: ar ? "غير متوفر" : "Unavailable", tone: "draft", variant: "subtle", size: "sm" }));
+      if (window.createBadge) media.append(createBadge({ label: ar ? "غير متاح" : "Unavailable", tone: "draft", variant: "subtle", size: "sm" }));
     } else {
       const add = el("button", "list-step list-step-more list-add");
       add.type = "button";
@@ -453,6 +469,7 @@
   window.createTransactionDetail = createTransactionDetail;
   window.createProductRow = createProductRow;
   window.createProductCard = createProductCard;
+  window.createQuantityStepper = (options = {}) => stepper(options);
   window.createList = createList;
   window.createListItem = createListItem;
   window.createTransactionRow = createTransactionRow;

@@ -355,7 +355,7 @@
   color: var(--text-secondary);
 }
 .list-image-mark .hala-icon { width: var(--size-icon-inline); height: var(--size-icon-inline); }
-.list-image[data-size="card"] { width: 100%; height: calc(var(--space-56) * 2 + var(--space-16)); border-radius: var(--radius-16); }
+.list-image[data-size="card"] { width: 100%; height: calc(var(--space-56) * 2 + var(--space-16)); border-radius: var(--radius-16) var(--radius-16) 0 0; }
 .list-image[data-size="card"] .list-image-mark { width: var(--space-56); height: var(--space-56); }
 .list-image[data-size="card"] .list-image-mark .hala-icon { width: var(--space-24); height: var(--space-24); }
 .list-price { display: inline-flex; align-items: center; gap: var(--space-4); }
@@ -364,19 +364,19 @@
 .list-stepper {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
   padding: var(--space-4);
   border-radius: var(--radius-pill);
   direction: ltr;
 }
 :dir(rtl) > .list-stepper { flex-direction: row-reverse; }
 .list-stepper[data-surface="sunken"] { background: var(--background-sunken); }
-.list-stepper[data-surface="raised"] { background: var(--background-primary); box-shadow: var(--shadow-menu-soft); }
+.list-stepper[data-surface="raised"] { background: var(--background-primary); box-shadow: var(--shadow-2); }
 .list-step {
   display: grid;
   place-items: center;
-  width: var(--size-list-tile);
-  height: var(--size-list-tile);
+  width: var(--space-28);
+  height: var(--space-28);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -385,20 +385,30 @@
   cursor: pointer;
 }
 .list-step .hala-icon { width: var(--size-icon-inline); height: var(--size-icon-inline); }
-.list-step-more { background: var(--background-primary); box-shadow: var(--shadow-control-hover), var(--shadow-menu-soft); }
-.list-step-count { min-width: var(--space-16); text-align: center; font-family: var(--font-mono); font-size: var(--type-number-medium-size); font-weight: var(--font-weight-medium); }
+/* The circle is 28. The area that takes the tap is 44. */
+.list-step { position: relative; }
+.list-step::after { content: ""; position: absolute; inset: calc(var(--space-8) * -1); }
+.list-step:disabled { opacity: var(--opacity-45); cursor: default; }
+.list-step-more { background: var(--gradient-primary); color: var(--text-on-action); box-shadow: var(--shadow-brand); }
+.list-step-more:hover { background: var(--gradient-primary-hover); }
+.list-step-more:active { background: var(--gradient-primary-pressed); }
+.list-step-more:disabled { background: var(--gradient-primary); box-shadow: var(--shadow-0); }
+.list-add { width: var(--size-list-tile); height: var(--size-list-tile); }
+.list-step-count { min-width: var(--space-20); text-align: center; font-family: var(--font-mono); font-size: var(--type-number-medium-size); font-weight: var(--font-weight-medium); }
 .list-product-card {
   display: flex;
   flex-direction: column;
+  position: relative;
   inline-size: calc(var(--space-56) * 3);
-  border: var(--stroke-focus) solid transparent;
   border-radius: var(--radius-16);
   background: var(--background-primary);
 }
-.list-product-card[data-state="cart"] { border-color: var(--action-primary); }
+.list-product-card[data-state="cart"]::after { content: ""; position: absolute; inset: 0; border: var(--stroke-focus) solid var(--action-primary); border-radius: inherit; pointer-events: none; }
 .list-media { position: relative; }
-.list-media > :is(.list-stepper, .list-add) { position: absolute; inset-block-end: var(--space-8); inset-inline-end: var(--space-8); }
-.list-media > .badge { position: absolute; inset-block-start: var(--space-8); inset-inline-start: var(--space-8); }
+/* The stepper itself is always ltr, so its side is set by hand for Arabic. */
+.list-media > :is(.list-stepper, .list-add) { position: absolute; bottom: var(--space-12); right: var(--space-12); }
+.list-media:dir(rtl) > :is(.list-stepper, .list-add) { right: auto; left: var(--space-12); }
+.list-media > .badge { position: absolute; inset-block-start: var(--space-12); inset-inline-start: var(--space-12); }
 .list-product-card[data-state="unavailable"] .list-image { opacity: var(--opacity-45); }
 .list-product-info { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); padding: var(--space-12); }
 .list-product-name { font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line); font-weight: var(--font-weight-semibold); }

@@ -102,7 +102,8 @@
   background: var(--gradient-primary-hover);
 }
 
-/* Figma: Shadow/Brand only on Hover and Loading. */
+/* Figma: Shadow/Brand on Hover and Loading. A button with only an icon also has it at rest. */
+.button[data-variant="primary"][data-icon-only="true"],
 .button[data-variant="primary"]:hover,
 .button[data-variant="primary"][data-state="hover"],
 .button[data-variant="primary"][aria-busy="true"] {
@@ -229,7 +230,7 @@
   background: var(--glass-fill);
   color: var(--text-primary);
   border: var(--stroke-default) solid var(--glass-stroke);
-  box-shadow: var(--shadow-glass-highlight);
+  box-shadow: var(--shadow-glass-control);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
 }
@@ -237,7 +238,6 @@
 .button[data-variant="glass-media"] {
   background: var(--glass-media-fill);
   color: var(--glass-on-media-text);
-  box-shadow: var(--shadow-0);
 }
 
 .button[data-variant="glass"]:hover,
@@ -612,16 +612,32 @@
 .button[data-variant="glass"]:disabled,
 .button[data-variant="glass"]:disabled:hover,
 .button[data-variant="glass"]:disabled:active {
-  opacity: 1; /* Figma: Glass keeps 100% when disabled */
+  opacity: 1; /* Figma: Glass keeps 100% and its shadow when disabled */
+  box-shadow: var(--shadow-glass-control);
   background: var(--glass-fill);
   color: var(--text-secondary);
   border-color: var(--glass-stroke);
 }
 
+/* Figma: the words and icons go to 60%. An icon button fades as a whole to 45%. */
+.button:is([data-variant="glass"], [data-variant="glass-media"]):disabled > * {
+  opacity: var(--opacity-60);
+}
+
+.button:is([data-variant="glass"], [data-variant="glass-media"])[data-icon-only="true"]:disabled,
+.button:is([data-variant="glass"], [data-variant="glass-media"])[data-icon-only="true"]:disabled:is(:hover, :active) {
+  opacity: var(--opacity-45);
+}
+
+.button:is([data-variant="glass"], [data-variant="glass-media"])[data-icon-only="true"]:disabled > * {
+  opacity: 1;
+}
+
 .button[data-variant="glass-media"]:disabled,
 .button[data-variant="glass-media"]:disabled:hover,
 .button[data-variant="glass-media"]:disabled:active {
-  opacity: 1; /* Figma: Glass on media keeps 100% when disabled */
+  opacity: 1; /* Figma: Glass on media keeps 100% and its shadow when disabled */
+  box-shadow: var(--shadow-glass-control);
   background: var(--glass-media-fill);
   color: var(--glass-on-media-text);
   border-color: var(--glass-stroke);

@@ -633,9 +633,9 @@
           ["Icon gap", "space/8 (space/6 on XS)", { text: "--gap-button-icon", code: true }, { text: "✓", className: "studio-ok" }],
           ["Radius", "radius/pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
           ["Primary fill", "Action/Primary, Action/Hover, Action/Pressed", { text: "--gradient-primary(-hover, -pressed)", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Shadow", "Shadow/Brand on Hover and Loading only", { text: "--shadow-brand", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Shadow", "Shadow/Brand on Hover and Loading. An icon button also has it at rest", { text: "--shadow-brand", code: true }, { text: "✓", className: "studio-ok" }],
           ["Focus", "Focus/Ring: 2 px ring, 4 px white gap", { text: "--focus-ring, offset --space-4", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Disabled", "opacity/45, no shadow. Glass and Glass on media stay 100%", { text: "--opacity-45", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Disabled", "opacity/45, no shadow. Glass and Glass on media keep the shadow, and only the words go to opacity/60. A glass icon button fades to opacity/45", { text: "--opacity-45, --opacity-60", code: true }, { text: "✓", className: "studio-ok" }],
           ["Show amount", "Amount text after the label: size S on L and M, size XS on S and XS", { text: "amount: \"44.00\"", code: true }, { text: "✓", className: "studio-ok" }],
           ["Quiet", "A Variant (fill background/sunken)", { text: "variant: \"quiet\"", code: true }, { text: "✓", className: "studio-ok" }],
         ]
@@ -713,7 +713,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "The light end of the green gradient is darker, so white words read at 4.5:1 or more in Default and Hover. Same change in Figma."],
+      [["2026-12-22", "Code", "A primary icon button has the brand shadow at rest, and glass buttons have the soft shadow under them, like Figma. A disabled glass button fades its words to 60%, and a glass icon button fades to 45%."],
+        ["2026-12-22", "Code", "The light end of the green gradient is darker, so white words read at 4.5:1 or more in Default and Hover. Same change in Figma."],
         ["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow (Glass stays 100%), Show amount uses the Amount text component, Quiet is a variant (quiet: true still works), the default has no shadow, and Large keeps 28 padding on phones."],
         ["2026-12-14", "Docs", "New page layout: the component and its Figma properties at the top, a light or dark device, visual accessibility rules."],
         ["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
@@ -4967,7 +4968,7 @@
   build({
     page: "accordions",
     title: "Accordions",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4165-14`,
     source: `${REPO}/components/accordions`,
     fill(panes, api) {
@@ -5087,7 +5088,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Sizes, type, meta badge and rows follow the Figma Accordion item; amounts use the Riyal sign."],
+      [["2026-12-22", "Code", "Focus is the 2 px green ring with a 4 px gap, like Figma."],
+        ["2026-12-14", "Code", "Sizes, type, meta badge and rows follow the Figma Accordion item; amounts use the Riyal sign."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and a states matrix."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -5203,7 +5205,7 @@
   build({
     page: "lists",
     title: "Lists",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4319-41029`,
     source: `${REPO}/components/lists`,
     fill(panes, api) {
@@ -5253,7 +5255,7 @@
         codeTab.refresh();
       }
 
-      const which = section("Which one to use", "Six parts cover every list.");
+      const which = section("Which one to use", "Seven parts cover every list.");
       which.append(table(
         ["Component", "When", "Where"],
         [
@@ -5263,6 +5265,7 @@
           ["Detail row", "Key and value pairs inside a detail sheet, drawer or receipt.", "Transaction detail, card details, receipts."],
           ["Transaction detail", "The content of a transaction once it is opened.", "A bottom sheet on mobile, the Read drawer on web."],
           ["Product row and card", "A product in a list, cart or grid.", "Lite Mode products, Sales Channels catalogue, POS."],
+          ["Quantity stepper", "How many of one product.", "Inside Product row and card, or on its own next to a price."],
         ]
       ));
       const dodont = section("Do and don't", "Habits that keep lists easy to scan.");
@@ -5301,6 +5304,7 @@
           ["Transaction detail", "Show actions", "On, Off", code("createTransactionDetail({ actions })")],
           ["Product row", "Kind, Selected", "Select, Cart; On, Off", code("createProductRow({ kind, selected })")],
           ["Product card", "State", "Default, In cart, Unavailable", code("createProductCard({ state })")],
+          ["Quantity stepper", "Count, Quantity, Surface", "One, More, Min, Max; Sunken, Raised", code("createQuantityStepper({ quantity, min, max, surface })")],
         ]
       ));
       panes.code.append(codeSection, mapping);
@@ -5316,7 +5320,7 @@
           ["Day header", "Overline, padding 16 / 16 / 8", code("--type-overline-size")],
           ["Detail row", "padding 12, quiet line", code("--space-12, --border-quiet")],
           ["Product image", "48 row, 128 card", code("--space-48")],
-          ["Quantity stepper", "36 buttons", code("--size-list-tile")],
+          ["Quantity stepper", "Pill 36, buttons 28, gap 8; Raised has Shadow/Floating", code("--space-28, --space-8, --shadow-2")],
         ]
       ));
       const platforms = section("Platforms", "Same names and anatomy on Web, iOS and Android. Interaction follows the platform.");
@@ -5341,7 +5345,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Added Transaction detail, Product row and Product card from Figma; status, hidden amount and action on List item."],
+      [["2026-12-22", "Code", "Quantity stepper matches Figma: 28 buttons, a green plus, and a lowest and highest value. It can be used on its own. Product card: 12 from the edges, and in Arabic the stepper sits on the left."],
+        ["2026-12-14", "Code", "Added Transaction detail, Product row and Product card from Figma; status, hidden amount and action on List item."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and one row per component."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -6550,7 +6555,7 @@
   build({
     page: "filters",
     title: "Filters",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4194-14`,
     source: `${REPO}/components/filters`,
     fill(panes, api) {
@@ -6683,7 +6688,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Filters match Figma: pills, popovers, applied tags, filter bar, drawer, chart and card headers, mobile row and sheet, with Arabic."],
+      [["2026-12-22", "Code", "The filter sheet uses Shadow/Overlay, like Figma."],
+        ["2026-12-14", "Code", "Filters match Figma: pills, popovers, applied tags, filter bar, drawer, chart and card headers, mobile row and sheet, with Arabic."],
         ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -6741,7 +6747,7 @@
   build({
     page: "data-tables",
     title: "Data tables",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4330-47702`,
     source: `${REPO}/components/tables`,
     fill(panes, api) {
@@ -6867,7 +6873,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Data table follows Figma: Bulk bar scopes, Skeleton rows, Empty and Error states, and Table filters from the Filters parts."],
+      [["2026-12-22", "Code", "The row menu uses Shadow/Menu, like Figma."],
+        ["2026-12-14", "Code", "Data table follows Figma: Bulk bar scopes, Skeleton rows, Empty and Error states, and Table filters from the Filters parts."],
         ["2026-12-14", "Docs", "New page layout: rules, parts and platforms moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);

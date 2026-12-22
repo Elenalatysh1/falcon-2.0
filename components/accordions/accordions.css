@@ -39,7 +39,8 @@
 
 .accordion-trigger:focus-visible,
 .accordion-item[data-state="focus"] .accordion-trigger {
-  box-shadow: var(--shadow-focus);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-4);
 }
 
 .accordion-trigger:disabled {
@@ -253,12 +254,13 @@
 
 .accordion[data-variant="card"] .accordion-trigger:focus-visible,
 .accordion[data-variant="card"] .accordion-item[data-state="focus"] .accordion-trigger {
-  box-shadow: none;
+  outline: 0;
 }
 
 .accordion[data-variant="card"] .accordion-item:has(.accordion-trigger:focus-visible),
 .accordion[data-variant="card"] .accordion-item[data-state="focus"] {
-  box-shadow: var(--shadow-focus);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-4);
 }
 
 .accordion[data-variant="card"] .accordion-title {

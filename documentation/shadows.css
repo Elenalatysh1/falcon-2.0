@@ -1,0 +1,43 @@
+/* Shadows docs page. The stage card, facts and table names come from typography.css and space.css. */
+.sh-stage { background: var(--background-canvas); }
+.sh-box { justify-items: center; min-block-size: 240px; }
+.sh-stage .ty-facts { background: var(--background-primary); }
+.sh-value { font-family: var(--font-mono); font-size: var(--type-mono-caption-size); font-weight: var(--font-weight-regular); line-height: var(--type-caption-line); }
+dd > .sh-value { display: block; }
+.sh-second { color: var(--text-tertiary); font-weight: var(--font-weight-regular); }
+
+/* A plain surface, so the shadow is the only thing to look at. */
+.sh-surface { display: block; box-sizing: border-box; inline-size: 200px; max-inline-size: 100%; block-size: 112px; border-radius: var(--radius-20); background: var(--background-primary); }
+.sh-surface[data-shape="control"] { inline-size: 120px; block-size: var(--space-40); }
+.sh-surface[data-shape="bar"] { inline-size: 220px; block-size: var(--space-56); }
+.sh-surface[data-shape="glow"] { inline-size: 160px; block-size: var(--space-48); background: var(--gradient-primary); }
+.sh-surface[data-shape="field"] { inline-size: 220px; block-size: var(--space-56); border: var(--stroke-1-5) solid var(--border-strong); }
+.sh-surface[data-shape="check"] { inline-size: var(--space-20); block-size: var(--space-20); border: var(--stroke-1-5) solid var(--border-strong); }
+.sh-surface[data-shape="key"] { inline-size: 96px; block-size: var(--space-48); }
+.sh-surface[data-shape="day"] { inline-size: var(--space-40); block-size: var(--space-40); }
+.sh-surface[data-ring="true"] { outline: var(--focus-ring); outline-offset: var(--space-4); }
+.sh-box[data-art="true"] { background: var(--gradient-hero); }
+.sh-surface[data-shape="glass"] { inline-size: 120px; block-size: var(--space-48); border: var(--stroke-default) solid var(--glass-stroke); background: var(--glass-fill); backdrop-filter: blur(var(--glass-blur)); }
+
+.sh-board { display: grid; gap: var(--space-8); }
+.sh-row { display: grid; grid-template-columns: minmax(0, 200px) repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-8); }
+.sh-row .sp-head { padding-inline-end: var(--space-16); }
+.sh-cell { position: relative; display: grid; place-items: center; min-block-size: 184px; padding: var(--space-32) var(--space-16); overflow: hidden; border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.sh-cell .sh-surface[data-shape="panel"] { inline-size: 160px; block-size: 88px; }
+.sh-theme { position: absolute; inset-block-start: var(--space-12); inset-inline-start: var(--space-16); color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
+
+.sh-gallery { display: grid; gap: var(--space-8); }
+.sh-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); align-items: end; gap: var(--space-40) var(--space-24); padding: var(--space-40) var(--space-24) var(--space-24); overflow: hidden; border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.sh-item { display: grid; justify-items: center; gap: var(--space-32); min-width: 0; }
+.sh-holder { display: grid; justify-items: center; max-inline-size: 100%; }
+.sh-card { inline-size: 200px; }
+.sh-item small { color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
+
+@media (max-width: 800px) {
+  .sh-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--space-16); }
+  .sh-row .sp-head { grid-column: 1 / -1; }
+  .sh-cell { min-block-size: 152px; }
+  .sh-cell .sh-surface { inline-size: 100%; max-inline-size: 120px; }
+  .sh-cell .sh-surface[data-shape="panel"] { block-size: 72px; }
+  [data-page="shadows"] .studio-table { min-inline-size: 720px; }
+}
