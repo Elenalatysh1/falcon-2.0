@@ -21,7 +21,7 @@
   font-size: var(--type-body-s-size);
   font-weight: var(--font-weight-regular);
   line-height: var(--type-body-s-line);
-  text-align: left;
+  text-align: start;
 }
 
 .feedback[data-tone="info"] {

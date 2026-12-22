@@ -273,7 +273,7 @@
     [["All", 0], ["Unread", 1]].forEach(([label, index]) => {
       const tab = el("button", "fb-tab", index ? `${label} ${unread}` : label);
       tab.type = "button";
-      tab.setAttribute("aria-selected", s.tab === index ? "true" : "false");
+      tab.setAttribute("aria-pressed", s.tab === index ? "true" : "false");
       tab.addEventListener("click", () => {
         s.tab = index;
         fillCenter();

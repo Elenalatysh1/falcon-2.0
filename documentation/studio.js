@@ -7295,7 +7295,7 @@
         choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
         choose("State", STATES[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
         const shot = el("div", "studio-stage");
-        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : "Upload", address: "business.hala.com/documents", node: node() }));
+        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "رفع ملف" : "Upload"), address: "business.hala.com/documents", node: node() }));
         shot.append(frame);
         api.stage.replaceChildren(stageBar(), shot);
         codeTab.refresh();
@@ -8356,7 +8356,7 @@
         );
         bar.append(tools);
         const shot = el("div", "studio-stage");
-        shot.append(device(state, null, () => ({ title: state.platform === "web" ? "" : "Home", address: "business.hala.com/dashboard", node: node() })));
+        shot.append(device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "الرئيسية" : "Home"), address: "business.hala.com/dashboard", node: node() })));
         api.stage.replaceChildren(bar, shot);
         codeTab.refresh();
       }

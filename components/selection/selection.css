@@ -14,7 +14,7 @@
   font-size: var(--type-body-m-size);
   font-weight: var(--font-weight-regular);
   line-height: var(--type-body-m-line);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

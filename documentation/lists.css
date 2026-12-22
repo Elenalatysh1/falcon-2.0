@@ -110,7 +110,7 @@
 [data-page="lists"] .lst-screen { display: flex; flex-direction: column; }
 [data-page="lists"] .lst-screen > .lst-screen-card { border-radius: var(--radius-l); background: var(--surface-card); }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-lists="web"] { grid-template-columns: minmax(0, 1fr); }
   .lst-spec,
   .lst-platform { grid-template-columns: minmax(0, 1fr); }

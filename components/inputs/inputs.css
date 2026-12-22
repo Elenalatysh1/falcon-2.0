@@ -43,7 +43,7 @@ button.input-box {
   width: 100%;
   margin: 0;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -669,6 +669,10 @@ button.input-box {
 
 .input[data-open="true"] .input-chevron {
   transform: rotate(180deg);
+}
+
+.input-options {
+  display: contents;
 }
 
 .input-menu {

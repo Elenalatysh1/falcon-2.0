@@ -161,6 +161,8 @@
 
 /* Amount: Riyal sign, sign, mono digits. Digits never mirror. */
 .list-amount {
+  /* Never stretched, so in an Arabic column the amount starts at the right like the text above it. */
+  inline-size: fit-content;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);

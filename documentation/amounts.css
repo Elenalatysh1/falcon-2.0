@@ -3,6 +3,7 @@
 [data-page="amounts"] .amd-group { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
 [data-page="amounts"] [data-am] > .amd-group:first-child { margin-top: 0; }
 [data-page="amounts"] .amd-sub { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
+[data-page="amounts"] .amd-view > .list-amount { align-self: flex-start; }
 [data-page="amounts"] .amd-view { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 [data-page="amounts"] .amd-stack { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: calc(var(--space-14) * 19 - var(--space-2)); }
 [data-page="amounts"] .amd-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }

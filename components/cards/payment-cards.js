@@ -173,13 +173,15 @@
 
     card.dataset.product = product;
     card.dataset.surface = spec.surface;
-    card.setAttribute("role", "img");
+    /* A picture, unless it holds buttons (Show details, copy, Hide). */
+    const holdsButtons = options.side === "details" || Boolean(options.onShowDetails);
+    card.setAttribute("role", holdsButtons ? "group" : "img");
     const status = copy.states[state];
     const network = spec.tier && !options.scheme ? `${spec.scheme} ${spec.tier}` : spec.scheme;
     card.setAttribute("aria-label", [productName(product, lang), copy.ending(network, last4), status].filter(Boolean).join(", "));
 
     const face = el("span", "pay-face");
-    face.setAttribute("aria-hidden", "true");
+    if (!holdsButtons) face.setAttribute("aria-hidden", "true");
     face.append(art(product));
     const scheme = el("span", "pay-scheme");
     scheme.append(createNetworkMark({ network: spec.scheme, surface: spec.surface, mono: spec.mono, label: "" }));
@@ -299,6 +301,11 @@
     root.setAttribute("aria-roledescription", "carousel");
     root.setAttribute("aria-label", options.label || copy.cards);
     const stage = el("div", "pay-stage");
+    if (style === "carousel") {
+      stage.tabIndex = 0;
+      stage.setAttribute("role", "group");
+      stage.setAttribute("aria-label", options.label || copy.cards);
+    }
     const slides = cards.map((spec, index) => {
       const slide = el("div", "pay-slide");
       slide.setAttribute("role", "tabpanel");

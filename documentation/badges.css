@@ -300,7 +300,7 @@
 
 [data-page="badges"] .bd-table-head span:nth-child(3),
 [data-page="badges"] .bd-amt {
-  text-align: right;
+  text-align: end;
 }
 
 [data-page="badges"] .bd-table-row {
@@ -612,13 +612,6 @@
   font-size: var(--docs-type-body-s-size);
 }
 
-@media (max-width: 900px) {
-  [data-page="badges"] .bd-table-head,
-[data-page="badges"] .bd-table-row {
-    grid-template-columns: 1fr;
-  }
-}
-
 [data-page="badges"] .bd-screen {
   display: flex;
   flex-direction: column;
@@ -694,6 +687,12 @@
   [data-page="badges"] [data-badges="tags"] .bd-cards {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+
+  /* A narrow row takes two lines: merchant and amount, then method and status. */
+  [data-page="badges"] .bd-table-head { display: none; }
+  [data-page="badges"] .bd-table-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-1); }
+  [data-page="badges"] .bd-table-row > :nth-child(2) { order: 1; }
+  [data-page="badges"] .bd-table-row > .bd-cycle { order: 2; justify-self: end; }
 }
 
 [data-page="badges"] .bd-table-head,

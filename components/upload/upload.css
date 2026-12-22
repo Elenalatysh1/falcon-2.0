@@ -2,7 +2,7 @@
 
 .upl-copy { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .upl-title { font-size: var(--type-label-m-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
-.upl-hint { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
+.upl-hint { text-wrap: balance; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
 /* Tiles: the dropzone icon, and the status icon on a document slot. */
 .upl-tile {

@@ -472,7 +472,7 @@
           button.dataset.key = `sort:${column.id}`;
           button.dataset.sorted = on ? "true" : "false";
           button.style.justifyContent = cell.style.justifyContent;
-          button.setAttribute("aria-sort", on ? (state.sort[1] > 0 ? "ascending" : "descending") : "none");
+          cell.setAttribute("aria-sort", on ? (state.sort[1] > 0 ? "ascending" : "descending") : "none");
           const arrow = el("span", "", on ? (state.sort[1] > 0 ? "▲" : "▼") : "↕");
           button.append(arrow);
           button.addEventListener("click", () => {
@@ -673,6 +673,7 @@
       header.setAttribute("role", "row");
       columns.forEach((label, index) => {
         const cell = el("span", "tbl-overline", label);
+        cell.setAttribute("role", "columnheader");
         if (index === 3) cell.classList.add("tbl-center");
         header.append(cell);
       });
@@ -757,6 +758,7 @@
         });
         toggle.dataset.key = `access:${index}`;
         accessCell.append(toggle);
+        [person, roleCell, seen, accessCell].forEach((cell) => cell.setAttribute("role", "cell"));
         line.append(person, roleCell, seen, accessCell);
         table.append(line);
       });
@@ -793,8 +795,10 @@
     table.setAttribute("role", "table");
     table.setAttribute("aria-label", "Invoice INV-2041");
     const head = el("div", "tbl-invoice-line tbl-invoice-head");
+    head.setAttribute("role", "row");
     ["Item", "Qty", "Price", "Total"].forEach((label, index) => {
       const cell = el("span", "tbl-overline", label);
+      cell.setAttribute("role", "columnheader");
       if (index) cell.classList.add("tbl-end");
       head.append(cell);
     });
@@ -808,6 +812,7 @@
         return cell;
       };
       line.append(el("span", "", name), el("span", "tbl-mono tbl-end", String(qty)), cash(price), cash(qty * price));
+      [...line.children].forEach((cell) => cell.setAttribute("role", "cell"));
       table.append(line);
     });
     [["Subtotal", subtotal, false], ["VAT 15%", subtotal * 0.15, false], ["Total", subtotal * 1.15, true]].forEach(([label, value, total]) => {
@@ -816,6 +821,8 @@
       const name = el("span", "tbl-end", label);
       const amount = el("span", "tbl-mono tbl-end");
       amount.append(window.createAmount(value, total ? {} : { size: "s" }));
+      line.setAttribute("role", "row");
+      [name, amount].forEach((cell) => cell.setAttribute("role", "cell"));
       line.append(name, amount);
       table.append(line);
     });
@@ -1010,6 +1017,9 @@
     ];
     const kind = ["date", "type", "in", "out", "balance"];
     rows.forEach((row, rowIndex) => {
+      const line = el("div", "tbl-stmt-row");
+      line.setAttribute("role", "row");
+      grid.append(line);
       row.forEach((value, index) => {
         const cell = el("span", "tbl-stmt-cell", value || "—");
         cell.setAttribute("role", rowIndex ? "cell" : "columnheader");
@@ -1017,7 +1027,7 @@
         if (!index) cell.dataset.pin = "true";
         if (rowIndex && index >= 2) cell.dataset.kind = kind[index];
         if (rowIndex && !value) cell.dataset.empty = "true";
-        grid.append(cell);
+        line.append(cell);
       });
     });
     scroller.append(grid);

@@ -979,6 +979,10 @@
   font-size: var(--type-caption-size);
 }
 
+.flt-segment[data-size="xs"] .flt-seg:lang(ar) {
+  font-family: var(--font-arabic);
+}
+
 .flt-seg[aria-checked="true"] {
   background: var(--surface-card);
   color: var(--text-primary);

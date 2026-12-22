@@ -61,6 +61,7 @@
 
 /* Phones from the studio device */
 .brd-phone-host { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 15); }
+[data-page="balance-receipts"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
 .studio-screen .studio-body.brd-body { justify-content: flex-start; align-items: stretch; padding: 0 var(--space-4); overflow: hidden; }
 .studio-foot:has(.brd-foot) { padding: 0; gap: 0; }
 .brd-foot { display: flex; flex-direction: column; inline-size: 100%; }
@@ -71,6 +72,8 @@
 
 /* States */
 [data-br="states"] .spec-matrix { padding-block-end: var(--space-2); }
+/* A receipt card never gets narrower than its longest row; a narrow page scrolls the row instead. */
+[data-br="states"] .spec-matrix:has(> .br-receipt) { grid-template-columns: fit-content(calc(var(--space-14) * 2)) repeat(var(--cols), minmax(calc(var(--space-14) * 5), 1fr)); overflow-x: auto; }
 [data-br="states"] .br-balance-header,
 [data-br="states"] .br-receipt,
 [data-br="states"] .list-details { inline-size: 100%; box-sizing: border-box; }
@@ -89,7 +92,7 @@
 .brd-app-frame > .brd-home { flex: 1; padding: var(--space-4); }
 .brd-frame .brd-activity { padding: var(--space-3) var(--space-4); }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   .brd-app > .nv-side { display: none; }
 }
 

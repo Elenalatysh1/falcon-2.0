@@ -267,7 +267,7 @@
     const head = el("div", "date-head");
     const title = el("span", "date-month");
     const grid = el("div", "date-grid");
-    grid.setAttribute("role", "grid");
+    grid.setAttribute("role", "group");
     grid.setAttribute("aria-label", t.field);
     const foot = el("div", "date-popover-foot");
     const nextDay = button(t.nextDay, "ghost", "sm");

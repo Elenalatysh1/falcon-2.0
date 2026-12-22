@@ -317,7 +317,7 @@
   border-radius: var(--radius-m);
   background: var(--surface-card);
   padding: 0;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   color: var(--text-primary);
   font: inherit;
@@ -451,7 +451,7 @@
   border-radius: var(--radius-m);
   border: var(--border-width) solid var(--border-default);
   background: var(--surface-card);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   font: inherit;
   color: var(--text-primary);
@@ -485,8 +485,8 @@
 }
 
 [data-page="selection"] .sel-price {
-  margin-left: auto;
-  text-align: right;
+  margin-inline-start: auto;
+  text-align: end;
   font-family: var(--font-mono);
   color: var(--text-primary);
 }
@@ -505,7 +505,7 @@
   font-weight: var(--font-weight-semibold);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-page="selection"] .sel-head,
   [data-page="selection"] .sel-matrix {
     grid-template-columns: 1fr;

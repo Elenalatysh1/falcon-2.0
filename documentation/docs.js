@@ -369,7 +369,7 @@ function presence(node, open) {
 function placePop() {
   const box = trigger.getBoundingClientRect();
   const visible = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
-  const narrow = window.matchMedia("(max-width: 800px)").matches;
+  const narrow = window.matchMedia("(max-width: 1055px)").matches;
   if (!visible || narrow) {
     pop.dataset.placement = "sheet";
     pop.style.removeProperty("--docs-search-top");

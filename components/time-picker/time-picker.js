@@ -130,6 +130,8 @@
     const root = window.createInput({ label, value, trailingIcon: "clock", mono: true });
     const input = root.querySelector("input");
     input.setAttribute("autocomplete", "off");
+    /* An Arabic time reads as the menu does: the digits first, then ص or م to their left. */
+    if (/[\u0600-\u06ff]/.test(value)) input.dir = "rtl";
     const trail = root.querySelector(".input-trail");
     if (trail && onToggle) {
       trail.setAttribute("role", "button");
@@ -703,7 +705,7 @@
         button.style.left = `calc(50% + ${Math.cos(angle) * 40}%)`;
         button.style.top = `calc(50% + ${Math.sin(angle) * 40}%)`;
         const selected = mode === "hour" ? number === hour : number === minute;
-        button.setAttribute("aria-selected", selected ? "true" : "false");
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
         button.addEventListener("click", () => {
           if (mode === "hour") {
             hour = number;

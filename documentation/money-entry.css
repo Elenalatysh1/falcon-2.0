@@ -107,3 +107,4 @@
 [data-page="money-entry"] .med-switcher { align-self: flex-start; margin-block-end: var(--space-2); }
 [data-page="money-entry"] [data-me="responsive"] { display: flex; flex-direction: column; }
 [data-page="money-entry"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
+[data-page="money-entry"] .spec-matrix:has(> .med-pad) { overflow-x: auto; }

@@ -48,8 +48,9 @@
   border-block-start: var(--border-width) solid var(--border-default);
 }
 
-.ch-stats { display: flex; gap: var(--space-4); }
-.ch-stat { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: calc(var(--space-1) / 2); min-width: 0; }
+/* A stat keeps its label and amount on one line; when three do not fit, the last one moves down. */
+.ch-stats { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+.ch-stat { display: flex; flex: 1 0 max-content; flex-direction: column; align-items: flex-start; gap: calc(var(--space-1) / 2); min-width: 0; }
 .ch-stat-label {
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
@@ -190,6 +191,9 @@
 
 .ch-bar:first-child .ch-tip { inset-inline-start: 0; translate: 0; }
 .ch-bar:last-child .ch-tip { inset-inline-start: auto; inset-inline-end: 0; translate: 0; }
+/* The tip is left to right, so its own start is always the left edge. */
+.ch-bars[dir="rtl"] .ch-bar:first-child .ch-tip { inset-inline-start: auto; inset-inline-end: 0; }
+.ch-bars[dir="rtl"] .ch-bar:last-child .ch-tip { inset-inline-start: 0; inset-inline-end: auto; }
 .ch-bar-solo .ch-tip { inset-inline-start: 50%; inset-inline-end: auto; translate: -50% 0; }
 
 .ch-bar[data-state="selected"] .ch-tip { display: block; }
@@ -229,6 +233,19 @@
 
 .ch-axis span { display: flex; flex: 1; justify-content: center; min-width: 0; white-space: nowrap; }
 .ch-axis span[data-current="true"] { color: var(--text-primary); }
+
+/* Labels wider than their bars on a narrow chart: every third hour, every second Arabic month, then every third month. */
+.ch-axis { container-type: inline-size; }
+@container (min-width: 241px) and (max-width: 560px) {
+  .ch-axis[data-dense="months"]:lang(ar) span:nth-last-child(even) { visibility: hidden; }
+}
+@container (max-width: 560px) {
+  .ch-axis[data-dense="hours"] span:not(:nth-child(3n + 1)) { visibility: hidden; }
+}
+@container (max-width: 240px) {
+  .ch-axis[data-dense="months"] span { visibility: hidden; }
+  .ch-axis[data-dense="months"] span:nth-last-child(3n + 1) { visibility: visible; }
+}
 
 /* Share bar: parts of a whole. */
 .ch-share { display: flex; flex-direction: column; gap: var(--dim-space-14); }

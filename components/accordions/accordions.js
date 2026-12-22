@@ -59,7 +59,10 @@
     const trigger = item.querySelector(".accordion-trigger");
     const panel = item.querySelector(".accordion-panel");
     if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
-    if (panel) panel.setAttribute("aria-hidden", open ? "false" : "true");
+    if (panel) {
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
+      panel.inert = !open;
+    }
   }
 
   function syncCheck(choice, checked) {

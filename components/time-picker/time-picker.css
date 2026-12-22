@@ -585,7 +585,7 @@
   cursor: pointer;
 }
 
-.tp-num[aria-selected="true"] {
+.tp-num[aria-pressed="true"] {
   background: var(--action-primary);
   color: var(--text-on-brand);
 }

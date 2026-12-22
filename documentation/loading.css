@@ -29,7 +29,7 @@
   [data-page="loading"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-page="loading"] .ld-screens,
   [data-page="loading"] .ld-kpis {
     grid-template-columns: 1fr;

@@ -1,6 +1,6 @@
 /* Empty states chapter. Patterns come from components/empty-states. */
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-page="empty-states"] .es-charts,
   [data-page="empty-states"] .es-anatomy,
   [data-page="empty-states"] .es-wrow {
@@ -12,7 +12,7 @@
 [data-page="empty-states"] .spec-items > .spec-items[dir="rtl"] { flex: 0 1 calc(var(--space-14) * 9); }
 [data-page="empty-states"] .es-phone { inline-size: calc(var(--space-14) * 6); max-inline-size: 100%; border: var(--border-width) solid var(--border-subtle); }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-page="empty-states"] .es-mhead { display: none; }
   [data-page="empty-states"] .es-mrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-page="empty-states"] .es-mname { grid-column: 1 / -1; }

@@ -360,6 +360,7 @@
       }
       if (variant === "mobile") paintChips();
       results.replaceChildren();
+      results.setAttribute("role", list.length ? "listbox" : "group");
 
       if (!list.length && (q || scope)) {
         const empty = el("div", "command-menu-empty");

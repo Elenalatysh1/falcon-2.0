@@ -59,7 +59,8 @@
   const MONTHS_AR = ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل"];
   /* Bar heights as the Figma Bar chart sets them: 92, 115, 108, 77, 81, 90 and 148 of 160. */
   const WEEK = [92, 115, 108, 77, 81, 90, 148].map((n) => n / 160);
-  const SALES_SCALE = 246000;
+  /* The week adds up to the sales total of the app card, 288,410: 5,494 transactions at 52.50 on average, POS and Online together. */
+  const SALES_SCALE = 288410 / WEEK.reduce((sum, share) => sum + share, 0);
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -164,6 +165,7 @@
       tip.append(amount(options.amount != null ? options.amount : Math.round((series === "pair" ? values.in : values.height) * scale), "xs"));
     }
     bar.append(tip);
+    bar.setAttribute("aria-label", tip.textContent.trim());
     return bar;
   }
 
@@ -212,7 +214,6 @@
       [[0, 1], [50, 0.5]].forEach(([top, share]) => {
         const label = el("span", "ch-ylabel");
         label.style.insetBlockStart = `${top}%`;
-        label.dir = "ltr";
         label.append(window.createAmount ? createAmount(Math.round(share * scale), { size: "xs", whole: true }) : amount(share * scale, "xs"));
         plot.append(label);
       });
@@ -223,6 +224,7 @@
       plot.append(line);
     }
     const axis = el("div", "ch-axis");
+    if (!options.labelEvery && labels.length > 8) axis.dataset.dense = labels.length > 12 ? "hours" : "months";
     labels.forEach((label, index) => {
       const span = el("span", "", options.labelEvery && index % options.labelEvery ? "" : label);
       span.dataset.current = stateOf(index) === "current" || stateOf(index) === "selected" ? "true" : "false";

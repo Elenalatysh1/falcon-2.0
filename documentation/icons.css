@@ -112,6 +112,7 @@
 
 .stroke-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--icon-gap-feature);
   padding: var(--icon-gap-default) var(--icon-gap-feature);

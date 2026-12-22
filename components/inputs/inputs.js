@@ -786,10 +786,12 @@
     }
 
     const menu = el("div", "input-menu");
-    menu.setAttribute("role", "listbox");
-    if (kind === "multi") menu.setAttribute("aria-multiselectable", "true");
+    /* The footer and the empty text are not options, so multi keeps its options in a list of their own. */
+    const optionList = kind === "multi" ? el("div", "input-options") : menu;
+    optionList.setAttribute("role", "listbox");
+    if (kind === "multi") optionList.setAttribute("aria-multiselectable", "true");
     if (kind === "select") menu.hidden = true;
-    if (label) menu.setAttribute("aria-label", label);
+    if (label) optionList.setAttribute("aria-label", label);
 
     const footer = kind === "multi" ? el("div", "input-footer") : null;
     const clearAll = kind === "multi" ? el("button", "input-text-btn", options.clearLabel || "Clear all") : null;
@@ -862,6 +864,10 @@
 
       const list = visibleItems();
       menu.replaceChildren();
+      if (optionList !== menu) {
+        optionList.replaceChildren();
+        menu.append(optionList);
+      } else menu.setAttribute("role", list.length ? "listbox" : "group");
       if (kind === "combobox" && !list.length) {
         const empty = el("div", "input-empty");
         empty.append(el("strong", "", emptyTitle ? emptyTitle(query) : "No matches"));
@@ -919,7 +925,7 @@
           }
           paint();
         });
-        menu.append(option);
+        optionList.append(option);
       });
       if (footer) menu.append(footer);
     }

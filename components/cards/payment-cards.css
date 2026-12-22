@@ -277,6 +277,12 @@
   scroll-padding-inline: max(var(--card-peek), calc((100% - var(--card-width-full)) / 2));
 }
 
+.pay-carousel[data-style="carousel"] .pay-stage:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-md);
+}
+
 .pay-carousel[data-style="carousel"] .pay-stage::-webkit-scrollbar {
   display: none;
 }

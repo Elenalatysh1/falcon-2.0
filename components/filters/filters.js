@@ -39,16 +39,16 @@
   ];
   const DAY = { Today: 0, Yesterday: 1, "12 Oct": 3, "11 Oct": 4 };
   const TRANSACTIONS = [
-    ["Al Baik · Olaya", "Today 12:41", "Today", "Olaya", "mada", 86.25, "Settled", "Marketing •• 4417"],
-    ["Jarir Bookstore", "Today 11:08", "Today", "Malqa", "Visa", -1249, "Settled", "Operations •• 2086"],
-    ["Nour Trading", "Today 09:30", "Today", "Olaya", "Transfer", -25000, "Pending", ""],
-    ["Careem", "Yesterday", "Yesterday", "Jeddah", "Visa", -38.5, "Settled", "Operations •• 2086"],
-    ["Online store #2041", "Yesterday", "Yesterday", "Online", "Apple Pay", 420, "Settled", "Marketing •• 4417"],
-    ["Hungerstation", "12 Oct", "12 Oct", "Malqa", "mada", 212, "Refunded", "Marketing •• 4417"],
-    ["STC Pay top-up", "12 Oct", "12 Oct", "Online", "Transfer", 5000, "Declined", ""],
-    ["Panda", "11 Oct", "11 Oct", "Jeddah", "mada", -640.75, "Settled", "Marketing •• 4417"],
-  ].map(([merchant, when, day, branch, method, amount, status, card]) => ({
-    merchant, when, day, branch, method, amount, status, card,
+    ["Al Baik · Olaya", "Today 12:41", "Today", "Olaya", "mada", 86.25, "Settled", "Marketing •• 4417", "البيك · العليا"],
+    ["Jarir Bookstore", "Today 11:08", "Today", "Malqa", "Visa", -1249, "Settled", "Operations •• 2086", "مكتبة جرير"],
+    ["Nour Trading", "Today 09:30", "Today", "Olaya", "Transfer", -25000, "Pending", "", "نور للتجارة"],
+    ["Careem", "Yesterday", "Yesterday", "Jeddah", "Visa", -38.5, "Settled", "Operations •• 2086", "كريم"],
+    ["Online store #2041", "Yesterday", "Yesterday", "Online", "Apple Pay", 420, "Settled", "Marketing •• 4417", "المتجر #2041"],
+    ["Hungerstation", "12 Oct", "12 Oct", "Malqa", "mada", 212, "Refunded", "Marketing •• 4417", "هنقرستيشن"],
+    ["STC Pay top-up", "12 Oct", "12 Oct", "Online", "Transfer", 5000, "Declined", "", "شحن STC Pay"],
+    ["Panda", "11 Oct", "11 Oct", "Jeddah", "mada", -640.75, "Settled", "Marketing •• 4417", "بنده"],
+  ].map(([merchant, when, day, branch, method, amount, status, card, merchantAr]) => ({
+    merchant, merchantAr, when, day, branch, method, amount, status, card,
   }));
   const CARD_ROWS = [
     ["Marketing", "Omar Bakr", "4417", "Active", "brand"],
@@ -188,7 +188,7 @@
     const amount = Math.abs(row.amount);
     const plain = String(amount);
     const fixed = amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return row.merchant.toLowerCase().includes(q) || plain.includes(q) || fixed.toLowerCase().includes(q);
+    return row.merchant.toLowerCase().includes(q) || row.merchantAr.toLowerCase().includes(q) || plain.includes(q) || fixed.toLowerCase().includes(q);
   }
 
   function bindMenuKeys(menu) {
@@ -608,7 +608,7 @@
     const toolbar = el("div", "flt-toolbar");
     const search = searchField(tr(lang, "Search merchant or amount"));
     if (preset === "empty") {
-      state.q = lang === "ar" ? "باندا" : "Panda";
+      state.q = lang === "ar" ? "بنده" : "Panda";
       search.input.value = state.q;
     }
     const pills = el("div", "flt-pills");
@@ -1273,7 +1273,7 @@
         card.append(window.createList({
           divided: true,
           items: list.map((tx) => window.createTransactionRow({
-            merchant: tx.merchant,
+            merchant: lang === "ar" ? tx.merchantAr : tx.merchant,
             detail: `${when(tx.when)} · ${tr(lang, tx.method)}`,
             amount: tx.amount,
             flow: tx.status === "Declined" ? "declined" : tx.amount > 0 ? "in" : "out",

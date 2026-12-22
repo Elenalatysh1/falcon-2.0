@@ -570,6 +570,12 @@
   padding: var(--space-4) var(--space-5);
 }
 
+/* A box inside the page card: the card already has the padding. */
+.studio-browser-page .studio-box .studio-box,
+.studio-browser-page .studio-box :is(.dv-screen-box:not([data-surface]), .pgd-screen-card, .sel-screen .sel-list) {
+  padding: 0;
+}
+
 .studio-browser-page h4 {
   margin: 0 0 var(--space-2);
   font-size: var(--type-body-m-size);
@@ -685,7 +691,7 @@
 
 .studio-table th {
   white-space: nowrap;
-  color: var(--text-label);
+  color: var(--text-secondary);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
 }
@@ -815,7 +821,7 @@
 .studio-log time {
   font-family: var(--font-mono);
   font-size: var(--type-mono-caption-size);
-  color: var(--text-label);
+  color: var(--text-secondary);
 }
 
 .studio-log span {
@@ -849,6 +855,7 @@
 
   .studio-browser-page { padding: var(--space-3) var(--space-2); }
   .studio-browser-page .studio-box { padding: var(--space-3) var(--space-2); }
+  .studio-browser-page .studio-box .studio-box { padding: 0; }
 
   .studio-list > div,
   .studio-log > div {

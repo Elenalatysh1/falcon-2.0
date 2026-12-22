@@ -606,8 +606,10 @@
       grid.setAttribute("role", "table");
       grid.setAttribute("aria-label", lang === "ar" ? "العمليات" : "Transactions");
       grid.append(header(pageRows));
-      if (view === "loading") grid.append(skeleton());
-      else if (view === "error" || view === "empty") grid.append(message(view));
+      /* A status or an alert is not a table row, so it sits after the table. */
+      let notice = null;
+      if (view === "loading") notice = skeleton();
+      else if (view === "error" || view === "empty") notice = message(view);
       else {
         const body = el("div", "dt-body");
         body.setAttribute("role", "rowgroup");
@@ -616,6 +618,7 @@
         grid.append(body);
       }
       card.append(grid);
+      if (notice) card.append(notice);
       if (view !== "error" && view !== "empty") card.append(footer(rows, pages));
       if (state.focus) {
         const target = [...root.querySelectorAll(`[data-key="${CSS.escape(state.focus)}"]`)].find((node) => node.getClientRects().length) || null;
@@ -722,6 +725,7 @@
       columns.forEach((column, index) => {
         const cell = el("span", "dt-cell");
         cell.dataset.type = column.type;
+        cell.setAttribute("role", "cell");
         if (column.priority) cell.dataset.priority = column.priority;
         if (index === 1) cell.append(el("span", "dt-total-label", footer.label));
         if (column.type === "amount") cell.append(createAmount(footer.total, { size: "s", signed: true, kind: "plain" }));

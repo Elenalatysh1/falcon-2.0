@@ -7,7 +7,7 @@
   gap: var(--space-6);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   [data-page="navigation"] .nv-mega,
   [data-page="navigation"] .nv-footer-top,
   [data-page="navigation"] .nv-which,

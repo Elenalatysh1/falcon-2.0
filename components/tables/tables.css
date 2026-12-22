@@ -1154,6 +1154,10 @@
   width: max-content;
 }
 
+.tbl-stmt-row {
+  display: contents;
+}
+
 .tbl-stmt-cell {
   height: var(--space-12);
   padding: 0 var(--space-3);

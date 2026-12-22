@@ -54,7 +54,12 @@
     [label("Arabic"), box("cm-stack", menu({ lang: "ar" }), menu({ lang: "ar", query: "نور" }))],
   ]));
 
-  const rowList = (...nodes) => box("cm-rowlist", ...nodes);
+  const rowList = (...nodes) => {
+    const list = box("cm-rowlist", ...nodes);
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", "Rows");
+    return list;
+  };
   const row = (type, selected, lang) => createCommandRow({ type, selected, lang });
 
   mount("rows").append(lines([

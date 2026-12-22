@@ -398,7 +398,7 @@ body.docs {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1055px) {
   .docs-top {
     gap: var(--space-3);
     padding-inline: var(--space-4);

@@ -193,6 +193,8 @@
   }
 
   function initials(name) {
+    /* Arabic letters join up in pairs, so an Arabic name shows one letter, without the article. */
+    if (/^[\u0600-\u06ff]/.test(name || "")) return name.replace(/^ال/, "")[0];
     return String(name || "").split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
   }
 
