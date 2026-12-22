@@ -3,7 +3,7 @@
 .choice {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-height: var(--target-web);
   margin: 0;
   padding: 0;
@@ -76,20 +76,20 @@
 }
 
 .choice-box .hala-icon {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
 }
 
 .choice-dash {
-  width: var(--space-2);
+  width: var(--space-8);
   height: var(--border-check);
   border-radius: var(--radius-pill);
   background: currentColor;
 }
 
 .choice-dot {
-  width: var(--space-2);
-  height: var(--space-2);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: var(--radius-pill);
   background: transparent;
 }
@@ -112,7 +112,7 @@
 .choice[data-kind="switch"] .choice-box {
   width: var(--size-control-web);
   height: var(--size-switch);
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--border-input);
@@ -253,7 +253,7 @@
 .choice:focus-visible .choice-box,
 .choice[data-state="focus"] .choice-box {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 .choice[data-error="true"] .choice-box {
@@ -357,10 +357,10 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: var(--space-12);
   width: 100%;
   margin: 0;
-  padding: var(--space-4);
+  padding: var(--space-16);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-m);
   background: var(--surface-card);

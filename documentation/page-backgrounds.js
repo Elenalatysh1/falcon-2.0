@@ -37,7 +37,7 @@
       sendNote: "Pay a supplier or another business from your Hala account.",
       sections: "Sections",
       workflows: "Workflows",
-      workflowsNote: "Each step is its own card. The gap between cards is space/6.",
+      workflowsNote: "Each step is its own card. The gap between cards is space/24.",
       steps: "Steps",
       stepsNote: "The request moves through three people.",
       approval: "Who approves",
@@ -88,7 +88,7 @@
       sendNote: "ادفع لمورّد أو لشركة أخرى من حساب هلا.",
       sections: "أقسام",
       workflows: "سير العمل",
-      workflowsNote: "كل خطوة بطاقة. المسافة بين البطاقات space/6.",
+      workflowsNote: "كل خطوة بطاقة. المسافة بين البطاقات space/24.",
       steps: "الخطوات",
       stepsNote: "يمر الطلب على ثلاثة أشخاص.",
       approval: "من يوافق",
@@ -618,10 +618,10 @@
   function paintRules() {
     const slot = page.querySelector('[data-pb="rules"]');
     const rules = [
-      ["Inset, then gap", "Web content is padded by space/8 (32). The next block is space/6 (24) below it. Phone content is padded by space/4 (16), and sections use the same space/6."],
-      ["One card per group", "Send money cards the form. Dashboard cards Recent activity and leaves the balance on the canvas. A sectioned page cards each step, with space/6 between cards."],
+      ["Inset, then gap", "Web content is padded by space/32. The next block is space/24 below it. Phone content is padded by space/16, and sections use the same space/24."],
+      ["One card per group", "Send money cards the form. Dashboard cards Recent activity and leaves the balance on the canvas. A sectioned page cards each step, with space/24 between cards."],
       ["Footer is a slot", "The action bar sits outside the content padding. Hide it when the screen has no action bar or keypad, so the empty slot does not leave a band."],
-      ["Inbox is not a stack", "Rows on a primary page keep space/6 between them. A divided list glues the rows together."],
+      ["Inbox is not a stack", "Rows on a primary page keep space/24 between them. A divided list glues the rows together."],
       ["Shell owns the bars", "The phone sets iOS or Android for the status bar, the back icon, the tab bar, and the system nav together. Desktop ignores platform."],
       ["Tab bar on primary screens", "Home and Inbox keep the tab bar. Send money hides it, and hides the nav-area fill with it."],
       ["Overlay stays off", "Turn Show overlay on only while a sheet, drawer or dialog is open, so the slot does not block the screen."],

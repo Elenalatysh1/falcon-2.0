@@ -48,7 +48,7 @@ button.input-box {
 }
 
 .input[data-action="true"] .input-box {
-  padding-right: var(--space-2);
+  padding-right: var(--space-8);
 }
 
 .input[data-size="md"] .input-box {
@@ -64,7 +64,7 @@ button.input-box {
   border-color: var(--border-control);
   padding: 0 var(--pad-chip-x);
   font-size: var(--type-body-s-size);
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .input[data-size="sm"] .input-value {
@@ -85,8 +85,8 @@ button.input-box {
   flex-direction: column;
   justify-content: center;
   gap: var(--icon-gap-inline);
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-2);
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
 }
 
 .input:not([data-error="true"]):not([data-disabled="true"]):not([data-readonly="true"]):not([data-locked="true"]) .input-box:hover {
@@ -137,7 +137,7 @@ button.input-box {
   height: auto;
   align-items: stretch;
   padding: var(--pad-badge-x) var(--pad-input-x);
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .input-body {
@@ -152,7 +152,7 @@ button.input-box {
 .input[data-float="false"] .input-body {
   flex-direction: row;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .input-label {
@@ -341,7 +341,7 @@ button.input-box {
   display: inline-flex;
   align-items: center;
   gap: var(--icon-gap-inline);
-  padding-inline-end: var(--space-3);
+  padding-inline-end: var(--space-12);
   border-inline-end: var(--border-width) solid var(--border-input-divider);
   color: var(--text-primary);
   font-family: var(--font-mono);
@@ -365,7 +365,7 @@ button.input-box {
   flex: none;
   width: var(--icon-inline);
   height: var(--icon-inline);
-  margin-inline-end: var(--space-1);
+  margin-inline-end: var(--space-4);
   background: currentColor;
   mask: url("../../media/sar-symbol.svg") center / contain no-repeat;
   -webkit-mask: url("../../media/sar-symbol.svg") center / contain no-repeat;
@@ -383,7 +383,7 @@ button.input-box {
 }
 
 [dir="rtl"] .input-line > .input-riyal {
-  margin: 0 var(--space-1) 0 0;
+  margin: 0 var(--space-4) 0 0;
 }
 
 [dir="rtl"] .input-line:has(> .input-riyal) {
@@ -402,7 +402,7 @@ button.input-box {
 /* A link stays left to right in Arabic: prefix, then the name, as in Figma. */
 [dir="rtl"] .input[data-format="link"] .input-prefix {
   order: 1;
-  padding-inline: var(--space-3) 0;
+  padding-inline: var(--space-12) 0;
   border-inline-end: 0;
   border-inline-start: var(--border-width) solid var(--border-input-divider);
 }
@@ -429,15 +429,15 @@ button.input-box {
   line-height: var(--type-compact-line);
   flex: none;
   white-space: nowrap;
-  min-height: var(--space-5);
+  min-height: var(--space-20);
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   border-radius: var(--radius-pill);
 }
 
 .input-bank {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-badge);
   background: var(--surface-sunken);
   color: var(--text-primary);
@@ -582,18 +582,18 @@ button.input-box {
 .input-meter {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .input-bars {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .input-bar {
-  height: var(--space-1);
+  height: var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--border-input-muted);
 }
@@ -612,7 +612,7 @@ button.input-box {
 }
 
 .input-strength {
-  min-width: var(--space-14);
+  min-width: var(--space-56);
   text-align: end;
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
@@ -635,13 +635,13 @@ button.input-box {
 .input-rules {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .input-rule {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--text-tertiary);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);
@@ -700,7 +700,7 @@ button.input-box {
   position: absolute;
   z-index: 1;
   inset-inline: 0;
-  top: calc(var(--size-input) + var(--space-1));
+  top: calc(var(--size-input) + var(--space-4));
   box-shadow: var(--shadow-menu);
 }
 
@@ -717,7 +717,7 @@ button.input-box {
 /* Multi: the chevron stays at the end of the box, beside the tags. */
 .input[data-kind="multi"] .input-box:has(> .input-toggle) {
   position: relative;
-  padding-inline-end: calc(var(--pad-input-x) + var(--icon-default) + var(--space-2));
+  padding-inline-end: calc(var(--pad-input-x) + var(--icon-default) + var(--space-8));
 }
 
 .input[data-kind="multi"] .input-box > .input-toggle {
@@ -759,7 +759,7 @@ button.input-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-12);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
@@ -893,11 +893,11 @@ button.input-box {
 }
 
 .input-empty {
-  padding: var(--size-badge-feature) var(--space-3);
+  padding: var(--size-badge-feature) var(--space-12);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   text-align: center;
 }
 
@@ -926,7 +926,7 @@ button.input-box {
 
 .input-tag {
   height: var(--size-badge-lg);
-  padding: 0 var(--space-1) 0 var(--pad-badge-x);
+  padding: 0 var(--space-4) 0 var(--pad-badge-x);
   border-radius: var(--radius-pill);
   background: var(--status-success-tint);
   color: var(--status-success-text);
@@ -934,13 +934,13 @@ button.input-box {
   font-weight: var(--font-weight-medium);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .input-tag-remove {
   position: relative;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-20);
+  height: var(--space-20);
   margin: 0;
   padding: 0;
   border: 0;
@@ -968,9 +968,9 @@ button.input-box {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   border-top: var(--border-width) solid var(--border-input-muted);
-  padding: var(--space-2) var(--space-3) 0;
+  padding: var(--space-8) var(--space-12) 0;
 }
 
 .input-text-btn {
@@ -995,13 +995,13 @@ button.input-box {
 .otp {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .otp-intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .otp-title {
@@ -1102,7 +1102,7 @@ button.input-box {
 
 .otp-msg {
   margin: 0;
-  min-height: var(--space-5);
+  min-height: var(--space-20);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);
 }
@@ -1110,7 +1110,7 @@ button.input-box {
 /* No message yet: the line takes no room, but stays in place for screen readers. */
 .otp-msg:empty {
   min-height: 0;
-  margin-block-start: calc(-1 * var(--space-4));
+  margin-block-start: calc(-1 * var(--space-16));
 }
 
 .otp-msg[data-tone="success"] {
@@ -1124,7 +1124,7 @@ button.input-box {
 .otp-resend {
   display: flex;
   align-items: center;
-  gap: var(--dim-space-6);
+  gap: var(--space-6);
   color: var(--text-tertiary);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);
@@ -1139,14 +1139,14 @@ button.input-box {
   font: inherit;
   font-weight: var(--font-weight-semibold);
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
+  text-underline-offset: var(--space-4);
   cursor: pointer;
 }
 
 .otp-timer {
   display: inline-flex;
   align-items: center;
-  gap: var(--dim-space-6);
+  gap: var(--space-6);
   color: var(--text-primary);
 }
 
@@ -1164,7 +1164,7 @@ button.input-box {
 .file-upload {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .file-upload-drop,
@@ -1183,13 +1183,13 @@ button.input-box {
 
 .file-upload-row {
   border: var(--border-width) solid var(--border-input);
-  padding: var(--space-3) var(--pad-row-y);
+  padding: var(--space-12) var(--pad-row-y);
 }
 
 .file-upload-row[data-progress="true"] {
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .file-upload-icon {
@@ -1220,7 +1220,7 @@ button.input-box {
   color: var(--action-ghost-text);
   font-weight: var(--font-weight-semibold);
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
+  text-underline-offset: var(--space-4);
 }
 
 .file-upload-hint,
@@ -1234,7 +1234,7 @@ button.input-box {
 .file-upload-line {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-12);
   font-size: var(--type-body-s-size);
   font-weight: var(--font-weight-medium);
   line-height: var(--type-body-s-line);
@@ -1247,7 +1247,7 @@ button.input-box {
 }
 
 .file-upload-track {
-  height: var(--space-1);
+  height: var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--border-input-muted);
   overflow: hidden;

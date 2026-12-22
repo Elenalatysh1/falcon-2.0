@@ -1,26 +1,26 @@
 /* Date pickers chapter. Calendars come from components/date-pickers. */
 
-[data-page="date-pickers"] [data-dates] { display: grid; gap: var(--space-5); min-width: 0; }
-[data-page="date-pickers"] .dp-group { display: grid; gap: var(--space-3); min-width: 0; }
+[data-page="date-pickers"] [data-dates] { display: grid; gap: var(--space-20); min-width: 0; }
+[data-page="date-pickers"] .dp-group { display: grid; gap: var(--space-12); min-width: 0; }
 [data-page="date-pickers"] .dp-sub { margin: 0; color: var(--text-primary); font-size: var(--type-body-m-size); font-weight: var(--font-weight-semibold); }
 [data-page="date-pickers"] .spec-row small { display: block; color: var(--text-tertiary); font-size: var(--type-caption-size); font-weight: var(--font-weight-regular); }
 [data-page="date-pickers"] .spec-items { min-width: 0; align-items: flex-start; }
 
 [data-page="date-pickers"] .dp-field { width: min(var(--size-calendar), 100%); }
-[data-page="date-pickers"] .dp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--size-card-medium-width), 100%), 1fr)); gap: var(--space-4); }
+[data-page="date-pickers"] .dp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--size-card-medium-width), 100%), 1fr)); gap: var(--space-16); }
 [data-page="date-pickers"] .dp-fields .dp-field { width: 100%; }
 
-[data-page="date-pickers"] .dp-surface { padding: var(--space-4); border-radius: var(--radius-l); background: var(--surface-card); }
-[data-page="date-pickers"] .dp-matrix { align-items: center; justify-items: center; row-gap: var(--space-3); }
+[data-page="date-pickers"] .dp-surface { padding: var(--space-16); border-radius: var(--radius-l); background: var(--surface-card); }
+[data-page="date-pickers"] .dp-matrix { align-items: center; justify-items: center; row-gap: var(--space-12); }
 [data-page="date-pickers"] .dp-matrix .spec-row { justify-self: start; }
 
 [data-page="date-pickers"] .spec-items > .date-picker { width: min(var(--size-calendar), 100%); }
 
 /* A taller phone, so the sheet gets its 390 width and the quick chips stay on one row. */
-[data-page="date-pickers"] .dp-phone { display: flex; justify-content: center; --size-phone: calc(var(--space-14) * 16); }
-[data-page="date-pickers"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
+[data-page="date-pickers"] .dp-phone { display: flex; justify-content: center; --size-phone: calc(var(--space-56) * 16); }
+[data-page="date-pickers"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 
-[data-page="date-pickers"] .dp-phones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); }
+[data-page="date-pickers"] .dp-phones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-20); }
 
 /* A sheet sits at the bottom of the screen, over the dimmed page. */
 .studio-screen .studio-body.dp-phone-body {
@@ -34,4 +34,4 @@
 [data-page="date-pickers"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 [data-page="date-pickers"] .studio-browser:has(.date-range) { width: 100%; }
 
-[data-page="date-pickers"] .dp-matrix { width: fit-content; column-gap: var(--space-10); }
+[data-page="date-pickers"] .dp-matrix { width: fit-content; column-gap: var(--space-40); }

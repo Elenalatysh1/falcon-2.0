@@ -1,7 +1,7 @@
 /* Workflows. Layout only — color, type, space, radius, and shadow come from foundations. */
 
 [data-page="workflows"] .wrap {
-  scroll-margin-top: calc(var(--size-control-web) + var(--space-8));
+  scroll-margin-top: calc(var(--size-control-web) + var(--space-32));
 }
 
 .wf-bar {
@@ -15,9 +15,9 @@
 .wf-bar-inner {
   max-width: var(--layout-content-max);
   margin: 0 auto;
-  padding: var(--space-3) var(--space-8);
+  padding: var(--space-12) var(--space-32);
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -38,13 +38,13 @@
 .wf-summary {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--space-7);
+  gap: var(--space-28);
 }
 
 .wf-detail {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-7);
+  gap: var(--space-28);
 }
 
 .wf-name,
@@ -66,11 +66,11 @@
 .wf-lead,
 .wf-side,
 .wf-copy-stack {
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .wf-actors {
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .wf-title,
@@ -84,13 +84,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .wf-title,
 .wf-actor {
   flex-wrap: nowrap;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .wf-goal,
@@ -184,7 +184,7 @@
 }
 
 .wf-legend {
-  gap: var(--space-3);
+  gap: var(--space-12);
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-caption-size);
 }
@@ -192,7 +192,7 @@
 .wf-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   white-space: nowrap;
 }
 
@@ -223,7 +223,7 @@
 }
 
 .wf-flow {
-  padding: var(--space-5);
+  padding: var(--space-20);
   overflow-x: auto;
 }
 
@@ -252,7 +252,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
   font: inherit;
   transition: box-shadow var(--docs-motion-standard) var(--ease-out), border-color var(--docs-motion-standard) var(--ease-out);
 }
@@ -285,7 +285,7 @@
 
 .wf-step:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 .wf-index {
@@ -321,7 +321,7 @@
 
 .wf-arrow {
   display: inline-flex;
-  margin-inline: var(--space-1);
+  margin-inline: var(--space-4);
   color: var(--text-disabled);
 }
 
@@ -331,14 +331,14 @@
 }
 
 .wf-record {
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .wf-line {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
+  gap: var(--space-12);
+  padding-block: var(--space-8);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -364,7 +364,7 @@
 .wf-note {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .wf-note strong {
@@ -375,8 +375,8 @@
 .wf-well {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-16);
   border-radius: var(--radius-l);
   background: var(--surface-hover);
 }
@@ -396,7 +396,7 @@
 .wf-check,
 .wf-error {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .wf-check {
@@ -408,13 +408,13 @@
 .wf-check .hala-icon {
   width: var(--icon-inline);
   height: var(--icon-inline);
-  margin-top: var(--space-1);
+  margin-top: var(--space-4);
   color: var(--action-primary);
 }
 
 .wf-error {
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .wf-error strong {
@@ -440,7 +440,7 @@
 @keyframes wf-enter {
   from {
     opacity: 0;
-    transform: translateY(var(--space-2));
+    transform: translateY(var(--space-8));
   }
 }
 
@@ -459,6 +459,6 @@
 
 @media (max-width: 800px) {
   .wf-bar {
-    top: calc(var(--space-4) + var(--size-sm) + var(--space-3));
+    top: calc(var(--space-16) + var(--size-sm) + var(--space-12));
   }
 }

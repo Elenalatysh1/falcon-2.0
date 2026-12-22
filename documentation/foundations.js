@@ -19,7 +19,7 @@ const modes = [["light", "Light mode"], ["dark", "Dark mode"]];
 
 const rules = {
   space: [
-    ["Use a space token for gaps and padding, like space/16 (--space-4).", "Type a value like 15, or use an off-scale step outside its component."],
+    ["Use a space token for gaps and padding, like space/16 (--space-16).", "Type a value like 15, or use an off-scale step outside its component."],
     ["Use size/control (--size-control) for button and control height. It becomes 52 on mobile by itself.", "Type 44 into a button height. It stays 44 on mobile and fails the tap target."],
     ["Use the radius the component owns: inputs radius/8, cards radius/20, buttons pill.", "Type a corner value like 14 instead of using a radius token."],
   ],
@@ -60,17 +60,17 @@ function renderNotes(root, rows) {
 /* Space, radius, size and stroke */
 
 const space = [
-  ["space/4", "--space-1", "Icon to text in a badge"],
-  ["space/8", "--space-2", "Chip gap, icon to label"],
-  ["space/12", "--space-3", "Card grid gap, row gap"],
-  ["space/16", "--space-4", "Card padding (compact), mobile margin"],
-  ["space/20", "--space-5", "Modal padding"],
-  ["space/24", "--space-6", "Card padding, group gap"],
-  ["space/28", "--space-7", "Large card padding"],
-  ["space/32", "--space-8", "Page side padding (web)"],
-  ["space/40", "--space-10", "Onboarding column gap"],
-  ["space/48", "--space-12", "Header to first section"],
-  ["space/56", "--space-14", "Between page sections"],
+  ["space/4", "--space-4", "Icon to text in a badge"],
+  ["space/8", "--space-8", "Chip gap, icon to label"],
+  ["space/12", "--space-12", "Card grid gap, row gap"],
+  ["space/16", "--space-16", "Card padding (compact), mobile margin"],
+  ["space/20", "--space-20", "Modal padding"],
+  ["space/24", "--space-24", "Card padding, group gap"],
+  ["space/28", "--space-28", "Large card padding"],
+  ["space/32", "--space-32", "Page side padding (web)"],
+  ["space/40", "--space-40", "Onboarding column gap"],
+  ["space/48", "--space-48", "Header to first section"],
+  ["space/56", "--space-56", "Between page sections"],
 ];
 
 const pads = [

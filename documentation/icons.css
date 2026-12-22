@@ -1,7 +1,7 @@
 /* Icons documentation layout. Visual values come from styles/foundations.css. */
 
 .icons-head {
-  padding-bottom: var(--space-12);
+  padding-bottom: var(--space-48);
 }
 
 .lede strong {
@@ -12,16 +12,16 @@
 .specs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .spec {
   background: var(--surface-card);
   border-radius: var(--radius-xl);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-16) var(--space-20);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .spec .kicker,
@@ -47,7 +47,7 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .anatomy,
@@ -55,35 +55,35 @@
 .demo-card {
   background: var(--surface-card);
   border-radius: var(--radius-2xl);
-  padding: var(--space-6);
+  padding: var(--space-24);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .anatomy-row {
   display: flex;
-  gap: var(--space-6);
+  gap: var(--space-24);
   align-items: center;
   flex-wrap: wrap;
 }
 
 .board {
   position: relative;
-  width: calc(var(--icon-grid) * var(--space-3));
-  height: calc(var(--icon-grid) * var(--space-3));
+  width: calc(var(--icon-grid) * var(--space-12));
+  height: calc(var(--icon-grid) * var(--space-12));
   border-radius: var(--radius-s);
   border: var(--border-width) solid var(--border-default);
   background-image:
     linear-gradient(var(--border-subtle) 1px, transparent 1px),
     linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
-  background-size: var(--space-3) var(--space-3);
+  background-size: var(--space-12) var(--space-12);
   color: var(--text-primary);
 }
 
 .board-live {
   position: absolute;
-  inset: calc(var(--space-3) * 1.5);
+  inset: calc(var(--space-12) * 1.5);
   border: var(--border-width) dashed var(--chart-3);
   border-radius: var(--radius-xs);
 }
@@ -152,15 +152,15 @@
 .size-table {
   background: var(--surface-card);
   border-radius: var(--radius-2xl);
-  padding: var(--space-2) var(--space-7);
+  padding: var(--space-8) var(--space-28);
 }
 
 .size-row {
   display: grid;
   grid-template-columns: 140px 90px minmax(0, 1fr) minmax(0, 260px);
-  gap: var(--space-5);
+  gap: var(--space-20);
   align-items: center;
-  padding: var(--space-5) 0;
+  padding: var(--space-20) 0;
 }
 
 .size-row + .size-row {
@@ -170,7 +170,7 @@
 .size-name {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   font-size: var(--type-body-m-size);
   font-weight: var(--font-weight-semibold);
 }
@@ -193,9 +193,9 @@
 .toolbar {
   background: var(--surface-card);
   border-radius: var(--radius-xl);
-  padding: var(--space-3) var(--pad-row-y);
+  padding: var(--space-12) var(--pad-row-y);
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -209,7 +209,7 @@
   padding: 0 var(--pad-row-y);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--docs-text-tertiary);
 }
 
@@ -229,11 +229,11 @@
 .sizes,
 .colors {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .sizes {
-  padding: var(--space-1);
+  padding: var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
 }
@@ -248,7 +248,7 @@
 
 .sizes button {
   height: var(--size-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--docs-text-tertiary);
@@ -264,8 +264,8 @@
 }
 
 .colors button {
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-32);
+  height: var(--space-32);
   border-radius: var(--radius-pill);
   border: var(--focus-ring);
   border-color: var(--surface-card);
@@ -294,7 +294,7 @@
 .icon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 [data-strokes],
@@ -303,7 +303,7 @@
 }
 
 .icon-cell {
-  height: calc(var(--space-14) + var(--space-12));
+  height: calc(var(--space-56) + var(--space-48));
   border-radius: var(--radius-l);
   background: var(--surface-card);
   display: flex;
@@ -311,7 +311,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--icon-gap-default);
-  padding: var(--space-2);
+  padding: var(--space-8);
 }
 
 .icon-cell:hover {
@@ -396,12 +396,12 @@
 
 .anim-all:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 .anim-note {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-m);
   background: var(--status-info-tint);
   color: var(--status-info-text);
@@ -419,9 +419,9 @@
 .anim-row {
   display: grid;
   grid-template-columns: 1.1fr 1fr 1.2fr 2.6fr 1.6fr;
-  gap: var(--space-4);
+  gap: var(--space-16);
   align-items: center;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-12) var(--space-20);
   border-top: var(--border-width) solid var(--border-subtle);
   font-size: var(--docs-type-body-s-size);
   color: var(--text-secondary);
@@ -454,14 +454,14 @@
 
 .anim-icons {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--text-primary);
 }
 
 .empty {
   background: var(--surface-card);
   border-radius: var(--radius-xl);
-  padding: var(--space-7);
+  padding: var(--space-28);
   text-align: center;
   font-size: var(--docs-type-body-s-size);
   color: var(--docs-text-tertiary);
@@ -475,7 +475,7 @@
 
 .tile {
   border-radius: var(--radius-xl);
-  padding: var(--space-4);
+  padding: var(--space-16);
   display: flex;
   flex-direction: column;
   gap: var(--icon-gap-default);
@@ -504,7 +504,7 @@
 .demos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .button-row,
@@ -525,7 +525,7 @@
 
 .btn-primary {
   height: var(--size-control-web);
-  padding: 0 var(--pad-button-x) 0 var(--space-4);
+  padding: 0 var(--pad-button-x) 0 var(--space-16);
   border-radius: var(--radius-pill);
   background: var(--gradient-primary);
   color: var(--text-on-brand);
@@ -541,7 +541,7 @@
 }
 
 .btn-secondary {
-  padding: 0 var(--space-4) 0 var(--space-3);
+  padding: 0 var(--space-16) 0 var(--space-12);
   border-radius: var(--radius-pill);
   font-size: var(--docs-type-body-s-size);
   font-weight: var(--font-weight-medium);
@@ -557,7 +557,7 @@
 .list-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: var(--icon-gap-default) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
@@ -592,10 +592,10 @@
   height: var(--target-android);
   border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-s);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-body-s-size);
 }
@@ -606,13 +606,13 @@
 
 .badge {
   height: var(--size-badge);
-  padding: 0 var(--pad-badge-x) 0 var(--space-2);
+  padding: 0 var(--pad-badge-x) 0 var(--space-8);
   border-radius: var(--radius-pill);
   font-size: var(--docs-type-caption-size);
   font-weight: var(--font-weight-semibold);
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .badge.settled {
@@ -636,7 +636,7 @@
 .tabbar {
   border-radius: var(--radius-xl);
   background: var(--surface-subtle);
-  padding: var(--space-3) var(--space-2) var(--space-4);
+  padding: var(--space-12) var(--space-8) var(--space-16);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
@@ -645,7 +645,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-medium);
   color: var(--docs-text-tertiary);
@@ -665,17 +665,17 @@
 .mirror-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .mirror-item {
   border-radius: var(--radius-l);
   background: var(--surface-subtle);
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-12) var(--space-8);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--text-primary);
   font-size: var(--docs-type-caption-size);
 }
@@ -702,7 +702,7 @@
 .do-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .do-card {
@@ -728,8 +728,8 @@
 
 .mark {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-8);
+  right: var(--space-8);
   width: var(--icon-nav);
   height: var(--icon-nav);
   border-radius: var(--radius-pill);
@@ -759,27 +759,27 @@
 .tip {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .tip-bubble {
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
   font-size: var(--docs-type-caption-size);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-s);
 }
 
 .dev-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .dev {
   background: var(--surface-card);
   border-radius: var(--radius-xl);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-20) var(--space-24);
   display: flex;
   flex-direction: column;
   gap: var(--icon-gap-default);
@@ -794,7 +794,7 @@
   border-radius: var(--radius-m);
   background: var(--surface-inverse);
   color: var(--brand-300);
-  padding: var(--pad-row-y) var(--space-4);
+  padding: var(--pad-row-y) var(--space-16);
   font-family: var(--font-mono);
   font-size: var(--docs-type-caption-size);
   line-height: 1.6;

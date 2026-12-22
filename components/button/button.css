@@ -45,7 +45,7 @@
 
 .button[data-size="lg"] {
   --button-height: var(--size-control-mobile);
-  --button-pad: var(--space-7); /* Figma space/28 on every platform; --pad-card-x drops to 16 on phones */
+  --button-pad: var(--space-28); /* Figma space/28 on every platform; --pad-card-x drops to 16 on phones */
   --button-icon: var(--icon-default);
 }
 
@@ -65,7 +65,7 @@
 }
 
 .button[data-size="xs"] {
-  --button-height: var(--space-7);
+  --button-height: var(--space-28);
   --button-pad: var(--pad-badge-x);
   --button-font: var(--type-caption-size);
   --button-gap: var(--icon-gap-inline);
@@ -78,13 +78,13 @@
 }
 
 .button[data-touch="true"] {
-  --button-height: var(--space-14);
+  --button-height: var(--space-56);
   --button-icon: var(--size-badge);
 }
 
 .button[data-shape="wide"] {
   --button-icon: var(--icon-feature);
-  width: calc(var(--space-14) * 2 + var(--space-2));
+  width: calc(var(--space-56) * 2 + var(--space-8));
   padding: 0;
 }
 
@@ -268,7 +268,7 @@
 .button:focus-visible,
 .button[data-state="focus"] {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 .button[data-loading="true"] {
@@ -366,15 +366,15 @@
   flex-direction: column;
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
-  gap: var(--space-2);
+  gap: var(--space-8);
   transform: none;
   opacity: 1;
   outline: none;
 }
 
 .button-disc {
-  width: var(--space-14);
-  height: var(--space-14);
+  width: var(--space-56);
+  height: var(--space-56);
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
@@ -465,7 +465,7 @@
 .button-badge {
   min-width: var(--type-heading-m-size);
   height: var(--type-heading-m-size);
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
@@ -478,10 +478,10 @@
 
 .button-dot {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-3);
-  width: var(--space-2);
-  height: var(--space-2);
+  top: var(--space-8);
+  right: var(--space-12);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--status-count);
   box-shadow: 0 0 0 var(--border-width) var(--surface-sunken);
@@ -500,7 +500,7 @@
 }
 
 .button[data-role="segment"] {
-  --button-height: var(--space-7);
+  --button-height: var(--space-28);
   --button-pad: var(--pad-input-x);
   --button-font: var(--type-body-s-size);
   background: transparent;
@@ -521,7 +521,7 @@
 }
 
 .button[data-role="chip"] {
-  --button-height: var(--space-7);
+  --button-height: var(--space-28);
   --button-pad: var(--pad-chip-x);
   --button-gap: var(--icon-gap-inline);
   --button-font: var(--type-body-s-size);

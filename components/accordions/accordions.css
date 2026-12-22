@@ -13,16 +13,16 @@
 .accordion-trigger {
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--space-14);
+  min-height: var(--space-56);
   margin: 0;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   text-align: start;
   cursor: pointer;
   font: inherit;
@@ -103,9 +103,9 @@
 
 .accordion-meta,
 .accordion-count {
-  min-width: var(--space-5);
-  height: var(--space-5);
-  padding: 0 var(--space-2);
+  min-width: var(--space-20);
+  height: var(--space-20);
+  padding: 0 var(--space-8);
   background: var(--surface-sunken);
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
@@ -116,8 +116,8 @@
 }
 
 .accordion-spinner {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
   color: var(--text-primary);
   display: flex;
   flex: none;
@@ -128,8 +128,8 @@
 }
 
 .accordion-spinner .hala-icon {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
   animation: accordion-spin var(--motion-spin) linear infinite;
 }
 
@@ -175,7 +175,7 @@
 
 .accordion-body {
   margin: 0;
-  padding: 0 var(--space-1) var(--space-4);
+  padding: 0 var(--space-4) var(--space-16);
   color: var(--text-secondary);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);
@@ -184,7 +184,7 @@
 .accordion-lines {
   display: flex;
   flex-direction: column;
-  padding: var(--space-1) var(--space-4) var(--space-4);
+  padding: var(--space-4) var(--space-16) var(--space-16);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);
 }
@@ -193,8 +193,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
   color: var(--text-secondary);
 }
@@ -207,8 +207,8 @@
 .accordion-options {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
+  gap: var(--space-4);
+  padding-bottom: var(--space-12);
 }
 
 .accordion-options .choice {
@@ -230,7 +230,7 @@
 }
 
 .accordion[data-variant="card"] {
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .accordion[data-variant="card"] .accordion-item {
@@ -246,8 +246,8 @@
 }
 
 .accordion[data-variant="card"] .accordion-trigger {
-  min-height: var(--space-14);
-  padding: var(--space-1) var(--space-3);
+  min-height: var(--space-56);
+  padding: var(--space-4) var(--space-12);
   border-radius: 0;
 }
 
@@ -268,8 +268,8 @@
 }
 
 .accordion[data-variant="card"] .accordion-lines {
-  padding: var(--space-1) var(--space-4) var(--space-4);
-  padding-inline-start: var(--space-14);
+  padding: var(--space-4) var(--space-16) var(--space-16);
+  padding-inline-start: var(--space-56);
 }
 
 .accordion[data-variant="compact"] .accordion-item {
@@ -279,7 +279,7 @@
 .accordion[data-variant="compact"] .accordion-trigger {
   height: var(--size-control);
   min-height: var(--size-control);
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .accordion[data-variant="compact"] .accordion-title {
@@ -299,13 +299,13 @@
 
 .accordion[data-variant="grouped"],
 .accordion[data-variant="detail"] {
-  --accordion-row: var(--space-14);
+  --accordion-row: var(--space-56);
 }
 
 .accordion[data-variant="grouped"] {
   background: var(--surface-card);
   border-radius: var(--radius-xl);
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-16);
 }
 
 .accordion[data-variant="grouped"] .accordion-item + .accordion-item {
@@ -315,12 +315,12 @@
 .accordion[data-variant="grouped"] .accordion-trigger,
 .accordion[data-variant="detail"] .accordion-trigger {
   min-height: var(--accordion-row);
-  padding: var(--space-1) 0;
+  padding: var(--space-4) 0;
   border-radius: 0;
 }
 
 .accordion[data-variant="detail"] .accordion-trigger {
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-16);
 }
 
 .accordion[data-variant="grouped"] .accordion-item[data-open="true"] .accordion-title,
@@ -349,7 +349,7 @@
 }
 
 .accordion[data-variant="grouped"] .accordion-body {
-  padding: 0 0 var(--space-5);
+  padding: 0 0 var(--space-20);
   font-size: var(--type-body-m-size);
   line-height: var(--type-body-m-line);
 }
@@ -376,7 +376,7 @@
 }
 
 .accordion[data-variant="detail"] .accordion-lines {
-  padding: 0 var(--space-4) var(--space-2);
+  padding: 0 var(--space-16) var(--space-8);
 }
 
 .accordion[data-variant="card"] { container-type: inline-size; }
@@ -389,9 +389,9 @@
     grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
     align-content: center;
     align-items: center;
-    column-gap: var(--space-1);
+    column-gap: var(--space-4);
     row-gap: var(--gap-input-label);
-    padding: var(--space-2);
+    padding: var(--space-8);
   }
   .accordion[data-variant="card"] .accordion-copy { display: contents; }
   .accordion[data-variant="card"] .accordion-icon { grid-area: 1 / 1 / 3 / 2; }
@@ -403,8 +403,8 @@
 }
 
 @container (max-width: 300px) {
-  .accordion[data-variant="card"] .accordion-lines { padding-inline: var(--space-3); }
-  .accordion[data-variant="card"] .accordion-line { gap: var(--space-2); }
+  .accordion[data-variant="card"] .accordion-lines { padding-inline: var(--space-12); }
+  .accordion[data-variant="card"] .accordion-line { gap: var(--space-8); }
 }
 
 /* Arabic uses the Arabic face, with no tracking or capitals. */

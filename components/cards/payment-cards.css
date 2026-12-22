@@ -223,7 +223,7 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   border: var(--border-width-step) dashed var(--border-strong);
   background: var(--surface-subtle);
   box-shadow: none;
@@ -234,8 +234,8 @@
 }
 
 .pay-empty .hala-icon {
-  inline-size: var(--space-6);
-  block-size: var(--space-6);
+  inline-size: var(--space-24);
+  block-size: var(--space-24);
 }
 
 .pay-card[data-state="placeholder"]:hover .pay-empty {
@@ -264,16 +264,16 @@
 /* Card carousel */
 .pay-carousel {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-8);
   inline-size: 100%;
 }
 
 .pay-carousel[data-style="carousel"] .pay-stage {
   display: grid;
-  grid-auto-columns: min(calc(100% - var(--card-peek) * 2 - var(--space-3) * 2), var(--card-width-full));
+  grid-auto-columns: min(calc(100% - var(--card-peek) * 2 - var(--space-12) * 2), var(--card-width-full));
   grid-auto-flow: column;
-  gap: var(--space-3);
-  padding-block: var(--space-2) var(--space-4);
+  gap: var(--space-12);
+  padding-block: var(--space-8) var(--space-16);
   padding-inline: max(var(--card-peek), calc((100% - var(--card-width-full)) / 2));
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -284,7 +284,7 @@
 
 .pay-carousel[data-style="carousel"] .pay-stage:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: calc(var(--space-1) * -1);
+  outline-offset: calc(var(--space-4) * -1);
   border-radius: var(--radius-md);
 }
 
@@ -373,18 +373,18 @@
 /* Design option */
 .pay-options {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .pay-option {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--size-control-web);
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-12);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-l);
   background: var(--surface-card);
@@ -424,7 +424,7 @@ button.pay-option:focus-visible {
 .pay-offer-name {
   display: grid;
   flex: 1;
-  gap: var(--space-1);
+  gap: var(--space-4);
   min-inline-size: 0;
 }
 
@@ -451,10 +451,10 @@ button.pay-option:focus-visible {
 /* Card offer summary */
 .pay-offer {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-12);
   box-sizing: border-box;
   inline-size: 100%;
-  padding: var(--space-5);
+  padding: var(--space-20);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
@@ -464,7 +464,7 @@ button.pay-option:focus-visible {
 .pay-offer-head {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .pay-offer-head .pay-mini {
@@ -481,7 +481,7 @@ button.pay-option:focus-visible {
 .pay-offer-facts,
 .pay-offer-fees {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-8);
   margin: 0;
 }
 
@@ -490,7 +490,7 @@ button.pay-option:focus-visible {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .pay-offer-fact dt,

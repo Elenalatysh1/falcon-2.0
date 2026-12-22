@@ -37,14 +37,14 @@
   ].map(([id, label, sort, align, lock]) => ({ id, label, sort, align, lock }));
 
   const WIDTH = {
-    merchant: "minmax(calc(var(--space-14) * 3 + var(--space-8)), 1.6fr)",
-    card: "calc(var(--space-14) * 2 + var(--space-2))",
-    holder: "minmax(calc(var(--space-14) * 2 + var(--space-4)), 1fr)",
-    date: "calc(var(--space-14) + var(--space-12))",
-    receipt: "calc(var(--space-14) + var(--pad-input-x))",
-    amount: "calc(var(--space-14) * 2 + var(--space-2))",
-    status: "calc(var(--space-14) * 2 + var(--space-8) + var(--space-1))",
-    actions: "calc(var(--space-14) * 2 + var(--space-7))",
+    merchant: "minmax(calc(var(--space-56) * 3 + var(--space-32)), 1.6fr)",
+    card: "calc(var(--space-56) * 2 + var(--space-8))",
+    holder: "minmax(calc(var(--space-56) * 2 + var(--space-16)), 1fr)",
+    date: "calc(var(--space-56) + var(--space-48))",
+    receipt: "calc(var(--space-56) + var(--pad-input-x))",
+    amount: "calc(var(--space-56) * 2 + var(--space-8))",
+    status: "calc(var(--space-56) * 2 + var(--space-32) + var(--space-4))",
+    actions: "calc(var(--space-56) * 2 + var(--space-28))",
   };
 
   const USERS = [
@@ -845,10 +845,10 @@
       const panel = el("div", "tbl-state-body");
       const head = el("div", "tbl-state-head");
       head.append(el("span", "tbl-bar"), el("span", "tbl-bar"), el("span", "tbl-bar"));
-      head.children[0].style.width = "var(--space-14)";
-      head.children[1].style.width = "var(--space-10)";
+      head.children[0].style.width = "var(--space-56)";
+      head.children[1].style.width = "var(--space-40)";
       head.children[2].style.marginInlineStart = "auto";
-      head.children[2].style.width = "var(--space-10)";
+      head.children[2].style.width = "var(--space-40)";
       panel.append(head);
       if (title === "skeleton") {
         ["60%", "45%", "70%"].forEach((width) => {
@@ -859,7 +859,7 @@
           line.style.width = width;
           const end = el("span", "tbl-bar");
           end.style.marginInlineStart = "auto";
-          end.style.width = "var(--space-12)";
+          end.style.width = "var(--space-48)";
           row.append(mark, line, end);
           panel.append(row);
         });

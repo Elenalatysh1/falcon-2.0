@@ -34,13 +34,13 @@
 }
 
 .divider[data-variant="vertical"][data-size="toolbar"] {
-  height: var(--space-5);
+  height: var(--space-20);
 }
 
 .divider[data-variant="label"] {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   width: 100%;
   height: auto;
 }
@@ -79,8 +79,8 @@
 }
 
 .divider[data-label="chip"] .divider-label {
-  height: var(--space-6);
-  padding: 0 var(--space-3);
+  height: var(--space-24);
+  padding: 0 var(--space-12);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-pill);
   font-size: var(--type-caption-size);
@@ -158,7 +158,7 @@
 
 .divider[data-inset="section"] {
   width: auto;
-  margin-inline: var(--space-4);
+  margin-inline: var(--space-16);
 }
 
 .divider[data-visible="false"],

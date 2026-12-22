@@ -269,7 +269,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
   const aside = el("div", "");
   aside.style.display = "flex";
   aside.style.flexDirection = "column";
-  aside.style.gap = "var(--space-3)";
+  aside.style.gap = "var(--space-12)";
   const context = el("div", "gs-panel gs-card");
   context.append(el("h3", "", "Give the AI this context"));
   [["@rules", "hala-dna-system.mdc or CLAUDE.md, always on"], ["@tokens", "styles/foundations.css"], ["@component", "An existing HALA DNA component as an example"], ["@screenshot", "The HALA DNA page for that component"], ["@data", "Real field names and sample values"]].forEach(([name, copy]) => {

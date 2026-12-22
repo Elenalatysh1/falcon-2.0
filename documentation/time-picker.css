@@ -1,18 +1,18 @@
 /* Time picker chapter. Controls come from components/time-picker. */
 
-[data-page="time-picker"] .tp-group { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+[data-page="time-picker"] .tp-group { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-20); }
 [data-page="time-picker"] [data-time="web"] > .tp-group:first-child,
 [data-page="time-picker"] [data-time="mobile"] > .tp-group:first-child { margin-top: 0; }
 [data-page="time-picker"] .tp-sub { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
-[data-page="time-picker"] .tp-field-box { width: 100%; max-width: calc(var(--space-14) * 6 - var(--space-2)); }
-[data-page="time-picker"] .tp-field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-14) * 4), 1fr)); max-width: calc(var(--space-14) * 18); gap: var(--space-4); }
-[data-page="time-picker"] .tp-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+[data-page="time-picker"] .tp-field-box { width: 100%; max-width: calc(var(--space-56) * 6 - var(--space-8)); }
+[data-page="time-picker"] .tp-field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-56) * 4), 1fr)); max-width: calc(var(--space-56) * 18); gap: var(--space-16); }
+[data-page="time-picker"] .tp-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
 [data-page="time-picker"] .tp-pair > .tp-slots,
-[data-page="time-picker"] .tp-pair > .tp-exact { flex: 0 1 calc(var(--space-14) * 6 - var(--space-2)); }
+[data-page="time-picker"] .tp-pair > .tp-exact { flex: 0 1 calc(var(--space-56) * 6 - var(--space-8)); }
 
 /* A taller phone, so the dial and the sheet fit. */
-[data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-14) * 8); --size-phone: calc(var(--space-14) * 16); }
-[data-page="time-picker"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
+[data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-56) * 8); --size-phone: calc(var(--space-56) * 16); }
+[data-page="time-picker"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 
 /* A sheet sits on the bottom edge and a dialog in the middle, both over the scrim. */
 .studio-screen .studio-body.tp-wheel-body,
@@ -21,4 +21,4 @@
 }
 
 .studio-screen .studio-body.tp-wheel-body { justify-content: flex-end; }
-.studio-screen .studio-body.tp-dial-body { justify-content: center; align-items: center; padding-inline: var(--space-2); }
+.studio-screen .studio-body.tp-dial-body { justify-content: center; align-items: center; padding-inline: var(--space-8); }

@@ -1,22 +1,22 @@
 /* Pagination chapter. Controls come from components/pagination. */
 
 [data-page="pagination"] .pgz-wide { width: 100%; min-width: 0; }
-[data-page="pagination"] .pgz-card-width { width: calc(var(--space-14) * 6); max-width: 100%; min-width: 0; }
-[data-page="pagination"] [data-pgz="states"] { display: flex; flex-direction: column; gap: var(--space-8); }
+[data-page="pagination"] .pgz-card-width { width: calc(var(--space-56) * 6); max-width: 100%; min-width: 0; }
+[data-page="pagination"] [data-pgz="states"] { display: flex; flex-direction: column; gap: var(--space-32); }
 [data-page="pagination"] .spec-lines > .spec-items { min-width: 0; }
 [data-page="pagination"] .spec-matrix > [dir="rtl"] { justify-content: center; }
 [data-page="pagination"] .pgz-phone {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  width: calc(var(--space-14) * 6);
+  gap: var(--space-12);
+  width: calc(var(--space-56) * 6);
   max-width: 100%;
-  padding: var(--space-4);
+  padding: var(--space-16);
   border-radius: var(--radius-l);
   background: var(--surface-subtle);
 }
-[data-page="pagination"] .pgz-phone-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+[data-page="pagination"] .pgz-phone-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); }
 [data-page="pagination"] .studio-box > h4 { display: none; }
-[data-page="pagination"] .pgz-screen { display: flex; flex-direction: column; gap: var(--space-3); }
+[data-page="pagination"] .pgz-screen { display: flex; flex-direction: column; gap: var(--space-12); }
 [data-page="pagination"] .pgz-card-art { align-self: center; max-inline-size: 100%; }
 [data-page="pagination"] .pgz-screen > .pgz-dots { align-self: center; }

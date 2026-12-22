@@ -1,12 +1,12 @@
 /* Money entry docs page layout. */
-[data-page="money-entry"] .med-group { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
+[data-page="money-entry"] .med-group { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
 [data-page="money-entry"] [data-me] > .med-group:first-child { margin-top: 0; }
 [data-page="money-entry"] .med-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 
 .med-split {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(calc(var(--size-phone) * 0.55), 1fr);
-  gap: var(--space-4);
+  gap: var(--space-16);
   align-items: start;
 }
 
@@ -17,8 +17,8 @@
 .med-web {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-16);
+  padding: var(--space-20);
   border-radius: var(--radius-l);
   background: var(--surface-sunken);
 }
@@ -26,15 +26,15 @@
 .med-web:lang(ar),
 .med-combo:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 
-.med-head { display: grid; gap: var(--space-1); }
+.med-head { display: grid; gap: var(--space-4); }
 .med-title { margin: 0; font-size: var(--type-title-size); font-weight: var(--font-weight-bold); line-height: var(--type-title-line); }
 .med-head .med-sub { margin: 0; color: var(--text-secondary); font-size: var(--type-body-s-size); font-weight: var(--font-weight-regular); }
 
 .med-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-16);
+  padding: var(--space-20);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
@@ -45,20 +45,20 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding-block-start: var(--space-4);
+  gap: var(--space-12);
+  padding-block-start: var(--space-16);
   border-block-start: var(--border-width) solid var(--border-subtle);
 }
 
 .med-note,
 .med-hint { color: var(--text-secondary); font-size: var(--type-caption-size); }
-.med-actions { display: flex; gap: var(--space-2); }
+.med-actions { display: flex; gap: var(--space-8); }
 
 .med-combo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-16);
   border-radius: var(--radius-l);
   background: var(--surface-sunken);
 }
@@ -66,45 +66,45 @@
 .med-combo-title { font-size: var(--type-body-s-size); }
 
 /* Phones: the studio device with the Figma app bar (Close, title, Done). */
-[data-page="money-entry"] .med-phone-host { display: flex; justify-content: center; min-width: 0; --size-phone: calc(var(--space-14) * 15); }
-[data-page="money-entry"] [data-me="mobile"] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
-[data-page="money-entry"] [data-me="mobile"] > .med-group { flex: 1 1 min(100%, calc(var(--space-14) * 8)); margin-top: 0; }
-.studio-screen .studio-body.med-body { justify-content: flex-start; align-items: stretch; padding: 0 var(--space-4); overflow: hidden; }
+[data-page="money-entry"] .med-phone-host { display: flex; justify-content: center; min-width: 0; --size-phone: calc(var(--space-56) * 15); }
+[data-page="money-entry"] [data-me="mobile"] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
+[data-page="money-entry"] [data-me="mobile"] > .med-group { flex: 1 1 min(100%, calc(var(--space-56) * 8)); margin-top: 0; }
+.studio-screen .studio-body.med-body { justify-content: flex-start; align-items: stretch; padding: 0 var(--space-16); overflow: hidden; }
 [data-page="money-entry"] .med-screen { display: flex; flex-direction: column; width: 100%; }
-[data-page="money-entry"] .med-screen .me-amount { padding-block: var(--space-4); }
+[data-page="money-entry"] .med-screen .me-amount { padding-block: var(--space-16); }
 [data-page="money-entry"] .studio-foot { padding: 0; gap: 0; }
-[data-page="money-entry"] .med-foot { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-3) var(--space-4); border-block-start: var(--border-width) solid var(--border-subtle); }
-[data-page="money-entry"] .med-foot .med-wide { margin-inline: var(--space-4); }
-[data-page="money-entry"] .med-pin-top { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); }
+[data-page="money-entry"] .med-foot { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-12) var(--space-16); border-block-start: var(--border-width) solid var(--border-subtle); }
+[data-page="money-entry"] .med-foot .med-wide { margin-inline: var(--space-16); }
+[data-page="money-entry"] .med-pin-top { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-16); }
 [data-page="money-entry"] .med-resend { margin: 0; color: var(--text-secondary); font-size: var(--type-caption-size); }
 [data-page="money-entry"] .med-mono { color: var(--text-primary); font-family: var(--font-mono); }
 
 /* States: components keep the width Figma gives them. */
 [data-page="money-entry"] .med-cell { display: flex; justify-content: flex-start; min-width: 0; }
-[data-page="money-entry"] .med-pad { inline-size: calc(var(--space-14) * 7); }
-[data-page="money-entry"] .med-key { inline-size: calc(var(--space-14) * 2); }
+[data-page="money-entry"] .med-pad { inline-size: calc(var(--space-56) * 7); }
+[data-page="money-entry"] .med-key { inline-size: calc(var(--space-56) * 2); }
 [data-page="money-entry"] .med-key .me-key { inline-size: 100%; }
-[data-page="money-entry"] .med-entry { inline-size: calc(var(--space-14) * 6 + var(--space-4)); }
+[data-page="money-entry"] .med-entry { inline-size: calc(var(--space-56) * 6 + var(--space-16)); }
 [data-page="money-entry"] .med-entry .me-amount { inline-size: 100%; }
-[data-page="money-entry"] .med-strip { inline-size: calc(var(--space-14) * 8); }
+[data-page="money-entry"] .med-strip { inline-size: calc(var(--space-56) * 8); }
 [data-page="money-entry"] .med-strip .me-strip { inline-size: 100%; }
 [data-page="money-entry"] .med-pad .me-keypad[data-style="plain"] { padding-inline: 0; }
 
 /* Responsive: the same screens at three widths. */
 [data-page="money-entry"] .med-frame { box-sizing: border-box; width: 100%; border-radius: var(--radius-m); background: var(--surface-card); overflow: hidden; }
 [data-page="money-entry"] .med-frame[data-width="desktop"] { background: none; }
-[data-page="money-entry"] .med-frame[data-width="tablet"] { max-width: calc(var(--space-14) * 13.5); }
-[data-page="money-entry"] .med-frame[data-width="mobile"] { max-width: calc(var(--space-14) * 7); }
-[data-page="money-entry"] .med-app { display: flex; flex-direction: column; padding-block-start: var(--space-4); }
-[data-page="money-entry"] .med-app > .med-screen { padding-inline: var(--space-4); }
+[data-page="money-entry"] .med-frame[data-width="tablet"] { max-width: calc(var(--space-56) * 13.5); }
+[data-page="money-entry"] .med-frame[data-width="mobile"] { max-width: calc(var(--space-56) * 7); }
+[data-page="money-entry"] .med-app { display: flex; flex-direction: column; padding-block-start: var(--space-16); }
+[data-page="money-entry"] .med-app > .med-screen { padding-inline: var(--space-16); }
 
 /* Studio stage */
 [data-page="money-entry"] .med-view { width: 100%; }
 [data-page="money-entry"] .med-key-stage { display: flex; justify-content: center; }
-[data-page="money-entry"] .med-key-stage .me-key { inline-size: calc(var(--space-14) * 2); }
+[data-page="money-entry"] .med-key-stage .me-key { inline-size: calc(var(--space-56) * 2); }
 
 /* Responsive switcher and the studio phone */
-[data-page="money-entry"] .med-switcher { align-self: flex-start; margin-block-end: var(--space-2); }
+[data-page="money-entry"] .med-switcher { align-self: flex-start; margin-block-end: var(--space-8); }
 [data-page="money-entry"] [data-me="responsive"] { display: flex; flex-direction: column; }
-[data-page="money-entry"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
+[data-page="money-entry"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
 [data-page="money-entry"] .spec-matrix:has(> .med-pad) { overflow-x: auto; }

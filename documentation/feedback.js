@@ -292,7 +292,7 @@
     const shown = centerItems.filter((item) => s.tab === 0 || !s.read[item[1]]);
     if (!shown.length) {
       const empty = el("div", "fb-empty");
-      empty.style.padding = "var(--space-10)";
+      empty.style.padding = "var(--space-40)";
       const tile = el("span", "fb-empty-icon");
       const glyph = icon("confirm");
       if (glyph) tile.append(glyph);
@@ -520,7 +520,7 @@
     root.replaceChildren();
     if (!s.inbox.length) {
       const empty = el("div", "fb-empty");
-      empty.style.padding = "var(--space-10) var(--space-4)";
+      empty.style.padding = "var(--space-40) var(--space-16)";
       const tile = el("span", "fb-empty-icon");
       const glyph = icon("inbox");
       if (glyph) tile.append(glyph);

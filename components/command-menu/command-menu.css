@@ -27,8 +27,8 @@
   height: 100%;
   border-radius: 0;
   box-shadow: var(--shadow-0);
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-12);
+  padding: var(--space-16);
 }
 
 .command-menu .hala-icon,
@@ -49,7 +49,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: 0 var(--pad-command-x);
   border-bottom: var(--border-width) solid var(--border-subtle);
   color: var(--text-primary);
@@ -63,13 +63,13 @@
 .command-menu[data-variant="mobile"] .command-menu-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   flex: none;
 }
 
 .command-menu[data-variant="mobile"] .command-menu-field {
   box-sizing: border-box;
-  height: var(--space-12);
+  height: var(--space-48);
   flex: 1;
   min-width: 0;
   gap: var(--icon-gap-default);
@@ -172,14 +172,14 @@
 
 .command-menu-kbd {
   height: var(--size-badge-feature);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   color: var(--text-tertiary);
 }
 
 .command-menu-key {
-  min-width: var(--space-5);
-  height: var(--space-5);
-  padding: 0 var(--space-1);
+  min-width: var(--space-20);
+  height: var(--space-20);
+  padding: 0 var(--space-4);
   color: var(--text-secondary);
 }
 
@@ -189,16 +189,16 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-2);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .command-menu-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-0-5);
+  gap: var(--space-2);
 }
 
 .command-menu-label {
@@ -214,7 +214,7 @@
 
 .command-menu-row {
   box-sizing: border-box;
-  min-height: var(--space-12);
+  min-height: var(--space-48);
   width: 100%;
   margin: 0;
   border: 0;
@@ -223,7 +223,7 @@
   padding: var(--icon-gap-inline) var(--icon-gap-default);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   text-align: start;
   color: var(--text-primary);
   cursor: pointer;
@@ -260,7 +260,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-0-5);
+  gap: var(--space-2);
 }
 
 .command-menu-title {
@@ -270,7 +270,7 @@
 }
 
 .command-menu-hit {
-  padding: 0 var(--space-0-5);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--status-success-tint);
   font-size: var(--type-label-m-size);
@@ -295,7 +295,7 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   font-size: var(--type-label-m-size);
   font-weight: var(--type-label-m-weight);
   white-space: nowrap;
@@ -307,7 +307,7 @@
 
 .command-menu-keys {
   display: flex;
-  gap: var(--space-0-5);
+  gap: var(--space-2);
 }
 
 .command-menu-enter {
@@ -320,11 +320,11 @@
 /* No results */
 
 .command-menu-empty {
-  padding: var(--space-10) var(--space-5);
+  padding: var(--space-40) var(--space-20);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   text-align: center;
 }
 
@@ -341,23 +341,23 @@
 }
 
 .command-menu-support {
-  margin-top: var(--space-2);
+  margin-top: var(--space-8);
 }
 
 /* Footer */
 
 .command-menu-foot {
-  min-height: calc(var(--space-10) + var(--space-1));
+  min-height: calc(var(--space-40) + var(--space-4));
   flex: none;
   box-sizing: border-box;
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-4) var(--space-16);
   border-top: var(--border-width) solid var(--border-subtle);
   background: var(--surface-input-readonly);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-4);
-  row-gap: var(--space-1);
+  column-gap: var(--space-16);
+  row-gap: var(--space-4);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
   color: var(--text-tertiary);
@@ -387,8 +387,8 @@
 }
 
 .command-menu-chip {
-  height: var(--space-7);
-  padding: 0 var(--space-3);
+  height: var(--space-28);
+  padding: 0 var(--space-12);
   border: var(--border-width) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
@@ -428,7 +428,7 @@
 }
 
 .command-menu[data-variant="mobile"] .command-menu-label {
-  padding: var(--icon-gap-default) var(--space-0-5) var(--space-1);
+  padding: var(--icon-gap-default) var(--space-2) var(--space-4);
 }
 
 /* Search entry: opens the menu. */
@@ -440,7 +440,7 @@
   display: flex;
   align-items: center;
   gap: var(--icon-gap-default);
-  height: var(--space-10);
+  height: var(--space-40);
   padding: 0 var(--icon-gap-default) 0 var(--pad-input-x);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-m);
@@ -457,12 +457,12 @@
 }
 
 .search-entry > .hala-icon {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--space-16);
+  height: var(--space-16);
 }
 
 .search-entry[data-type="mobile"] {
-  height: var(--space-12);
+  height: var(--space-48);
   border-color: var(--border-subtle);
   border-radius: var(--radius-pill);
   background: var(--surface-card);

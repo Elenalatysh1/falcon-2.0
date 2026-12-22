@@ -358,23 +358,27 @@
   --type-mono-caption-size: 13px;
   --type-mono-caption-line: 18px;
 
-  /* Space */
-  --space-0-5: 2px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 28px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-14: 56px;
-  /* Temporary: becomes --space-6/10/14 in the spacing rename (Figma names, 2026-12-07). */
-  --dim-space-6: 6px;
-  --dim-space-10: 10px;
-  --dim-space-14: 14px;
+  /* Space: the name is the value in px, as in Figma (space/16). */
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-52: 52px;
+  --space-56: 56px;
 
   /* Component padding */
   --pad-button-x: 20px;
@@ -539,16 +543,16 @@
   --gap-tabs: 18px;
   --gap-tab-underline: var(--icon-gap-default);
   --gap-tab-counter: var(--icon-gap-inline);
-  --pad-tab-top: var(--space-3);
-  --pad-tab-x: var(--space-1);
-  --pad-tab-counter-x: var(--space-1);
+  --pad-tab-top: var(--space-12);
+  --pad-tab-x: var(--space-4);
+  --pad-tab-counter-x: var(--space-4);
   --size-tab-underline: var(--border-width-emphasis);
-  --size-tab-counter: var(--space-5);
+  --size-tab-counter: var(--space-20);
 
   /* Control heights */
   --size-badge: 24px;
-  --size-badge-lg: var(--space-7);
-  --size-badge-sm: var(--space-5);
+  --size-badge-lg: var(--space-28);
+  --size-badge-sm: var(--space-20);
   --size-badge-feature: 22px;
   --size-badge-dot: 6px;
   --size-badge-dot-lg: 7px;
@@ -616,7 +620,7 @@
   --shadow-card: 0 2px 6px rgba(12, 31, 26, 0.12), 0 14px 28px -10px rgba(12, 31, 26, 0.38);
   --shadow-tabbar: 0 1px 2px rgba(12, 31, 26, 0.06), 0 10px 28px rgba(12, 31, 26, 0.14);
   --shadow-control: 0 0 0 6px rgba(11, 143, 110, 0.14);
-  --shadow-control-hover: 0 0 0 var(--space-1) rgba(12, 31, 26, 0.05);
+  --shadow-control-hover: 0 0 0 var(--space-4) rgba(12, 31, 26, 0.05);
   --shadow-focus: 0 0 0 3px rgba(11, 143, 110, 0.25);
   --opacity-disabled: 0.45;
   --opacity-stage: 0.6;
@@ -695,14 +699,14 @@
   --icon-tile-radius-feature: var(--radius-l);
   --icon-gap-inline: 6px;
   --icon-gap-default: 10px;
-  --icon-gap-nav: var(--space-3);
+  --icon-gap-nav: var(--space-12);
   --icon-gap-feature: 14px;
 
   /* Layout — mobile <600, tablet 600–1023, desktop 1024–1439, wide ≥1440 */
   --layout-content-max: 1240px;
   --layout-card-min: 220px;
   --layout-grid-columns: 12;
-  --layout-grid-gap: var(--space-3);
+  --layout-grid-gap: var(--space-12);
   --layout-sidebar: 272px;
   --layout-sidebar-rail: 80px;
   --layout-topbar: 72px;
@@ -725,7 +729,7 @@
   --gradient-avatar: linear-gradient(135deg, #DCE5FF, #B9C9FF);
   --size-search-web: 360px;
   --size-keycap: 22px;
-  --layout-page-padding: var(--space-8);
+  --layout-page-padding: var(--space-32);
   --target-web: 44px;
   --target-ios: 44px;
   --target-android: 48px;
@@ -997,7 +1001,7 @@
     --type-amount-xl-size: 30px;
     --type-amount-xl-line: 34px;
     --size-control: var(--size-control-mobile);
-    --layout-page-padding: var(--space-4);
+    --layout-page-padding: var(--space-16);
     --pad-card-y: var(--pad-card-mobile);
     --pad-card-x: var(--pad-card-mobile);
     --docs-type-body-s-size: 14px;

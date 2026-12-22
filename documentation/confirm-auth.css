@@ -1,9 +1,9 @@
 /* Confirm & auth docs page layout. */
-[data-page="confirm-auth"] .cad-group { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; margin-top: var(--space-8); }
+[data-page="confirm-auth"] .cad-group { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; margin-top: var(--space-32); }
 [data-page="confirm-auth"] [data-ca] > .cad-group:first-child { margin-top: 0; }
 [data-page="confirm-auth"] .cad-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 
-.cad-probe { position: absolute; inset-inline-start: -100vw; inset-block-start: 0; inline-size: calc(var(--space-14) * 20); }
+.cad-probe { position: absolute; inset-inline-start: -100vw; inset-block-start: 0; inline-size: calc(var(--space-56) * 20); }
 
 /* Web: the App shell sidebar, the top bar, the Transfers page and the dialog over all of it */
 .cad-app {
@@ -11,7 +11,7 @@
   isolation: isolate;
   display: flex;
   box-sizing: border-box;
-  min-block-size: calc(var(--space-14) * 15);
+  min-block-size: calc(var(--space-56) * 15);
   overflow: hidden;
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-l);
@@ -26,50 +26,50 @@
 .cad-app > .cad-main { isolation: isolate; z-index: 0; }
 .cad-app > .ca-overlay { z-index: 1; }
 .cad-main { container: nv-main / inline-size; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
-.cad-page { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-6); }
+.cad-page { display: flex; flex-direction: column; gap: var(--space-20); padding: var(--space-20) var(--space-24); }
 .cad-page > .ca-wait { inline-size: 100%; }
-.cad-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.cad-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16); }
 .cad-page-title { margin: 0; font-size: var(--type-heading-l-size); line-height: var(--type-heading-l-line); font-weight: var(--type-heading-l-weight); }
 .cad-page-sub { margin: 0; color: var(--text-secondary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
-.cad-page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.cad-list { padding: var(--space-2) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-card); }
+.cad-page-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.cad-list { padding: var(--space-8) var(--space-16); border-radius: var(--radius-xl); background: var(--surface-card); }
 
 /* Phones from the studio device */
-.cad-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7.2)), 1fr)); gap: var(--space-8) var(--space-5); }
-.cad-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 16); }
-[data-page="confirm-auth"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
-.studio-screen .studio-body.cad-body { justify-content: flex-start; align-items: stretch; padding: var(--space-2) var(--space-4) var(--space-4); overflow: auto; }
-.cad-review { display: flex; flex-direction: column; gap: var(--space-4); }
+.cad-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7.2)), 1fr)); gap: var(--space-32) var(--space-20); }
+.cad-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-56) * 16); }
+[data-page="confirm-auth"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
+.studio-screen .studio-body.cad-body { justify-content: flex-start; align-items: stretch; padding: var(--space-8) var(--space-16) var(--space-16); overflow: auto; }
+.cad-review { display: flex; flex-direction: column; gap: var(--space-16); }
 .cad-review .br-receipt { --br-notch: var(--surface-canvas); }
 .cad-review:lang(ar),
 .cad-card:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
-.cad-card { display: flex; flex-direction: column; gap: var(--space-6); }
+.cad-card { display: flex; flex-direction: column; gap: var(--space-24); }
 .cad-card > .pay-card { align-self: center; }
 
 .cad-ipad {
   box-sizing: border-box;
-  max-inline-size: calc(var(--space-14) * 14.9);
-  padding-block-end: var(--space-10);
+  max-inline-size: calc(var(--space-56) * 14.9);
+  padding-block-end: var(--space-40);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-l);
   background: var(--surface-canvas);
 }
 
-.cad-ipad-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: var(--space-3) var(--space-4); text-align: center; }
-.cad-ipad .cad-review { padding: var(--space-4) var(--space-6); }
+.cad-ipad-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: var(--space-12) var(--space-16); text-align: center; }
+.cad-ipad .cad-review { padding: var(--space-16) var(--space-24); }
 
 /* Parts */
-.cad-dialogs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 8)), 1fr)); gap: var(--space-5); }
+.cad-dialogs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 8)), 1fr)); gap: var(--space-20); }
 .cad-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; border-radius: var(--radius-l); background: var(--surface-canvas); }
 /* The dialog sizes the stage, so no example scrolls inside itself. */
-.cad-stage > .ca-overlay[data-contained="true"] { position: relative; min-block-size: 0; padding: var(--space-6) var(--space-4); }
+.cad-stage > .ca-overlay[data-contained="true"] { position: relative; min-block-size: 0; padding: var(--space-24) var(--space-16); }
 .cad-stage > .ca-overlay .overlay-panel { position: relative; inset: auto; max-block-size: none; max-inline-size: 100%; margin-inline: auto; transform: none; }
 
-.cad-wait { box-sizing: border-box; inline-size: min(100%, calc(var(--space-14) * 6.4)); }
-[data-ca="parts"] .spec-items > .feedback { max-inline-size: calc(var(--space-14) * 7); }
+.cad-wait { box-sizing: border-box; inline-size: min(100%, calc(var(--space-56) * 6.4)); }
+[data-ca="parts"] .spec-items > .feedback { max-inline-size: calc(var(--space-56) * 7); }
 
 /* Studio stage */
-.cad-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); inline-size: 100%; }
+.cad-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); inline-size: 100%; }
 /* The dialog and its scrim take the whole browser page. */
 .studio-browser-page:has(.cad-stage),
 .studio-browser-page:has(.cad-stage) .studio-box { padding: 0; border-radius: 0; background: none; }
@@ -78,7 +78,7 @@
 
 @media (max-width: 760px) {
   .cad-app > .nv-side { display: none; }
-  .cad-page { padding: var(--space-4); }
-  .cad-stage > .ca-overlay[data-contained="true"] { padding: var(--space-4) var(--space-2); }
-  .cad-ipad .cad-review { padding-inline: var(--space-3); }
+  .cad-page { padding: var(--space-16); }
+  .cad-stage > .ca-overlay[data-contained="true"] { padding: var(--space-16) var(--space-8); }
+  .cad-ipad .cad-review { padding-inline: var(--space-12); }
 }

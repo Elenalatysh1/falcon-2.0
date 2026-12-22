@@ -28,20 +28,20 @@
 .gs-block {
   max-width: var(--layout-content-max);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-8) var(--space-14);
+  padding: var(--space-32) var(--space-32) var(--space-56);
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--space-28);
 }
 
 .gs-hero-inner {
-  padding-top: var(--space-14);
-  gap: var(--space-4);
+  padding-top: var(--space-56);
+  gap: var(--space-16);
 }
 
 .gs-hero[data-guide="true"] .gs-hero-inner {
-  gap: var(--space-12);
-  padding-bottom: var(--space-14);
+  gap: var(--space-48);
+  padding-bottom: var(--space-56);
 }
 
 .gs-brand,
@@ -50,7 +50,7 @@
 .gs-title-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   flex-wrap: wrap;
 }
 
@@ -86,7 +86,7 @@
 }
 
 .gs-pill {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-badge);
   background: var(--surface-inverse-chip);
   color: var(--text-inverse-mint);
@@ -146,10 +146,10 @@
 
 .gs-stat {
   background: var(--surface-inverse-raised);
-  padding: var(--space-5) var(--pad-command-x);
+  padding: var(--space-20) var(--pad-command-x);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .gs-stat strong {
@@ -172,7 +172,7 @@
   color: var(--text-on-inverse);
   background: var(--surface-inverse-glass);
   border-radius: var(--radius-group);
-  padding: var(--space-4) var(--pad-command-x);
+  padding: var(--space-16) var(--pad-command-x);
   display: flex;
   align-items: center;
   gap: var(--pad-input-x);
@@ -242,7 +242,7 @@
 
 .gs-lead {
   margin: 0;
-  max-width: calc(var(--size-modal-l) + var(--space-10));
+  max-width: calc(var(--size-modal-l) + var(--space-40));
   color: var(--text-secondary);
   font-size: var(--type-body-l-size);
   line-height: var(--type-body-l-line);
@@ -251,7 +251,7 @@
 .gs-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--space-12);
+  gap: var(--space-48);
   align-items: start;
 }
 
@@ -273,15 +273,15 @@
 .gs-library,
 .gs-roles {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .gs-grid {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) - var(--space-10)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) - var(--space-40)), 1fr));
 }
 
 .gs-principles {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-8)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-32)), 1fr));
 }
 
 .gs-card,
@@ -296,8 +296,8 @@
 .gs-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-6);
+  gap: var(--space-12);
+  padding: var(--space-24);
 }
 
 .gs-card:hover,
@@ -332,17 +332,17 @@
 .gs-found {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .gs-swatches {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .gs-swatch {
-  min-height: calc(var(--space-14) + var(--space-6));
+  min-height: calc(var(--space-56) + var(--space-24));
   border-radius: var(--radius-control);
   display: flex;
   align-items: flex-end;
@@ -354,12 +354,12 @@
 
 .gs-dots {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .gs-dots i {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-20);
+  height: var(--space-20);
   border-radius: var(--radius-s);
 }
 
@@ -407,8 +407,8 @@
 .gs-mini {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--pad-command-x) var(--space-5);
+  gap: var(--space-8);
+  padding: var(--pad-command-x) var(--space-20);
   border-radius: var(--radius-xl);
 }
 
@@ -420,11 +420,11 @@
 .gs-library {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-20);
 }
 
 .gs-group-label {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-12);
   color: var(--text-label);
   font-family: var(--font-mono);
   font-size: var(--type-overline-size);
@@ -433,7 +433,7 @@
 
 .gs-libs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-tooltip) - var(--space-5)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-tooltip) - var(--space-20)), 1fr));
   gap: var(--icon-gap-default);
 }
 
@@ -441,7 +441,7 @@
   background: var(--surface-card);
   color: var(--text-primary);
   border-radius: var(--radius-group);
-  padding: var(--space-4) var(--pad-command-x);
+  padding: var(--space-16) var(--pad-command-x);
   display: flex;
   align-items: center;
   gap: var(--pad-input-x);
@@ -483,13 +483,13 @@
 }
 
 .gs-roles {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-10)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-40)), 1fr));
 }
 
 .gs-steps {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -497,7 +497,7 @@
 
 .gs-steps li {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: flex-start;
   font-size: var(--type-compact-size);
   line-height: var(--type-body-s-line);
@@ -521,10 +521,10 @@
   color: var(--text-on-inverse);
   background: var(--surface-inverse);
   border-radius: var(--radius-2xl);
-  padding: var(--space-6) var(--space-7);
+  padding: var(--space-24) var(--space-28);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: var(--space-7);
+  gap: var(--space-28);
 }
 
 .gs-ink p {
@@ -537,7 +537,7 @@
 .gs-code {
   position: relative;
   margin: 0;
-  padding: var(--space-4) var(--pad-command-x);
+  padding: var(--space-16) var(--pad-command-x);
   border-radius: var(--radius-control);
   background: var(--surface-inverse-raised);
   color: var(--text-code);
@@ -561,7 +561,7 @@
 .gs-pair,
 .gs-three {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .gs-pair {
@@ -569,15 +569,15 @@
 }
 
 .gs-three {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-10)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-tooltip) + var(--space-40)), 1fr));
 }
 
 .gs-news,
 .gs-ref {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
   border-top: var(--border-width) solid var(--border-subtle);
   color: var(--text-primary);
   text-decoration: none;
@@ -604,10 +604,10 @@
 .gs-foot {
   max-width: var(--layout-content-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-8) 0;
+  padding: var(--space-24) var(--space-32) 0;
   display: flex;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-16);
   flex-wrap: wrap;
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-body-s-size);
@@ -637,15 +637,15 @@
 
 .gs-dev {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-modal-s) - var(--space-8)), 1fr));
-  gap: var(--space-6);
-  padding: var(--space-5) var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-modal-s) - var(--space-32)), 1fr));
+  gap: var(--space-24);
+  padding: var(--space-20) var(--space-24);
 }
 
 .gs-copy {
   position: absolute;
-  top: var(--space-3);
-  inset-inline-end: var(--space-3);
+  top: var(--space-12);
+  inset-inline-end: var(--space-12);
 }
 
 .gs-check,
@@ -653,7 +653,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--icon-gap-default);
-  padding: var(--pad-command-x) var(--space-5);
+  padding: var(--pad-command-x) var(--space-20);
   border-radius: var(--radius-xl);
 }
 
@@ -705,9 +705,9 @@
 
 .gs-map-row {
   display: grid;
-  grid-template-columns: calc(var(--space-14) * 2) minmax(0, 1fr);
+  grid-template-columns: calc(var(--space-56) * 2) minmax(0, 1fr);
   gap: var(--icon-gap-default);
-  padding: var(--space-2) 0;
+  padding: var(--space-8) 0;
   border-top: var(--border-width) solid var(--border-subtle);
   cursor: default;
 }
@@ -745,17 +745,17 @@
 .gs-prompt {
   background: var(--surface-subtle);
   border-radius: var(--radius-l);
-  padding: var(--pad-row-y) var(--space-4);
+  padding: var(--pad-row-y) var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .gs-prompt header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .gs-prompt p {
@@ -787,10 +787,10 @@
 .gs-flow {
   background: var(--action-soft);
   border-radius: var(--radius-l);
-  padding: var(--pad-row-y) var(--space-4);
+  padding: var(--pad-row-y) var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .gs-flow[data-tone="info"] {
@@ -812,9 +812,9 @@
 
 .gs-table {
   display: grid;
-  grid-template-columns: calc(var(--space-14) * 2 + var(--space-2)) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
+  grid-template-columns: calc(var(--space-56) * 2 + var(--space-8)) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
   border-top: var(--border-width) solid var(--border-subtle);
   font-size: var(--docs-type-body-s-size);
 }
@@ -835,11 +835,11 @@
   color: var(--text-on-inverse);
   background: var(--surface-inverse);
   border-radius: var(--radius-2xl);
-  padding: var(--space-7);
+  padding: var(--space-28);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-20);
   flex-wrap: wrap;
 }
 
@@ -852,14 +852,14 @@
 }
 
 .gs-ask h2 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-8);
   font-size: var(--type-hero-lede);
   line-height: var(--type-heading-m-line);
 }
 
 .docs-link:has(.badge) {
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 @media (max-width: 900px) {

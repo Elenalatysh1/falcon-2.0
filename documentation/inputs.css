@@ -2,9 +2,9 @@
 [data-page="inputs"] .in-cell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   width: 100%;
-  max-width: calc(var(--space-14) * 8);
+  max-width: calc(var(--space-56) * 8);
   min-width: 0;
 }
 
@@ -21,15 +21,15 @@
 [data-page="inputs"] .in-anatomy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-8);
+  gap: var(--space-32);
   align-items: start;
 }
 
 [data-page="inputs"] .in-parts {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-16);
   margin: 0;
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--space-20);
 }
 
 [data-page="inputs"] .in-parts li b,
@@ -45,14 +45,14 @@
 
 [data-page="inputs"] p.in-meta {
   justify-content: flex-start;
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-24);
 }
 
 [data-page="inputs"] .in-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-caption-size);
   line-height: var(--type-caption-line);
@@ -65,7 +65,7 @@
 
 [data-page="inputs"] .in-search {
   flex: 1;
-  min-width: calc(var(--space-14) * 5);
+  min-width: calc(var(--space-56) * 5);
 }
 
 /* Hero devices: the field fills the screen width. */
@@ -83,7 +83,7 @@
 [data-page="inputs"] .in-screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-width: 0;
   contain: inline-size;
 }
@@ -91,12 +91,12 @@
 [data-page="inputs"] .in-screen-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 [data-page="inputs"] .studio-screen .otp-boxes,
 [data-page="inputs"] .studio-browser-page .otp-boxes {
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 [data-page="inputs"] .in-screen .otp-box {
@@ -106,12 +106,12 @@
 [data-page="inputs"] .in-rules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-16) var(--space-24);
 }
 
 [data-page="inputs"] .in-rule {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
   line-height: var(--type-body-s-line);
 }
@@ -132,10 +132,10 @@
 }
 
 [data-page="inputs"] .studio-browser-page .in-screen {
-  padding-block-end: var(--space-4);
+  padding-block-end: var(--space-16);
 }
 
 /* Six code boxes keep their Figma size. */
 [data-page="inputs"] .in-cell:has(> .otp) {
-  max-width: calc(var(--space-14) * 9);
+  max-width: calc(var(--space-56) * 9);
 }

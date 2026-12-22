@@ -56,14 +56,14 @@
 .date-popover {
   position: absolute;
   z-index: var(--z-overlay);
-  top: calc(100% + var(--space-2));
+  top: calc(100% + var(--space-8));
   inset-inline-start: 0;
   width: var(--size-calendar);
   box-sizing: border-box;
-  padding: var(--space-4);
+  padding: var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   box-shadow: var(--shadow-date);
 }
 
@@ -81,7 +81,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .date-month {
@@ -92,10 +92,10 @@
 .date-nav.button,
 .date-nav.button:hover,
 .date-nav.button:active {
-  width: calc(var(--space-8) + var(--space-1));
-  height: calc(var(--space-8) + var(--space-1));
-  min-width: calc(var(--space-8) + var(--space-1));
-  min-height: calc(var(--space-8) + var(--space-1));
+  width: calc(var(--space-32) + var(--space-4));
+  height: calc(var(--space-32) + var(--space-4));
+  min-width: calc(var(--space-32) + var(--space-4));
+  min-height: calc(var(--space-32) + var(--space-4));
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -134,7 +134,7 @@
 }
 
 .date-week span {
-  height: var(--space-7);
+  height: var(--space-28);
 }
 
 .date-cell {
@@ -203,7 +203,7 @@
 }
 
 .date-popover-foot {
-  padding-top: var(--space-2);
+  padding-top: var(--space-8);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -212,13 +212,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 /* The panel restacks by its own width, so the root has to fill its column. */
 .date-range[data-panel="true"] {
   width: 100%;
-  max-width: calc(var(--size-presets) + var(--size-md) * 14 + var(--space-6) + var(--pad-command-x) * 2 + var(--border-width) * 2);
+  max-width: calc(var(--size-presets) + var(--size-md) * 14 + var(--space-24) + var(--pad-command-x) * 2 + var(--border-width) * 2);
   container-type: inline-size;
 }
 
@@ -227,8 +227,8 @@
 .date-range-trigger.button:active {
   height: var(--size-md);
   min-height: var(--size-md);
-  padding: 0 var(--space-3) 0 var(--dim-space-14);
-  gap: var(--space-2);
+  padding: 0 var(--space-12) 0 var(--space-14);
+  gap: var(--space-8);
   border: var(--border-width) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
@@ -266,7 +266,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-day);
-  padding: var(--space-3);
+  padding: var(--space-12);
   border-inline-end: var(--border-width) solid var(--border-subtle);
   background: var(--surface-input-readonly);
 }
@@ -274,7 +274,7 @@
 .date-preset {
   min-height: var(--size-avatar-sm);
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border: 0;
   border-radius: var(--radius-s);
   background: transparent;
@@ -306,19 +306,19 @@
 .date-months {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-width: 0;
-  padding: var(--space-4) var(--pad-command-x);
+  padding: var(--space-16) var(--pad-command-x);
 }
 
 .date-month-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--space-24);
 }
 
 .date-month-head {
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-8);
 }
 
 .date-range .date-week span {
@@ -348,17 +348,17 @@
 
 .date-range-foot {
   justify-content: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-12);
   flex-wrap: wrap;
-  padding-top: var(--space-3);
+  padding-top: var(--space-12);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
 .date-readout {
   box-sizing: border-box;
   height: var(--size-md);
-  min-width: calc(var(--space-10) * 3);
-  padding: 0 var(--space-3);
+  min-width: calc(var(--space-40) * 3);
+  padding: 0 var(--space-12);
   border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-s);
   display: inline-flex;
@@ -387,7 +387,7 @@
 .date-range-actions {
   margin-inline-start: auto;
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 @container (max-width: 799px) {
@@ -396,8 +396,8 @@
 }
 
 @container (max-width: 599px) {
-  .date-preset { padding-inline: var(--space-2); }
-  .date-months { padding-inline: var(--space-2); }
+  .date-preset { padding-inline: var(--space-8); }
+  .date-months { padding-inline: var(--space-8); }
   .date-month-pair { grid-template-columns: minmax(0, 1fr); }
   .date-range-actions { width: 100%; justify-content: flex-end; }
 }
@@ -407,15 +407,15 @@
 .date-wheel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   width: 100%;
-  padding: var(--space-3) var(--space-4) var(--space-6);
+  padding: var(--space-12) var(--space-16) var(--space-24);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--surface-card);
 }
 
 .date-handle {
-  width: var(--space-10);
+  width: var(--space-40);
   height: var(--size-handle-bar);
   border-radius: var(--radius-pill);
   background: var(--border-strong);
@@ -427,7 +427,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .date-sheet-title strong,
@@ -456,11 +456,11 @@
 .date-quick {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .date-sheet .date-week span {
-  height: var(--space-6);
+  height: var(--space-24);
 }
 
 .date-sheet .date-cell,

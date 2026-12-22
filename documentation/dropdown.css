@@ -7,7 +7,7 @@
 
 [data-page="dropdown"] .ddn-cell {
   width: 100%;
-  max-width: calc(var(--space-14) * 6);
+  max-width: calc(var(--space-56) * 6);
   min-width: 0;
 }
 
@@ -17,7 +17,7 @@
 
 [data-page="dropdown"] .spec-lines > .spec-row {
   align-self: start;
-  padding-top: var(--space-4);
+  padding-top: var(--space-16);
 }
 
 [data-page="dropdown"] .spec-lines > .spec-items > .ddn-arabic {
@@ -37,18 +37,18 @@
 }
 
 [data-page="dropdown"] .input[data-inline="true"] .input-menu {
-  margin-top: var(--space-1);
+  margin-top: var(--space-4);
 }
 
 [data-page="dropdown"] .ddn-dd {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-16) var(--space-24);
 }
 
 [data-page="dropdown"] .ddn-dd-item {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
   line-height: var(--type-body-s-line);
 }
@@ -65,10 +65,10 @@
 [data-page="dropdown"] .ddn-screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
   min-width: 0;
   contain: inline-size;
-  padding-bottom: var(--space-4);
+  padding-bottom: var(--space-16);
 }
 
 [data-page="dropdown"] .ddn-bottom {

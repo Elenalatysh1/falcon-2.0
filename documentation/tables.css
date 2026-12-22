@@ -8,38 +8,38 @@
 }
 
 [data-page="tables"] .tbl-specs {
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-20) var(--space-24);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 [data-page="tables"] .tbl-split {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: start;
 }
 
 [data-page="tables"] .tbl-phones {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 6), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 6), 1fr));
+  gap: var(--space-12);
   align-items: start;
 }
 
 [data-page="tables"] .tbl-bottom {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: start;
 }
 
 [data-page="tables"] .tbl-spec {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-1) 0;
+  gap: var(--space-12);
+  padding: var(--space-4) 0;
   border-top: var(--border-width) solid var(--border-subtle);
   font-size: var(--docs-type-body-s-size);
 }
@@ -57,15 +57,15 @@
 
 [data-page="tables"] .tbl-rules {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 4 + var(--space-8)), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 4 + var(--space-32)), 1fr));
+  gap: var(--space-12);
 }
 
 [data-page="tables"] .tbl-rule {
   border-radius: var(--radius-group);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-16) var(--space-20);
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: flex-start;
 }
 
@@ -99,7 +99,7 @@
 [data-page="tables"] .tbl-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 @media (max-width: 900px) {
@@ -113,17 +113,17 @@
 .dtd-block {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-width: 0;
-  padding: var(--space-5);
+  padding: var(--space-20);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
-.dtd-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.dtd-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
 .dtd-kicker { color: var(--text-label); font-family: var(--font-mono); font-size: var(--type-overline-size); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; }
 .dtd-live {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-s);
   background: var(--action-soft);
   color: var(--action-primary);
@@ -132,11 +132,11 @@
   letter-spacing: var(--type-overline-tracking);
   text-transform: uppercase;
 }
-.dtd-stack { display: flex; flex-direction: column; gap: var(--space-3); }
-.dtd-segment { display: inline-flex; align-self: flex-start; flex-wrap: wrap; padding: var(--space-1); border-radius: var(--radius-pill); background: var(--surface-subtle); }
+.dtd-stack { display: flex; flex-direction: column; gap: var(--space-12); }
+.dtd-segment { display: inline-flex; align-self: flex-start; flex-wrap: wrap; padding: var(--space-4); border-radius: var(--radius-pill); background: var(--surface-subtle); }
 .dtd-seg {
   min-height: var(--target-web);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -152,11 +152,11 @@
 .dtd-frame { width: 100%; margin-inline: auto; transition: max-width var(--motion-standard) var(--ease-standard); }
 .dtd-frame[data-width="tablet"] { max-width: calc(var(--size-phone) * 1.27); }
 .dtd-frame[data-width="mobile"] { max-width: calc(var(--size-phone) * 0.65); }
-.dtd-stage { display: flex; flex-direction: column; gap: var(--space-3); }
-.dtd-stage .dt-top { padding: var(--space-3); border-radius: var(--radius-m); background: var(--surface-card); }
-.dtd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-3); border-radius: var(--radius-m); background: var(--surface-card); }
-.dtd-states { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.dtd-state { display: flex; flex-direction: column; gap: var(--space-2); min-width: calc(var(--space-14) * 2); }
+.dtd-stage { display: flex; flex-direction: column; gap: var(--space-12); }
+.dtd-stage .dt-top { padding: var(--space-12); border-radius: var(--radius-m); background: var(--surface-card); }
+.dtd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); padding: var(--space-12); border-radius: var(--radius-m); background: var(--surface-card); }
+.dtd-states { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+.dtd-state { display: flex; flex-direction: column; gap: var(--space-8); min-width: calc(var(--space-56) * 2); }
 .dtd-cells .dtd-state { min-width: 0; }
 
 /* Data tables page */
@@ -164,34 +164,34 @@
 [data-dt="custom"],
 [data-dt="widths"],
 [data-dt="states"],
-[data-dt="more"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
+[data-dt="more"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); min-width: 0; }
 [data-dt="more"] > * { min-width: 0; }
-.dtd-group { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.dtd-group { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
 .dtd-sub { margin: 0; font-size: var(--type-body-l-size); font-weight: var(--font-weight-semibold); }
 .dtd-surface {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--space-3);
+  padding: var(--space-12);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-l);
   background: var(--surface-card);
 }
-.dtd-hug { width: calc(var(--space-10) * 5); padding-inline: var(--space-4); }
+.dtd-hug { width: calc(var(--space-40) * 5); padding-inline: var(--space-16); }
 .dtd-hug .dt-th[data-align="end"] { display: flex; justify-content: flex-end; }
 .dtd-surface:has(> .dt-th[data-state="hover"]) { background: var(--surface-hover); }
 .dtd-flush { padding: 0; overflow: hidden; }
-.dtd-matrix.spec-matrix { justify-items: stretch; column-gap: var(--space-2); }
-.dtd-matrix .dt-td { justify-content: flex-start; min-width: 0; padding-inline: var(--space-3); }
+.dtd-matrix.spec-matrix { justify-items: stretch; column-gap: var(--space-8); }
+.dtd-matrix .dt-td { justify-content: flex-start; min-width: 0; padding-inline: var(--space-12); }
 .dtd-matrix .dt-td[data-type="amount"] { justify-content: flex-end; }
 [data-page="data-tables"] .dtd-frame { margin-inline: 0; }
 /* The desktop table keeps its columns; on a narrow page it scrolls sideways. */
 [data-page="data-tables"] .dtd-frame[data-width="desktop"] { overflow-x: auto; }
-[data-page="data-tables"] .dtd-frame[data-width="desktop"] > * { min-width: calc(var(--space-10) * 24); }
-[data-page="data-tables"] .dtd-frame[data-width="tablet"] { max-width: calc(var(--space-10) * 19); }
-[data-page="data-tables"] .dtd-frame[data-width="mobile"] { max-width: calc(var(--space-10) * 9 + var(--space-6)); }
-[data-page="data-tables"] .dtd-phone { display: flex; justify-content: center; --size-phone: calc(var(--space-14) * 14); }
-[data-page="data-tables"] .studio-stage { --size-phone: calc(var(--space-14) * 14); }
+[data-page="data-tables"] .dtd-frame[data-width="desktop"] > * { min-width: calc(var(--space-40) * 24); }
+[data-page="data-tables"] .dtd-frame[data-width="tablet"] { max-width: calc(var(--space-40) * 19); }
+[data-page="data-tables"] .dtd-frame[data-width="mobile"] { max-width: calc(var(--space-40) * 9 + var(--space-24)); }
+[data-page="data-tables"] .dtd-phone { display: flex; justify-content: center; --size-phone: calc(var(--space-56) * 14); }
+[data-page="data-tables"] .studio-stage { --size-phone: calc(var(--space-56) * 14); }
 [data-page="data-tables"] .studio-body.dtd-phone-body { overflow-y: auto; scrollbar-width: none; }
 [data-page="data-tables"] .dtd-phone .dt { min-width: 0; }
 

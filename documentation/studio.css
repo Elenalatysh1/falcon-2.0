@@ -7,11 +7,11 @@
 }
 
 .studio-page > .head + .studio-tabs {
-  margin-top: var(--space-5);
+  margin-top: var(--space-20);
 }
 
 .studio-crumb {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-8);
   color: var(--text-label);
   font-size: var(--type-caption-size);
 }
@@ -30,14 +30,14 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .studio-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
+  gap: var(--space-8);
+  padding-top: var(--space-8);
 }
 
 .studio-links a {
@@ -47,16 +47,16 @@
 .studio-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+  gap: var(--space-8);
+  margin-top: var(--space-16);
 }
 
 .studio-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   min-height: var(--size-badge);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--status-success-tint);
@@ -82,7 +82,7 @@
 
 .studio-chip[data-tone="warning"]:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 .studio-tabs {
@@ -90,13 +90,13 @@
 }
 
 .studio-pane {
-  scroll-margin-top: var(--space-14);
-  padding-top: var(--space-8);
+  scroll-margin-top: var(--space-56);
+  padding-top: var(--space-32);
 }
 
 .studio-pane > .wrap {
-  gap: var(--space-2);
-  padding-bottom: var(--space-10);
+  gap: var(--space-8);
+  padding-bottom: var(--space-40);
 }
 
 .studio-tabs {
@@ -113,14 +113,14 @@
 
 
 .studio-h {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-8);
   font-size: var(--type-heading-m-size);
   line-height: var(--type-heading-m-line);
   font-weight: var(--type-heading-m-weight);
 }
 
 .studio-sub {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-12);
   color: var(--text-secondary);
   font-size: var(--type-body-m-size);
   line-height: var(--type-body-m-line);
@@ -141,9 +141,9 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: var(--space-4);
+  gap: var(--space-16);
   min-height: var(--size-phone-tall);
-  padding: var(--space-8) var(--space-4) var(--space-6);
+  padding: var(--space-32) var(--space-16) var(--space-24);
 }
 
 .studio-cap {
@@ -155,15 +155,15 @@
 .studio-controls {
   display: grid;
   align-content: start;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--space-5);
+  gap: var(--space-20);
+  padding: var(--space-24) var(--space-20);
   border-inline-start: var(--border-width) solid var(--border-subtle);
   background: var(--surface-card);
 }
 
 .studio-control {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .studio-control > span {
@@ -175,12 +175,12 @@
 .studio-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .studio-pills button {
   min-height: var(--size-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--surface-subtle);
@@ -201,7 +201,7 @@
 
 .studio-pills button:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--space-0-5);
+  outline-offset: var(--space-2);
 }
 
 .studio-note {
@@ -223,8 +223,8 @@
   /* A set width, so long content never widens the phone. */
   width: calc(var(--size-phone) * 9 / 19);
   height: var(--size-phone);
-  padding: var(--space-3);
-  border-radius: calc(var(--radius-phone) + var(--space-3));
+  padding: var(--space-12);
+  border-radius: calc(var(--radius-phone) + var(--space-12));
   background: linear-gradient(118deg, var(--metal-deep) 0%, var(--metal-dark) 10%, var(--metal-mid) 24%, var(--metal-light) 30%, var(--metal-dark) 42%, var(--metal-dark) 58%, var(--metal-mid) 74%, var(--metal-light) 80%, var(--metal-dark) 92%, var(--metal-deep) 100%);
   box-shadow: 0 44px 70px -30px rgba(6, 38, 31, 0.6), inset 0 0 0 1.5px var(--metal-light), inset 0 0 0 3px var(--metal-dark), inset 0 0 0 4px rgba(0, 0, 0, 0.25);
 }
@@ -277,7 +277,7 @@
 .studio-punch {
   position: absolute;
   z-index: 3;
-  top: var(--space-3);
+  top: var(--space-12);
   left: 50%;
   transform: translateX(-50%);
   background: var(--device-camera);
@@ -285,13 +285,13 @@
 
 .studio-island {
   width: var(--size-card-list);
-  height: var(--space-7);
+  height: var(--space-28);
   border-radius: var(--radius-pill);
 }
 
 .studio-punch {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
   border-radius: 50%;
 }
 
@@ -301,7 +301,7 @@
   align-items: center;
   justify-content: space-between;
   height: var(--size-status-bar);
-  padding: var(--space-3) var(--space-7) 0;
+  padding: var(--space-12) var(--space-28) 0;
   direction: ltr;
   font-size: var(--type-body-s-size);
   font-weight: var(--font-weight-semibold);
@@ -309,19 +309,19 @@
 
 .studio-device[data-platform="android"] .studio-status {
   height: var(--size-sm);
-  padding: var(--space-2) var(--space-5) 0;
+  padding: var(--space-8) var(--space-20) 0;
   font-weight: var(--font-weight-medium);
 }
 
 .studio-bars {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-4);
   align-items: center;
 }
 
 .studio-bars i {
   display: block;
-  width: var(--space-4);
+  width: var(--space-16);
   height: var(--size-presence);
   border-radius: var(--radius-xs);
   background: currentColor;
@@ -329,7 +329,7 @@
 }
 
 .studio-bars i:first-child {
-  width: var(--space-3);
+  width: var(--space-12);
   border-radius: var(--radius-xs);
   clip-path: polygon(0 100%, 100% 0, 100% 100%);
 }
@@ -338,8 +338,8 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16) var(--space-12);
 }
 
 .studio-appbar strong {
@@ -360,13 +360,13 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-4);
+  gap: var(--space-12);
+  padding: var(--space-4) var(--space-16);
   overflow: hidden;
 }
 
 .studio-hero {
-  padding: var(--space-3) 0 var(--space-1);
+  padding: var(--space-12) 0 var(--space-4);
   text-align: center;
 }
 
@@ -379,14 +379,14 @@
 .studio-amount {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   direction: ltr;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .studio-hero .studio-amount {
-  margin-top: var(--space-1);
+  margin-top: var(--space-4);
   font-size: var(--type-amount-transfer);
   font-weight: var(--font-weight-semibold);
 }
@@ -400,8 +400,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
+  gap: var(--space-4);
+  margin-top: var(--space-8);
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
 }
@@ -409,8 +409,8 @@
 .studio-avatar {
   display: grid;
   place-items: center;
-  width: var(--space-10);
-  height: var(--space-10);
+  width: var(--space-40);
+  height: var(--space-40);
   border-radius: 50%;
   background: var(--action-soft);
   color: var(--text-selected);
@@ -418,7 +418,7 @@
 }
 
 .studio-box {
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-16);
   border-radius: var(--radius-l);
   background: var(--surface-card);
 }
@@ -427,7 +427,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) 0;
+  padding: var(--space-12) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--type-body-s-size);
 }
@@ -447,8 +447,8 @@
 .studio-foot {
   flex: none;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) var(--space-1);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-4);
 }
 
 .studio-foot:empty {
@@ -493,7 +493,7 @@
   display: grid;
   flex: none;
   place-items: center;
-  height: var(--space-6);
+  height: var(--space-24);
 }
 
 .studio-home i {
@@ -508,13 +508,13 @@
   flex: none;
   justify-content: space-around;
   align-items: center;
-  height: var(--space-10);
-  padding: 0 var(--space-10);
+  height: var(--space-40);
+  padding: 0 var(--space-40);
 }
 
 .studio-nav3 i {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
   background: currentColor;
   opacity: 0.7;
 }
@@ -542,8 +542,8 @@
 .studio-browser-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
   background: var(--surface-subtle);
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
@@ -558,21 +558,21 @@
 
 .studio-browser-bar span {
   flex: 1;
-  margin-inline-start: var(--space-3);
-  padding: var(--space-1) var(--space-3);
+  margin-inline-start: var(--space-12);
+  padding: var(--space-4) var(--space-12);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
   direction: ltr;
 }
 
 .studio-browser-page {
-  padding: var(--space-8) var(--space-6);
+  padding: var(--space-32) var(--space-24);
   background: var(--surface-canvas);
   color: var(--text-primary);
 }
 
 .studio-browser-page .studio-box {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-16) var(--space-20);
 }
 
 /* A box inside the page card: the card already has the padding. */
@@ -582,23 +582,23 @@
 }
 
 .studio-browser-page h4 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-8);
   font-size: var(--type-body-m-size);
 }
 
 .studio-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
+  gap: var(--space-8);
+  padding-top: var(--space-16);
 }
 
 /* The button's amount (Figma "Show amount"); drawn here until the component supports it. */
 .studio-button-amount {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-0-5);
-  margin-inline-start: var(--space-1);
+  gap: var(--space-2);
+  margin-inline-start: var(--space-4);
   direction: ltr;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -616,14 +616,14 @@
 .studio-code-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12);
   background: var(--surface-inverse-raised);
 }
 
 .studio-code-bar button {
   min-height: var(--size-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -648,7 +648,7 @@
 }
 
 .studio-code-note {
-  padding: 0 var(--space-5) var(--space-3);
+  padding: 0 var(--space-20) var(--space-12);
   color: var(--text-inverse-tertiary);
   font-size: var(--type-caption-size);
 }
@@ -656,7 +656,7 @@
 .studio-code pre {
   min-height: var(--size-card-stack);
   margin: 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-16) var(--space-20);
   overflow-x: auto;
   direction: ltr;
   font: var(--type-body-s-size) / 1.65 var(--font-mono);
@@ -675,7 +675,7 @@
 /* Tables */
 .studio-table-wrap {
   overflow-x: auto;
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-4) var(--space-16);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
@@ -688,7 +688,7 @@
 
 .studio-table th,
 .studio-table td {
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-12) var(--space-8);
   border-bottom: var(--border-width) solid var(--border-subtle);
   text-align: start;
   vertical-align: top;
@@ -720,17 +720,17 @@
 .studio-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .studio-card {
-  padding: var(--space-5);
+  padding: var(--space-20);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
 
 .studio-card h3 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-8);
   font-size: var(--type-body-m-size);
 }
 
@@ -745,8 +745,8 @@
   display: grid;
   grid-template-rows: auto auto 1fr;
   align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-12);
+  padding: var(--space-20);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
   border-top: var(--border-width-emphasis) solid var(--status-success);
@@ -761,7 +761,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-height: var(--size-card-list);
   border-radius: var(--radius-l);
   background: var(--surface-canvas);
@@ -780,7 +780,7 @@
 .studio-list {
   display: grid;
   gap: 0;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-20);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
@@ -788,8 +788,8 @@
 .studio-list > div {
   display: grid;
   grid-template-columns: var(--layout-card-min) minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
+  gap: var(--space-16);
+  padding: var(--space-16) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--type-body-s-size);
 }
@@ -805,7 +805,7 @@
 .studio-log {
   display: grid;
   gap: 0;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-20);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
@@ -813,8 +813,8 @@
 .studio-log > div {
   display: grid;
   grid-template-columns: max-content max-content minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
+  gap: var(--space-16);
+  padding: var(--space-16) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--type-body-s-size);
 }
@@ -858,14 +858,14 @@
   /* Rows drawn straight on a narrow page wrap their text instead of cutting it. */
   .studio-page .list-copy :is(.list-title, .list-subtitle):not(.studio-device *) { white-space: normal; }
 
-  .studio-browser-page { padding: var(--space-3) var(--space-2); }
-  .studio-browser-page .studio-box { padding: var(--space-3) var(--space-2); }
+  .studio-browser-page { padding: var(--space-12) var(--space-8); }
+  .studio-browser-page .studio-box { padding: var(--space-12) var(--space-8); }
   .studio-browser-page .studio-box .studio-box { padding: 0; }
 
   .studio-list > div,
   .studio-log > div {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+    gap: var(--space-4);
   }
 }
 
@@ -876,7 +876,7 @@
 }
 
 .studio-page {
-  padding-top: var(--space-8);
+  padding-top: var(--space-32);
 }
 
 .studio-head {
@@ -888,21 +888,21 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(var(--size-frame), 1.05fr);
   align-items: stretch;
-  gap: var(--space-8);
+  gap: var(--space-32);
 }
 
 .studio-intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding-top: var(--space-6);
+  gap: var(--space-20);
+  padding-top: var(--space-24);
 }
 
 .studio-intro .studio-crumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) 0;
+  gap: var(--space-4) 0;
   margin: 0;
   font-size: var(--type-body-s-size);
   color: var(--text-secondary);
@@ -911,12 +911,12 @@
 .studio-intro .studio-crumb a {
   color: inherit;
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
+  text-underline-offset: var(--space-4);
 }
 
 .studio-intro .studio-crumb .studio-updated {
-  margin-inline-start: var(--space-3);
-  padding: var(--space-0-5) var(--space-2);
+  margin-inline-start: var(--space-12);
+  padding: var(--space-2) var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--status-success-tint);
   color: var(--status-success-text);
@@ -942,7 +942,7 @@
 .studio-props {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: var(--space-6);
+  column-gap: var(--space-24);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -951,7 +951,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  padding: var(--space-3) 0;
+  padding: var(--space-12) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
@@ -982,8 +982,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) 0;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20) 0;
 }
 
 .studio-stage-name {
@@ -994,19 +994,19 @@
 .studio-stage-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .studio-stage-card .studio-stage {
   min-height: 0;
-  padding: var(--space-6) var(--space-4) var(--space-8);
+  padding: var(--space-24) var(--space-16) var(--space-32);
 }
 
 .studio-page > .head + .studio-tabs {
   position: sticky;
   top: 0;
   z-index: 5;
-  margin-top: var(--space-8);
+  margin-top: var(--space-32);
   max-width: none;
   background: var(--surface-card);
 }
@@ -1020,8 +1020,8 @@
 .studio-rows > div {
   display: grid;
   grid-template-columns: var(--layout-card-min) minmax(0, 1fr);
-  gap: var(--space-6);
-  padding: var(--space-5) 0;
+  gap: var(--space-24);
+  padding: var(--space-20) 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--type-body-m-size);
   line-height: var(--type-body-m-line);
@@ -1040,24 +1040,24 @@
 /* Accessibility: one grammar for every card */
 .studio-ax {
   /* Slot fits the largest example: the 48 dp Android target drawn at 2x. */
-  --studio-ax-slot: calc(var(--target-android) * 2 + var(--space-8));
+  --studio-ax-slot: calc(var(--target-android) * 2 + var(--space-32));
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-6);
+  gap: var(--space-32) var(--space-24);
 }
 
 .studio-ax-card {
   display: grid;
   align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-12);
   margin: 0;
 }
 
 .studio-ax-vis {
   display: grid;
   grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
-  gap: var(--space-4);
-  padding: var(--space-8) var(--space-6) var(--space-6);
+  gap: var(--space-16);
+  padding: var(--space-32) var(--space-24) var(--space-24);
   border-radius: var(--radius-xl);
   background: var(--surface-canvas);
 }
@@ -1065,7 +1065,7 @@
 .studio-ax-spec {
   display: grid;
   grid-template-rows: var(--studio-ax-slot) auto;
-  gap: var(--space-4);
+  gap: var(--space-16);
   justify-items: center;
   text-align: center;
 }
@@ -1079,10 +1079,10 @@
 
 .studio-ax-note {
   display: grid;
-  gap: var(--space-0-5);
+  gap: var(--space-2);
   width: 100%;
   max-width: var(--layout-card-min);
-  padding-top: var(--space-3);
+  padding-top: var(--space-12);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
@@ -1108,7 +1108,7 @@
 
 .studio-ax-card figcaption b {
   display: block;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-4);
   color: var(--text-primary);
   font-size: var(--type-body-m-size);
 }
@@ -1149,8 +1149,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .studio-prop {
-    gap: var(--space-2);
-    padding: var(--space-3) 0;
+    gap: var(--space-8);
+    padding: var(--space-12) 0;
   }
   .studio-prop > :last-child {
     overflow-x: auto;
@@ -1160,25 +1160,25 @@
   }
   .studio-rows > div {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+    gap: var(--space-4);
   }
 }
 
 /* Variant has seven values, so it uses wrapping choice chips; here they read as labels, not amounts. */
 .studio-prop .button-group-choice {
   height: var(--size-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   font-family: var(--font-sans);
   font-size: var(--type-body-s-size);
 }
 
 .studio-prop .button-group[data-kind="choice"] {
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 /* Do and don't list, shared by every component page. */
-.bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
-.bd-dd-item { display: flex; gap: var(--space-3); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+.bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); }
+.bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
 .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
 .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
 @media (max-width: 760px) { .bd-dd { grid-template-columns: minmax(0, 1fr); } }

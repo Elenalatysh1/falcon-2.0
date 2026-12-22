@@ -400,7 +400,7 @@
     note.append(document.createTextNode("Scroll the list: the header line shows only once content goes under it. Now: "));
     const state = el("span", "", "at the top, no line");
     note.append(state, document.createTextNode("."));
-    const threshold = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-1")) || 0;
+    const threshold = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-4")) || 0;
     scroller.addEventListener("scroll", () => {
       const on = scroller.scrollTop > threshold;
       line.dataset.visible = on ? "true" : "false";

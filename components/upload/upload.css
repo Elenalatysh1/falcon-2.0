@@ -1,6 +1,6 @@
 /* File upload. Measures follow the Figma File upload page; values come from styles/foundations.css. */
 
-.upl-copy { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.upl-copy { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .upl-title { font-size: var(--type-label-m-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 .upl-hint { text-wrap: balance; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
@@ -26,18 +26,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-6);
+  gap: var(--space-12);
+  padding: var(--space-32) var(--space-24);
   border: var(--border-width-step) dashed var(--border-input-quiet);
   border-radius: var(--radius-l);
   background: var(--surface-subtle);
   text-align: center;
 }
-.upl-drop .upl-copy { align-items: center; gap: var(--space-1); }
+.upl-drop .upl-copy { align-items: center; gap: var(--space-4); }
 .upl-drop[data-size="compact"] {
   flex-direction: row;
   align-items: center;
-  padding: var(--space-3);
+  padding: var(--space-12);
   border-radius: var(--radius-s);
   background: var(--surface-input-readonly);
   text-align: start;
@@ -78,12 +78,12 @@
 .upl-slot {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   border: var(--border-width) solid var(--border-input-muted);
   border-radius: var(--radius-m);
   background: var(--surface-card);
 }
-.upl-row { padding: var(--space-3) var(--dim-space-14); }
+.upl-row { padding: var(--space-12) var(--space-14); }
 .upl-row[data-state="failed"],
 .upl-slot[data-status="rejected"] { border-color: var(--status-error-border); background: var(--surface-input-error); }
 
@@ -101,22 +101,22 @@
   color: var(--text-secondary);
 }
 
-.upl-row .upl-copy { flex: 1 1 auto; gap: var(--space-1); }
-.upl-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.upl-row .upl-copy { flex: 1 1 auto; gap: var(--space-4); }
+.upl-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .upl-file { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-compact-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 .upl-percent { flex: none; font-family: var(--font-mono); font-size: var(--type-amount-m-size); line-height: var(--type-amount-m-line); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
 .upl-meta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 .upl-row[data-state="failed"] .upl-meta { color: var(--status-error-text); }
 
-.upl-track { display: block; height: var(--space-1); border-radius: var(--radius-pill); background: var(--border-input-muted); overflow: hidden; }
+.upl-track { display: block; height: var(--space-4); border-radius: var(--radius-pill); background: var(--border-input-muted); overflow: hidden; }
 .upl-bar { display: block; height: 100%; border-radius: inherit; background: var(--action-primary); transition: width var(--motion-standard) var(--ease-standard); }
 
-.upl-tail { display: flex; align-items: center; flex: none; gap: var(--space-2); }
+.upl-tail { display: flex; align-items: center; flex: none; gap: var(--space-8); }
 .upl-done {
   display: grid;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-20);
+  height: var(--space-20);
   border-radius: var(--radius-pill);
   background: var(--status-success);
   color: var(--text-on-brand);
@@ -124,18 +124,18 @@
 .upl-done .hala-icon { width: var(--type-overline-size); height: var(--type-overline-size); }
 
 /* Document slot */
-.upl-slot { padding: var(--space-3) var(--space-4); }
+.upl-slot { padding: var(--space-12) var(--space-16); }
 .upl-slot .upl-copy { flex: 1 1 auto; }
-.upl-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.upl-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
-.upl-slot .upl-track { max-width: calc(var(--space-14) * 5 + var(--space-5)); margin-top: var(--space-1); }
+.upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); margin-top: var(--space-4); }
 
 /* Import check */
 .upl-stat {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--space-1) / 2);
-  padding: var(--space-3) var(--dim-space-14);
+  gap: calc(var(--space-4) / 2);
+  padding: var(--space-12) var(--space-14);
   border-radius: var(--radius-m);
   background: var(--status-success-tint);
   color: var(--status-success-text);
@@ -148,8 +148,8 @@
 .upl-issue {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--dim-space-10) var(--dim-space-14);
+  gap: var(--space-12);
+  padding: var(--space-10) var(--space-14);
   border-radius: var(--radius-s);
   background: var(--surface-input-error);
 }

@@ -4,22 +4,22 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--space-4);
+  padding: var(--space-16);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-l);
   background: var(--surface-card);
 }
 
 [data-page="filters"] .flt-mid {
-  max-width: calc(var(--space-10) * 16 + var(--space-8));
+  max-width: calc(var(--space-40) * 16 + var(--space-32));
 }
 
 [data-page="filters"] .flt-narrow {
-  max-width: calc(var(--space-10) * 11 + var(--space-8));
+  max-width: calc(var(--space-40) * 11 + var(--space-32));
 }
 
 [data-page="filters"] .flt-sheet-card {
-  max-width: calc(var(--space-10) * 11 + var(--space-8));
+  max-width: calc(var(--space-40) * 11 + var(--space-32));
   padding: 0;
   background: transparent;
   border: 0;
@@ -33,12 +33,12 @@
 [data-page="filters"] .flt-group-spec {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-width: 0;
 }
 
 [data-page="filters"] .flt-group-spec + .flt-group-spec {
-  margin-top: var(--space-10);
+  margin-top: var(--space-40);
 }
 
 [data-page="filters"] .flt-sub {
@@ -53,7 +53,7 @@
 }
 
 [data-page="filters"] .flt-drawer-sample {
-  width: calc(var(--space-10) * 10);
+  width: calc(var(--space-40) * 10);
   max-width: 100%;
 }
 
@@ -64,12 +64,12 @@
 [data-page="filters"] .flt-area-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 [data-page="filters"] .flt-area-chip {
   height: var(--size-badge);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
   color: var(--text-secondary);
@@ -88,11 +88,11 @@
 [data-page="filters"] .flt-phone {
   display: flex;
   justify-content: center;
-  --size-phone: calc(var(--space-14) * 14);
+  --size-phone: calc(var(--space-56) * 14);
 }
 
 [data-page="filters"] .studio-stage {
-  --size-phone: calc(var(--space-14) * 14);
+  --size-phone: calc(var(--space-56) * 14);
 }
 
 [data-page="filters"] .studio-body.flt-phone-body {

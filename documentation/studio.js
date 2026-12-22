@@ -633,7 +633,7 @@
           ["Radius", "radius/pill", { text: "--radius-pill", code: true }, { text: "✓", className: "studio-ok" }],
           ["Primary fill", "Action/Primary, Action/Hover, Action/Pressed", { text: "--gradient-primary(-hover, -pressed)", code: true }, { text: "✓", className: "studio-ok" }],
           ["Shadow", "Shadow/Brand on Hover and Loading only", { text: "--shadow-brand", code: true }, { text: "✓", className: "studio-ok" }],
-          ["Focus", "Focus/Ring: 2 px ring, 4 px white gap", { text: "--focus-ring, offset --space-1", code: true }, { text: "✓", className: "studio-ok" }],
+          ["Focus", "Focus/Ring: 2 px ring, 4 px white gap", { text: "--focus-ring, offset --space-4", code: true }, { text: "✓", className: "studio-ok" }],
           ["Disabled", "opacity/45, no shadow. Glass and Glass on media stay 100%", { text: "--opacity-disabled", code: true }, { text: "✓", className: "studio-ok" }],
           ["Show amount", "Amount text after the label: size S on L and M, size XS on S and XS", { text: "amount: \"44.00\"", code: true }, { text: "✓", className: "studio-ok" }],
           ["Quiet", "A Variant (fill background/sunken)", { text: "variant: \"quiet\"", code: true }, { text: "✓", className: "studio-ok" }],
@@ -1162,20 +1162,20 @@
       sizes.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-1, --radius-pill, --surface-pressed")],
+          ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-4, --radius-pill, --surface-pressed")],
           ["Segment S", "72 \u00d7 32, Label/XSmall 13 SemiBold. Chart headers, inside cards and tables.", code("--size-segment-sm, --size-sm")],
           ["Segment M", "104 \u00d7 40, Label/Small 14 Medium. Default: page sections and drawers.", code("--size-segment-md, --size-md")],
-          ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold. Mobile and key choices, e.g. transfer type.", code("--size-segment-lg, --space-12")],
+          ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold. Mobile and key choices, e.g. transfer type.", code("--size-segment-lg, --space-48")],
           ["Segment full width", "44 high, equal widths, Label/Medium 15 SemiBold", code("--target-web")],
-          ["Choice chip", "40 high, padding 16, border/button 1.5, gap 8", code("--size-md, --space-4, --border-check, --space-2")],
+          ["Choice chip", "40 high, padding 16, border/button 1.5, gap 8", code("--size-md, --space-16, --border-check, --space-8")],
           ["Filter chip", "36 high, padding 14, selected fill and Action/Primary border", code("--icon-tile-default, --surface-selected")],
           ["Icon toggle", "tile 40 \u00d7 36, radius 8; group padding 4, gap 2, radius 12", code("--size-md, --radius-s, --radius-m")],
           ["Attached", "46 high, radius/pill (Tile 12), border/button 1, items 44", code("--border-control, --radius-pill, --radius-m")],
-          ["Split", "M 44 (padding 20, chevron 44), L 52 (padding 28, chevron 56)", code("--button-height, --space-14")],
+          ["Split", "M 44 (padding 20, chevron 44), L 52 (padding 28, chevron 56)", code("--button-height, --space-56")],
           ["Split menu", "240 wide, padding 6, radius 12, Shadow/Floating", code("--icon-gap-inline, --radius-m, --shadow-2")],
-          ["Action sheet", "options radius 20, rows 52, gap 8", code("--radius-xl, --size-control-mobile, --space-2")],
+          ["Action sheet", "options radius 20, rows 52, gap 8", code("--radius-xl, --size-control-mobile, --space-8")],
           ["Action pair (web)", "gap 10, Button M 44", code("--icon-gap-default")],
-          ["Action pair (mobile)", "primary L 52, text button 48; full width gap 12; 16 side margins, above the home indicator", code("--space-12, --space-3")],
+          ["Action pair (mobile)", "primary L 52, text button 48; full width gap 12; 16 side margins, above the home indicator", code("--space-48, --space-12")],
         ]
       ));
       const states = section("Segment states", "What changes on each state of one segment.");
@@ -1186,7 +1186,7 @@
           ["Selected", "background/primary + Shadow/Raised", "text/primary", code("--surface-card, --shadow-1, --text-primary")],
           ["Hover (web)", "background/primary at 55%", "text/primary", code("color-mix of --surface-card 55%")],
           ["Pressed", "background/primary at 80%", "text/primary", code("color-mix of --surface-card 80%")],
-          ["Focus", "Focus/Ring", "text/primary", code("--focus-ring, offset --space-1")],
+          ["Focus", "Focus/Ring", "text/primary", code("--focus-ring, offset --space-4")],
           ["Disabled (whole group)", "opacity/45", "unchanged", code("--opacity-disabled")],
         ]
       ));
@@ -1637,9 +1637,9 @@
           ["Value", "Body/Regular; numbers Number/Medium (Hala Mono)", code("--type-body-m-size, --type-amount-m-size")],
           ["Helper", "Caption/Regular, text/hint, 6 below the box", code("--type-caption-size, --text-hint, --icon-gap-inline")],
           ["Success mark", "22 round, success fill", code("--size-badge-feature, --status-success")],
-          ["Strength", "4 bars 4 high, gap 4; level in Label/XSmall", code("--space-1, --status-success")],
+          ["Strength", "4 bars 4 high, gap 4; level in Label/XSmall", code("--space-4, --status-success")],
           ["OTP box", "70 × 80, radius 12, gap 10, Number/Large", code("--size-otp-box, --size-otp, --radius-m, --type-amount-xl-size")],
-          ["Compact field", "36 high, padding 12, gap 8, radius pill or 8, border/button", code("--size-input-sm, --pad-chip-x, --space-2, --radius-s, --border-control")],
+          ["Compact field", "36 high, padding 12, gap 8, radius pill or 8, border/button", code("--size-input-sm, --pad-chip-x, --space-8, --radius-s, --border-control")],
         ]
       ));
       const states = section("Field states", "What changes on each state of the box.");
@@ -1919,11 +1919,11 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Box", "104 high at least, padding 10 14, gap 4, radius 8, border/input 1", code("--size-input + --size-control-web, --pad-badge-x, --pad-input-x, --space-1, --radius-s")],
+          ["Box", "104 high at least, padding 10 14, gap 4, radius 8, border/input 1", code("--size-input + --size-control-web, --pad-badge-x, --pad-input-x, --space-4, --radius-s")],
           ["Label (empty)", "Body/Regular, text/placeholder", code("--type-body-m-size, --text-placeholder")],
           ["Label (floating)", "Caption/Regular, text/primary", code("--type-caption-size, --text-primary")],
           ["Text", "Body/Regular, text/primary", code("--type-body-m-size, --text-primary")],
-          ["Footer", "6 below the box, 12 between helper and counter", code("--icon-gap-inline, --space-3")],
+          ["Footer", "6 below the box, 12 between helper and counter", code("--icon-gap-inline, --space-12")],
           ["Helper", "Caption/Regular, text/hint", code("--type-caption-size, --text-hint")],
           ["Counter", "Number/Medium (Hala Mono), control/border", code("--font-mono, --type-amount-m-size, --control-border")],
         ]
@@ -2283,15 +2283,15 @@
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
           ["Checkbox", "18, radius 5, border 1.5 control/border", code("--size-check, --radius-check, --border-check, --control-border")],
-          ["Radio", "18 circle, 8 dot", code("--size-check, --space-2")],
+          ["Radio", "18 circle, 8 dot", code("--size-check, --space-8")],
           ["Toggle L", "52 × 32, knob 26", code("--size-control-mobile, --size-sm, --size-switch")],
           ["Toggle M", "44 × 26, knob 20", code("--size-control-web, --size-switch, --icon-default")],
           ["Toggle S", "34 × 20, knob 16", code("--size-switch-sm, --icon-default, --icon-inline")],
-          ["Choice row", "gap 12; label Body/Regular; sub Body/Small, text/tertiary", code("--space-3, --type-body-m-size, --type-body-s-size")],
+          ["Choice row", "gap 12; label Body/Regular; sub Body/Small, text/tertiary", code("--space-12, --type-body-m-size, --type-body-s-size")],
           ["Selection card", "radius 12, padding 12, well 36 radius 12", code("--radius-m, --pad-row-y, --icon-tile-default")],
-          ["Plan card", "radius 12, padding 16, gap 12", code("--radius-m, --space-4, --space-3")],
-          ["Image card", "radius 12, art 112 high, copy padding 16", code("--radius-m, --space-14")],
-          ["Nav tile", "radius 12, padding 16, gap 12; title Label/Medium", code("--radius-m, --space-4, --space-3, --type-label-m-size")],
+          ["Plan card", "radius 12, padding 16, gap 12", code("--radius-m, --space-16, --space-12")],
+          ["Image card", "radius 12, art 112 high, copy padding 16", code("--radius-m, --space-56")],
+          ["Nav tile", "radius 12, padding 16, gap 12; title Label/Medium", code("--radius-m, --space-16, --space-12, --type-label-m-size")],
         ]
       ));
       const states = section("Control states", "What changes on checkbox, radio and toggle.");
@@ -3085,18 +3085,18 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Status badge L", "28 high, sides 12, icon 14, Label/XSmall", code("--size-badge-lg, --space-3, --icon-badge-lg, --type-badge-lg-size")],
+          ["Status badge L", "28 high, sides 12, icon 14, Label/XSmall", code("--size-badge-lg, --space-12, --icon-badge-lg, --type-badge-lg-size")],
           ["Status badge M", "24 high, sides 10, icon 13, Label/XSmall", code("--size-badge, --pad-badge-x, --icon-badge, --type-caption-size")],
-          ["Status badge S", "20 high, sides 8, icon 11, Label/2XSmall", code("--size-badge-sm, --space-2, --icon-badge-sm, --type-overline-size")],
+          ["Status badge S", "20 high, sides 8, icon 11, Label/2XSmall", code("--size-badge-sm, --space-8, --icon-badge-sm, --type-overline-size")],
           ["Icon gap and shape", "gap 6, pill", code("--icon-gap-inline, --radius-pill")],
-          ["Dot style", "dot 8 with a 4 tint ring, gap 8, Label/Small", code("--space-2, --space-1, --gap-button-icon, --type-body-s-size")],
+          ["Dot style", "dot 8 with a 4 tint ring, gap 8, Label/Small", code("--space-8, --space-4, --gap-button-icon, --type-body-s-size")],
           ["Solid fill", "status/*/strong or solid", code("--status-error-strong, --status-info-strong, --status-warning-solid, --status-neutral-solid")],
-          ["Counter", "28, 24, 20; sides 4; Label/XSmall; dot 6; ring 2", code("--size-badge-lg, --size-badge, --size-badge-sm, --space-1, --size-badge-dot, --border-width-emphasis")],
-          ["Presence", "8, 10, 12; verified 18", code("--space-2, --size-presence, --space-3, --size-check")],
+          ["Counter", "28, 24, 20; sides 4; Label/XSmall; dot 6; ring 2", code("--size-badge-lg, --size-badge, --size-badge-sm, --space-4, --size-badge-dot, --border-width-emphasis")],
+          ["Presence", "8, 10, 12; verified 18", code("--space-8, --size-presence, --space-12, --size-check")],
           ["Feature label", "radius 8, Overline/Regular", code("--radius-s, --type-overline-size")],
-          ["Trend", "24 high, sides 8, gap 2, arrow 12, Number/Medium", code("--size-badge, --space-2, --gap-input-label, --icon-badge-trend, --type-amount-m-size")],
-          ["Tag", "32 high, start 12, end 4, gap 4, remove 28, icon 16", code("--size-sm, --space-3, --space-1, --space-7, --icon-inline")],
-          ["Frosted badge", "24 high, sides 8, white 18% and 25% on dark, 60% and 70% on light, pip 6", code("--size-badge, --space-2, --text-on-brand, --size-badge-dot")],
+          ["Trend", "24 high, sides 8, gap 2, arrow 12, Number/Medium", code("--size-badge, --space-8, --gap-input-label, --icon-badge-trend, --type-amount-m-size")],
+          ["Tag", "32 high, start 12, end 4, gap 4, remove 28, icon 16", code("--size-sm, --space-12, --space-4, --space-28, --icon-inline")],
+          ["Frosted badge", "24 high, sides 8, white 18% and 25% on dark, 60% and 70% on light, pip 6", code("--size-badge, --space-8, --text-on-brand, --size-badge-dot")],
         ]
       ));
       panes.specs.append(specs);
@@ -3355,7 +3355,7 @@
           ["Avatar XS", "24, Label/2XSmall, icon 12", code("--size-avatar-xs, --type-overline-size, --icon-badge-trend")],
           ["Avatar S", "32, Label/XSmall, icon 16", code("--size-avatar-s, --type-caption-size, --icon-inline")],
           ["Avatar M", "38, Label/Small, icon 18", code("--size-avatar-m, --type-body-s-size, --size-icon-small")],
-          ["Avatar L", "56, Title/Small, icon 24", code("--size-avatar-l, --type-heading-m-size, --space-6")],
+          ["Avatar L", "56, Title/Small, icon 24", code("--size-avatar-l, --type-heading-m-size, --space-24")],
           ["Avatar XL", "64, Title/Medium, icon 28", code("--size-avatar-xl, --type-title-size, --icon-feature")],
           ["Tints", "avatar/tint and avatar/text 1 to 5", code("--avatar-tint-1…5, --avatar-text-1…5")],
           ["Logo", "white, 1 border, primary icon", code("--surface-card, --border-default, --text-primary")],
@@ -3846,12 +3846,12 @@
           ["On dark", "border/on-inverse, 12% white", code("--border-on-inverse")],
           ["Danger", "border/danger", code("--border-danger")],
           ["Text inset", "52: avatar 40 and gap 12", code("--inset-row")],
-          ["Section inset", "16 on each side", code("--space-4")],
+          ["Section inset", "16 on each side", code("--space-16")],
           ["Vertical Stat", "32, about 60% of the row", code("--size-sm")],
-          ["Vertical Toolbar", "20", code("--space-5")],
-          ["Label Text", "Caption/Regular, text/tertiary, gap 12", code("--type-caption-size, --text-tertiary, --space-3")],
+          ["Vertical Toolbar", "20", code("--space-20")],
+          ["Label Text", "Caption/Regular, text/tertiary, gap 12", code("--type-caption-size, --text-tertiary, --space-12")],
           ["Label Overline", "Overline/Regular, text/label", code("--type-overline-size, --text-label")],
-          ["Label Chip", "24 high, border/default, text/secondary", code("--space-6, --border-default, --text-secondary")],
+          ["Label Chip", "24 high, border/default, text/secondary", code("--space-24, --border-default, --text-secondary")],
           ["Label Danger", "Label/Small, status/error/solid", code("--type-body-s-size, --status-error-solid")],
           ["Dot", "3, text/disabled, gap 6", code("--size-divider-dot, --text-disabled, --icon-gap-inline")],
         ]
@@ -4103,18 +4103,18 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Inline alert", "radius/12, padding 12 and 16, gap 12", code("--radius-m, --space-3, --space-4")],
+          ["Inline alert", "radius/12, padding 12 and 16, gap 12", code("--radius-m, --space-12, --space-16")],
           ["Alert title", "Label/Medium, status text", code("--type-label-m-size")],
           ["Alert action", "Label/Small, status solid; Warning uses strong", code("--status-*-solid, --status-warning-strong")],
           ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-brand")],
-          ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-s, --space-3, --space-2")],
-          ["Page banner", "radius/12, padding 12 and 20", code("--radius-m, --space-3, --space-5")],
+          ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-s, --space-12, --space-8")],
+          ["Page banner", "radius/12, padding 12 and 20", code("--radius-m, --space-12, --space-20")],
           ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--surface-inverse, --surface-card, --border-control")],
-          ["Notification", "radius/16, padding 16, Shadow/Floating", code("--radius-l, --space-4, --shadow-2")],
+          ["Notification", "radius/16, padding 16, Shadow/Floating", code("--radius-l, --space-16, --shadow-2")],
           ["Notification icon tile", "40, radius/12, icon 22", code("--icon-tile-nav, --icon-tile-radius-nav, --icon-nav")],
           ["Notification avatar", "38, avatar/tint-2", code("--size-avatar-sm, --avatar-tint-2")],
-          ["Inbox row", "radius/12, padding 12, tile 36", code("--radius-m, --space-3, --icon-tile-default")],
-          ["Toast", "radius/12, padding 12, gap 10, mark 22, line 2", code("--radius-m, --space-3, --icon-gap-default, --icon-nav, --space-0-5")],
+          ["Inbox row", "radius/12, padding 12, tile 36", code("--radius-m, --space-12, --icon-tile-default")],
+          ["Toast", "radius/12, padding 12, gap 10, mark 22, line 2", code("--radius-m, --space-12, --icon-gap-default, --icon-nav, --space-2")],
           ["Toast time", "4 s, 6 s with an action; errors stay", code("dur (docs demo)")],
           ["Snackbar", "52 min, radius/12, background/inverse, Shadow/Overlay", code("--size-control-mobile, --radius-m, --surface-inverse, --shadow-3")],
           ["Snackbar error icon", "error/450", code("--ref-error-450")],
@@ -4349,15 +4349,15 @@
         [
           ["Skeleton fill", "skeleton/base", code("--skeleton-base")],
           ["Pulse", "1.2 s, 100% to 55%; still under Reduce motion", code("--motion-skeleton")],
-          ["Line", "12 high (meta 10), radius/4", code("--space-3, --radius-xs")],
+          ["Line", "12 high (meta 10), radius/4", code("--space-12, --radius-xs")],
           ["Circle", "38, size/avatar-small", code("--size-avatar-sm")],
           ["Block", "radius/12", code("--radius-m")],
-          ["List row", "padding 12 and 16, gap 12", code("--space-3, --space-4")],
-          ["Table row", "52 high, padding 16, gap 24, border/quiet", code("--space-4, --space-6, --border-subtle")],
-          ["Spinner sizes", "S 16, M 20, L 24", code("--icon-inline, --icon-default, --space-6")],
+          ["List row", "padding 12 and 16, gap 12", code("--space-12, --space-16")],
+          ["Table row", "52 high, padding 16, gap 24, border/quiet", code("--space-16, --space-24, --border-subtle")],
+          ["Spinner sizes", "S 16, M 20, L 24", code("--icon-inline, --icon-default, --space-24")],
           ["Spinner colour", "Track icon/secondary at 25%, arc icon/primary", code("--text-tertiary, --text-primary")],
           ["Spinner turn", "1 s, linear", code("--motion-spin")],
-          ["Composed: text line", "H 10–12, radius 6, 40–90% width", code("--space-3, --radius-xs")],
+          ["Composed: text line", "H 10–12, radius 6, 40–90% width", code("--space-12, --radius-xs")],
           ["Composed: heading", "H 22, radius 8, 50% width", code("--radius-s")],
           ["Composed: amount", "H 26, radius 8, Mono width", code("--radius-s")],
           ["Composed: icon tile", "40 × 40, radius 12", code("--size-md, --radius-m")],
@@ -4617,13 +4617,13 @@
           ["Bar heights", "S 4, M 8, L 12, pill", code("--progress-height-s / m / l, --radius-pill")],
           ["Bar track", "background/sunken", code("--surface-sunken")],
           ["Bar tones", "green/550, status warning, error and neutral solid", code("--action-primary, --status-*-solid")],
-          ["Ring", "32, 56, 80; stroke 4, 6, 8; track chart/grid", code("--size-sm, --space-14, --chart-grid")],
+          ["Ring", "32, 56, 80; stroke 4, 6, 8; track chart/grid", code("--size-sm, --space-56, --chart-grid")],
           ["Ring value", "Mono/Caption (M), Mono/Body (L)", code("--type-mono-caption-size, --type-body-m-size")],
           ["Step marker", "24; current stroke 2, upcoming stroke 1.5", code("--size-step-marker, --border-width-emphasis, --border-width-step")],
           ["Scheduled marker", "status/scheduled border and text", code("--status-scheduled-border, --status-scheduled-text")],
-          ["Stepper", "gap 12, marker to label 8", code("--space-3, --space-2")],
-          ["Spend meter", "gap 8; note text/secondary", code("--space-2, --text-secondary")],
-          ["Checklist step", "gap 12; content gap 4, bottom 20", code("--space-3, --space-1, --space-5")],
+          ["Stepper", "gap 12, marker to label 8", code("--space-12, --space-8")],
+          ["Spend meter", "gap 8; note text/secondary", code("--space-8, --text-secondary")],
+          ["Checklist step", "gap 12; content gap 4, bottom 20", code("--space-12, --space-4, --space-20")],
         ]
       ));
       panes.specs.append(specs);
@@ -4819,8 +4819,8 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Inline spacing", "gap 12, padding 24", code("--space-3, --space-6")],
-          ["Page spacing", "gap 16, padding 48", code("--space-4, --space-12")],
+          ["Inline spacing", "gap 12, padding 24", code("--space-12, --space-24")],
+          ["Page spacing", "gap 16, padding 48", code("--space-16, --space-48")],
           ["Icon tile inline", "40, radius 12, tile/neutral", code("--icon-tile-nav, --tile-neutral")],
           ["Icon tile page", "56, radius 16, tile/neutral", code("--icon-tile-feature, --tile-neutral")],
           ["Inline text", "Label/Medium title, Body/Small body", code("--type-label-m-size, --type-body-s-size")],
@@ -5308,13 +5308,13 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Row", "min 56, padding 12 / 16, gap 12, radius 12", code("--space-14, --space-3, --space-4, --radius-m")],
-          ["Compact row", "48, padding 8 / 16", code("--space-12, --space-2")],
+          ["Row", "min 56, padding 12 / 16, gap 12, radius 12", code("--space-56, --space-12, --space-16, --radius-m")],
+          ["Compact row", "48, padding 8 / 16", code("--space-48, --space-8")],
           ["Leading", "Icon tile 36, avatar 32 to 38", code("--size-list-tile, --size-avatar-m")],
           ["Title, subtitle", "Body/Medium, Body/Small", code("--type-body-medium-size, --type-body-s-size")],
           ["Day header", "Overline, padding 16 / 16 / 8", code("--type-overline-size")],
-          ["Detail row", "padding 12, quiet line", code("--space-3, --border-subtle")],
-          ["Product image", "48 row, 128 card", code("--space-12")],
+          ["Detail row", "padding 12, quiet line", code("--space-12, --border-subtle")],
+          ["Product image", "48 row, 128 card", code("--space-48")],
           ["Quantity stepper", "36 buttons", code("--size-list-tile")],
         ]
       ));
@@ -7616,11 +7616,11 @@
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Bar chart", "Plot 160 high, grid line at the top and the middle, baseline at the bottom", "--chart-plot, --chart-grid, --border-default"],
         ["Bar", "Single: online on top, POS under. Pair: money in and money out side by side", "--chart-1, --chart-2, --surface-inverse, --chart-bar-muted"],
-        ["Chart card, web", "Padding 24, gap 24, radius 16", "--space-6, --radius-l, --border-default"],
-        ["Chart card, app", "Padding 20, gap 16, radius 20, no border", "--space-5, --space-4, --radius-xl"],
+        ["Chart card, web", "Padding 24, gap 24, radius 16", "--space-24, --radius-l, --border-default"],
+        ["Chart card, app", "Padding 20, gap 16, radius 20, no border", "--space-20, --space-16, --radius-xl"],
         ["Share bar", "Segments 10 high with a 3 gap, radius 5", "--chart-share-height, --chart-share-gap, --chart-share-radius"],
         ["Legend swatch", "8 dot", "--chart-swatch"],
-        ["Ranked row", "Label, amount, then the bar or sparkline and trend", "--space-2, --size-input"],
+        ["Ranked row", "Label, amount, then the bar or sparkline and trend", "--space-8, --size-input"],
         ["Sparkline", "Area at 18% under a 2 line", "--chart-1, --status-error, --text-tertiary"],
         ["Line chart", "Plot 160 high, dashed threshold with a label at the end", "--status-warning-solid, --chart-1"],
       ]));
@@ -7830,8 +7830,8 @@
         ["Amount text XL", "Digits Number/Transfer 38, sign 48", "--type-amount-transfer, --type-display-size"],
         ["Credit and Debit", "Credit adds + in green, Debit uses the true minus (−)", "--text-selected, --text-primary"],
         ["Muted and Declined", "Tertiary text, Declined struck through", "--text-tertiary"],
-        ["Key stat", "Gap 6 (S: 2), chart padding 6 (S: 10), sparkline 44 high", "--dim-space-6, --dim-space-10, --space-1"],
-        ["Key stat loading", "Skeleton blocks for label, value, chart and footer", "--space-1"],
+        ["Key stat", "Gap 6 (S: 2), chart padding 6 (S: 10), sparkline 44 high", "--space-6, --space-10, --space-4"],
+        ["Key stat loading", "Skeleton blocks for label, value, chart and footer", "--space-4"],
       ]));
       panes.specs.append(specs);
 
@@ -8047,14 +8047,14 @@
 
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
-        ["Amount entry", "Amount text XL (232 × 52 for 1,250.00), gap 12, padding 16 top and bottom", "--type-display-size, --type-amount-transfer, --space-3, --space-4"],
+        ["Amount entry", "Amount text XL (232 × 52 for 1,250.00), gap 12, padding 16 top and bottom", "--type-display-size, --type-amount-transfer, --space-12, --space-16"],
         ["Caption", "Body/Small, with the balance as Amount text XS", "--type-body-s-size, --type-mono-caption-size"],
-        ["Quick amount chip", "36 high, padding 14, gap 8, pill, Amount text S", "--type-amount-m-size, --space-2, --surface-sunken"],
+        ["Quick amount chip", "36 high, padding 14, gap 8, pill, Amount text S", "--type-amount-m-size, --space-8, --surface-sunken"],
         ["Error and Warning", "Amount and caption in the status text colour", "--status-error-text, --status-warning-text"],
-        ["Keypad Plain", "Keys 56 high in three columns, rows 4 apart, padding 16 on the sides", "--size-key, --space-1, --space-4"],
+        ["Keypad Plain", "Keys 56 high in three columns, rows 4 apart, padding 16 on the sides", "--size-key, --space-4, --space-16"],
         ["Keypad Keys", "Keys 48 high, radius 8, gap 6 and 8, on a sunken tray", "--size-key-compact, --gap-keys, --surface-sunken"],
         ["Key", "Digit Number/Keypad 26, letters 11 with 1.5 tracking, Pressed fills hover, Disabled uses the disabled text", "--type-amount-keypad, --surface-hover, --text-disabled"],
-        ["Recipient strip", "Item 76 wide, ring 64, gap 12, label Overline, name Label/XSmall, account Mono/Caption, strip gap 10", "--width-recipient, --size-recipient-ring, --dim-space-10, --space-3"],
+        ["Recipient strip", "Item 76 wide, ring 64, gap 12, label Overline, name Label/XSmall, account Mono/Caption, strip gap 10", "--width-recipient, --size-recipient-ring, --space-10, --space-12"],
       ]));
       panes.specs.append(specs);
 
@@ -8477,10 +8477,10 @@
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Balance hero · Card", "358 wide, padding 20, gap 16, radius 24, gradient from card/purchase", "--gradient-balance, --radius-2xl, --card-on-dark"],
-        ["Balance hero · Hero", "390 wide, padding 16 / 16 / 24, gap 8, no radius, Dark colour mode", "--gradient-balance, --space-4, --space-6"],
+        ["Balance hero · Hero", "390 wide, padding 16 / 16 / 24, gap 8, no radius, Dark colour mode", "--gradient-balance, --space-16, --space-24"],
         ["Balance hero · Plain", "Label 14, amount 48 sign and 38 digits, eye 36", "--type-body-s-size, --text-secondary"],
-        ["Account header", "Greeting 66 high, Compact 52 high, icon buttons 36, switcher 28", "--space-2, --space-3"],
-        ["Balance header", "Inline gap 24, Stacked gap 16, actions 44 high", "--space-4, --space-6"],
+        ["Account header", "Greeting 66 high, Compact 52 high, icon buttons 36, switcher 28", "--space-8, --space-12"],
+        ["Balance header", "Inline gap 24, Stacked gap 16, actions 44 high", "--space-16, --space-24"],
         ["Receipt card", "Radius 24, notch cut at the divider, rows in the same order in every state", "--radius-xl, --size-notch, --surface-card"],
       ]));
       panes.specs.append(specs);
@@ -8999,7 +8999,7 @@
         ["M", "224", "192", "16", "24", code("--qr-tile-m, --qr-pad-m, --qr-radius-m")],
         ["L", "312", "272", "20", "28", code("--qr-tile-l, --qr-pad-l, --qr-radius-l")],
       ]), table(["Part", "Size", "Tokens"], [
-        ["Scan to pay", "272 wide, padding 24 / 24 / 20, gap 16, radius 28", code("--qr-scan-width, --space-6, --space-4")],
+        ["Scan to pay", "272 wide, padding 24 / 24 / 20, gap 16, radius 28", code("--qr-scan-width, --space-24, --space-16")],
         ["Link chip", "48 high, padding 6, gap 10, app icon 32, copy area 36", code("--qr-chip-height, --action-soft")],
         ["Payment link card", "360 wide or the width of the phone, padding 20, gap 16, radius 24, link field 48 with radius 14", code("--qr-card-width, --radius-control")],
         ["Link preview", "320 × 168, padding 20 / 22, gap 8, radius 12, exported at 1200 × 630", code("--qr-preview-width, --qr-preview")],
@@ -9556,15 +9556,15 @@
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Confirm dialog", "480 wide, radius 20", code("--radius-xl, --surface-card, --shadow-modal")],
-        ["Confirm dialog · header", "Padding 20, 12 under it, gap 12. Close button Secondary S", code("--space-5, --space-3, --type-title-size")],
-        ["Confirm dialog · progress", "Progress bar S at 50% and 100%, padding 20 at the sides, 12 under it", code("--space-5, --space-3")],
-        ["Confirm dialog · body", "Padding 4 / 20 / 8, gap 12", code("--space-1, --space-5, --space-2, --space-3")],
-        ["Confirm dialog · footer", "Padding 14 / 20 / 20, gap 8. Buttons M, at the end of the row", code("--space-5, --space-2")],
+        ["Confirm dialog · header", "Padding 20, 12 under it, gap 12. Close button Secondary S", code("--space-20, --space-12, --type-title-size")],
+        ["Confirm dialog · progress", "Progress bar S at 50% and 100%, padding 20 at the sides, 12 under it", code("--space-20, --space-12")],
+        ["Confirm dialog · body", "Padding 4 / 20 / 8, gap 12", code("--space-4, --space-20, --space-8, --space-12")],
+        ["Confirm dialog · footer", "Padding 14 / 20 / 20, gap 8. Buttons M, at the end of the row", code("--space-20, --space-8")],
         ["Code boxes", "6 boxes, 80 high, gap 10, radius 12. They share the width: 65 each in the dialog", code("--size-otp, --radius-m, --type-amount-xl-size")],
         ["Biometric confirm", "Button Ink L, 52 high, full width in the app", code("createButton({ variant: \"ink\", size: \"lg\" })")],
         ["Wallet badge", "52 high, the width of the card", code("createButton({ variant: \"ink\", size: \"lg\" })")],
         ["Result hero", "Ring 96, disc 64, icon 28, padding 24 above and below, gap 16", code("--status-info-tint, --status-info-text, --surface-card")],
-        ["Waiting for approval", "Gap 24 between the hero, the checklist and the button", code("--space-6")],
+        ["Waiting for approval", "Gap 24 between the hero, the checklist and the button", code("--space-24")],
       ]));
       panes.specs.append(specs);
 
@@ -10135,7 +10135,7 @@
         ["Details side", "Label 10, number 15 mono, copy button per field, Hide top-right", code("--card-on-light, --card-on-dark")],
         ["Time shown", "30 seconds", code("createCardDetails({ seconds: 30 })")],
         ["Turn", "The card turns once in 300 ms. With reduced motion it fades", code("--motion-standard, --ease-standard")],
-        ["Add a card", "Preview Medium, then fields and Button L, 16 apart. Expiry and CVV share a row, 12 apart", code("--space-4, --space-3")],
+        ["Add a card", "Preview Medium, then fields and Button L, 16 apart. Expiry and CVV share a row, 12 apart", code("--space-16, --space-12")],
       ]));
       const art = section("Artwork files", "In-app art in media/cards, with the logo and the product line. The network mark, last 4 and card type are live.");
       art.append(bank.artFiles());

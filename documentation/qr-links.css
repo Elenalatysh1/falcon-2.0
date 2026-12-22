@@ -1,5 +1,5 @@
 /* QR & links docs page layout. */
-[data-page="qr-links"] .qrd-group { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; margin-top: var(--space-8); }
+[data-page="qr-links"] .qrd-group { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; margin-top: var(--space-32); }
 [data-page="qr-links"] [data-qr] > .qrd-group:first-child { margin-top: 0; }
 [data-page="qr-links"] .qrd-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 
@@ -9,10 +9,10 @@
   flex: 1;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-5);
+  gap: var(--space-20);
   box-sizing: border-box;
   min-inline-size: 0;
-  padding: var(--space-6);
+  padding: var(--space-24);
   border-radius: var(--radius-l);
   background: var(--surface-canvas);
   color: var(--text-primary);
@@ -27,35 +27,35 @@
 .qrd-chat {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-8);
   box-sizing: border-box;
-  inline-size: min(100%, calc(var(--qr-preview-width) + var(--space-2)));
-  padding: var(--space-1) var(--space-1) var(--space-3);
+  inline-size: min(100%, calc(var(--qr-preview-width) + var(--space-8)));
+  padding: var(--space-4) var(--space-4) var(--space-12);
   border-radius: var(--radius-l);
   background: var(--action-soft);
 }
 
-.qrd-chat-meta { display: grid; justify-items: start; gap: var(--space-0-5); padding-inline: var(--space-2); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); }
+.qrd-chat-meta { display: grid; justify-items: start; gap: var(--space-2); padding-inline: var(--space-8); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); }
 .qrd-chat-meta strong { color: var(--text-primary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); font-weight: var(--font-weight-semibold); }
 .qrd-chat-link { font-family: var(--font-mono); color: var(--text-selected); text-decoration: underline; }
 .qrd-chat:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 
 /* Phones from the studio device */
-.qrd-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7.2)), 1fr)); gap: var(--space-8) var(--space-5); }
-.qrd-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 15); }
-[data-page="qr-links"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
-.studio-screen .studio-body.qrd-body { align-items: center; padding-block-start: var(--space-4); }
+.qrd-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7.2)), 1fr)); gap: var(--space-32) var(--space-20); }
+.qrd-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-56) * 15); }
+[data-page="qr-links"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
+.studio-screen .studio-body.qrd-body { align-items: center; padding-block-start: var(--space-16); }
 
 /* Studio stage */
 .qrd-view { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; inline-size: 100%; }
 
-.qrd-toast { position: fixed; z-index: var(--z-overlay); inset-block-end: var(--space-6); inset-inline: var(--space-4); display: grid; justify-items: center; pointer-events: none; }
+.qrd-toast { position: fixed; z-index: var(--z-overlay); inset-block-end: var(--space-24); inset-inline: var(--space-16); display: grid; justify-items: center; pointer-events: none; }
 .qrd-toast > * { pointer-events: auto; }
 
 @media (max-width: 760px) {
   /* The table scrolls sideways, so the sizes stay readable. */
-  .qrd-spec-parts td:nth-child(2) { min-inline-size: calc(var(--space-14) * 3); }
-  .qrd-stage { padding: var(--space-4) var(--space-2); }
+  .qrd-spec-parts td:nth-child(2) { min-inline-size: calc(var(--space-56) * 3); }
+  .qrd-stage { padding: var(--space-16) var(--space-8); }
 }
 
 /* The card keeps its real 360 layout and scales down whole, like the phones. */

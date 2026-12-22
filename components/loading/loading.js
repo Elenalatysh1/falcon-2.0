@@ -128,7 +128,7 @@
     } else fn(session.loaded);
   }
 
-  const WIDTH = (units) => `calc(var(--space-1) * ${units})`;
+  const WIDTH = (units) => `calc(var(--space-4) * ${units})`;
 
   function createSkeleton(options = {}) {
     const shape = options.shape || "line";
@@ -138,17 +138,17 @@
       node.setAttribute("aria-hidden", "true");
       if (shape === "list-row") {
         const copy = el("div", "ld-sk-copy");
-        copy.append(bone(WIDTH(35), "var(--space-3)"), bone(WIDTH(22.5), WIDTH(2.5)));
-        node.append(bone("var(--size-avatar-sm)", "var(--size-avatar-sm)", "var(--radius-pill)"), copy, bone(WIDTH(16), "var(--space-3)"));
+        copy.append(bone(WIDTH(35), "var(--space-12)"), bone(WIDTH(22.5), WIDTH(2.5)));
+        node.append(bone("var(--size-avatar-sm)", "var(--size-avatar-sm)", "var(--radius-pill)"), copy, bone(WIDTH(16), "var(--space-12)"));
       } else {
         node.append(
-          bone("var(--space-4)", "var(--space-4)"),
-          bone(WIDTH(22), "var(--space-3)"),
-          bone(WIDTH(50), "var(--space-3)"),
-          bone(WIDTH(30), "var(--space-3)"),
-          bone(WIDTH(16), "var(--space-5)", "var(--radius-pill)"),
+          bone("var(--space-16)", "var(--space-16)"),
+          bone(WIDTH(22), "var(--space-12)"),
+          bone(WIDTH(50), "var(--space-12)"),
+          bone(WIDTH(30), "var(--space-12)"),
+          bone(WIDTH(16), "var(--space-20)", "var(--radius-pill)"),
           el("span", "ld-sk-space"),
-          bone(WIDTH(24), "var(--space-3)"),
+          bone(WIDTH(24), "var(--space-12)"),
         );
       }
     } else {
@@ -222,9 +222,9 @@
       ["Amount", "H 26 · r 8 · Mono width", bone("70%", "var(--type-title-line)", "var(--radius-s)")],
       ["Avatar", "40 × 40 · circle", bone("var(--size-md)", "var(--size-md)", "var(--radius-pill)")],
       ["Icon tile", "40 × 40 · r 12", bone("var(--size-md)", "var(--size-md)", "var(--radius-m)")],
-      ["Badge", "H 22 · pill · 64 w", bone("calc(var(--space-14) + var(--space-2))", "var(--size-badge-feature)", "var(--radius-pill)")],
-      ["Button", "H 40 · pill · 120 w", bone("calc(var(--space-14) * 2 + var(--space-2))", "var(--size-md)", "var(--radius-pill)")],
-      ["Card / media", "r 16–20 · real ratio", bone("100%", "var(--space-14)", "var(--radius-control)")],
+      ["Badge", "H 22 · pill · 64 w", bone("calc(var(--space-56) + var(--space-8))", "var(--size-badge-feature)", "var(--radius-pill)")],
+      ["Button", "H 40 · pill · 120 w", bone("calc(var(--space-56) * 2 + var(--space-8))", "var(--size-md)", "var(--radius-pill)")],
+      ["Card / media", "r 16–20 · real ratio", bone("100%", "var(--space-56)", "var(--radius-control)")],
     ];
     samples.forEach(([name, , sample]) => {
       const part = el("div", "ld-part");
@@ -275,18 +275,18 @@
   ];
 
   const MERCHANT = [
-    "calc(var(--space-14) * 2 + var(--space-7))",
-    "calc(var(--space-12) * 2 + var(--space-6))",
-    "calc(var(--space-14) * 2 - var(--space-1))",
-    "calc(var(--space-10) * 2)",
-    "calc(var(--space-14) * 2 + var(--space-10))",
+    "calc(var(--space-56) * 2 + var(--space-28))",
+    "calc(var(--space-48) * 2 + var(--space-24))",
+    "calc(var(--space-56) * 2 - var(--space-4))",
+    "calc(var(--space-40) * 2)",
+    "calc(var(--space-56) * 2 + var(--space-40))",
   ];
   const AMOUNTS = [
-    "calc(var(--space-14) + var(--space-1))",
-    "calc(var(--space-10) * 2)",
-    "calc(var(--space-14) + var(--space-10) + var(--space-1))",
-    "calc(var(--space-12) + var(--gap-day))",
-    "calc(var(--space-14) + var(--space-2))",
+    "calc(var(--space-56) + var(--space-4))",
+    "calc(var(--space-40) * 2)",
+    "calc(var(--space-56) + var(--space-40) + var(--space-4))",
+    "calc(var(--space-48) + var(--gap-day))",
+    "calc(var(--space-56) + var(--space-8))",
   ];
 
   function tableRow(cells) {
@@ -340,9 +340,9 @@
       ["Spent this month", "SAR 3,287.50", true],
     ];
     const factWidths = [
-      "calc(var(--space-10) * 2)",
-      "calc(var(--space-14) * 2 - var(--space-1))",
-      "calc(var(--space-14) + var(--space-10) + var(--space-1))",
+      "calc(var(--space-40) * 2)",
+      "calc(var(--space-56) * 2 - var(--space-4))",
+      "calc(var(--space-56) + var(--space-40) + var(--space-4))",
     ];
 
     function paint(loaded) {
@@ -380,14 +380,14 @@
       ROWS.forEach((row, index) => {
         if (!loaded) {
           const who = el("div", "ld-who");
-          who.append(bone("var(--icon-tile-default)", "var(--icon-tile-default)", "var(--radius-pill)"), bone(MERCHANT[index], "var(--space-3)"));
+          who.append(bone("var(--icon-tile-default)", "var(--icon-tile-default)", "var(--radius-pill)"), bone(MERCHANT[index], "var(--space-12)"));
           const amount = el("div", "ld-end");
-          amount.append(bone(AMOUNTS[index], "var(--space-3)"));
+          amount.append(bone(AMOUNTS[index], "var(--space-12)"));
           body.append(tableRow([
             who,
-            bone("calc(var(--space-10) * 2)", "var(--space-3)"),
+            bone("calc(var(--space-40) * 2)", "var(--space-12)"),
             amount,
-            bone("calc(var(--space-14) + var(--space-4))", "var(--space-3)"),
+            bone("calc(var(--space-56) + var(--space-16))", "var(--space-12)"),
           ]));
           return;
         }
@@ -539,7 +539,7 @@
       const option = el("div", "ld-option");
       option.append(
         bone("var(--size-sm)", "var(--size-sm)", "var(--radius-pill)"),
-        lines([name, meta], "var(--space-3)"),
+        lines([name, meta], "var(--space-12)"),
       );
       menu.append(option);
     });
@@ -564,10 +564,10 @@
     if (!real) {
       const copy = el("div", "ld-lines");
       copy.append(
-        bone(["65%", "50%", "72%", "58%"][index % 4], "var(--space-3)"),
-        bone("35%", "var(--space-3)"),
+        bone(["65%", "50%", "72%", "58%"][index % 4], "var(--space-12)"),
+        bone("35%", "var(--space-12)"),
       );
-      row.append(bone("var(--size-md)", "var(--size-md)", "var(--radius-pill)"), copy, bone("calc(var(--space-14) + var(--space-2))", "var(--type-hint-size)"));
+      row.append(bone("var(--size-md)", "var(--size-md)", "var(--radius-pill)"), copy, bone("calc(var(--space-56) + var(--space-8))", "var(--type-hint-size)"));
       return row;
     }
     const copy = el("div", "");
@@ -588,7 +588,7 @@
     function paint(loaded) {
       const name = loaded
         ? fade(el("p", "ld-company", "Khamis Arabia"))
-        : bone("60%", "var(--space-6)", "var(--radius-s)");
+        : bone("60%", "var(--space-24)", "var(--radius-s)");
       const balance = el("div", "ld-balance");
       const figure = loaded
         ? fade(withMoney(el("strong", ""), "175,000.00", "l"))

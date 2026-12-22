@@ -4,7 +4,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   inline-size: 100%;
   max-inline-size: var(--card-width-full);
 }
@@ -30,7 +30,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   border-radius: var(--radius-card);
   background: var(--card-on-light);
   color: var(--card-on-dark);
@@ -39,8 +39,8 @@
 }
 
 .pay-check .hala-icon {
-  inline-size: var(--space-8);
-  block-size: var(--space-8);
+  inline-size: var(--space-32);
+  block-size: var(--space-32);
 }
 
 .pay-secure:lang(ar),
@@ -74,7 +74,7 @@
 .pay-add {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
   inline-size: 100%;
 }
 
@@ -86,7 +86,7 @@
 .pay-add-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 /* Numbers read left to right and still start at the side the field starts. */

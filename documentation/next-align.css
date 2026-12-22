@@ -4,14 +4,14 @@
 [data-page="avatars"] .av-grid,
 [data-page="icon-tiles"] .it-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 [data-page="pagination"] .pgz-guide,
 [data-page="dropdown"] .ddn-grid,
 [data-page="avatars"] .av-grid,
 [data-page="icon-tiles"] .it-grid {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 5), 1fr));
 }
 
 [data-page="pagination"] .pgz-card,
@@ -19,7 +19,7 @@
 [data-page="avatars"] .av-card,
 [data-page="icon-tiles"] .it-card {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: var(--pad-card-y) var(--pad-card-x);
   border-radius: var(--radius-2xl);
   background: var(--surface-card);
@@ -49,15 +49,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 [data-page="pagination"] .pgz-card[data-width="narrow"] {
-  max-width: calc(var(--space-14) * 8);
+  max-width: calc(var(--space-56) * 8);
 }
 
 [data-page="navigation"] [data-nav="rules"] {
   display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 5), 1fr));
+  gap: var(--space-16);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 5), 1fr));
 }

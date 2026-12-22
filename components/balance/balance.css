@@ -21,9 +21,9 @@
 .br-hit::after {
   content: "";
   position: absolute;
-  inset: calc(var(--space-1) * -1);
+  inset: calc(var(--space-4) * -1);
 }
-.br-switcher.br-hit::after { inset: calc(var(--space-2) * -1) 0; }
+.br-switcher.br-hit::after { inset: calc(var(--space-8) * -1) 0; }
 
 .br-sr {
   position: absolute;
@@ -37,7 +37,7 @@
 .br-amount-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-inline-size: 0;
 }
 
@@ -55,14 +55,14 @@
 .br-hero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
   min-inline-size: 0;
 }
 
 .br-trend {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   margin: 0;
   color: var(--status-success-text);
   font-size: var(--type-body-s-size);
@@ -72,8 +72,8 @@
 .br-trend > .hala-icon { color: var(--status-success); }
 
 .br-hero[data-style="card"] {
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-16);
+  padding: var(--space-20);
   border-radius: var(--radius-2xl);
   background: var(--gradient-balance);
   color: var(--card-on-dark);
@@ -90,7 +90,7 @@
 .br-card-top {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .br-hero[data-style="card"] .br-eye {
@@ -114,7 +114,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .br-iban {
@@ -132,7 +132,7 @@
 .br-onhold {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   margin: 0;
   color: var(--text-primary);
   font-size: var(--type-body-s-size);
@@ -143,14 +143,14 @@
 
 .br-hero-actions {
   display: flex;
-  gap: var(--space-2);
-  padding-block-start: var(--space-2);
+  gap: var(--space-8);
+  padding-block-start: var(--space-8);
 }
 
 .br-hero-actions > .button:not([data-icon-only]) { flex: 1; min-inline-size: 0; }
 
 .br-hero[data-style="hero"] {
-  padding: var(--space-4) var(--space-4) var(--space-6);
+  padding: var(--space-16) var(--space-16) var(--space-24);
   background: var(--gradient-balance);
   color: var(--text-primary);
 }
@@ -162,8 +162,8 @@
 .br-account-header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
+  gap: var(--space-12);
+  padding-block: var(--space-8);
   min-inline-size: 0;
 }
 
@@ -179,7 +179,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .br-avatar {
@@ -202,7 +202,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-0-5);
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
@@ -214,7 +214,7 @@
 
 .br-switcher { max-inline-size: 100%; }
 /* Padding inside the cut area keeps the g and the Arabic dots; the negative margin keeps the height. */
-.br-switcher .button-label { overflow: hidden; text-overflow: ellipsis; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
+.br-switcher .button-label { overflow: hidden; text-overflow: ellipsis; padding-block: var(--space-4); margin-block: calc(var(--space-4) * -1); }
 
 .br-logo {
   display: grid;
@@ -238,7 +238,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-16) var(--space-24);
 }
 
 .br-bh-balance {
@@ -263,10 +263,10 @@
 
 .br-bh-actions {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
-.br-balance-header[data-layout="stacked"] .br-bh-row { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.br-balance-header[data-layout="stacked"] .br-bh-row { flex-direction: column; align-items: flex-start; gap: var(--space-16); }
 
 @container br-balance (max-width: 480px) {
   .br-bh-actions { flex: 1 1 100%; }
@@ -278,7 +278,7 @@
   --br-notch: var(--surface-canvas);
   display: flex;
   flex-direction: column;
-  padding-block-end: var(--space-5);
+  padding-block-end: var(--space-20);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
   overflow: clip;
@@ -290,8 +290,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-5) var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-20) var(--space-16);
   text-align: center;
 }
 
@@ -329,7 +329,7 @@
   display: flex;
   align-items: center;
   block-size: var(--size-notch);
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-20);
 }
 
 .br-dashes {
@@ -350,12 +350,12 @@
 .br-notch:first-child { inset-inline-start: calc(var(--size-notch) / -2); }
 .br-notch:last-child { inset-inline-end: calc(var(--size-notch) / -2); }
 
-.br-details { padding: var(--space-1) var(--space-5) 0; }
+.br-details { padding: var(--space-4) var(--space-20) 0; }
 
 .br-receipt-actions {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) 0;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20) 0;
 }
 
 .br-receipt-actions > .button { flex: 1; min-inline-size: 0; }

@@ -2,33 +2,33 @@
 
 [data-page="summary-confirm"] .wrap,
 [data-page="summary-confirm"] section[id] {
-  scroll-margin-top: calc(var(--layout-topbar) + var(--space-8));
+  scroll-margin-top: calc(var(--layout-topbar) + var(--space-32));
 }
 
 .sc-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .sc-split {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-12);
   align-items: start;
 }
 
 .sc-phones {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-phone) * 0.45), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .sc-stage {
   position: relative;
   overflow: hidden;
-  min-height: calc(var(--space-14) * 16);
+  min-height: calc(var(--space-56) * 16);
   display: flex;
   flex-direction: column;
   background: var(--surface-canvas);
@@ -54,8 +54,8 @@
 .sc-top {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
 }
 
 .sc-top .button {
@@ -83,17 +83,17 @@
 .sc-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-20);
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 var(--space-6) var(--space-6);
+  padding: 0 var(--space-24) var(--space-24);
 }
 
 .sc-hero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   padding: var(--pad-card-y) var(--pad-card-x);
   background: var(--surface-card);
   border-radius: var(--radius-xl);
@@ -109,7 +109,7 @@
 .sc-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: var(--pad-card-y) var(--pad-card-x);
   background: var(--surface-card);
   border-radius: var(--radius-xl);
@@ -117,8 +117,8 @@
 
 .sc-foot {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
   background: var(--surface-card);
   border-top: var(--border-width) solid var(--border-subtle);
 }
@@ -129,19 +129,19 @@
 
 .sc-anatomy {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .sc-anatomy-row {
   display: grid;
-  grid-template-columns: var(--space-10) minmax(0, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: var(--space-40) minmax(0, 1fr);
+  gap: var(--space-12);
   align-items: start;
 }
 
 .sc-mark {
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-32);
+  height: var(--space-32);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -156,7 +156,7 @@
 .sc-anatomy-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .sc-anatomy-copy strong {
@@ -173,13 +173,13 @@
 .sc-use {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .sc-use-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: var(--pad-card-y) var(--pad-card-x);
   background: var(--surface-card);
   border-radius: var(--radius-xl);
@@ -195,13 +195,13 @@
 .sc-platforms {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .sc-platform {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
   padding: var(--pad-card-y) var(--pad-card-x);
   background: var(--surface-card);
   border-radius: var(--radius-xl);
@@ -213,7 +213,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .sc-platform li {
@@ -225,33 +225,33 @@
 .sc-variants {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .sc-variant {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
   min-height: 0;
 }
 
 .sc-phone-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: 0 var(--space-3) var(--space-4);
+  gap: var(--space-16);
+  padding: 0 var(--space-12) var(--space-16);
 }
 
 .sc-phone-stack .sc-hero {
-  padding: var(--space-5);
+  padding: var(--space-20);
 }
 
 .sc-phone-stack .sc-card {
-  padding: var(--space-4);
+  padding: var(--space-16);
 }
 
 .sc-phone-foot {
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-12) var(--space-16) var(--space-16);
   background: var(--surface-card);
   border-top: var(--border-width) solid var(--border-subtle);
 }
@@ -260,14 +260,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   text-align: center;
-  padding: var(--space-8) var(--space-5);
+  padding: var(--space-32) var(--space-20);
 }
 
 .sc-done p {
   margin: 0;
-  max-width: calc(var(--size-tooltip) + var(--space-10));
+  max-width: calc(var(--size-tooltip) + var(--space-40));
   color: var(--text-secondary);
   font-size: var(--type-body-s-size);
   line-height: var(--type-body-s-line);

@@ -13,7 +13,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   min-height: calc(var(--size-input) + var(--size-control-web));
   margin: 0;
   padding: var(--pad-badge-x) var(--pad-input-x);
@@ -70,7 +70,7 @@
 .ta-label {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   color: var(--text-primary);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
@@ -144,23 +144,23 @@
   height: var(--icon-default);
   margin-inline-start: var(--gap-day);
   background: var(--text-primary);
-  vertical-align: calc(var(--space-1) * -1);
+  vertical-align: calc(var(--space-4) * -1);
   animation: ta-blink var(--motion-sheet) steps(1) infinite;
 }
 
 .ta-lock {
   position: absolute;
-  inset-inline-end: var(--space-3);
-  top: var(--space-3);
+  inset-inline-end: var(--space-12);
+  top: var(--space-12);
   color: var(--text-disabled);
 }
 
 .ta-grip {
   position: absolute;
-  inset-inline-end: var(--space-1);
-  bottom: var(--space-1);
-  width: var(--space-2);
-  height: var(--space-2);
+  inset-inline-end: var(--space-4);
+  bottom: var(--space-4);
+  width: var(--space-8);
+  height: var(--space-8);
   background:
     linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 40% / 100% var(--border-width) no-repeat,
     linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 80% / 55% var(--border-width) no-repeat;
@@ -170,7 +170,7 @@
 .ta-meta {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-12);
   min-height: var(--type-caption-line);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
@@ -226,7 +226,7 @@
   display: inline-block;
   width: var(--type-caption-size);
   height: var(--type-caption-size);
-  margin-inline-end: var(--space-1);
+  margin-inline-end: var(--space-4);
   background: currentColor;
   vertical-align: middle;
   mask: url("../../media/sar-symbol.svg") center / contain no-repeat;
@@ -241,8 +241,8 @@
 .ta-stage {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-6);
+  gap: var(--space-12);
+  padding: var(--space-20) var(--space-24);
   border-radius: var(--radius-2xl);
 }
 
@@ -257,14 +257,14 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-8) var(--space-12);
 }
 
 .ta-try {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
 }
@@ -272,8 +272,8 @@
 .ta-dialog {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-12);
+  padding: var(--space-20);
   border: var(--border-width) solid var(--border-input-muted);
   border-radius: var(--radius-group);
   box-shadow: var(--shadow-2);
@@ -297,13 +297,13 @@
 .ta-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .ta-chip {
-  height: calc(var(--space-7) + var(--space-1));
+  height: calc(var(--space-28) + var(--space-4));
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   border: var(--border-width) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
@@ -324,24 +324,24 @@
 .ta-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-2);
+  gap: var(--space-8);
 }
 
 .ta-thread {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .ta-comment {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-12);
   animation: ta-up var(--motion-standard) var(--ease-out);
 }
 
 .ta-avatar {
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-32);
+  height: var(--space-32);
   border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
@@ -366,8 +366,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-12);
   border-radius: var(--radius-xs) var(--radius-control) var(--radius-control) var(--radius-control);
   background: var(--surface-subtle);
 }
@@ -412,7 +412,7 @@
 .ta-composer .ta-area {
   min-height: calc(var(--type-heading-m-line) * 2);
   max-height: calc(var(--type-heading-m-line) * 6);
-  padding: var(--space-3) var(--pad-input-x) var(--space-1);
+  padding: var(--space-12) var(--pad-input-x) var(--space-4);
   font-size: var(--type-menu-size);
   line-height: var(--type-body-m-line);
 }
@@ -421,7 +421,7 @@
   display: flex;
   align-items: center;
   gap: var(--gap-day);
-  padding: var(--space-2) var(--space-2) var(--space-2);
+  padding: var(--space-8) var(--space-8) var(--space-8);
 }
 
 .ta-tool {
@@ -457,7 +457,7 @@
   font-weight: var(--font-weight-semibold);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-8);
   cursor: default;
 }
 
@@ -470,13 +470,13 @@
 .ta-phone-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-12);
 }
 
 .ta-phone {
   position: relative;
-  height: calc(var(--space-14) * 10 + var(--space-10));
-  border-radius: var(--space-8);
+  height: calc(var(--space-56) * 10 + var(--space-40));
+  border-radius: var(--space-32);
   background: var(--surface-subtle);
   overflow: hidden;
   display: flex;
@@ -499,13 +499,13 @@
 .ta-chat-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--pad-row-y) var(--space-4);
+  gap: var(--space-12);
+  padding: var(--pad-row-y) var(--space-16);
 }
 
 .ta-back {
-  width: calc(var(--space-8) + var(--space-1));
-  height: calc(var(--space-8) + var(--space-1));
+  width: calc(var(--space-32) + var(--space-4));
+  height: calc(var(--space-32) + var(--space-4));
   border-radius: var(--radius-pill);
   background: var(--surface-card);
   display: flex;
@@ -525,17 +525,17 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: 0 var(--space-4);
+  gap: var(--space-12);
+  padding: 0 var(--space-16);
   transition: transform var(--motion-emphasis) var(--ease-standard);
 }
 
 .ta-phone[data-open="true"] .ta-phone-body {
-  transform: translateY(calc((var(--space-14) + var(--space-8)) * -1));
+  transform: translateY(calc((var(--space-56) + var(--space-32)) * -1));
 }
 
 .ta-fake {
-  height: calc(var(--space-14) + var(--space-1));
+  height: calc(var(--space-56) + var(--space-4));
   padding: 0 var(--pad-input-x);
   border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-s);
@@ -573,7 +573,7 @@
   text-align: start;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   cursor: text;
 }
 
@@ -597,12 +597,12 @@
 }
 
 .ta-phone-foot {
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  padding: var(--space-12) var(--space-16) var(--space-20);
   transition: transform var(--motion-emphasis) var(--ease-standard);
 }
 
 .ta-phone[data-open="true"] .ta-phone-foot {
-  transform: translateY(calc((var(--space-14) * 4 + var(--space-3)) * -1));
+  transform: translateY(calc((var(--space-56) * 4 + var(--space-12)) * -1));
 }
 
 .ta-continue {
@@ -621,12 +621,12 @@
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: calc(var(--space-14) * 4 + var(--space-3));
-  padding: var(--space-2) var(--space-1) var(--space-5);
+  height: calc(var(--space-56) * 4 + var(--space-12));
+  padding: var(--space-8) var(--space-4) var(--space-20);
   background: var(--border-strong);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
   animation: ta-sheet var(--motion-emphasis) var(--ease-standard);
 }
 
@@ -634,8 +634,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: var(--space-8);
-  padding: 0 var(--space-3);
+  height: var(--space-32);
+  padding: 0 var(--space-12);
   color: var(--text-secondary);
   font-size: var(--type-body-m-size);
 }
@@ -654,12 +654,12 @@
 .ta-key-row {
   display: flex;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .ta-key-row span {
-  width: var(--space-8);
-  height: var(--space-10);
+  width: var(--space-32);
+  height: var(--space-40);
   border-radius: var(--radius-badge);
   background: var(--surface-card);
   box-shadow: var(--shadow-1);
@@ -675,8 +675,8 @@
 }
 
 .ta-support {
-  width: calc(var(--space-8) + var(--space-1));
-  height: calc(var(--space-8) + var(--space-1));
+  width: calc(var(--space-32) + var(--space-4));
+  height: calc(var(--space-32) + var(--space-4));
   border-radius: var(--radius-pill);
   background: var(--action-soft);
   color: var(--action-primary);
@@ -707,13 +707,13 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-8);
+  padding: var(--space-16);
 }
 
 .ta-msg {
   max-width: 78%;
-  padding: var(--space-3);
+  padding: var(--space-12);
   font-size: var(--type-body-m-size);
   line-height: var(--type-body-s-line);
 }
@@ -734,15 +734,15 @@
 .ta-compose {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-5);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-12) var(--space-20);
   background: var(--surface-card);
   border-top: var(--border-width) solid var(--border-input-muted);
 }
 
 .ta-round {
-  width: var(--space-10);
-  height: var(--space-10);
+  width: var(--space-40);
+  height: var(--space-40);
   border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
@@ -762,9 +762,9 @@
 
 .ta-pill {
   flex: 1;
-  min-height: var(--space-10);
-  max-height: calc(var(--space-14) * 2 + var(--space-2));
-  padding: var(--space-2) var(--pad-input-x);
+  min-height: var(--space-40);
+  max-height: calc(var(--space-56) * 2 + var(--space-8));
+  padding: var(--space-8) var(--pad-input-x);
   border-radius: var(--radius-xl);
   background: var(--surface-sunken);
   font-size: var(--type-input-size);
@@ -778,7 +778,7 @@
 .ta-phone-field:focus-visible,
 .ta-keys-bar button:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--space-1);
+  outline-offset: var(--space-4);
 }
 
 @keyframes ta-blink {
@@ -786,7 +786,7 @@
 }
 
 @keyframes ta-up {
-  from { opacity: 0; transform: translateY(var(--space-2)); }
+  from { opacity: 0; transform: translateY(var(--space-8)); }
   to { opacity: 1; transform: none; }
 }
 

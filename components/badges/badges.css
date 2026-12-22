@@ -46,7 +46,7 @@
 
 .badge[data-size="lg"] {
   height: var(--size-badge-lg);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   font-size: var(--type-badge-lg-size);
 }
 
@@ -62,7 +62,7 @@
 
 .badge[data-size="sm"] {
   height: var(--size-badge-sm);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   font-size: var(--type-overline-size);
 }
 
@@ -245,11 +245,11 @@
 
 .badge[data-variant="dot"]::before {
   content: "";
-  width: var(--space-2);
-  height: var(--space-2);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--badge-fg);
-  box-shadow: 0 0 0 var(--space-1) var(--badge-tint);
+  box-shadow: 0 0 0 var(--space-4) var(--badge-tint);
   flex: none;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .badge[data-variant="trend"] {
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   font-family: var(--font-mono);
   font-size: var(--type-amount-m-size);
   font-weight: var(--font-weight-medium);
@@ -278,7 +278,7 @@
 
 .badge[data-variant="count"] {
   min-width: var(--size-badge);
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-4);
   background: var(--badge-solid);
   color: var(--badge-text);
 }
@@ -333,14 +333,14 @@
 }
 
 .badge[data-variant="presence"][data-size="sm"] {
-  width: var(--space-2);
-  height: var(--space-2);
+  width: var(--space-8);
+  height: var(--space-8);
   border-width: 0;
 }
 
 .badge[data-variant="presence"][data-size="lg"] {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-12);
+  height: var(--space-12);
 }
 
 .badge[data-variant="presence"][data-tone="verified"] {
@@ -358,13 +358,13 @@
 
 .badge[data-variant="tag"] {
   height: var(--size-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-12);
   background: var(--surface-sunken);
   border-color: var(--border-default);
   color: var(--text-primary);
   font-size: var(--type-body-s-size);
   font-weight: var(--font-weight-regular);
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .badge-key {
@@ -377,12 +377,12 @@
 }
 
 .badge[data-variant="tag"]:has(.badge-remove) {
-  padding-inline-end: var(--space-1);
+  padding-inline-end: var(--space-4);
 }
 
 .badge-remove {
-  width: var(--space-7);
-  height: var(--space-7);
+  width: var(--space-28);
+  height: var(--space-28);
   margin: 0;
   padding: 0;
   border: 0;
@@ -407,7 +407,7 @@
 }
 
 .badge[data-variant="frosted"] {
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8);
   background: color-mix(in srgb, var(--text-on-brand) 18%, transparent);
   border-color: color-mix(in srgb, var(--text-on-brand) 25%, transparent);
   color: var(--text-on-brand);

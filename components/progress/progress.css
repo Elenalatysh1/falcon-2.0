@@ -56,13 +56,13 @@
 .pg-marker[data-motion] { animation: motion-pop-in var(--motion-standard) var(--ease-spring); }
 
 /* Spend meter */
-.pg-meter { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.pg-meter { display: flex; flex-direction: column; gap: var(--space-8); min-inline-size: 0; }
 .pg-meter-top {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-4) var(--space-12);
 }
 .pg-meter-label {
   color: var(--text-primary);
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-4);
   margin: 0;
   color: var(--text-primary);
   font-size: var(--type-caption-size);
@@ -97,12 +97,12 @@
 .pg-steps {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pg-step { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; }
+.pg-step { display: inline-flex; align-items: center; gap: var(--space-8); flex: none; }
 .pg-step-label {
   color: var(--text-tertiary);
   font-size: var(--type-label-regular-size);
@@ -116,7 +116,7 @@
 .pg-step[data-status="error"] .pg-step-label { color: var(--status-error-text); }
 .pg-connector {
   flex: 1 1 0;
-  min-inline-size: var(--space-6);
+  min-inline-size: var(--space-24);
   block-size: var(--border-width-emphasis);
   border-radius: var(--radius-pill);
   background: var(--border-default);
@@ -124,7 +124,7 @@
 }
 .pg-connector[data-done="true"] { background: var(--action-primary); }
 
-.pg-compact { display: none; flex-direction: column; gap: var(--space-2); }
+.pg-compact { display: none; flex-direction: column; gap: var(--space-8); }
 .pg-compact-line {
   display: flex;
   align-items: baseline;
@@ -137,7 +137,7 @@
 .pg-compact-count { color: var(--text-secondary); }
 .pg-compact-dot { color: var(--text-tertiary); }
 .pg-compact-name { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
-.pg-segments { display: flex; gap: var(--space-1); }
+.pg-segments { display: flex; gap: var(--space-4); }
 .pg-segment {
   flex: 1 1 0;
   block-size: var(--progress-height-s);
@@ -163,9 +163,9 @@
 }
 
 /* Progress checklist */
-.pg-check { container: pg-check / inline-size; display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
-.pg-check-head { display: flex; flex-direction: column; gap: var(--space-2); }
-.pg-check-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.pg-check { container: pg-check / inline-size; display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.pg-check-head { display: flex; flex-direction: column; gap: var(--space-8); }
+.pg-check-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
 .pg-check-title {
   margin: 0;
   color: var(--text-primary);
@@ -176,8 +176,8 @@
 .pg-check-title:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-s); }
 .pg-check-count { flex: none; color: var(--text-tertiary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 .pg-check-steps { margin: 0; padding: 0; list-style: none; }
-.pg-check-step { display: flex; gap: var(--space-3); }
-.pg-check-rail { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); flex: none; }
+.pg-check-step { display: flex; gap: var(--space-12); }
+.pg-check-rail { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); flex: none; }
 .pg-check-line {
   flex: 1 1 auto;
   inline-size: var(--border-width-emphasis);
@@ -190,9 +190,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: var(--space-4);
   min-inline-size: 0;
-  padding-block: var(--gap-input-label) var(--space-5);
+  padding-block: var(--gap-input-label) var(--space-20);
 }
 .pg-check-step-title {
   color: var(--text-primary);
@@ -204,23 +204,23 @@
 .pg-check-step[data-status="scheduled"] .pg-check-step-title { color: var(--text-tertiary); }
 .pg-check-desc { color: var(--text-secondary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
 .pg-check-step[data-status="error"] .pg-check-desc { color: var(--status-error-text); }
-.pg-check-action { padding-block-start: var(--space-2); }
+.pg-check-action { padding-block-start: var(--space-8); }
 .pg-check-time { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); }
 .pg-check-step[data-status="done"] .pg-check-time,
 .pg-check-step[data-status="current"] .pg-check-time { color: var(--text-selected); }
 
 /* Horizontal checklist; a narrow container keeps the vertical one. */
 @container pg-check (min-width: 560px) {
-  .pg-check[data-layout="horizontal"] .pg-check-steps { display: flex; gap: var(--space-2); }
-  .pg-check[data-layout="horizontal"] .pg-check-step { flex: 1 1 0; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
-  .pg-check[data-layout="horizontal"] .pg-check-rail { flex-direction: row; gap: var(--space-2); }
+  .pg-check[data-layout="horizontal"] .pg-check-steps { display: flex; gap: var(--space-8); }
+  .pg-check[data-layout="horizontal"] .pg-check-step { flex: 1 1 0; flex-direction: column; gap: var(--space-8); min-inline-size: 0; }
+  .pg-check[data-layout="horizontal"] .pg-check-rail { flex-direction: row; gap: var(--space-8); }
   .pg-check[data-layout="horizontal"] .pg-check-line { inline-size: auto; block-size: var(--border-width-emphasis); }
 }
 
 /* Progress ring */
-.pg-ring { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: var(--space-14); block-size: var(--space-14); }
+.pg-ring { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: var(--space-56); block-size: var(--space-56); }
 .pg-ring[data-size="s"] { inline-size: var(--size-sm); block-size: var(--size-sm); }
-.pg-ring[data-size="l"] { inline-size: calc(var(--space-10) * 2); block-size: calc(var(--space-10) * 2); }
+.pg-ring[data-size="l"] { inline-size: calc(var(--space-40) * 2); block-size: calc(var(--space-40) * 2); }
 .pg-ring svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
 .pg-ring circle { fill: none; stroke-linecap: round; }
 .pg-ring-track { stroke: var(--chart-grid); }

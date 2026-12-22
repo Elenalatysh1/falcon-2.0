@@ -7,7 +7,7 @@ alwaysApply: true
 
 `styles/foundations.css` is the design system. It is the only source of color, type, spacing, radius, border, shadow, motion, and layout. Import it once at the app root. Every component uses these variables.
 
-Token names match the foundations: `brand/500` is `--brand-500`, `space/4` is `--space-4`, `text/primary` is `--text-primary`.
+Token names match the foundations: `brand/500` is `--brand-500`, `space/16` is `--space-16`, `text/primary` is `--text-primary`.
 
 ## Components
 
@@ -41,7 +41,7 @@ A missing value is added to `styles/foundations.css` first. The component then r
 <div style={{ color: "#0C1F1A", padding: 16, borderRadius: 12 }} />
 
 /* ✅ GOOD */
-<div style={{ color: "var(--text-primary)", padding: "var(--space-4)", borderRadius: "var(--radius-m)" }} />
+<div style={{ color: "var(--text-primary)", padding: "var(--space-16)", borderRadius: "var(--radius-m)" }} />
 ```
 
 ## Use
