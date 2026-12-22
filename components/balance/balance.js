@@ -9,8 +9,9 @@
  * createAccountHeader({ style, greeting, company, initials, tone, lang, onSwitch })  style "greeting" | "compact".
  * createBalanceHeader({ account, balance, trend, masked, layout, remember, lang, onTopUp, onTransfer })  Web dashboard.
  *   layout "inline" (actions beside the balance) | "stacked" (actions under it).
- * createReceiptCard({ state, amount, recipient, bank, iban, date, reference, fee, total, lang, showActions, onConfirm })
+ * createReceiptCard({ state, amount, recipient, bank, iban, date, reference, fee, total, lang, platform, showActions, onConfirm })
  *   state "review" | "success" | "pending". Rows keep the same order in every state; Reference joins after review.
+ *   platform "ios" (Face ID) | "android" (fingerprint) sets the confirm button.
  *   showActions false hides the footer (printable receipt). Returns the root with setState(state).
  * createPerforatedDivider()  Separates a ticket header from its details. Notches read --br-notch (the page behind).
  *
@@ -47,7 +48,7 @@
       reference: "Reference",
       fee: "Fee",
       total: "Total",
-      confirm: "Confirm with Face ID",
+      confirm: { ios: "Confirm with Face ID", android: "Confirm with fingerprint" },
       share: "Share",
       download: "Download PDF",
       track: "Track transfer",
@@ -81,7 +82,7 @@
       reference: "الرقم المرجعي",
       fee: "الرسوم",
       total: "الإجمالي",
-      confirm: "تأكيد ببصمة الوجه",
+      confirm: { ios: "تأكيد ببصمة الوجه", android: "تأكيد ببصمة الإصبع" },
       share: "مشاركة",
       download: "تحميل PDF",
       track: "تتبع التحويل",
@@ -427,7 +428,8 @@
       if (options.showActions === false) return null;
       const bar = el("div", "br-receipt-actions");
       if (state === "review") {
-        const confirm = window.createButton({ label: copy.confirm, variant: "ink", size: "lg", icon: "face-id", block: true });
+        const platform = options.platform === "android" ? "android" : "ios";
+        const confirm = window.createButton({ label: copy.confirm[platform], variant: "ink", size: "lg", icon: platform === "ios" ? "face-id" : "fingerprint", block: true });
         confirm.addEventListener("click", () => {
           if (options.onConfirm) options.onConfirm(root, confirm);
         });

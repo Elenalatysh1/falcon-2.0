@@ -216,8 +216,11 @@
 .badge[data-tone="ink"][data-variant="subtle"],
 .badge[data-tone="gradient"][data-variant="subtle"] {
   background: var(--badge-solid);
-  color: var(--badge-text);
+  color: var(--text-on-brand);
 }
+
+/* Ink turns light in Dark, so its text follows the inverse surface. */
+.badge[data-tone="ink"]:is([data-variant="solid"], [data-variant="subtle"]) { color: var(--text-on-inverse); }
 
 .badge[data-variant="solid"] .hala-icon,
 .badge[data-tone="ink"] .hala-icon,

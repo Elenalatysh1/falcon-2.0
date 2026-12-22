@@ -322,7 +322,7 @@
     const dialog = createConfirmDialog({
       lang: store.lang,
       contained: true,
-      open: true,
+      open: false,
       recipient: pick(item.recipient) || pick(item.holder),
       from: pick(item.from) || pick(item.type),
       purpose: pick(item.purpose) || pick(item.categories),
@@ -341,6 +341,7 @@
       },
     });
     host.append(dialog);
+    dialog.setOpen(true);
   }
 
   function paintWeb() {
@@ -367,13 +368,11 @@
           lang: store.lang,
           approver: pick(item.approver) || (store.lang === "ar" ? "عبدالعزيز علي" : "Abdulaziz Ali"),
           amount: item.amount,
+          onBack: () => {
+            store.phase = "review";
+            paintWeb();
+          },
         }));
-        const actions = el("div", "sc-toolbar");
-        actions.append(button({ label: copy().reset, variant: "ghost", size: "md" }, () => {
-          store.phase = "review";
-          paintWeb();
-        }));
-        body.append(actions);
       } else {
         body.append(successView(item));
       }
@@ -403,7 +402,7 @@
     return card;
   }
 
-  function finishMobile(screen, item) {
+  function finishMobile(screen, item, platform) {
     const scroll = screen.querySelector(".lst-phone-scroll");
     const dock = screen.querySelector(".sc-phone-foot");
     if (!scroll) return;
@@ -413,6 +412,8 @@
       scroll.append(createWaitingApproval({
         lang: store.lang,
         approver: pick(item.approver) || (store.lang === "ar" ? "عبدالعزيز علي" : "Abdulaziz Ali"),
+        amount: item.amount,
+        onBack: paintMobile,
       }));
       return;
     }
@@ -426,6 +427,7 @@
         date: store.lang === "ar" ? "٢ نوفمبر ٢٠٢٦" : "2 Nov 2026",
         fee: item.fee,
         reference: item.reference,
+        platform,
         lang: store.lang,
       }));
       return;
@@ -441,7 +443,7 @@
       lang: store.lang,
       onConfirm(node) {
         const screen = node.closest(".lst-phone");
-        if (screen) finishMobile(screen, item);
+        if (screen) finishMobile(screen, item, platform);
       },
     });
     return { stack, confirm };

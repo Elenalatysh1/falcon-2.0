@@ -1,137 +1,84 @@
-/* Confirm & auth docs page. */
+/* Confirm & auth docs page layout. */
+[data-page="confirm-auth"] .cad-group { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; margin-top: var(--space-8); }
+[data-page="confirm-auth"] [data-ca] > .cad-group:first-child { margin-top: 0; }
+[data-page="confirm-auth"] .cad-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 
-[data-ca="web"],
-[data-ca="states"],
-[data-ca="arabic"],
-[data-ca="responsive"],
-[data-ca="components"] { display: grid; gap: var(--space-4); }
+.cad-probe { position: absolute; inset-inline-start: -100vw; inset-block-start: 0; inline-size: calc(var(--space-14) * 20); }
 
-[data-ca="mobile"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-phone) * 0.7), 1fr));
-  gap: var(--space-4);
-}
-
-[data-ca="platforms"] {
-  display: grid;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-}
-
-[data-ca="rules"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-phone) * 0.9), 1fr));
-  gap: var(--space-4);
-}
-
-.dtd-frame { position: relative; }
-
-.ca-app {
+/* Web: the App shell sidebar, the top bar, the Transfers page and the dialog over all of it */
+.cad-app {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(calc(var(--space-14) * 2.4), calc(var(--space-14) * 3)) minmax(0, 1fr);
-  min-block-size: calc(var(--space-14) * 11);
+  isolation: isolate;
+  display: flex;
+  box-sizing: border-box;
+  min-block-size: calc(var(--space-14) * 15);
   overflow: hidden;
   border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-l);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.cad-app:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.cad-app > .nv-side { flex: none; }
+/* The scrim covers the sidebar too. */
+.cad-app > .nv-side,
+.cad-app > .cad-main { isolation: isolate; z-index: 0; }
+.cad-app > .ca-overlay { z-index: 1; }
+.cad-main { container: nv-main / inline-size; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
+.cad-page { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-6); }
+.cad-page > .ca-wait { inline-size: 100%; }
+.cad-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.cad-page-title { margin: 0; font-size: var(--type-heading-l-size); line-height: var(--type-heading-l-line); font-weight: var(--type-heading-l-weight); }
+.cad-page-sub { margin: 0; color: var(--text-secondary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.cad-page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cad-list { padding: var(--space-2) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-card); }
+
+/* Phones from the studio device */
+.cad-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7.2)), 1fr)); gap: var(--space-8) var(--space-5); }
+.cad-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 16); }
+[data-page="confirm-auth"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
+.studio-screen .studio-body.cad-body { justify-content: flex-start; align-items: stretch; padding: var(--space-2) var(--space-4) var(--space-4); overflow: auto; }
+.cad-review { display: flex; flex-direction: column; gap: var(--space-4); }
+.cad-review .br-receipt { --br-notch: var(--surface-canvas); }
+.cad-review:lang(ar),
+.cad-card:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.cad-card { display: flex; flex-direction: column; gap: var(--space-6); }
+.cad-card > .pay-card { align-self: center; }
+
+.cad-ipad {
+  box-sizing: border-box;
+  max-inline-size: calc(var(--space-14) * 14.9);
+  padding-block-end: var(--space-10);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-l);
   background: var(--surface-canvas);
 }
 
-.ca-app:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.cad-ipad-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: var(--space-3) var(--space-4); text-align: center; }
+.cad-ipad .cad-review { padding: var(--space-4) var(--space-6); }
 
-.ca-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-3);
-  background: var(--surface-card);
-  border-inline-end: var(--border-width) solid var(--border-subtle);
-}
+/* Parts */
+.cad-dialogs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 8)), 1fr)); gap: var(--space-5); }
+.cad-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; border-radius: var(--radius-l); background: var(--surface-canvas); }
+/* The dialog sizes the stage, so no example scrolls inside itself. */
+.cad-stage > .ca-overlay[data-contained="true"] { position: relative; min-block-size: 0; padding: var(--space-6) var(--space-4); }
+.cad-stage > .ca-overlay .overlay-panel { position: relative; inset: auto; max-block-size: none; max-inline-size: 100%; margin-inline: auto; transform: none; }
 
-.ca-wordmark {
-  height: var(--space-6);
-  margin: 0 var(--space-3) var(--space-4);
-  object-fit: contain;
-  object-position: left center;
-}
+.cad-wait { box-sizing: border-box; inline-size: min(100%, calc(var(--space-14) * 6.4)); }
+[data-ca="parts"] .spec-items > .feedback { max-inline-size: calc(var(--space-14) * 7); }
 
-.ca-app:lang(ar) .ca-wordmark { object-position: right center; }
+/* Studio stage */
+.cad-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); inline-size: 100%; }
+/* The dialog and its scrim take the whole browser page. */
+.studio-browser-page:has(.cad-stage),
+.studio-browser-page:has(.cad-stage) .studio-box { padding: 0; border-radius: 0; background: none; }
+.studio-browser-page:has(.cad-stage) h4:empty { display: none; }
+.studio-browser-page .cad-stage { border-radius: 0; }
 
-.ca-nav {
-  display: block;
-  padding: var(--space-3);
-  border-radius: var(--radius-m);
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: var(--type-body-s-size);
-}
-
-.ca-nav[data-on="true"] {
-  background: var(--surface-selected);
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.ca-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ca-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
-}
-
-.ca-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-  border: var(--border-width) solid var(--border-subtle);
-}
-
-.ca-form-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
-}
-
-.ca-form-row strong { color: var(--text-primary); }
-
-.ca-states {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-phone) * 0.85), 1fr));
-  gap: var(--space-4);
-}
-
-.ca-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-  border: var(--border-width) solid var(--border-subtle);
-}
-
-.ca-state .overlay[data-contained="true"] {
-  position: relative;
-  inset: auto;
-  min-height: calc(var(--space-14) * 8);
-}
-.ca-state .overlay-scrim { border-radius: var(--radius-l); }
-
-.ca-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-phone) * 0.7), 1fr)); gap: var(--space-3); }
-
-@media (max-width: 720px) {
-  .ca-app { grid-template-columns: minmax(0, 1fr); }
-  .ca-side { display: none; }
+@media (max-width: 760px) {
+  .cad-app > .nv-side { display: none; }
+  .cad-page { padding: var(--space-4); }
+  .cad-stage > .ca-overlay[data-contained="true"] { padding: var(--space-4) var(--space-2); }
+  .cad-ipad .cad-review { padding-inline: var(--space-3); }
 }

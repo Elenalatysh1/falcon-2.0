@@ -12,7 +12,8 @@
  *
  * action: { label, onClick } shows a small button inside the field.
  *
- * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive })
+ * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive,
+ *   digitLabel, onResend })  description: text or a node. digitLabel(index, total) names each box for screen readers.
  * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel,
  *   helper, error, disabled, open, inline, clearLabel })
  *   combobox options: { value, label, code, initials, mark } — mark is a bank id or "contact" for a person.
@@ -520,6 +521,8 @@
       prompt = "Didn't get it?",
       resendLabel = "Resend code",
       resendIn = "Resend in",
+      digitLabel = (index, total) => `Digit ${index} of ${total}`,
+      onResend,
     } = options;
 
     const root = el("div", "otp");
@@ -530,7 +533,11 @@
     if (title || description) {
       const intro = el("div", "otp-intro");
       if (title) intro.append(el("p", "otp-title", title));
-      if (description) intro.append(el("span", "otp-desc", description));
+      if (description) {
+        const line = el("span", "otp-desc");
+        line.append(description);
+        intro.append(line);
+      }
       root.append(intro);
     }
 
@@ -556,7 +563,7 @@
       box.inputMode = "numeric";
       box.maxLength = 1;
       box.autocomplete = index === 0 ? "one-time-code" : "off";
-      box.setAttribute("aria-label", `Digit ${index + 1} of ${length}`);
+      box.setAttribute("aria-label", digitLabel(index + 1, length));
       box.value = char;
       if (char) box.dataset.filled = "true";
       inputs.push(box);
@@ -577,6 +584,9 @@
     const resendBtn = el("button", "otp-resend-btn", resendLabel);
     resendBtn.type = "button";
     const timer = el("span", "otp-timer");
+    const time = el("bdi", "otp-clock");
+    time.dir = "ltr";
+    timer.append(el("span", "", resendIn), time);
     resend.append(resendBtn, timer);
     root.append(msg, resend);
 
@@ -587,7 +597,7 @@
       const waiting = remaining > 0;
       resendBtn.hidden = waiting;
       timer.hidden = !waiting;
-      if (waiting) timer.textContent = `${resendIn} 0:${String(remaining).padStart(2, "0")}`;
+      if (waiting) time.textContent = `0:${String(remaining).padStart(2, "0")}`;
     }
 
     function read() {
@@ -672,6 +682,7 @@
     }
 
     resendBtn.addEventListener("click", () => {
+      if (onResend) onResend();
       inputs.forEach((box) => { box.value = ""; });
       remaining = 59;
       paintStatus();

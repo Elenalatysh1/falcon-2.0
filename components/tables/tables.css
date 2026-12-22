@@ -1008,7 +1008,7 @@
 
 .tbl-swipe-approve {
   width: calc(var(--space-14) + var(--space-7));
-  background: var(--status-success);
+  background: var(--status-success-strong);
   color: var(--text-on-brand);
   font-weight: var(--font-weight-semibold);
   display: flex;

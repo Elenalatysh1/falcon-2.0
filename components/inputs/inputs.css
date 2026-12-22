@@ -1013,14 +1013,15 @@ button.input-box {
 
 .otp-desc {
   color: var(--text-secondary);
-  font-size: var(--type-compact-size);
-  line-height: var(--type-compact-line);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
 }
 
+/* A code reads left to right in Arabic too. */
 .otp-boxes {
   display: flex;
+  direction: ltr;
   gap: var(--icon-gap-default);
-  overflow: auto;
 }
 
 .otp-box {
@@ -1106,6 +1107,12 @@ button.input-box {
   line-height: var(--type-body-s-line);
 }
 
+/* No message yet: the line takes no room, but stays in place for screen readers. */
+.otp-msg:empty {
+  min-height: 0;
+  margin-block-start: calc(-1 * var(--space-4));
+}
+
 .otp-msg[data-tone="success"] {
   color: var(--status-success);
 }
@@ -1117,10 +1124,10 @@ button.input-box {
 .otp-resend {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--dim-space-6);
   color: var(--text-tertiary);
-  font-size: var(--type-compact-size);
-  line-height: var(--type-compact-line);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
 }
 
 .otp-resend-btn {
@@ -1137,8 +1144,21 @@ button.input-box {
 }
 
 .otp-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dim-space-6);
   color: var(--text-primary);
+}
+
+.otp-timer[hidden] {
+  display: none;
+}
+
+.otp-clock {
   font-family: var(--font-mono);
+  font-size: var(--type-amount-m-size);
+  font-weight: var(--type-amount-m-weight);
+  line-height: var(--type-amount-m-line);
 }
 
 .file-upload {

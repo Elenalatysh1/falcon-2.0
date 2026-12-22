@@ -8353,7 +8353,7 @@
     if (state.part === "hero") box.append(window.createBalanceHero({ style: state.style, lang, masked: state.masked, balance: 45000, received: 2530, iban: "SA57 3010 •••• 1951", showOnHold: state.onHold, showActions: state.actions, label: state.style === "card" ? undefined : (lang === "ar" ? "هلا للأعمال · محمد" : "Hala Business · Muhammad") }));
     else if (state.part === "account") box.append(window.createAccountHeader({ style: state.header, lang, company: lang === "ar" ? "خميس العربية للتجارة" : "Khamis Arabia Trading" }));
     else if (state.part === "header") box.append(window.createBalanceHeader({ balance: 45000, trend: 8.1, lang, layout: state.layout, masked: state.masked }));
-    else if (state.part === "receipt") box.append(window.createReceiptCard({ state: state.receipt, lang, ...(lang === "ar" ? RECEIPT_AR : RECEIPT) }));
+    else if (state.part === "receipt") box.append(window.createReceiptCard({ state: state.receipt, lang, platform: state.platform, ...(lang === "ar" ? RECEIPT_AR : RECEIPT) }));
     else box.append(window.createPerforatedDivider());
     return box;
   }
@@ -8457,7 +8457,7 @@
       const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
         ["Web", "BalanceHeader, ReceiptCard, PerforatedDivider. Balance header sits in App shell Content. The eye is an icon button with aria-pressed. Receipt card fills the existing Overlay drawer. The printable A4 reuses Receipt card without actions. Amounts use createAmount so digits never mirror."],
         ["iOS", "AccountHeader, BalanceHero, ReceiptCard. Account header Greeting on Home, Compact on inner tabs. Balance hero Card on Home, Plain on iPad. The eye is 44 pt including the hit area. VoiceOver reads “45,000.00 Saudi riyals” or “Balance hidden”. Notches sample the canvas behind the card."],
-        ["Android", "AccountHeader, BalanceHero, ReceiptCard. Same hierarchy. 48 dp targets. contentDescription on the eye, Copy IBAN and Confirm with Face ID. The IBAN and reference set layoutDirection Ltr. Honours the animator duration scale."],
+        ["Android", "AccountHeader, BalanceHero, ReceiptCard. Same hierarchy. 48 dp targets. contentDescription on the eye and Copy IBAN. The confirm button says Confirm with fingerprint. The IBAN and reference set layoutDirection Ltr. Honours the animator duration scale."],
       ]);
       panes.code.append(codeSection, mapping, platforms);
 
@@ -9025,6 +9025,551 @@
       [["2026-12-22", "Fix", "The web encoder wrote part of the code in the wrong place, so no camera could read it. Codes now scan in light and dark."],
         ["2026-12-22", "Code", "Link chip and Link preview use the Hala app icon. Payment link card uses the Avatar, the slug stands out from the domain, Share opens the system share sheet and Show QR opens Scan to pay."],
         ["2026-12-22", "Docs", "Page rebuilt with the studio phone, the Figma order and the drawing rules for developers. The iOS and Android code now draws the real Hala code."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+      draw();
+    },
+  });
+})();
+
+/* Confirm & auth */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createConfirmDialog || !window.halaConfirmScreens) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "dialog",
+    step: "review",
+    approver: true,
+    wallet: "apple",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["dialog", "Confirm dialog"], ["biometric", "Biometric confirm"], ["wallet", "Wallet badge"], ["waiting", "Waiting for approval"]];
+  const TITLE = {
+    en: { dialog: "Review transfer", biometric: "Review transfer", wallet: "Purchase card", waiting: "Transfer" },
+    ar: { dialog: "مراجعة التحويل", biometric: "مراجعة التحويل", wallet: "بطاقة المشتريات", waiting: "التحويل" },
+  };
+
+  const lines = (list) => list.filter((line) => line != null).join("\n");
+  const ar = () => state.lang === "ar";
+
+  const WEB = {
+    dialog: () => lines([
+      "const dialog = createConfirmDialog({",
+      "  contained: false, // over the whole page",
+      "  open: false,",
+      state.step === "verify" ? '  step: "verify",' : null,
+      ar() ? '  recipient: "شركة المراعي للتوريد",' : '  recipient: "Almarai Supply Co.",',
+      ar() ? '  from: "هلا للأعمال •• 1951",' : '  from: "Hala Business •• 1951",',
+      ar() ? '  purpose: "دفعة مورّد",' : '  purpose: "Supplier payment",',
+      "  amount: 8250,",
+      "  fee: 0,",
+      state.approver ? "  limit: 5000, // over it, the notice names the approver" : "  limit: 10000, // under it, no notice",
+      state.approver ? (ar() ? '  approver: "فيصل أ.",' : '  approver: "Faisal A.",') : null,
+      ar() ? '  lang: "ar",' : null,
+      "  async onConfirm(box, code) {",
+      "    const result = await confirmTransfer(code); // your server checks the code",
+      "    if (result.ok) box.setOpen(false);",
+      "    else box.showCodeError(result.message);",
+      "  },",
+      "});",
+      "document.body.append(dialog);",
+      "",
+      "// The Send button opens it. Focus moves in, and goes back when it closes.",
+      'send.addEventListener("click", () => dialog.setOpen(true));',
+    ]),
+    biometric: () => lines([
+      "// The web confirms with a code in the Confirm dialog, not with Face ID or fingerprint.",
+      "// This button is for screens inside the app:",
+      `createBiometricConfirm({ platform: "ios"${ar() ? ', lang: "ar"' : ""}, onConfirm: startFaceId });`,
+      `createBiometricConfirm({ platform: "android"${ar() ? ', lang: "ar"' : ""}, onConfirm: startFingerprint });`,
+    ]),
+    wallet: () => lines([
+      "// Placeholder. Before release, swap it for the official button from Apple or Google.",
+      `createWalletBadge({ wallet: "${state.wallet}"${ar() ? ', lang: "ar"' : ""}, onAdd: addCard });`,
+    ]),
+    waiting: () => lines([
+      "createWaitingApproval({",
+      ar() ? '  approver: "فيصل أ.",' : '  approver: "Faisal A.",',
+      "  amount: 8250,",
+      ar() ? '  time: "19 أكتوبر، 12:41",' : '  time: "19 Oct, 12:41",',
+      ar() ? '  lang: "ar",' : null,
+      "  onBack: () => openTransfers(),",
+      "});",
+    ]),
+  };
+
+  const IOS = {
+    dialog: () => lines([
+      "// iPhone and iPad confirm on the review screen, not in a dialog.",
+      "struct ReviewTransferView: View {",
+      "    let transfer: Transfer",
+      "    var onConfirmed: () -> Void",
+      "    @State private var asksForPIN = false",
+      "",
+      "    var body: some View {",
+      "        ScrollView {",
+      "            VStack(spacing: 16) {",
+      "                HalaReceiptCard(transfer: transfer) {",
+      "                    BiometricConfirmButton( // see Biometric confirm",
+      "                        onConfirmed: onConfirmed,",
+      "                        onUsePIN: { asksForPIN = true }",
+      "                    )",
+      "                }",
+      state.approver ? "                if let approver = transfer.approver { // the amount is over the limit" : null,
+      state.approver ? "                    HalaInlineAlert(" : null,
+      state.approver ? "                        tone: .info," : null,
+      state.approver ? '                        title: "Second approval needed",' : null,
+      state.approver ? "                        message: transfer.approvalNotice(for: approver)" : null,
+      state.approver ? "                    )" : null,
+      state.approver ? "                }" : null,
+      "            }",
+      "            .padding(16)",
+      "        }",
+      '        .background(Color("background/canvas"))',
+      '        .navigationTitle("Review transfer")',
+      "        .navigationBarTitleDisplayMode(.inline)",
+      "        .sheet(isPresented: $asksForPIN) {",
+      "            EnterPINView(onConfirmed: onConfirmed)",
+      "        }",
+      "    }",
+      "}",
+    ]),
+    biometric: () => lines([
+      "import LocalAuthentication",
+      "import SwiftUI",
+      "",
+      "// Info.plist needs NSFaceIDUsageDescription, or the app stops when it asks for Face ID.",
+      "struct BiometricConfirmButton: View {",
+      "    var onConfirmed: () -> Void",
+      "    var onUsePIN: () -> Void",
+      "    @State private var biometry: LABiometryType = .none",
+      "    @State private var isChecking = false",
+      "",
+      "    var body: some View {",
+      "        Button {",
+      "            Task { await confirm() }",
+      "        } label: {",
+      "            Label(title, image: icon).frame(maxWidth: .infinity)",
+      "        }",
+      "        .buttonStyle(HalaButtonStyle(variant: .ink, size: .l))",
+      "        .disabled(isChecking)",
+      "        .onAppear {",
+      "            let context = LAContext()",
+      "            // biometryType has a value only after this call.",
+      "            _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)",
+      "            biometry = context.biometryType",
+      "        }",
+      "    }",
+      "",
+      "    private var title: LocalizedStringKey {",
+      "        switch biometry {",
+      '        case .faceID: "Confirm with Face ID"',
+      '        case .touchID: "Confirm with Touch ID"',
+      '        default: "Confirm with PIN"',
+      "        }",
+      "    }",
+      "",
+      "    private var icon: String {",
+      "        switch biometry {",
+      '        case .faceID: "face-id"',
+      '        case .touchID: "fingerprint"',
+      '        default: "lock"',
+      "        }",
+      "    }",
+      "",
+      "    private func confirm() async {",
+      "        isChecking = true",
+      "        defer { isChecking = false }",
+      "        let context = LAContext() // a new one for every try",
+      '        context.localizedFallbackTitle = String(localized: "Use PIN")',
+      "        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {",
+      "            onUsePIN()",
+      "            return",
+      "        }",
+      "        do {",
+      "            let confirmed = try await context.evaluatePolicy(",
+      "                .deviceOwnerAuthenticationWithBiometrics,",
+      '                localizedReason: String(localized: "Confirm this transfer.")',
+      "            )",
+      "            if confirmed { onConfirmed() }",
+      "        } catch let error as LAError",
+      "            where [LAError.Code.userCancel, .systemCancel, .appCancel].contains(error.code) {",
+      "            // Closed on purpose: stay on the review screen.",
+      "        } catch {",
+      "            onUsePIN() // Use PIN was tapped, no match, or biometrics are locked",
+      "        }",
+      "    }",
+      "}",
+    ]),
+    wallet: () => lines([
+      "import PassKit",
+      "import SwiftUI",
+      "",
+      "// Apple draws this button and translates it. Needs iOS 16.",
+      "// Adding a payment card also needs the card provisioning entitlement from Apple.",
+      "struct AddCardToWallet: View {",
+      "    let card: Card",
+      "    @State private var isAdding = false",
+      "    @Environment(\\.colorScheme) private var colorScheme",
+      "",
+      "    var body: some View {",
+      "        if PKAddPaymentPassViewController.canAddPaymentPass(), !card.isInWallet {",
+      "            AddPassToWalletButton { isAdding = true }",
+      "                .addPassToWalletButtonStyle(colorScheme == .dark ? .blackOutline : .black)",
+      "                .frame(height: 52)",
+      "                .sheet(isPresented: $isAdding) {",
+      "                    AddCardView(card: card) // wraps PKAddPaymentPassViewController",
+      "                }",
+      "        }",
+      "    }",
+      "}",
+    ]),
+    waiting: () => lines([
+      "struct WaitingForApprovalView: View {",
+      "    let transfer: Transfer",
+      "    let approver: String",
+      "    var onBackToTransfers: () -> Void",
+      "    @AccessibilityFocusState private var isHeroFocused: Bool",
+      "",
+      "    var body: some View {",
+      "        ScrollView {",
+      "            VStack(spacing: 24) {",
+      "                HalaResultHero(",
+      "                    tone: .info,",
+      '                    title: "Waiting for approval",',
+      "                    message: transfer.waitingMessage(for: approver)",
+      "                )",
+      "                .accessibilityElement(children: .combine)",
+      "                .accessibilityFocused($isHeroFocused)",
+      '                HalaProgressChecklist(title: "Approval", steps: transfer.approvalSteps)',
+      '                Button("Back to transfers", action: onBackToTransfers)',
+      "                    .buttonStyle(HalaButtonStyle(variant: .secondary, size: .m))",
+      "            }",
+      "            .padding(16)",
+      "        }",
+      "        .onAppear { isHeroFocused = true } // VoiceOver starts at the result",
+      "    }",
+      "}",
+    ]),
+  };
+
+  const ANDROID = {
+    dialog: () => lines([
+      "// The app confirms on the review screen, not in a dialog.",
+      "@OptIn(ExperimentalMaterial3Api::class)",
+      "@Composable",
+      "fun ReviewTransferScreen(",
+      "    transfer: Transfer,",
+      "    onBack: () -> Unit,",
+      "    onConfirmed: () -> Unit,",
+      "    onUsePin: () -> Unit,",
+      ") {",
+      "    Scaffold(",
+      "        containerColor = HalaTheme.colors.backgroundCanvas,",
+      "        topBar = {",
+      "            TopAppBar(",
+      "                title = { Text(stringResource(R.string.review_transfer)) },",
+      "                navigationIcon = {",
+      "                    IconButton(onClick = onBack) {",
+      "                        Icon(painterResource(R.drawable.back), stringResource(R.string.back))",
+      "                    }",
+      "                },",
+      "            )",
+      "        },",
+      "    ) { padding ->",
+      "        Column(",
+      "            Modifier",
+      "                .padding(padding)",
+      "                .verticalScroll(rememberScrollState())",
+      "                .padding(16.dp),",
+      "            verticalArrangement = Arrangement.spacedBy(16.dp),",
+      "        ) {",
+      "            HalaReceiptCard(transfer) {",
+      "                BiometricConfirmButton(onConfirmed, onUsePin) // see Biometric confirm",
+      "            }",
+      state.approver ? "            transfer.approver?.let { approver -> // the amount is over the limit" : null,
+      state.approver ? "                HalaInlineAlert(" : null,
+      state.approver ? "                    tone = HalaTone.Info," : null,
+      state.approver ? "                    title = stringResource(R.string.second_approval_needed)," : null,
+      state.approver ? "                    message = transfer.approvalNotice(approver)," : null,
+      state.approver ? "                )" : null,
+      state.approver ? "            }" : null,
+      "        }",
+      "    }",
+      "}",
+    ]),
+    biometric: () => lines([
+      "// Needs androidx.biometric:biometric-compose:1.4.0",
+      "@Composable",
+      "fun BiometricConfirmButton(",
+      "    onConfirmed: () -> Unit,",
+      "    onUsePin: () -> Unit,",
+      "    modifier: Modifier = Modifier,",
+      ") {",
+      "    val launcher = rememberAuthenticationLauncher { result ->",
+      "        when (result) {",
+      "            is AuthenticationResult.Success -> onConfirmed()",
+      "            is AuthenticationResult.CustomFallbackSelected -> onUsePin()",
+      "            is AuthenticationResult.Error -> when (result.errorCode) {",
+      "                // Closed on purpose: stay on the review screen.",
+      "                BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_CANCELED -> Unit",
+      "                else -> onUsePin() // nothing enrolled, or locked after too many tries",
+      "            }",
+      "        }",
+      "    }",
+      "    val title = stringResource(R.string.confirm_transfer)",
+      "    val usePin = stringResource(R.string.use_pin)",
+      "    HalaButton(",
+      "        text = stringResource(R.string.confirm_with_fingerprint),",
+      "        variant = HalaButtonVariant.Ink,",
+      "        size = HalaButtonSize.L,",
+      "        leadingIcon = R.drawable.fingerprint,",
+      "        modifier = modifier.fillMaxWidth(),",
+      "        onClick = {",
+      "            launcher.launch(",
+      "                AuthenticationRequest.biometricRequest(",
+      "                    title,",
+      "                    AuthenticationRequest.Biometric.Fallback.CustomOption(usePin),",
+      "                ) {",
+      "                    // Class 3 is the strong level. Pass a CryptoObject when the server checks a signature.",
+      "                    setMinStrength(AuthenticationRequest.Biometric.Strength.Class3())",
+      "                },",
+      "            )",
+      "        },",
+      "    )",
+      "}",
+    ]),
+    wallet: () => lines([
+      "// Google does not allow a redrawn button. Use its own artwork, in the language of the app.",
+      "@Composable",
+      "fun AddToGoogleWallet(onClick: () -> Unit, modifier: Modifier = Modifier) {",
+      "    Image(",
+      "        painter = painterResource(R.drawable.add_to_google_wallet), // the file from Google's brand page",
+      "        contentDescription = stringResource(R.string.add_to_google_wallet),",
+      "        modifier = modifier",
+      "            .padding(8.dp) // clear space",
+      "            .height(52.dp) // never under 48",
+      "            .clickable(role = Role.Button, onClick = onClick),",
+      "    )",
+      "}",
+    ]),
+    waiting: () => lines([
+      "@Composable",
+      "fun WaitingForApprovalScreen(transfer: Transfer, approver: String, onBackToTransfers: () -> Unit) {",
+      "    BackHandler(onBack = onBackToTransfers) // Back does not return to the review",
+      "    Column(",
+      "        Modifier",
+      "            .verticalScroll(rememberScrollState())",
+      "            .padding(16.dp),",
+      "        verticalArrangement = Arrangement.spacedBy(24.dp),",
+      "    ) {",
+      "        HalaResultHero(",
+      "            tone = HalaTone.Info,",
+      "            title = stringResource(R.string.waiting_for_approval),",
+      "            message = transfer.waitingMessage(approver),",
+      "            modifier = Modifier.semantics(mergeDescendants = true) {",
+      "                liveRegion = LiveRegionMode.Polite",
+      "            },",
+      "        )",
+      "        HalaProgressChecklist(title = stringResource(R.string.approval), steps = transfer.approvalSteps)",
+      "        HalaButton(",
+      "            text = stringResource(R.string.back_to_transfers),",
+      "            variant = HalaButtonVariant.Secondary,",
+      "            size = HalaButtonSize.M,",
+      "            modifier = Modifier.fillMaxWidth(),",
+      "            onClick = onBackToTransfers,",
+      "        )",
+      "    }",
+      "}",
+    ]),
+  };
+  const snippets = () => ({ web: WEB[state.part](), ios: IOS[state.part](), android: ANDROID[state.part]() });
+  const codeNotes = {
+    web: "Real API from components/confirm/confirm.js.",
+    ios: "Uses Apple's own LocalAuthentication and PassKit. Names that start with Hala are suggested, not confirmed by the iOS developer.",
+    android: "Uses the AndroidX Biometric library for Compose. Names that start with Hala are suggested, not confirmed by the Android developer.",
+  };
+
+  build({
+    page: "confirm-auth",
+    title: "Confirm & auth",
+    updated: "22 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=4420-121388`,
+    source: `${REPO}/components/confirm`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function node() {
+        const { lang, platform, part } = state;
+        const screens = window.halaConfirmScreens;
+        const web = platform === "web";
+        const box = el("div", "cad-view");
+        box.lang = lang;
+        box.dir = lang === "ar" ? "rtl" : "ltr";
+        const finish = () => { state.part = "waiting"; draw(); };
+        if (part === "dialog" && web) {
+          const stage = el("div", "cad-stage");
+          stage.append(window.createConfirmDialog({
+            lang,
+            step: state.step,
+            limit: state.approver ? 5000 : 10000,
+            onCancel: () => {},
+            onContinue: () => { state.step = "verify"; props(); codeTab.refresh(); },
+            onBack: () => { state.step = "review"; props(); codeTab.refresh(); },
+            onConfirm: finish,
+          }));
+          box.append(stage);
+        } else if (part === "dialog" || (part === "biometric" && !web)) box.append(screens.review(lang, platform, finish, part === "biometric" || state.approver));
+        else if (part === "biometric") box.append(window.createBiometricConfirm({ platform: "ios", lang }), window.createBiometricConfirm({ platform: "android", lang }));
+        else if (part === "wallet" && web) box.append(window.createWalletBadge({ wallet: state.wallet, lang }));
+        else if (part === "wallet") box.append(screens.cardReady(lang, platform));
+        else box.append(window.createWaitingApproval({ lang, amount: 8250, onBack: () => { Object.assign(state, { part: "dialog", step: "review" }); draw(); } }));
+        return box;
+      }
+
+      function props() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        if (state.part === "dialog") {
+          if (state.platform === "web") choose("Step", [["review", "Review"], ["verify", "Verify"]], state.step, (value) => { state.step = value; draw(); });
+          choose("Second approver", [["off", "Off"], ["on", "On"]], state.approver ? "on" : "off", (value) => { state.approver = value === "on"; draw(); });
+        }
+        if (state.part === "wallet" && state.platform === "web") choose("Platform", [["apple", "Apple"], ["google", "Google"]], state.wallet, (value) => { state.wallet = value; draw(); });
+      }
+
+      function draw() {
+        props();
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, () => ({ title: state.platform === "web" ? "" : TITLE[state.lang][state.part], address: "business.hala.com/transfers", node: node() })));
+        shot.querySelector(".studio-body")?.classList.add("cad-body");
+        api.stage.replaceChildren(bar, shot);
+        codeTab.refresh();
+      }
+
+      const rows = (title, sub, items) => {
+        const block = section(title, sub);
+        const list = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          list.append(row);
+        });
+        block.append(list);
+        return block;
+      };
+
+      const parts = section("Parts", "When and where each part is used.");
+      parts.append(table(["Part", "When", "Where"], [
+        ["Confirm dialog", "Moving money on the web: review, then verify with a code.", "Web only. In the App shell overlay with a scrim, over the page that started the transfer."],
+        ["Biometric confirm", "Confirming a transfer or a card action in the app.", "Receipt card in Review, and any last confirm button in the app."],
+        ["Wallet badge", "Adding a card to the phone wallet.", "Card detail and card-ready screens, under the card."],
+        ["Second approver", "A transfer over the approval limit.", "Before the confirm: an info alert in Review. After it: the waiting page."],
+      ]));
+
+      const dodont = section("Do and don't", "Habits that keep confirmation safe and calm.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show the full summary and the approver notice before the final confirm."],
+        [false, "Tell people about a second approver only after they confirm."],
+        [true, "Use Face ID or fingerprint on the last button and fall back to PIN."],
+        [false, "Ask for biometrics and an OTP for the same small action."],
+        [true, "Use the official Apple and Google Wallet badges, one per platform."],
+        [false, "Show both wallet badges or redraw the brand marks."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      const code = (text) => ({ text, code: true });
+      const codeSection = section("Code", "The snippet follows the part and the options chosen at the top of the page.");
+      codeSection.append(codeTab);
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["Confirm dialog", "Step, Title, Body, Direction", "Review, Verify; text; slot; LTR, RTL", code("createConfirmDialog({ step, recipient, from, purpose, amount, fee, limit, approver, lang })")],
+        ["Button · Ink, L", "Icon, Label", "face-id, fingerprint; text", code("createBiometricConfirm({ platform, lang })")],
+        ["Wallet badge", "Platform, Direction", "Apple, Google; LTR, RTL", code("createWalletBadge({ wallet, lang })")],
+        ["Result hero", "Tone, Title, Body, Direction", "Success, Info, Warning, Error; text; LTR, RTL", code("createResultHero({ tone, title, body, lang })")],
+        ["Result hero + Progress checklist", "The waiting page", "You confirmed, Approver, Sent", code("createWaitingApproval({ approver, amount, time, lang })")],
+      ]));
+      const platforms = rows("Platform notes", "What each platform does its own way.", [
+        ["Web", "A dialog in two steps. Back keeps the code people typed. The code goes to your server from onConfirm; showCodeError shows what went wrong."],
+        ["iOS", "No dialog: the review screen has the confirm button. The label follows the device, Face ID or Touch ID. Use PIN opens your own PIN screen. Wallet badge is Apple's AddPassToWalletButton."],
+        ["Android", "No dialog: the review screen has the confirm button. The system shows its own biometric sheet, with Use PIN in it. Wallet badge is Google's own artwork."],
+        ["iPad app", "Same as iPhone: the review screen, wider."],
+        ["Security", "Face ID and fingerprint only prove the person is at the device. For a transfer, sign the request with a key that opens after the check, and let the server verify it."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Specs", "Sizes and tokens by part.");
+      specs.append(table(["Part", "Size", "Tokens"], [
+        ["Confirm dialog", "480 wide, radius 20", code("--radius-xl, --surface-card, --shadow-modal")],
+        ["Confirm dialog · header", "Padding 20, 12 under it, gap 12. Close button Secondary S", code("--space-5, --space-3, --type-title-size")],
+        ["Confirm dialog · progress", "Progress bar S at 50% and 100%, padding 20 at the sides, 12 under it", code("--space-5, --space-3")],
+        ["Confirm dialog · body", "Padding 4 / 20 / 8, gap 12", code("--space-1, --space-5, --space-2, --space-3")],
+        ["Confirm dialog · footer", "Padding 14 / 20 / 20, gap 8. Buttons M, at the end of the row", code("--space-5, --space-2")],
+        ["Code boxes", "6 boxes, 80 high, gap 10, radius 12. They share the width: 65 each in the dialog", code("--size-otp, --radius-m, --type-amount-xl-size")],
+        ["Biometric confirm", "Button Ink L, 52 high, full width in the app", code("createButton({ variant: \"ink\", size: \"lg\" })")],
+        ["Wallet badge", "52 high, the width of the card", code("createButton({ variant: \"ink\", size: \"lg\" })")],
+        ["Result hero", "Ring 96, disc 64, icon 28, padding 24 above and below, gap 16", code("--status-info-tint, --status-info-text, --surface-card")],
+        ["Waiting for approval", "Gap 24 between the hero, the checklist and the button", code("--space-6")],
+      ]));
+      panes.specs.append(specs);
+
+      panes.accessibility.append(rows("Accessibility", "What this must do for everyone.", [
+        ["Focus", "Opening the dialog moves the focus into it. Tab stays inside. Closing returns the focus to the button that opened it."],
+        ["Closing", "Escape, Cancel and the close button close the dialog. A click outside does not, because money is on the line."],
+        ["Names", "The dialog is named by its title, and each box says its place: “Digit 1 of 6”."],
+        ["Code", "The first box asks for the one-time code, so phones and browsers can fill it. A pasted code fills all six boxes."],
+        ["Errors", "A wrong or missing code is read out at once, and the focus goes to the box to fix."],
+        ["Another way in", "Biometrics always have a PIN next to them. Nobody is locked out when a face or a finger is not read."],
+        ["Arabic and RTL", "The dialog mirrors. Amounts, account numbers and the code stay left to right."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-22", "Code", "Confirm dialog matches Figma: the steps, the progress bar, the close button and the sizes. Back keeps the code, and Confirm asks for all six digits."],
+        ["2026-12-22", "Code", "Result hero, the waiting page and the alert icons match Figma. Receipt card shows the fingerprint button on Android."],
+        ["2026-12-22", "Docs", "Page rebuilt with the studio phone, a Transfers page you can click through, and iOS and Android code from the official guides."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=qr-1222f">
+  <link rel="stylesheet" href="../styles/foundations.css?v=ca-1222b">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=rv-1222">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -15,15 +15,15 @@
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=grp-4">
   <link rel="stylesheet" href="../components/selection/selection.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=rv-1222">
-  <link rel="stylesheet" href="../components/badges/badges.css?v=rv-1222q">
-  <link rel="stylesheet" href="../components/inputs/inputs.css?v=rv-1222q">
+  <link rel="stylesheet" href="../components/badges/badges.css?v=ca-1222b">
+  <link rel="stylesheet" href="../components/inputs/inputs.css?v=ca-1222b">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=ac-2">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=dv-1">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=cm-1">
   <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=dp-1">
   <link rel="stylesheet" href="../components/overlays/overlays.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/filters/filters.css?v=rv-1222">
-  <link rel="stylesheet" href="../components/tables/tables.css?v=rv-1222q">
+  <link rel="stylesheet" href="../components/tables/tables.css?v=ca-1222b">
   <link rel="stylesheet" href="../components/tables/data-table.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/textarea/textarea.css?v=ta-2">
   <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=rv-1222">
@@ -33,10 +33,10 @@
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=rv-1222">
   <link rel="stylesheet" href="../components/money/money-entry.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/balance/balance.css?v=rv-1222q">
-  <link rel="stylesheet" href="../components/qr/qr.css?v=qr-1222f">
+  <link rel="stylesheet" href="../components/qr/qr.css?v=ca-1222b">
   <link rel="stylesheet" href="../components/charts/charts.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/key-stat/key-stat.css?v=ks-1">
-  <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1">
+  <link rel="stylesheet" href="../components/confirm/confirm.css?v=ca-1222b">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/navigation/navigation.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=tb-1">
@@ -73,7 +73,7 @@
   <link rel="stylesheet" href="qr-links.css?v=qr-1222f">
   <link rel="stylesheet" href="charts.css?v=rv-1222q">
   <link rel="stylesheet" href="amounts.css?v=rv-1222">
-  <link rel="stylesheet" href="confirm-auth.css?v=ca-1">
+  <link rel="stylesheet" href="confirm-auth.css?v=ca-1222b">
   <link rel="stylesheet" href="empty-states.css?v=rv-1222">
   <link rel="stylesheet" href="navigation.css?v=rv-1222q">
   <link rel="stylesheet" href="tabs.css?v=tb-6">
@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="summary-confirm.css?v=sc-2">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-6">
   <link rel="stylesheet" href="getting-started.css?v=me-5">
-  <link rel="stylesheet" href="studio.css?v=qr-1222f">
+  <link rel="stylesheet" href="studio.css?v=ca-1222b">
   <link rel="stylesheet" href="shell.css?v=rv-1222q">
 </head>
 <body class="docs">
@@ -2383,57 +2383,29 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Components</p>
             <h1 class="type-display">Confirm &amp; auth</h1>
-            <p class="lede type-body-l">How money movement is confirmed. Web: a two-step Confirm dialog — review with an approver notice, then a one-time code — and a waiting-for-approval state. App: review with Face ID or fingerprint. Every example with a Live tag works.</p>
+            <p class="lede type-body-l">How people confirm that money moves. On the web a two-step Confirm dialog: review, then a one-time code. In the app: review, then Face ID or fingerprint on the last button. A transfer over the limit names the second approver before the confirm and shows a waiting page after it.</p>
           </header>
           <main>
             <section class="wrap" id="ca-web">
               <div class="titles">
-                <h2 class="doc-h2">Web · live</h2>
-                <p class="sub type-body-m">Transfers page with the Confirm dialog in App shell Overlay: step 1 Review with the second-approver notice, step 2 Verify with OTP, then the waiting-for-approval state.</p>
+                <h2 class="doc-h2">On the web</h2>
+                <p class="sub type-body-m">The Confirm dialog over the Transfers page. Click through it: any six digits work.</p>
               </div>
               <div data-ca="web"></div>
             </section>
-            <section class="wrap" id="ca-mobile">
+            <section class="wrap" id="ca-app">
               <div class="titles">
-                <h2 class="doc-h2">Mobile · phone and iPad app</h2>
-                <p class="sub type-body-m">Review &amp; approve with Face ID on iOS and fingerprint on Android, the waiting-for-approval state, and a card with the Apple Wallet badge.</p>
+                <h2 class="doc-h2">In the app</h2>
+                <p class="sub type-body-m">Review and confirm, the waiting page, and a card ready to add to the phone wallet.</p>
               </div>
-              <div data-ca="mobile"></div>
+              <div data-ca="app"></div>
             </section>
-            <section class="wrap" id="ca-states">
+            <section class="wrap" id="ca-parts">
               <div class="titles">
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">Confirm dialog steps in both directions, Receipt card Review with biometrics, biometric buttons, Wallet badges and the approval pattern.</p>
+                <h2 class="doc-h2">Parts</h2>
+                <p class="sub type-body-m">Each part on its own, in English and Arabic.</p>
               </div>
-              <div data-ca="states"></div>
-            </section>
-            <section class="wrap" id="ca-arabic">
-              <div class="titles">
-                <h2 class="doc-h2">Arabic · RTL</h2>
-                <p class="sub type-body-m">The dialog, review and wallet screens in Arabic. Amounts, IBANs and the OTP code stay left-to-right; the Riyal sign follows the number.</p>
-              </div>
-              <div data-ca="arabic"></div>
-            </section>
-            <section class="wrap" id="ca-responsive">
-              <div class="titles">
-                <h2 class="doc-h2">Responsive · web, iPad app, phone app</h2>
-                <p class="sub type-body-m">Web confirms in a dialog with an OTP; the iPad and phone app confirm on the review screen with biometrics.</p>
-              </div>
-              <div data-ca="responsive"></div>
-            </section>
-            <section class="wrap" id="ca-platforms">
-              <div class="titles">
-                <h2 class="doc-h2">Platforms</h2>
-                <p class="sub type-body-m">One component, three implementations.</p>
-              </div>
-              <div data-ca="platforms"></div>
-            </section>
-            <section class="wrap" id="ca-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Use / Don’t</h2>
-                <p class="sub type-body-m">Habits that keep confirmation safe and calm.</p>
-              </div>
-              <div data-ca="rules"></div>
+              <div data-ca="parts"></div>
             </section>
           </main>
         </article>
@@ -4003,7 +3975,7 @@
         </div>
     </div>
   </div>
-  <script src="../vendor/hala-icons.js?v=fg-2"></script>
+  <script src="../vendor/hala-icons.js?v=ca-1222b"></script>
   <script src="foundations.js?v=me-6"></script>
   <script src="icons.js?v=fg-1"></script>
   <script src="logo.js?v=me-5"></script>
@@ -4016,7 +3988,7 @@
   <script src="../components/lists/lists.js?v=rv-1222"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
   <script src="../components/upload/upload.js?v=fu-1"></script>
-  <script src="../components/inputs/inputs.js?v=rv-1222"></script>
+  <script src="../components/inputs/inputs.js?v=ca-1222b"></script>
   <script src="../components/accordions/accordions.js?v=rv-1222"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=rv-1222"></script>
@@ -4032,12 +4004,12 @@
   <script src="../components/progress/progress.js?v=pg-1"></script>
   <script src="../components/cards/payment-cards.js?v=rv-1222"></script>
   <script src="../components/money/money-entry.js?v=me-2"></script>
-  <script src="../components/balance/balance.js?v=br-2"></script>
+  <script src="../components/balance/balance.js?v=ca-1222b"></script>
   <script src="../components/qr/encode.js?v=qr-1222f"></script>
   <script src="../components/qr/qr.js?v=qr-1222f"></script>
   <script src="../components/charts/charts.js?v=rv-1222q"></script>
   <script src="../components/key-stat/key-stat.js?v=ks-1"></script>
-  <script src="../components/confirm/confirm.js?v=ca-1"></script>
+  <script src="../components/confirm/confirm.js?v=ca-1222b"></script>
   <script src="../components/empty-states/empty-states.js?v=rv-1222q"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
   <script src="../components/navigation/navigation.js?v=rv-1222q"></script>
@@ -4071,7 +4043,7 @@
   <script src="balance-receipts.js?v=rv-1222q"></script>
   <script src="qr-links.js?v=qr-1222f"></script>
   <script src="charts.js?v=rv-1222q"></script>
-  <script src="confirm-auth.js?v=ca-1"></script>
+  <script src="confirm-auth.js?v=ca-1222b"></script>
   <script src="empty-states.js?v=es-1"></script>
   <script src="navigation.js?v=nv-1"></script>
   <script src="tabs.js?v=tb-6"></script>
@@ -4081,11 +4053,11 @@
   <script src="banking.js?v=me-7"></script>
   <script src="card.js?v=pc-1"></script>
   <script src="dash.js?v=me-5r"></script>
-  <script src="summary-confirm.js?v=sc-3"></script>
+  <script src="summary-confirm.js?v=ca-1222b"></script>
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-3r"></script>
   <script src="how-to-use.js?v=hd-3"></script>
-  <script src="studio.js?v=qr-1222f"></script>
+  <script src="studio.js?v=ca-1222b"></script>
   <script src="docs.js?v=qr-1222f"></script>
 </body>
 </html>

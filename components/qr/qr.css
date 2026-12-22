@@ -217,8 +217,8 @@
 
 .qr-card-link > .hala-icon {
   flex: none;
-  width: var(--qr-link-icon);
-  height: var(--qr-link-icon);
+  width: var(--size-icon-small);
+  height: var(--size-icon-small);
 }
 
 .qr-card-link .qr-url { flex: 1; }
