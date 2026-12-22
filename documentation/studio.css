@@ -231,7 +231,7 @@
 
 /* On a narrow page the large phones scale down whole, so nothing inside is cut. */
 @media (max-width: 699px) {
-  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="charts"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"]) .studio-device {
+  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="charts"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"]) .studio-device {
     zoom: 0.75;
   }
 }

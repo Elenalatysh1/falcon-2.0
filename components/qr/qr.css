@@ -55,6 +55,7 @@
   gap: var(--space-4);
   box-sizing: border-box;
   width: var(--qr-scan-width);
+  max-width: 100%;
   min-height: var(--qr-scan-height);
   padding: var(--space-6) var(--space-6) var(--space-5);
   border-radius: var(--qr-radius-l);
@@ -71,6 +72,8 @@
   height: var(--qr-wordmark-height);
   object-fit: contain;
 }
+
+.qr-scan-heading { display: grid; gap: var(--space-0-5); }
 
 .qr-scan-title {
   margin: 0;
@@ -90,7 +93,7 @@
 
 .qr-link {
   margin: 0;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-mono-caption-size);
   line-height: var(--type-mono-caption-line);
@@ -124,11 +127,12 @@
   flex: none;
   width: var(--size-avatar-s);
   height: var(--size-avatar-s);
-  object-fit: contain;
 }
 
-.qr-chip-text {
+/* Domain and slug. The slug keeps its full length; a narrow place cuts the domain first. */
+.qr-url {
   display: inline-flex;
+  align-items: baseline;
   min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--type-body-m-size);
@@ -137,14 +141,21 @@
   unicode-bidi: isolate;
 }
 
-.qr-chip-domain { color: var(--text-secondary); }
-.qr-chip-slug { color: var(--text-primary); }
+.qr-url-domain { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.qr-url-slug { flex: none; color: var(--text-primary); font-weight: var(--font-weight-medium); }
 
-.qr-chip .hala-icon {
+/* The whole chip is the button; this is only the copy mark at its end. */
+.qr-chip-copy {
+  display: grid;
   flex: none;
-  width: var(--icon-default);
-  height: var(--icon-default);
-  color: var(--text-tertiary);
+  place-items: center;
+  width: var(--icon-tile-default);
+  height: var(--icon-tile-default);
+}
+
+.qr-chip-copy .hala-icon {
+  width: var(--icon-inline);
+  height: var(--icon-inline);
 }
 
 .qr-card {
@@ -154,6 +165,7 @@
   gap: var(--space-4);
   box-sizing: border-box;
   width: var(--qr-card-width);
+  max-width: 100%;
   padding: var(--space-5);
   border-radius: var(--qr-radius-m);
   background: var(--surface-card);
@@ -167,21 +179,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-
-.qr-card-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--size-avatar-m);
-  height: var(--size-avatar-m);
-  border-radius: var(--radius-pill);
-  font-size: var(--type-caption-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-.qr-card-avatar[data-tone="1"] { background: var(--avatar-tint-1); color: var(--avatar-text-1); }
-.qr-card-avatar[data-tone="2"] { background: var(--avatar-tint-2); color: var(--avatar-text-2); }
-.qr-card-avatar[data-tone="3"] { background: var(--avatar-tint-3); color: var(--avatar-text-3); }
 
 .qr-card-who {
   display: flex;
@@ -201,7 +198,7 @@
 }
 
 .qr-card-expiry {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
@@ -212,33 +209,27 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--size-md);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  border-radius: var(--radius-m);
+  padding-block: var(--icon-gap-inline);
+  padding-inline: var(--icon-gap-feature) var(--icon-gap-inline);
+  border-radius: var(--radius-control);
   background: var(--surface-canvas);
 }
 
-.qr-card-link .hala-icon {
+.qr-card-link > .hala-icon {
   flex: none;
-  width: var(--icon-default);
-  height: var(--icon-default);
-  color: var(--text-tertiary);
+  width: var(--qr-link-icon);
+  height: var(--qr-link-icon);
 }
 
-.qr-card-link .qr-link {
-  flex: 1;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--type-body-m-size);
-  line-height: var(--type-body-m-line);
-}
+.qr-card-link .qr-url { flex: 1; }
+.qr-card:lang(ar) .qr-url { justify-content: flex-end; }
 
 .qr-card-actions {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--icon-gap-default);
 }
 
-.qr-card-actions .button { flex: 1; }
+.qr-card-actions .button { flex: 1; min-width: 0; }
 
 .qr-card-pop {
   align-self: center;
@@ -249,9 +240,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: var(--space-2);
   box-sizing: border-box;
   width: var(--qr-preview-width);
+  max-width: 100%;
   min-height: var(--qr-preview-height);
   padding: var(--space-5) var(--qr-preview-pad-inline);
   border-radius: var(--radius-m);

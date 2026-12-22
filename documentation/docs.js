@@ -92,6 +92,9 @@ function applyModes(pageId) {
   document.dispatchEvent(new CustomEvent("docs:modes", { detail: { platform: docsPlatform, theme: themed ? theme : "light", page: pageId } }));
 }
 
+// Pages draw their phones on DOMContentLoaded, after the first call above: tell them the saved modes once they listen.
+document.addEventListener("DOMContentLoaded", () => applyModes(currentPage));
+
 function addMode(key, label, options, value, onChange) {
   if (!docsModes || typeof window.createButtonGroup !== "function") return;
   const group = window.createButtonGroup({ kind: "segment", size: "sm", label, options, value, onChange });

@@ -392,7 +392,7 @@
     });
     const style = el("style");
     style.id = "studio-light-reset";
-    style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"] {${lines.join("")}}`
+    style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"], .studio-light {${lines.join("")}}`
       + (mobile.length ? `.studio-screen:not(:lang(ar)) {${mobile.map((entry) => entry[1]).join("")}}`
         + `.studio-screen:lang(ar) {${mobile.filter((entry) => !arabic.has(entry[0])).map((entry) => entry[1]).join("")}}` : "");
     document.head.append(style);
@@ -6168,7 +6168,7 @@
         ["Must the user decide before continuing?", "Modal or confirmation"],
         ["Is it irreversible or about money above a limit?", "Confirmation"],
         ["Do they need the list in view while reading?", "Drawer"],
-        ["Is it 2–6 actions on one row or card?", "Menu (web) · action sheet (mobile)"],
+        ["Is it 2–5 actions on one row or card?", "Menu (web) · action sheet (mobile)"],
         ["Is it a choice on mobile?", "Bottom sheet"],
         ["Is it reversible?", "No dialog: snackbar with Undo"],
       ]));
@@ -8482,6 +8482,549 @@
       const logList = el("div", "studio-log");
       [["2026-12-15", "Code", "Balance hero gained Style Hero, Show on hold and Show actions; Copy IBAN is a Glass button. Balance header gained Layout Stacked. Detail row Amount can show a signed success value."],
         ["2026-12-15", "Docs", "Page rebuilt in Figma order with the real App shell sidebar, studio phones and the Drawer read mode. Old Components, Platforms and Use / Don't moved into the tabs."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+      draw();
+    },
+  });
+})();
+
+/* QR & links */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.createQrCode) return;
+
+  const group = window.createButtonGroup;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "scan",
+    size: "m",
+    logo: true,
+    pos: false,
+    copy: true,
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["qr", "QR code"], ["scan", "Scan to pay"], ["chip", "Link chip"], ["card", "Payment link card"], ["preview", "Link preview"]];
+  const DATA = "https://hala.link/albaik-64";
+  const TITLE = { en: { qr: "QR code", scan: "Scan to pay", chip: "Receipt", card: "Payment link", preview: "Link preview" }, ar: { qr: "رمز QR", scan: "امسح للدفع", chip: "الإيصال", card: "رابط الدفع", preview: "معاينة الرابط" } };
+  const TILE = { s: { code: 112, pad: 12, radius: 16, mark: 23 }, m: { code: 192, pad: 16, radius: 24, mark: 40 }, l: { code: 272, pad: 20, radius: 28, mark: 57 } };
+
+  /* The drawing rules are the Figma ones: dots 0.84 m, eyes 7 / 5 / 3 m with corners 1.8 / 1 / 0.9 m, logo pad 26%. */
+  function iosQr() {
+    const t = TILE[state.size];
+    return [
+      "import SwiftUI",
+      "import CoreImage.CIFilterBuiltins",
+      "",
+      "/// The grid of the code, one Bool for each module. Error correction H.",
+      "func qrModules(for link: String) -> [[Bool]] {",
+      "    let filter = CIFilter.qrCodeGenerator()",
+      "    filter.message = Data(link.utf8)",
+      '    filter.correctionLevel = "H"',
+      "    guard let output = filter.outputImage,",
+      "          let image = CIContext().createCGImage(output, from: output.extent) else { return [] }",
+      "    let side = image.width // Core Image draws one point for each module",
+      "    var pixels = [UInt8](repeating: 255, count: side * side)",
+      "    pixels.withUnsafeMutableBytes { buffer in",
+      "        let context = CGContext(data: buffer.baseAddress, width: side, height: side,",
+      "                                bitsPerComponent: 8, bytesPerRow: side,",
+      "                                space: CGColorSpaceCreateDeviceGray(),",
+      "                                bitmapInfo: CGImageAlphaInfo.none.rawValue)",
+      "        context?.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))",
+      "    }",
+      "    // Cut the empty edge: the first dark module is the corner of the first eye.",
+      "    guard let first = pixels.firstIndex(where: { $0 < 128 }) else { return [] }",
+      "    let edge = first / side",
+      "    return (edge..<side - edge).map { row in",
+      "        (edge..<side - edge).map { pixels[row * side + $0] < 128 }",
+      "    }",
+      "}",
+      "",
+      "struct HalaQRCode: View {",
+      "    let link: String",
+      `    var showLogo = ${state.logo}`,
+      "    @State private var modules: [[Bool]] = []",
+      "",
+      "    var body: some View {",
+      "        Canvas { context, size in",
+      "            let n = modules.count",
+      "            guard n > 0 else { return }",
+      "            let m = size.width / CGFloat(n)",
+      "            let pad = CGFloat(n) * 0.26",
+      "            let logo = (CGFloat(n) - pad) / 2...(CGFloat(n) + pad) / 2",
+      "            func isEye(_ row: Int, _ col: Int) -> Bool {",
+      "                (row < 7 && (col < 7 || col >= n - 7)) || (row >= n - 7 && col < 7)",
+      "            }",
+      "            for row in 0..<n {",
+      "                for col in 0..<n where modules[row][col] && !isEye(row, col) {",
+      "                    let x = CGFloat(col) + 0.5, y = CGFloat(row) + 0.5",
+      "                    if showLogo && logo.contains(x) && logo.contains(y) { continue }",
+      "                    let dot = CGRect(x: (x - 0.42) * m, y: (y - 0.42) * m, width: 0.84 * m, height: 0.84 * m)",
+      '                    context.fill(Path(ellipseIn: dot), with: .color(Color("qr/module")))',
+      "                }",
+      "            }",
+      "            for (col, row) in [(0, 0), (n - 7, 0), (0, n - 7)] {",
+      "                let eye = CGRect(x: CGFloat(col) * m, y: CGFloat(row) * m, width: 7 * m, height: 7 * m)",
+      "                var ring = Path(roundedRect: eye, cornerRadius: 1.8 * m)",
+      "                ring.addPath(Path(roundedRect: eye.insetBy(dx: m, dy: m), cornerRadius: m))",
+      '                context.fill(ring, with: .color(Color("qr/eye")), style: FillStyle(eoFill: true))',
+      "                let centre = Path(roundedRect: eye.insetBy(dx: 2 * m, dy: 2 * m), cornerRadius: 0.9 * m)",
+      '                context.fill(centre, with: .color(Color("qr/eye-centre")))',
+      "            }",
+      "        }",
+      `        .frame(width: ${t.code}, height: ${t.code})`,
+      "        .overlay {",
+      "            if showLogo {",
+      `                Image("HalaMark").resizable().scaledToFit().frame(width: ${t.mark}, height: ${t.mark})`,
+      "            }",
+      "        }",
+      `        .padding(${t.pad})`,
+      `        .background(Color("qr/surface"), in: RoundedRectangle(cornerRadius: ${t.radius}))`,
+      "        .task(id: link) { modules = qrModules(for: link) }",
+      "        .accessibilityElement(children: .ignore)",
+      '        .accessibilityLabel(Text("QR code for \\(link)"))',
+      "        .accessibilityAddTraits(.isImage)",
+      "    }",
+      "}",
+      "",
+      `HalaQRCode(link: "${DATA}")`,
+      state.pos ? "    .environment(\\.colorScheme, .light) // a POS scanner reads the light code" : null,
+    ].filter((line) => line != null).join("\n");
+  }
+
+  function androidQr() {
+    const t = TILE[state.size];
+    return [
+      "// Needs com.google.zxing:core",
+      "@Composable",
+      `fun HalaQrCode(link: String, modifier: Modifier = Modifier, showLogo: Boolean = ${state.logo}) {`,
+      "    val modules = remember(link) { Encoder.encode(link, ErrorCorrectionLevel.H).matrix }",
+      "    val label = stringResource(R.string.qr_code_for, link)",
+      "    val colors = HalaTheme.colors",
+      "    Box(",
+      "        modifier = modifier",
+      `            .background(colors.qrSurface, RoundedCornerShape(${t.radius}.dp))`,
+      `            .padding(${t.pad}.dp)`,
+      "            .semantics { contentDescription = label; role = Role.Image },",
+      "        contentAlignment = Alignment.Center,",
+      "    ) {",
+      `        Canvas(Modifier.size(${t.code}.dp)) {`,
+      "            val n = modules.width",
+      "            val m = size.width / n",
+      "            val pad = n * 0.26f",
+      "            val logo = (n - pad) / 2..(n + pad) / 2",
+      "            fun isEye(row: Int, col: Int) =",
+      "                (row < 7 && (col < 7 || col >= n - 7)) || (row >= n - 7 && col < 7)",
+      "            for (row in 0 until n) for (col in 0 until n) {",
+      "                if (modules.get(col, row).toInt() != 1 || isEye(row, col)) continue",
+      "                val x = col + 0.5f",
+      "                val y = row + 0.5f",
+      "                if (showLogo && x in logo && y in logo) continue",
+      "                drawCircle(colors.qrModule, radius = 0.42f * m, center = Offset(x * m, y * m))",
+      "            }",
+      "            for ((col, row) in listOf(0 to 0, n - 7 to 0, 0 to n - 7)) {",
+      "                fun box(inset: Float, corner: Float) = RoundRect(",
+      "                    Rect(Offset((col + inset) * m, (row + inset) * m), Size((7 - 2 * inset) * m, (7 - 2 * inset) * m)),",
+      "                    CornerRadius(corner * m),",
+      "                )",
+      "                val ring = Path().apply {",
+      "                    fillType = PathFillType.EvenOdd",
+      "                    addRoundRect(box(0f, 1.8f))",
+      "                    addRoundRect(box(1f, 1f))",
+      "                }",
+      "                drawPath(ring, colors.qrEye)",
+      "                drawPath(Path().apply { addRoundRect(box(2f, 0.9f)) }, colors.qrEyeCentre)",
+      "            }",
+      "        }",
+      `        if (showLogo) Image(painterResource(R.drawable.hala_mark), contentDescription = null, Modifier.size(${t.mark}.dp))`,
+      "    }",
+      "}",
+      "",
+      state.pos ? "// A POS scanner reads the light code" : null,
+      state.pos ? `HalaTheme(darkTheme = false) { HalaQrCode("${DATA}") }` : `HalaQrCode("${DATA}")`,
+    ].filter((line) => line != null).join("\n");
+  }
+
+  const IOS = {
+    qr: iosQr,
+    scan: () => [
+      "struct ScanToPay: View {",
+      "    let payment: Payment",
+      "",
+      "    var body: some View {",
+      "        VStack(spacing: 16) {",
+      '            Image("HalaWordmark").resizable().scaledToFit().frame(height: 40).accessibilityHidden(true)',
+      "            VStack(spacing: 2) {",
+      '                Text("Scan to pay").font(.halaTitleMedium)',
+      '                Text(payment.merchant).font(.halaBodySmall).foregroundStyle(Color("text/secondary"))',
+      "            }",
+      "            AmountText(payment.amount, size: .large)",
+      "            HalaQRCode(link: payment.link.absoluteString) // see QR code",
+      `                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color("border/default")))${state.pos ? "\n                .environment(\\.colorScheme, .light) // a POS scanner reads the light code" : ""}`,
+      '            Text(verbatim: "hala.link/albaik-64").font(.halaMonoCaption).foregroundStyle(Color("text/secondary"))',
+      "        }",
+      "        .padding([.top, .horizontal], 24)",
+      "        .padding(.bottom, 20)",
+      '        .background(Color("background/primary"), in: RoundedRectangle(cornerRadius: 28))',
+      "    }",
+      "}",
+    ].join("\n"),
+    chip: () => [
+      "struct LinkChip: View {",
+      "    let link: URL // https://hala.link/albaik-64",
+      "    var onCopy: () -> Void // show the Link copied toast",
+      "",
+      "    var body: some View {",
+      "        Button {",
+      "            UIPasteboard.general.url = link",
+      "            onCopy()",
+      "        } label: {",
+      "            HStack(spacing: 10) {",
+      '                Image("HalaAppIcon").resizable().frame(width: 32, height: 32)',
+      '                let domain = Text(verbatim: "\\(link.host() ?? "")/").foregroundStyle(Color("text/secondary"))',
+      '                let slug = Text(verbatim: link.lastPathComponent).fontWeight(.medium)',
+      '                Text("\\(domain)\\(slug)")',
+      state.copy ? '                Image("copy").frame(width: 36, height: 36)' : null,
+      "            }",
+      "            .font(.halaMonoBody)",
+      "            .padding(6)",
+      '            .background(Color("action/soft"), in: Capsule())',
+      "        }",
+      "        .buttonStyle(.plain)",
+      '        .accessibilityLabel("Copy link")',
+      "        .accessibilityValue(Text(verbatim: link.absoluteString))",
+      "    }",
+      "}",
+    ].filter((line) => line != null).join("\n"),
+    card: () => [
+      "// Share opens the system share sheet. ShareLink needs iOS 16.",
+      "HStack(spacing: 10) {",
+      "    ShareLink(item: link, subject: Text(merchant)) {",
+      '        Label("Share link", image: "export")',
+      "    }",
+      "    .buttonStyle(HalaButtonStyle(variant: .primary, size: .m))",
+      "",
+      "    Button { showsQR = true } label: {",
+      '        Label("Show QR", image: "scan")',
+      "    }",
+      "    .buttonStyle(HalaButtonStyle(variant: .secondary, size: .m))",
+      "}",
+      ".sheet(isPresented: $showsQR) {",
+      "    ScanToPay(payment: payment)",
+      "        .presentationDetents([.large])",
+      "}",
+    ].join("\n"),
+    preview: () => [
+      "// Nothing to draw in the app: Messages reads the Open Graph tags of the link.",
+      "// The share sheet can show the same title before the link is sent.",
+      "ShareLink(",
+      "    item: link,",
+      '    preview: SharePreview("Pay \\(merchant)", image: Image("HalaAppIcon"))',
+      ")",
+    ].join("\n"),
+  };
+
+  const ANDROID = {
+    qr: androidQr,
+    scan: () => [
+      "@Composable",
+      "fun ScanToPay(payment: Payment, modifier: Modifier = Modifier) {",
+      "    val colors = HalaTheme.colors",
+      "    Column(",
+      "        modifier = modifier",
+      "            .background(colors.backgroundPrimary, RoundedCornerShape(28.dp))",
+      "            .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 20.dp),",
+      "        horizontalAlignment = Alignment.CenterHorizontally,",
+      "        verticalArrangement = Arrangement.spacedBy(16.dp),",
+      "    ) {",
+      "        Image(painterResource(R.drawable.hala_wordmark), contentDescription = null, Modifier.height(40.dp))",
+      "        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {",
+      "            Text(stringResource(R.string.scan_to_pay), style = HalaTheme.typography.titleMedium)",
+      "            Text(payment.merchant, style = HalaTheme.typography.bodySmall, color = colors.textSecondary)",
+      "        }",
+      "        AmountText(payment.amount, size = AmountSize.L)",
+      state.pos ? "        HalaTheme(darkTheme = false) { // a POS scanner reads the light code" : null,
+      `${state.pos ? "    " : ""}        HalaQrCode( // see QR code`,
+      `${state.pos ? "    " : ""}            payment.link,`,
+      `${state.pos ? "    " : ""}            Modifier.border(1.dp, HalaTheme.colors.borderDefault, RoundedCornerShape(24.dp)),`,
+      `${state.pos ? "    " : ""}        )`,
+      state.pos ? "        }" : null,
+      '        Text("hala.link/albaik-64", style = HalaTheme.typography.monoCaption, color = colors.textSecondary)',
+      "    }",
+      "}",
+    ].filter((line) => line != null).join("\n"),
+    chip: () => [
+      "@Composable",
+      "fun LinkChip(domain: String, slug: String, onCopied: () -> Unit) {",
+      "    val clipboard = LocalClipboard.current",
+      "    val scope = rememberCoroutineScope()",
+      "    Surface(",
+      "        onClick = {",
+      "            scope.launch {",
+      '                val clip = ClipData.newPlainText("Hala link", "https://$domain/$slug")',
+      "                clipboard.setClipEntry(clip.toClipEntry())",
+      "                // Android 13 and later show their own message, so show the toast only before that.",
+      "                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) onCopied()",
+      "            }",
+      "        },",
+      "        shape = CircleShape,",
+      "        color = HalaTheme.colors.actionSoft,",
+      "    ) {",
+      "        Row(",
+      "            Modifier.padding(6.dp),",
+      "            horizontalArrangement = Arrangement.spacedBy(10.dp),",
+      "            verticalAlignment = Alignment.CenterVertically,",
+      "        ) {",
+      "            Image(painterResource(R.drawable.hala_app_icon), contentDescription = null, Modifier.size(32.dp))",
+      "            Text(",
+      "                buildAnnotatedString {",
+      '                    withStyle(SpanStyle(color = HalaTheme.colors.textSecondary)) { append("$domain/") }',
+      "                    withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(slug) }",
+      "                },",
+      "                style = HalaTheme.typography.monoBody.copy(textDirection = TextDirection.Ltr),",
+      "            )",
+      state.copy ? "            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {" : null,
+      state.copy ? "                Icon(painterResource(R.drawable.copy), stringResource(R.string.copy_link), Modifier.size(16.dp))" : null,
+      state.copy ? "            }" : null,
+      "        }",
+      "    }",
+      "}",
+    ].filter((line) => line != null).join("\n"),
+    card: () => [
+      "// Share opens the Android Sharesheet.",
+      "val context = LocalContext.current",
+      "Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {",
+      "    HalaButton(",
+      "        text = stringResource(R.string.share_link),",
+      "        variant = HalaButtonVariant.Primary,",
+      "        leadingIcon = R.drawable.export,",
+      "        modifier = Modifier.weight(1f),",
+      "        onClick = {",
+      "            val send = Intent(Intent.ACTION_SEND).apply {",
+      '                type = "text/plain"',
+      "                putExtra(Intent.EXTRA_TEXT, link)",
+      "                putExtra(Intent.EXTRA_TITLE, merchant)",
+      "            }",
+      "            context.startActivity(Intent.createChooser(send, null))",
+      "        },",
+      "    )",
+      "    HalaButton(",
+      "        text = stringResource(R.string.show_qr),",
+      "        variant = HalaButtonVariant.Secondary,",
+      "        leadingIcon = R.drawable.scan,",
+      "        modifier = Modifier.weight(1f),",
+      "        onClick = { showQr = true }, // opens Scan to pay",
+      "    )",
+      "}",
+    ].join("\n"),
+    preview: () => [
+      "// Nothing to draw in the app: chat apps read the Open Graph tags of the link.",
+      "// EXTRA_TITLE gives the Sharesheet the same title before the link is sent.",
+      "val send = Intent(Intent.ACTION_SEND).apply {",
+      '    type = "text/plain"',
+      "    putExtra(Intent.EXTRA_TEXT, link)",
+      '    putExtra(Intent.EXTRA_TITLE, "Pay $merchant")',
+      "}",
+      "context.startActivity(Intent.createChooser(send, null))",
+    ].join("\n"),
+  };
+
+  const ar = () => (state.lang === "ar" ? ', lang: "ar"' : "");
+  const WEB = {
+    qr: () => `createQrCode({\n  data: "${DATA}",\n  size: "${state.size}",${state.logo ? "" : "\n  logo: false,"}${state.pos ? "\n  light: true, // a POS scanner reads the light code" : ""}\n});`,
+    scan: () => `createScanToPay({\n  merchant: "Al Baik · Olaya",\n  amount: 64,\n  link: { domain: "hala.link", slug: "albaik-64" },${state.pos ? "\n  light: true, // a POS scanner reads the light code" : ""}${state.lang === "ar" ? '\n  lang: "ar",' : ""}\n});`,
+    chip: () => `createLinkChip({ domain: "hala.link", slug: "albaik-64"${state.copy ? "" : ", showCopy: false"}${ar()} });`,
+    card: () => `createPaymentLinkCard({\n  merchant: "Al Baik · Olaya",\n  expiry: "Expires in 24h",\n  domain: "hala.link",\n  slug: "albaik-64",\n  amount: 64,\n  initials: "AB",\n  onShowQr: (link) => openScanToPay(link),${state.lang === "ar" ? '\n  lang: "ar",' : ""}\n});`,
+    preview: () => [
+      "<!-- On the page behind the link. The image is Link preview exported at 1200 × 630. -->",
+      '<meta property="og:title" content="Pay Al Baik · Olaya">',
+      '<meta property="og:description" content="Pay securely with Hala">',
+      '<meta property="og:url" content="https://hala.link/albaik-64">',
+      '<meta property="og:image" content="https://hala.link/albaik-64/preview.png">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:alt" content="Pay Al Baik · Olaya, 64.00 riyals">',
+    ].join("\n"),
+  };
+  const snippets = () => ({ web: WEB[state.part](), ios: IOS[state.part](), android: ANDROID[state.part]() });
+  const codeNotes = {
+    web: "Real API from components/qr/qr.js. Link preview is an image, so its web code is the Open Graph tags.",
+    ios: "Uses Apple's own parts: Core Image, Canvas, ShareLink and UIPasteboard. Names that start with Hala are suggested, not confirmed by the iOS developer.",
+    android: "Uses ZXing for the grid, Compose Canvas and the Android Sharesheet. Names that start with Hala are suggested, not confirmed by the Android developer.",
+  };
+
+  function node() {
+    const { lang } = state;
+    const box = el("div", "qrd-view");
+    if (state.part === "qr") box.append(window.createQrCode({ data: DATA, size: state.size, logo: state.logo, light: state.pos, lang }));
+    else if (state.part === "scan") box.append(window.createScanToPay({ lang, light: state.pos }));
+    else if (state.part === "chip") box.append(window.createLinkChip({ lang, showCopy: state.copy }));
+    else if (state.part === "card") box.append(window.createPaymentLinkCard({ lang }));
+    else box.append(window.createLinkPreview({ lang }));
+    return box;
+  }
+
+  build({
+    page: "qr-links",
+    title: "QR & links",
+    updated: "22 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=6205-147645`,
+    source: `${REPO}/components/qr`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        const onOff = (label, key) => choose(label, [["off", "Off"], ["on", "On"]], state[key] ? "on" : "off", (value) => { state[key] = value === "on"; draw(); });
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        if (state.part === "qr") {
+          choose("Size", [["s", "S"], ["m", "M"], ["l", "L"]], state.size, (value) => { state.size = value; draw(); });
+          onOff("Show logo", "logo");
+        }
+        if (state.part === "qr" || state.part === "scan") onOff("Light code for POS", "pos");
+        if (state.part === "chip") onOff("Show copy", "copy");
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        const shot = el("div", "studio-stage");
+        shot.append(device(state, null, () => ({ title: state.platform === "web" ? "" : TITLE[state.lang][state.part], address: "business.hala.com/links", node: node() })));
+        shot.querySelector(".studio-body")?.classList.add("qrd-body");
+        api.stage.replaceChildren(bar, shot);
+        codeTab.refresh();
+      }
+
+      const rows = (title, sub, items) => {
+        const block = section(title, sub);
+        const list = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          list.append(row);
+        });
+        block.append(list);
+        return block;
+      };
+
+      const parts = section("Parts", "When and where each part is used.");
+      parts.append(table(["Part", "When", "Where"], [
+        ["QR code", "Any time people pay or connect by scanning.", "Inside Scan to pay, payment link screens and receipts. Always on its own tile."],
+        ["Scan to pay", "A screen, receipt or printout that asks someone to pay by scanning.", "Success and payment link screens, receipts, POS displays, print (A6 or table tent)."],
+        ["Link chip", "Showing a short link that people may copy.", "Receipt card, transaction detail, payment link list rows."],
+        ["Payment link card", "After a payment link is created, or when viewing one.", "Payment link success screen, link detail sheet, merchant dashboard."],
+        ["Link preview", "The image shown when a payment link is shared on WhatsApp, iMessage or email.", "Open Graph image for hala.link pages."],
+      ]));
+
+      const dodont = section("Do and don't", "Habits that keep codes scannable and links easy to trust.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Keep the QR on its own tile with the margin around it. In dark mode use the inverted code; at a POS scanner show the light one."],
+        [false, "Place the code straight on a background without its tile, or invert it by hand instead of using the dark mode tokens."],
+        [true, "Keep the Hala mark at most a quarter of the code, with error correction H."],
+        [false, "Add gradients, stretch the code, or recolour the modules."],
+        [true, "Show links as hala.link/<merchant>-<ref> in Hala Mono, left to right in Arabic too."],
+        [false, "Show raw long URLs, or slugs with 0/O and 1/l that people misread."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+      panes.overview.append(parts, dodont);
+
+      const code = (text) => ({ text, code: true });
+      const codeSection = section("Code", "The snippet follows the part and the options chosen at the top of the page.");
+      codeSection.append(codeTab);
+      const mapping = section("Figma → code properties", "The Figma components and the code that builds them.");
+      mapping.append(table(["Figma component", "Property", "Values", "Web"], [
+        ["QR code", "Size, Show logo", "S, M, L; On, Off", code("createQrCode({ data, size, logo, light })")],
+        ["Scan to pay", "Title, Merchant, Link, Direction", "Text; LTR, RTL", code("createScanToPay({ title, merchant, amount, link, lang })")],
+        ["Link chip", "Domain, Slug, Show copy, Direction", "Text; On, Off; LTR, RTL", code("createLinkChip({ domain, slug, showCopy, lang })")],
+        ["Payment link card", "Merchant, Expiry, Domain, Slug, Direction", "Text; LTR, RTL", code("createPaymentLinkCard({ merchant, expiry, slug, lang })")],
+        ["Link preview", "Title, Direction", "Text; LTR, RTL", code("createLinkPreview({ title, amount, lang })")],
+      ]));
+      const platforms = rows("Platform notes", "What each platform does its own way.", [
+        ["Web", "Share uses the system share sheet where the browser has one, and copies the link where it does not. Show QR opens Scan to pay under the card, unless onShowQr opens it somewhere else."],
+        ["iOS", "Use Core Image only for the grid of modules, then draw it with the Hala rules. Share is ShareLink, so people get the system share sheet. Copy shows the Link copied toast."],
+        ["Android", "Use ZXing only for the grid. Share is an ACTION_SEND intent in the system Sharesheet. Android 13 and later confirm a copy themselves, so the toast is only for Android 12L and earlier."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const specs = section("Sizes", "Points on screen. S is for cards and lists, M for Scan to pay, L for full screen and print.");
+      specs.append(table(["QR code", "Tile", "Code", "Padding", "Radius", "Tokens"], [
+        ["S", "136", "112", "12", "16", code("--qr-tile-s, --qr-pad-s, --qr-radius-s")],
+        ["M", "224", "192", "16", "24", code("--qr-tile-m, --qr-pad-m, --qr-radius-m")],
+        ["L", "312", "272", "20", "28", code("--qr-tile-l, --qr-pad-l, --qr-radius-l")],
+      ]), table(["Part", "Size", "Tokens"], [
+        ["Scan to pay", "272 wide, padding 24 / 24 / 20, gap 16, radius 28", code("--qr-scan-width, --space-6, --space-4")],
+        ["Link chip", "48 high, padding 6, gap 10, app icon 32, copy area 36", code("--qr-chip-height, --action-soft")],
+        ["Payment link card", "360 wide or the width of the phone, padding 20, gap 16, radius 24, link field 48 with radius 14", code("--qr-card-width, --radius-control")],
+        ["Link preview", "320 × 168, padding 20 / 22, gap 8, radius 12, exported at 1200 × 630", code("--qr-preview-width, --qr-preview")],
+      ]));
+      specs.lastElementChild.classList.add("qrd-spec-parts");
+      const drawing = section("How the code is drawn", "All sizes are in modules (m): the width of the code divided by the modules on one side.");
+      drawing.append(table(["Piece", "Rule"], [
+        ["Data", "Only the short link as a full URL. No payment data and no tracking parameters."],
+        ["Encoding", "QR Model 2, error correction H (30%), byte mode. The encoder picks the version and the mask. The sample is version 4, 33 × 33 modules."],
+        ["Dots", "Each dark module is a circle of 0.84 m in the centre of its cell. Dots never join."],
+        ["Eyes", "Ring 7 m with radius 1.8 m and a 5 m hole with radius 1 m. Centre 3 m with radius 0.9 m."],
+        ["Logo", "Pad 26% of the code with a radius of 28% of the pad. The Hala mark is 80% of the pad. No dots under it."],
+        ["Quiet zone", "The tile padding. Never less than 2 m."],
+        ["Smallest size", "136 on screen, 2.5 cm in print."],
+      ]));
+      const colours = section("Colours", "The tile, the dots and the eyes change with the theme. The light set is always there for POS scanners.");
+      colours.append(table(["Token", "Light", "Dark", "Web"], [
+        ["qr/surface", "#FFFFFF", "#0C1F1A", code("--qr-surface")],
+        ["qr/module", "#0C1F1A", "#FFFFFF", code("--qr-module")],
+        ["qr/eye", "#0B8F6E", "#40B39A", code("--qr-eye")],
+        ["qr/eye-centre", "#0C1F1A", "#40B39A", code("--qr-eye-centre")],
+      ]));
+      panes.specs.append(specs, drawing, colours);
+
+      panes.accessibility.append(rows("Behaviour and accessibility", "Scanning, copying and screen readers.", [
+        ["Screen readers", "The code is one image: QR code for hala.link/albaik-64. The same link is always written under it or beside it, for people who cannot scan."],
+        ["Dark mode", "The code inverts: white dots and green eyes on an ink tile. Some POS and older in-app scanners cannot read that, so show the light code when a phone is held up to one."],
+        ["Arabic", "The card starts from the right. The code, the amount and the link never mirror."],
+        ["Link chip", "The whole chip is one button, 48 high. It says Copy link and the address, then the toast confirms it."],
+        ["Payment link card", "Share link and Show QR are normal buttons, 44 high. Show QR tells screen readers if the code is open."],
+        ["Before release", "Scan every new code with the iPhone camera, an Android camera and a POS scanner, at size S from about 30 cm in low light. It must open the exact link."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-22", "Fix", "The web encoder wrote part of the code in the wrong place, so no camera could read it. Codes now scan in light and dark."],
+        ["2026-12-22", "Code", "Link chip and Link preview use the Hala app icon. Payment link card uses the Avatar, the slug stands out from the domain, Share opens the system share sheet and Show QR opens Scan to pay."],
+        ["2026-12-22", "Docs", "Page rebuilt with the studio phone, the Figma order and the drawing rules for developers. The iOS and Android code now draws the real Hala code."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

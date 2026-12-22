@@ -83,24 +83,24 @@
   function versionFor(bytes, table) {
     for (let version = 1; version <= 10; version += 1) {
       const cap = table[version][0];
-      const need = 2 + bytes + 1;
+      const need = 2 + bytes + (version > 9 ? 2 : 1);
       if (need <= cap) return version;
     }
     return 0;
   }
 
-  function bits(text) {
-    const bytes = new TextEncoder().encode(text);
+  /* The length field is 8 bits up to version 9 and 16 bits from version 10. */
+  function bits(bytes, version) {
     const out = [];
     function push(value, length) {
       for (let i = length - 1; i >= 0; i -= 1) out.push((value >> i) & 1);
     }
     push(0b0100, 4);
-    push(bytes.length, 8);
+    push(bytes.length, version > 9 ? 16 : 8);
     bytes.forEach((byte) => push(byte, 8));
     push(0, Math.min(4, 8 - (out.length % 8 || 8)));
     while (out.length % 8) out.push(0);
-    return { bits: out, bytes: bytes.length };
+    return out;
   }
 
   function codewords(bitList, capacity) {
@@ -308,15 +308,17 @@
     }));
   }
 
+  /* ISO/IEC 18004: bit 0 starts at the top of column 8 and turns the corner into row 8. The copy runs
+     from the right end of row 8, then down column 8. Row n - 8 of column 8 stays the fixed dark module. */
   function paintFormat(grid, bits) {
     const n = grid.length;
-    for (let i = 0; i < 6; i += 1) grid[8][i] = (bits >> i) & 1;
-    grid[8][7] = (bits >> 6) & 1;
+    for (let i = 0; i < 6; i += 1) grid[i][8] = (bits >> i) & 1;
+    grid[7][8] = (bits >> 6) & 1;
     grid[8][8] = (bits >> 7) & 1;
-    grid[7][8] = (bits >> 8) & 1;
-    for (let i = 9; i < 15; i += 1) grid[14 - i][8] = (bits >> i) & 1;
-    for (let i = 0; i < 8; i += 1) grid[n - 1 - i][8] = (bits >> i) & 1;
-    for (let i = 8; i < 15; i += 1) grid[8][n - 15 + i] = (bits >> i) & 1;
+    grid[8][7] = (bits >> 8) & 1;
+    for (let i = 9; i < 15; i += 1) grid[8][14 - i] = (bits >> i) & 1;
+    for (let i = 0; i < 8; i += 1) grid[8][n - 1 - i] = (bits >> i) & 1;
+    for (let i = 8; i < 15; i += 1) grid[n - 15 + i][8] = (bits >> i) & 1;
   }
 
   function paintVersion(grid, version) {
@@ -333,18 +335,18 @@
   }
 
   function encodeQr(text, ecc) {
-    const payload = bits(text);
+    const payload = new TextEncoder().encode(text);
     let level = ecc === "L" ? "L" : "H";
     let table = level === "H" ? H : L;
-    let version = versionFor(payload.bytes, table);
+    let version = versionFor(payload.length, table);
     if (!version && level === "H") {
       level = "L";
       table = L;
-      version = versionFor(payload.bytes, table);
+      version = versionFor(payload.length, table);
     }
     if (!version) throw new Error("QR payload is too long");
     const spec = table[version];
-    const words = interleave(codewords(payload.bits, spec[0]), spec);
+    const words = interleave(codewords(bits(payload, version), spec[0]), spec);
     const { grid, lock } = place(version, words);
     let best = null;
     let bestScore = Infinity;

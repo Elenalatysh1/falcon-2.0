@@ -1,53 +1,64 @@
 /* QR & links docs page layout. */
+[data-page="qr-links"] .qrd-group { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; margin-top: var(--space-8); }
+[data-page="qr-links"] [data-qr] > .qrd-group:first-child { margin-top: 0; }
+[data-page="qr-links"] .qrd-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 
-[data-qr="scanning"],
-[data-qr="sharing"],
-[data-qr="components"] { display: grid; gap: var(--space-4); }
-
-[data-qr="scanning"] .dtd-block,
-[data-qr="sharing"] .dtd-block { background: var(--surface-canvas); }
-
-[data-qr="platforms"] {
-  display: grid;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-}
-
-[data-qr="rules"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-phone) * 0.9), 1fr));
-  gap: var(--space-4);
-}
-
-.qrd-row {
+/* A cut of page behind the cards, so the edge of a white card shows. */
+.qrd-stage {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
-  align-items: flex-end;
   justify-content: center;
   gap: var(--space-5);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-l);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
 }
 
-.qrd-row:has(.qr-card) {
-  align-items: flex-start;
-  flex-direction: column;
-}
+.qrd-stage.qrd-bare { flex: none; padding: 0; background: none; }
 
-.qrd-size {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* The tiles keep their real size. A narrow page scrolls the row. */
+[data-page="qr-links"] .qrd-sizes { grid-template-columns: max-content repeat(var(--cols), max-content); justify-items: start; overflow-x: auto; }
+
+/* Chat bubble around the Link preview. */
+.qrd-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  margin: 0;
+  box-sizing: border-box;
+  inline-size: min(100%, calc(var(--qr-preview-width) + var(--space-2)));
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--action-soft);
 }
 
-.qrd-toast {
-  position: fixed;
-  z-index: var(--z-overlay);
-  inset-block-end: var(--space-6);
-  inset-inline-end: var(--space-6);
+.qrd-chat-meta { display: grid; justify-items: start; gap: var(--space-0-5); padding-inline: var(--space-2); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); }
+.qrd-chat-meta strong { color: var(--text-primary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); font-weight: var(--font-weight-semibold); }
+.qrd-chat-link { font-family: var(--font-mono); color: var(--text-selected); text-decoration: underline; }
+.qrd-chat:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+
+/* Phones from the studio device */
+.qrd-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7.2)), 1fr)); gap: var(--space-8) var(--space-5); }
+.qrd-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 15); }
+[data-page="qr-links"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
+.studio-screen .studio-body.qrd-body { align-items: center; padding-block-start: var(--space-4); }
+
+/* Studio stage */
+.qrd-view { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; inline-size: 100%; }
+
+.qrd-toast { position: fixed; z-index: var(--z-overlay); inset-block-end: var(--space-6); inset-inline: var(--space-4); display: grid; justify-items: center; pointer-events: none; }
+.qrd-toast > * { pointer-events: auto; }
+
+@media (max-width: 760px) {
+  /* The table scrolls sideways, so the sizes stay readable. */
+  .qrd-spec-parts td:nth-child(2) { min-inline-size: calc(var(--space-14) * 3); }
+  .qrd-stage { padding: var(--space-4) var(--space-2); }
 }
 
-@media (max-width: 720px) {
-  [data-qr="platforms"] .lst-platform { grid-template-columns: minmax(0, 1fr); }
+/* The card keeps its real 360 layout and scales down whole, like the phones. */
+@media (max-width: 480px) {
+  .qrd-stage .qr-card { max-width: none; zoom: 0.8; }
 }

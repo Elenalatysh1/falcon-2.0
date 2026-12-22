@@ -681,6 +681,6 @@
     ["Tooltip", "One-line explanation of an icon or term. Never actions or essential info.", "No", "brand", "Mouse leaves, blur", "Web"],
     ["Bottom sheet", "Choices or short forms on mobile: pick account, filters, share IBAN.", "Partly", "partial", "Swipe down, ×, backdrop", "Mobile"],
     ["Full-screen modal", "Multi-step or long tasks on mobile: new transfer, card request, KYB upload.", "Yes", "danger", "Back / ×, asks if unsaved", "Mobile"],
-    ["Action sheet", "2–6 actions on one item on mobile: freeze, rename, report card.", "Yes", "danger", "Select, Cancel, swipe", "Mobile"],
+    ["Action sheet", "2–5 actions on one item on mobile: freeze, rename, report card.", "Yes", "danger", "Select, Cancel, swipe", "Mobile"],
   ];
 })();

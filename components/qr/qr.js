@@ -7,6 +7,8 @@
  * createScanToPay({ title, merchant, amount, link, lang, light })
  * createLinkChip({ domain, slug, showCopy, lang })
  * createPaymentLinkCard({ merchant, expiry, domain, slug, amount, initials, tone, lang, onShare, onShowQr })
+ *   Share opens the system share sheet where the browser has one, and copies the link where it does not.
+ *   Show QR opens Scan to pay under the card, unless onShowQr opens it somewhere else.
  * createLinkPreview({ title, amount, lang })  Always ink on white type — not themed.
  *
  * Encode only the short URL. Amounts and the URL stay left to right in Arabic.
@@ -16,6 +18,7 @@
   const SAMPLE = "https://hala.link/albaik-64";
   const MARK = "../media/type=short, color=brand.svg";
   const WORDMARK = "../media/type=full, color=brand.svg";
+  const APP_ICON = { white: "../media/type=app-icon, surface=white.svg", black: "../media/type=app-icon, surface=black.svg" };
 
   const COPY = {
     en: {
@@ -26,17 +29,21 @@
       share: "Share link",
       showQr: "Show QR",
       copied: "Link copied",
+      failed: "Could not copy the link",
+      qr: "QR code for",
       copy: "Copy link",
       hideQr: "Hide QR",
     },
     ar: {
       scan: "امسح للدفع",
       merchant: "البيك · العليا",
-      pay: "ادفع للبيك · العليا",
+      pay: "ادفع لـ البيك · العليا",
       expiry: "ينتهي خلال 24 ساعة",
       share: "مشاركة الرابط",
       showQr: "عرض رمز QR",
       copied: "تم نسخ الرابط",
+      failed: "تعذّر نسخ الرابط",
+      qr: "رمز QR للرابط",
       copy: "نسخ الرابط",
       hideQr: "إخفاء الرمز",
     },
@@ -94,21 +101,21 @@
     }
   }
 
-  function toast(message) {
+  function toast(message, lang, tone = "success") {
     if (!window.createFeedback) return;
     const host = document.querySelector("[data-qr-toast]") || document.body;
-    const note = createFeedback({ kind: "toast", tone: "success", title: message, dismissible: true });
+    const note = createFeedback({ kind: "toast", tone, title: message });
+    note.lang = lang;
+    note.dir = lang === "ar" ? "rtl" : "ltr";
     host.replaceChildren(note);
     window.setTimeout(() => { if (note.parentNode === host) note.remove(); }, 2400);
   }
 
   function copyText(text, lang) {
-    const message = COPY[lang === "ar" ? "ar" : "en"].copied;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => toast(message), () => toast(message));
-      return;
-    }
-    toast(message);
+    const copy = COPY[lang];
+    const failed = () => toast(copy.failed, lang, "error");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(copy.copied, lang), failed);
+    else failed();
   }
 
   function isFinder(row, col, n) {
@@ -119,7 +126,7 @@
   function drawQr(modules, logo) {
     const n = modules.length;
     const svg = svgEl("svg", { viewBox: `0 0 ${n} ${n}`, fill: "none" });
-    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-hidden", "true");
     const dot = (token("--qr-dot", 0.84) / 2);
     const padRatio = token("--qr-logo", 0.26);
     const radiusRatio = token("--qr-logo-radius", 0.28);
@@ -178,7 +185,7 @@
     root.dataset.size = size;
     if (options.light) root.dataset.light = "true";
     root.setAttribute("role", "img");
-    root.setAttribute("aria-label", `QR code for ${data}`);
+    root.setAttribute("aria-label", `${COPY[options.lang === "ar" ? "ar" : "en"].qr} ${data.replace(/^https?:\/\//, "")}`);
     if (encoded.modules && encoded.modules.length) root.append(drawQr(encoded.modules, logo));
     root.dataset.version = String(encoded.version || "");
     return root;
@@ -195,17 +202,26 @@
     const wordmark = el("img", "qr-wordmark");
     wordmark.src = WORDMARK;
     wordmark.alt = "Hala";
-    const title = el("h2", "qr-scan-title", options.title || copy.scan);
-    const merchant = el("p", "qr-scan-merchant", options.merchant || copy.merchant);
+    const heading = el("div", "qr-scan-heading");
+    heading.append(el("p", "qr-scan-title", options.title || copy.scan), el("p", "qr-scan-merchant", options.merchant || copy.merchant));
+    root.setAttribute("aria-label", `${options.title || copy.scan}, ${options.merchant || copy.merchant}`);
     const amount = window.createAmount
       ? createAmount(options.amount == null ? 64 : options.amount, { size: "l" })
       : el("p", "", "64.00");
-    const code = createQrCode({ data, size: "m", logo: true, light: options.light });
+    const code = createQrCode({ data, size: "m", logo: true, light: options.light, lang: options.lang });
     code.dataset.bordered = "true";
     const url = el("p", "qr-link", `${link.domain}/${link.slug}`);
     url.dir = "ltr";
-    root.append(wordmark, title, merchant, amount, code, url);
+    root.append(wordmark, heading, amount, code, url);
     return root;
+  }
+
+  /* The short link: domain, then the slug. Left to right in both languages. */
+  function linkText(domain, slug) {
+    const text = el("span", "qr-url");
+    text.dir = "ltr";
+    text.append(el("span", "qr-url-domain", `${domain}/`), el("span", "qr-url-slug", slug));
+    return text;
   }
 
   function createLinkChip(options = {}) {
@@ -221,15 +237,14 @@
     root.dir = ar ? "rtl" : "ltr";
     root.setAttribute("aria-label", `${copy.copy} ${domain}/${slug}`);
     const mark = el("img", "qr-chip-mark");
-    mark.src = MARK;
+    mark.src = APP_ICON.white;
     mark.alt = "";
-    const text = el("span", "qr-chip-text");
-    text.dir = "ltr";
-    text.append(el("span", "qr-chip-domain", `${domain}/`), el("span", "qr-chip-slug", slug));
-    root.append(mark, text);
+    root.append(mark, linkText(domain, slug));
     if (showCopy) {
-      const glyph = icon("copy") || icon("link-2");
-      if (glyph) root.append(glyph);
+      const slot = el("span", "qr-chip-copy");
+      const glyph = icon("copy");
+      if (glyph) slot.append(glyph);
+      root.append(slot);
     }
     root.addEventListener("click", () => copyText(data, ar ? "ar" : "en"));
     return root;
@@ -245,9 +260,9 @@
     root.lang = ar ? "ar" : "en";
     root.dir = ar ? "rtl" : "ltr";
     const head = el("div", "qr-card-head");
-    const avatar = el("span", "qr-card-avatar", options.initials || "AB");
-    avatar.dataset.tone = String(options.tone || 1);
-    avatar.setAttribute("aria-hidden", "true");
+    const avatar = window.createAvatar
+      ? createAvatar({ initials: options.initials || (ar ? "ب" : "AB"), tone: options.tone || 1 })
+      : el("span", "", options.initials || "AB");
     const who = el("div", "qr-card-who");
     who.append(
       el("strong", "qr-card-merchant", options.merchant || copy.merchant),
@@ -260,9 +275,7 @@
     const field = el("div", "qr-card-link");
     const lead = icon("link-2");
     if (lead) field.append(lead);
-    const url = el("span", "qr-link", `${domain}/${slug}`);
-    url.dir = "ltr";
-    field.append(url);
+    field.append(linkText(domain, slug));
     const copyBtn = window.createButton
       ? createButton({ variant: "ghost", size: "sm", icon: "copy", iconOnly: true, ariaLabel: copy.copy })
       : el("button", "qr-icon-btn", copy.copy);
@@ -271,17 +284,14 @@
     field.append(copyBtn);
     const actions = el("div", "qr-card-actions");
     const share = window.createButton
-      ? createButton({ label: copy.share, variant: "primary", size: "md" })
+      ? createButton({ label: copy.share, variant: "primary", size: "md", icon: "export" })
       : el("button", "", copy.share);
     const show = window.createButton
-      ? createButton({ label: copy.showQr, variant: "secondary", size: "md" })
+      ? createButton({ label: copy.showQr, variant: "secondary", size: "md", icon: "scan" })
       : el("button", "", copy.showQr);
-    const shareIcon = icon("share");
-    if (shareIcon) share.prepend(shareIcon);
-    const qrIcon = icon("qr-pay");
-    if (qrIcon) show.prepend(qrIcon);
     share.addEventListener("click", () => {
       if (options.onShare) options.onShare(data, root);
+      else if (navigator.share) navigator.share({ title: `${options.merchant || copy.merchant}`, url: data }).catch(() => {});
       else copyText(data, ar ? "ar" : "en");
     });
     show.addEventListener("click", () => {
@@ -290,15 +300,16 @@
         return;
       }
       const open = root.querySelector(".qr-card-pop");
+      const label = show.querySelector(".button-label") || show;
+      label.textContent = open ? copy.showQr : copy.hideQr;
+      show.setAttribute("aria-expanded", open ? "false" : "true");
       if (open) {
         open.remove();
-        show.querySelector(".button-label") && (show.querySelector(".button-label").textContent = copy.showQr);
         return;
       }
       const pop = el("div", "qr-card-pop");
-      pop.append(createQrCode({ data, size: "m", logo: true }));
+      pop.append(createScanToPay({ link: { domain, slug }, data, merchant: options.merchant, amount: options.amount, lang: options.lang }));
       root.append(pop);
-      show.querySelector(".button-label") && (show.querySelector(".button-label").textContent = copy.hideQr);
     });
     actions.append(share, show);
     root.append(head, field, actions);
@@ -312,9 +323,9 @@
     root.lang = ar ? "ar" : "en";
     root.dir = ar ? "rtl" : "ltr";
     const mark = el("img", "qr-preview-mark");
-    mark.src = MARK;
+    mark.src = APP_ICON.black;
     mark.alt = "Hala";
-    const title = el("h2", "qr-preview-title", options.title || copy.pay);
+    const title = el("p", "qr-preview-title", options.title || copy.pay);
     const amount = window.createAmount
       ? createAmount(options.amount == null ? 64 : options.amount, { size: "l" })
       : el("p", "", "64.00");
