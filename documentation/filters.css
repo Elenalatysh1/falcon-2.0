@@ -5,8 +5,8 @@
   width: 100%;
   min-width: 0;
   padding: var(--space-16);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-l);
+  border: var(--stroke-default) solid var(--border-subtle);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
 }
 
@@ -26,8 +26,8 @@
 }
 
 [data-page="filters"] .flt-sheet-card .flt-sheet {
-  box-shadow: 0 0 0 var(--border-width) var(--border-subtle);
-  border-radius: var(--radius-sheet);
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-subtle);
+  border-radius: var(--radius-28);
 }
 
 [data-page="filters"] .flt-group-spec {
@@ -43,13 +43,13 @@
 
 [data-page="filters"] .flt-sub {
   margin: 0;
-  font-size: var(--type-body-l-size);
+  font-size: var(--type-body-large-size);
   font-weight: var(--font-weight-semibold);
 }
 
 [data-page="filters"] .spec-items > .flt-menu,
 [data-page="filters"] .spec-items > .flt-drawer-sample {
-  margin: var(--border-width);
+  margin: var(--stroke-default);
 }
 
 [data-page="filters"] .flt-drawer-sample {
@@ -58,7 +58,7 @@
 }
 
 [data-page="filters"] .flt-drawer-sample .flt-drawer {
-  box-shadow: 0 0 0 var(--border-width) var(--border-subtle);
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-subtle);
 }
 
 [data-page="filters"] .flt-area-row {

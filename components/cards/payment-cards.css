@@ -228,7 +228,7 @@
   background: var(--surface-subtle);
   box-shadow: none;
   color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-semibold);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
@@ -285,7 +285,7 @@
 .pay-carousel[data-style="carousel"] .pay-stage:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(var(--space-4) * -1);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-12);
 }
 
 .pay-carousel[data-style="carousel"] .pay-stage::-webkit-scrollbar {
@@ -328,7 +328,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  block-size: var(--size-control-web);
+  block-size: var(--size-control-fixed);
 }
 
 .pay-dot {
@@ -336,7 +336,7 @@
   place-items: center;
   inline-size: calc(var(--card-dot) * 2);
   min-inline-size: calc(var(--card-dot) * 2);
-  block-size: var(--size-control-web);
+  block-size: var(--size-control-fixed);
   margin: 0;
   padding: 0;
   border: 0;
@@ -382,11 +382,11 @@
   gap: var(--space-12);
   box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: var(--size-control-web);
+  min-block-size: var(--size-control-fixed);
   margin: 0;
   padding: var(--space-12);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-l);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
   color: var(--text-primary);
   font: inherit;
@@ -430,7 +430,7 @@ button.pay-option:focus-visible {
 
 .pay-option-title,
 .pay-offer-title {
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   line-height: 1.3;
 }
@@ -455,8 +455,8 @@ button.pay-option:focus-visible {
   box-sizing: border-box;
   inline-size: 100%;
   padding: var(--space-20);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-xl);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-20);
   background: var(--surface-card);
   color: var(--text-primary);
 }
@@ -475,7 +475,7 @@ button.pay-option:focus-visible {
   inline-size: 100%;
   margin: 0;
   border: 0;
-  border-block-start: var(--border-width) solid var(--border-subtle);
+  border-block-start: var(--stroke-default) solid var(--border-subtle);
 }
 
 .pay-offer-facts,
@@ -496,13 +496,13 @@ button.pay-option:focus-visible {
 .pay-offer-fact dt,
 .pay-offer-line dt {
   color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
 }
 
 .pay-offer-fact dd,
 .pay-offer-line dd {
   margin: 0;
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
   text-align: end;
 }

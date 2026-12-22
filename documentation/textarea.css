@@ -41,7 +41,7 @@
 [data-page="textarea"] .ta-parts span {
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="textarea"] .ta-variants,
@@ -82,7 +82,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="textarea"] .ta-dd-mark {

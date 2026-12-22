@@ -9,8 +9,8 @@
 [data-page="illustrations"] .il-card {
   margin: 0;
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--pad-card-y) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -59,7 +59,7 @@
 
 [data-page="illustrations"] .il-scene-name {
   margin: 0;
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }
@@ -72,8 +72,8 @@
 
 [data-page="illustrations"] .il-mode {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-16) var(--pad-card-x) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--space-16) var(--layout-card-padding-x) var(--layout-card-padding-x);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -87,8 +87,8 @@
   aspect-ratio: 2 / 1;
   display: grid;
   place-items: center;
-  border: var(--border-width) dashed var(--border-strong);
-  border-radius: var(--radius-m);
+  border: var(--stroke-default) dashed var(--border-strong);
+  border-radius: var(--radius-12);
   font-family: var(--font-mono);
   font-size: var(--docs-type-caption-size);
   color: var(--text-tertiary);
@@ -117,7 +117,7 @@
 
 [data-page="illustrations"] .il-pair-card {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-16) var(--space-20);
   display: flex;
   flex-direction: column;
@@ -127,7 +127,7 @@
 [data-page="illustrations"] .il-pair-card p {
   margin: 0;
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="illustrations"] .il-pair-label {
@@ -144,19 +144,19 @@
 
 [data-page="illustrations"] .il-files {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-8) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--space-8) var(--layout-card-padding-x);
   overflow-x: auto;
 }
 
 [data-page="illustrations"] .il-file {
   display: grid;
-  grid-template-columns: minmax(var(--size-segment-md), 0.6fr) minmax(var(--size-card-medium-width), 2fr) minmax(var(--size-card-stack), 1fr);
+  grid-template-columns: minmax(var(--size-segment-medium), 0.6fr) minmax(var(--size-card-medium-width), 2fr) minmax(var(--size-card-stack), 1fr);
   gap: var(--space-16);
   padding: var(--space-12) 0;
   align-items: center;
   font-size: var(--docs-type-body-s-size);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 [data-page="illustrations"] .il-file span:not(:first-child) {

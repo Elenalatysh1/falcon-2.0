@@ -27,7 +27,7 @@ tile.append(icon("cards", { tone: "default" }));
 
 ## Lucide fallbacks
 
-Eight HALA DNA names have no Hala match and stay on Lucide 0.453.0 (ISC), as in the Figma Lucide category: `account`, `wallet`, `savings`, `trend-up`, `trend-down`, `delivery`, `email`, `phone`. The spinner (`loader-circle`) and `linkedin` also stay on Lucide. These draw at `var(--icon-stroke)` (1.7), and active navigation uses `var(--icon-stroke-active)` (2.2).
+Eight HALA DNA names have no Hala match and stay on Lucide 0.453.0 (ISC), as in the Figma Lucide category: `account`, `wallet`, `savings`, `trend-up`, `trend-down`, `delivery`, `email`, `phone`. The spinner (`loader-circle`) and `linkedin` also stay on Lucide. These draw at `var(--stroke-1-7)` (1.7), and active navigation uses `var(--stroke-2-2)` (2.2).
 
 ## Animated icons
 

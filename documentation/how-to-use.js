@@ -13,8 +13,8 @@
   --surface-canvas: #EEF3F1; --surface-card: #FFFFFF;
   --surface-subtle: #F4F7F6; --surface-inverse: #0C1F1A;
   --border-subtle: #EEF2F0;  --border-control: #D7E0DC;
-  --radius-s: 8px; --radius-m: 12px; --radius-xl: 20px;
-  --radius-2xl: 24px; --radius-pill: 999px;
+  --radius-8: 8px; --radius-12: 12px; --radius-20: 20px;
+  --radius-24: 24px; --radius-pill: 999px;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
   --font-arabic: 'IBM Plex Sans Arabic', sans-serif;
@@ -52,7 +52,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
 
 ## Tokens
 - Use CSS variables from styles/foundations.css. Never hard-code hex, px radius or shadows.
-- Canvas var(--surface-canvas), cards var(--surface-card), radius var(--radius-xl) for cards.
+- Canvas var(--surface-canvas), cards var(--surface-card), radius var(--radius-20) for cards.
 - Primary action = var(--gradient-primary), pill radius, var(--shadow-brand). ONE per screen.
 
 ## Type

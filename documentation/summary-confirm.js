@@ -498,7 +498,7 @@
       ["card", "Card request", "Limit and holder instead of a debit. Submit request."],
     ].forEach(([id, title, hint]) => {
       const card = el("div", "card sc-variant");
-      card.append(el("span", "kicker quiet", title), el("p", "sub type-body-s", hint));
+      card.append(el("span", "kicker quiet", title), el("p", "sub type-body-small", hint));
       const preview = el("div", "");
       const item = scenarios[id];
       const was = store.scenario;

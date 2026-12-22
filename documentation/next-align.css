@@ -20,8 +20,8 @@
 [data-page="icon-tiles"] .it-card {
   display: grid;
   gap: var(--space-12);
-  padding: var(--pad-card-y) var(--pad-card-x);
-  border-radius: var(--radius-2xl);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
+  border-radius: var(--radius-24);
   background: var(--surface-card);
 }
 
@@ -41,7 +41,7 @@
 [data-page="icon-tiles"] .it-card p {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
 }
 
 [data-page="icon-tiles"] .it-row,

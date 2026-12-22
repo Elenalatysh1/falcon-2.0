@@ -117,10 +117,10 @@ const state = { size: 1, color: 0, query: "" };
 let copiedTimer = 0;
 
 const iconSizes = {
-  inline: "--icon-inline",
-  default: "--icon-default",
-  nav: "--icon-nav",
-  feature: "--icon-feature",
+  inline: "--size-icon-inline",
+  default: "--size-icon-default",
+  nav: "--size-icon-nav",
+  feature: "--size-icon-feature",
 };
 
 function pascal(kebab) {
@@ -223,10 +223,10 @@ function tones() {
 function sizes() {
   const host = iconPage.querySelector("[data-sizes]");
   const rows = [
-    ["Inline · 16", "16 px · tile 28", "inline", "--icon-tile-inline", "--icon-tile-radius-inline", "--icon-gap-inline", "Inside badges, small buttons, table cells, input adornments."],
-    ["Default · 20", "20 px · tile 36", "default", "--icon-tile-default", "--icon-tile-radius-default", "--icon-gap-default", "Buttons, list rows, menus, sidebar items."],
-    ["Navigation · 22", "22 px · tile 40", "nav", "--icon-tile-nav", "--icon-tile-radius-nav", "--icon-gap-nav", "Mobile tab bar and top bar actions."],
-    ["Feature · 28", "28 px · tile 56", "feature", "--icon-tile-feature", "--icon-tile-radius-feature", "--icon-gap-feature", "Quick actions, empty-state tiles, product cards."],
+    ["Inline · 16", "16 px · tile 28", "inline", "--size-icon-tile-inline", "--icon-tile-radius-inline", "--icon-gap-inline", "Inside badges, small buttons, table cells, input adornments."],
+    ["Default · 20", "20 px · tile 36", "default", "--size-icon-tile-default", "--icon-tile-radius-default", "--icon-gap-default", "Buttons, list rows, menus, sidebar items."],
+    ["Navigation · 22", "22 px · tile 40", "nav", "--size-icon-tile-nav", "--icon-tile-radius-nav", "--icon-gap-nav", "Mobile tab bar and top bar actions."],
+    ["Feature · 28", "28 px · tile 56", "feature", "--size-icon-tile-feature", "--icon-tile-radius-feature", "--icon-gap-feature", "Quick actions, empty-state tiles, product cards."],
   ];
   const samples = ["home", "transfers", "cards", "search", "settings"];
   rows.forEach(([name, spec, size, tile, radius, gap, use]) => {

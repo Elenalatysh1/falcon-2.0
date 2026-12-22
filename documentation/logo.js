@@ -149,7 +149,7 @@ function fillMasks() {
   [
     ["Circle", "50%"],
     ["Squircle", "30%"],
-    ["Rounded", "var(--radius-l)"],
+    ["Rounded", "var(--radius-16)"],
     ["Teardrop", "50% 50% 50% var(--radius-control)"],
   ].forEach(([label, radius]) => {
     const item = logoEl("div", "lg-specimen");

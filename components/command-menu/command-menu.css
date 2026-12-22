@@ -10,7 +10,7 @@
   overflow: hidden;
   background: var(--surface-card);
   color: var(--text-primary);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   box-shadow: var(--shadow-command);
   font-family: var(--font-sans);
   text-align: start;
@@ -51,13 +51,13 @@
   align-items: center;
   gap: var(--space-12);
   padding: 0 var(--pad-command-x);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   color: var(--text-primary);
 }
 
 .command-menu-field > .hala-icon {
-  width: var(--icon-default);
-  height: var(--icon-default);
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }
 
 .command-menu[data-variant="mobile"] .command-menu-bar {
@@ -74,7 +74,7 @@
   min-width: 0;
   gap: var(--icon-gap-default);
   padding: 0 var(--icon-gap-default) 0 var(--pad-input-x);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-subtle);
   border-radius: var(--radius-pill);
 }
 
@@ -83,22 +83,22 @@
 }
 
 .command-menu[data-variant="mobile"] .command-menu-field > .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
 }
 
 /* Scope: a selected filter chip. Press it to remove the scope. */
 .command-menu-scope {
   flex: none;
-  height: var(--icon-tile-default);
+  height: var(--size-icon-tile-default);
   margin: 0;
   padding: 0 var(--pad-input-x);
-  border: var(--border-width) solid var(--action-primary);
+  border: var(--stroke-default) solid var(--action-primary);
   border-radius: var(--radius-pill);
   background: var(--surface-selected);
   color: var(--text-selected);
   font: inherit;
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -117,8 +117,8 @@
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body-l-size);
-  line-height: var(--type-body-l-line);
+  font-size: var(--type-body-large-size);
+  line-height: var(--type-body-large-line);
 }
 
 .command-menu-input::placeholder {
@@ -126,8 +126,8 @@
 }
 
 .command-menu[data-variant="mobile"] .command-menu-input {
-  font-size: var(--type-body-m-size);
-  line-height: var(--type-body-m-line);
+  font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-regular-line);
 }
 
 .command-menu[data-variant="mobile"] .command-menu-input::placeholder {
@@ -140,8 +140,8 @@
 
 .command-menu-spin {
   display: none;
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
   animation: command-menu-spin 1s linear infinite;
 }
 
@@ -155,8 +155,8 @@
   box-sizing: border-box;
   flex: none;
   direction: ltr;
-  border: var(--border-width) solid var(--border-control);
-  border-radius: var(--radius-xs);
+  border: var(--stroke-default) solid var(--border-control);
+  border-radius: var(--radius-4);
   background: var(--surface-card);
   font-family: var(--type-overline-family);
   font-size: var(--type-overline-size);
@@ -218,7 +218,7 @@
   width: 100%;
   margin: 0;
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   padding: var(--icon-gap-inline) var(--icon-gap-default);
   display: flex;
@@ -232,7 +232,7 @@
 
 .command-menu-row[aria-selected="true"] {
   background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border-subtle);
+  box-shadow: inset 0 0 0 var(--stroke-default) var(--border-subtle);
 }
 
 .command-menu-row:focus-visible {
@@ -242,8 +242,8 @@
 
 /* Plain tile, used by the docs search. Menu rows use the Icon tile and Avatar. */
 .command-menu-tile {
-  width: var(--icon-tile-default);
-  height: var(--icon-tile-default);
+  width: var(--size-icon-tile-default);
+  height: var(--size-icon-tile-default);
   border-radius: var(--icon-tile-radius-default);
   background: var(--tile-neutral);
   color: var(--text-primary);
@@ -264,17 +264,17 @@
 }
 
 .command-menu-title {
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
   font-weight: var(--font-weight-medium);
 }
 
 .command-menu-hit {
   padding: 0 var(--space-2);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-4);
   background: var(--status-success-tint);
-  font-size: var(--type-label-m-size);
-  font-weight: var(--type-label-m-weight);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
 }
 
 .command-menu-sub {
@@ -296,8 +296,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  font-size: var(--type-label-m-size);
-  font-weight: var(--type-label-m-weight);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
   white-space: nowrap;
 }
 
@@ -329,14 +329,14 @@
 }
 
 .command-menu-empty-title {
-  font-size: var(--type-label-m-size);
-  line-height: var(--type-label-m-line);
-  font-weight: var(--type-label-m-weight);
+  font-size: var(--type-label-medium-size);
+  line-height: var(--type-label-medium-line);
+  font-weight: var(--type-label-medium-weight);
 }
 
 .command-menu-empty-hint {
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
   color: var(--text-tertiary);
 }
 
@@ -351,7 +351,7 @@
   flex: none;
   box-sizing: border-box;
   padding: var(--space-4) var(--space-16);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
   background: var(--surface-input-readonly);
   display: flex;
   flex-wrap: wrap;
@@ -389,12 +389,12 @@
 .command-menu-chip {
   height: var(--space-28);
   padding: 0 var(--space-12);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -442,12 +442,12 @@
   gap: var(--icon-gap-default);
   height: var(--space-40);
   padding: 0 var(--icon-gap-default) 0 var(--pad-input-x);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-m);
+  border: var(--stroke-default) solid transparent;
+  border-radius: var(--radius-12);
   background: var(--surface-sunken);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   text-align: start;
   cursor: pointer;
 }
@@ -466,12 +466,12 @@
   border-color: var(--border-subtle);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
 }
 
 .search-entry[data-type="mobile"] > .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
 }
 
 .search-entry[data-state="focus"] {

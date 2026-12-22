@@ -5,8 +5,8 @@
   flex-direction: column;
   gap: var(--space-24);
   min-width: 0;
-  padding: var(--pad-card-y) var(--pad-card-x);
-  border-radius: var(--radius-2xl);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
+  border-radius: var(--radius-24);
   background: var(--surface-card);
 }
 
@@ -14,7 +14,7 @@
   flex: 0 1 calc(var(--space-56) * 10);
   min-width: 0;
   padding: var(--space-8);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-subtle);
 }
 
 [data-page="icon-tiles"] .it-sheet .it-card[data-phone] { flex-basis: calc(var(--space-56) * 6); }
@@ -29,7 +29,7 @@
 [data-page="icon-tiles"] .it-well {
   display: inline-grid;
   padding: var(--space-8);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-subtle);
 }
 
@@ -50,7 +50,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="icon-tiles"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }

@@ -4,7 +4,7 @@
 [data-page="overlays"] .ov-inline { width: 100%; min-width: 0; }
 /* Arabic panels start in the component column, like the English ones. */
 [data-page="overlays"] .ov-inline .overlay { width: fit-content; max-width: 100%; }
-[data-page="overlays"] .ov-inline .overlay-panel { border: var(--border-width) solid var(--border-subtle); }
+[data-page="overlays"] .ov-inline .overlay-panel { border: var(--stroke-default) solid var(--border-subtle); }
 [data-page="overlays"] .ov-stack { display: flex; flex-direction: column; gap: var(--space-24); width: 100%; min-width: 0; }
 
 [data-page="overlays"] .ov-stage {
@@ -36,7 +36,7 @@
 
 [data-page="overlays"] .ov-tile {
   height: var(--space-40);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-card);
 }
 
@@ -44,7 +44,7 @@
   position: absolute;
   inset: var(--space-16);
   background: var(--surface-card);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
   padding: var(--space-8) var(--space-16);
 }
 
@@ -54,13 +54,13 @@
   margin: 0;
   padding: var(--space-12) var(--space-8);
   border: 0;
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   background: transparent;
   display: flex;
   justify-content: space-between;
   gap: var(--space-12);
   font: inherit;
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   color: var(--text-primary);
   cursor: pointer;
   text-align: start;
@@ -79,14 +79,14 @@
   width: calc(var(--space-56) * 7);
   max-width: 100%;
   padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-subtle);
   font-weight: var(--font-weight-semibold);
 }
 
 [data-page="overlays"] .ov-tip-space { padding-block-start: var(--space-40); min-width: calc(var(--space-56) * 5); }
 [data-page="overlays"] .ov-tip-space[data-placement="bottom"] { padding-block: 0 var(--space-40); }
-[data-page="overlays"] .ov-tip-row { display: flex; justify-content: center; align-items: center; gap: var(--space-8); font-size: var(--type-body-s-size); }
+[data-page="overlays"] .ov-tip-row { display: flex; justify-content: center; align-items: center; gap: var(--space-8); font-size: var(--type-body-small-size); }
 
 [data-page="overlays"] .ov-pop {
   display: flex;
@@ -103,8 +103,8 @@
   gap: var(--space-8);
   width: 100%;
   padding: var(--space-12);
-  border-radius: var(--radius-l);
-  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-16);
+  border: var(--stroke-default) solid var(--border-subtle);
   background: var(--surface-card);
   box-shadow: var(--shadow-menu);
 }
@@ -114,7 +114,7 @@
 
 [data-page="overlays"] .ov-day {
   height: var(--space-24);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,24 +132,24 @@
   justify-content: center;
   width: calc(var(--space-56) * 4);
   padding-block: var(--space-12);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-subtle);
 }
 [data-page="overlays"] .ov-handle-demo .overlay-handle { padding: 0; cursor: default; }
 
-[data-page="overlays"] .ov-copy { color: var(--text-secondary); font-size: var(--type-body-s-size); }
+[data-page="overlays"] .ov-copy { color: var(--text-secondary); font-size: var(--type-body-small-size); }
 
 /* Studio stage */
 [data-page="overlays"] .studio-box > h4 { display: none; }
 [data-page="overlays"] .studio-browser .ov-web { position: relative; min-height: calc(var(--space-56) * 9); contain: layout; }
 [data-page="overlays"] .ov-web { display: flex; flex-direction: column; gap: var(--space-8); }
-[data-page="overlays"] .ov-web-row { padding: var(--space-12) var(--space-16); border-radius: var(--radius-m); background: var(--surface-subtle); font-size: var(--type-body-s-size); }
+[data-page="overlays"] .ov-web-row { padding: var(--space-12) var(--space-16); border-radius: var(--radius-12); background: var(--surface-subtle); font-size: var(--type-body-small-size); }
 [data-page="overlays"] .ov-web-row:has(button) { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-4); }
 /* The menu opens over the rows, under the button it belongs to. */
 [data-page="overlays"] .ov-web-menu { position: absolute; inset-block-start: calc(var(--space-56) + var(--space-8)); inset-inline-end: var(--space-24); }
 /* On a phone the full-screen modal starts under the status bar, so the time stays readable. */
 [data-page="overlays"] .studio-device .overlay[data-kind="fullscreen"] .overlay-panel { top: var(--size-status-bar); }
-[data-page="overlays"] .ov-web-tip { display: flex; align-items: center; gap: var(--space-8); padding-block-end: var(--space-40); font-size: var(--type-body-s-size); }
+[data-page="overlays"] .ov-web-tip { display: flex; align-items: center; gap: var(--space-8); padding-block-end: var(--space-40); font-size: var(--type-body-small-size); }
 /* The scrim covers the whole page card in the browser frame. */
 [data-page="overlays"] .studio-browser .studio-box { padding: 0; }
 [data-page="overlays"] .studio-browser .ov-web { padding: var(--space-16); border-radius: inherit; }

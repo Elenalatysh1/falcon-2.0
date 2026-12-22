@@ -2,7 +2,7 @@
 
 [data-page="dash"] .wrap,
 [data-page="dash"] section[id] {
-  scroll-margin-top: calc(var(--size-control-web) + var(--space-32));
+  scroll-margin-top: calc(var(--size-control-fixed) + var(--space-32));
 }
 
 [data-page="dash"] [hidden] {
@@ -59,7 +59,7 @@
 .dd-quiet {
   color: var(--text-secondary);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 .dd-meta {
@@ -86,31 +86,31 @@
   font-family: var(--font-mono);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--type-amount-xl-tracking);
+  letter-spacing: var(--type-number-large-tracking);
   white-space: nowrap;
 }
 
 .dd-amount[data-size="kpi"] {
-  font-size: var(--type-amount-drawer);
+  font-size: var(--type-number-drawer-size);
 }
 
 .dd-amount[data-size="flow"] {
-  font-size: var(--type-title-size);
+  font-size: var(--type-title-medium-size);
 }
 
 .dd-amount[data-size="balance"] {
-  font-size: var(--type-amount-transfer);
+  font-size: var(--type-number-transfer-size);
 }
 
 .dd-amount[data-size="row"],
 .dd-amount[data-size="inline"] {
-  font-size: var(--type-amount-m-size);
+  font-size: var(--type-number-medium-size);
   font-weight: var(--font-weight-medium);
   letter-spacing: 0;
 }
 
 .dd-amount[data-size="phone"] {
-  font-size: var(--type-amount-drawer);
+  font-size: var(--type-number-drawer-size);
 }
 
 .dd-amount[data-muted="true"] {
@@ -127,21 +127,21 @@
 
 .dd-sar[data-size="kpi"],
 .dd-sar[data-size="flow"] {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
 }
 
 .dd-sar[data-size="balance"] {
-  width: var(--icon-feature);
-  height: var(--icon-feature);
+  width: var(--size-icon-feature);
+  height: var(--size-icon-feature);
   opacity: 0.7;
 }
 
 .dd-sar[data-size="row"],
 .dd-sar[data-size="inline"],
 .dd-sar[data-size="phone"] {
-  width: var(--icon-badge);
-  height: var(--icon-badge);
+  width: var(--size-icon-badge);
+  height: var(--size-icon-badge);
 }
 
 .dd-spark {
@@ -153,7 +153,7 @@
 .dd-spark path {
   fill: none;
   stroke: var(--chart-1);
-  stroke-width: var(--border-width-emphasis);
+  stroke-width: var(--stroke-focus);
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -198,7 +198,7 @@
 
 .dd-spec {
   display: grid;
-  grid-template-columns: var(--size-segment-sm) minmax(0, 1fr);
+  grid-template-columns: var(--size-segment-small) minmax(0, 1fr);
   gap: var(--space-12);
   padding-block: var(--space-4);
   font-size: var(--docs-type-caption-size);
@@ -221,7 +221,7 @@
 .dd-swatch {
   width: var(--space-8);
   height: var(--space-8);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-4);
   background: var(--chart-1);
   flex: none;
 }
@@ -244,7 +244,7 @@
 
 .dd-plot {
   display: grid;
-  grid-template-columns: var(--size-segment-sm) minmax(0, 1fr);
+  grid-template-columns: var(--size-segment-small) minmax(0, 1fr);
   gap: var(--space-8);
 }
 
@@ -275,7 +275,7 @@
 }
 
 .dd-grid span {
-  border-top: var(--border-width) dashed var(--chart-grid);
+  border-top: var(--stroke-default) dashed var(--chart-grid);
 }
 
 .dd-grid span:last-child {
@@ -333,7 +333,7 @@
 .dd-bar {
   flex: 1;
   max-width: var(--space-16);
-  border-radius: var(--radius-check) var(--radius-check) var(--radius-xs) var(--radius-xs);
+  border-radius: var(--radius-5) var(--radius-5) var(--radius-4) var(--radius-4);
   transform-origin: bottom;
   animation: dd-grow var(--docs-motion-emphasis) var(--ease-standard);
 }
@@ -402,7 +402,7 @@
 }
 
 .dd-tip-net {
-  border-top: var(--border-width) solid color-mix(in srgb, var(--text-on-inverse) 15%, transparent);
+  border-top: var(--stroke-default) solid color-mix(in srgb, var(--text-on-inverse) 15%, transparent);
   padding-top: var(--space-4);
 }
 
@@ -432,14 +432,14 @@
 .dd-line-svg .dd-stroke {
   fill: none;
   stroke: var(--chart-1);
-  stroke-width: var(--border-width-emphasis);
+  stroke-width: var(--stroke-focus);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 .dd-line-svg .dd-threshold {
   stroke: var(--docs-status-warning-solid);
-  stroke-width: var(--border-width);
+  stroke-width: var(--stroke-default);
   stroke-dasharray: 5 5;
   vector-effect: non-scaling-stroke;
 }
@@ -460,7 +460,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-inline-start: var(--border-width) solid var(--docs-text-tertiary);
+  border-inline-start: var(--stroke-default) solid var(--docs-text-tertiary);
   pointer-events: none;
 }
 
@@ -471,7 +471,7 @@
   margin: calc(var(--space-12) / -2) 0 0 calc(var(--space-12) / -2);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
-  border: var(--border-width-emphasis) solid var(--chart-1);
+  border: var(--stroke-focus) solid var(--chart-1);
   pointer-events: none;
 }
 
@@ -515,11 +515,11 @@
 
 .dd-spark-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--size-otp) auto var(--size-segment-sm);
+  grid-template-columns: minmax(0, 1fr) var(--size-otp) auto var(--size-segment-small);
   gap: var(--space-16);
   align-items: center;
   min-height: var(--size-input);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 .dd-spark-row:first-child {
@@ -528,7 +528,7 @@
 
 .dd-spark-row .dd-spark {
   width: var(--size-otp);
-  height: var(--icon-feature);
+  height: var(--size-icon-feature);
 }
 
 .dd-change {
@@ -617,8 +617,8 @@
 }
 
 .dd-brand {
-  width: var(--size-switch-sm);
-  height: var(--size-switch-sm);
+  width: var(--size-switch-small);
+  height: var(--size-switch-small);
   border-radius: var(--radius-compact);
   background: var(--brand-500);
   color: var(--text-on-inverse);
@@ -628,8 +628,8 @@
 }
 
 .dd-mark {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
   background: currentColor;
   mask: url("../media/type=short,%20color=brand.svg") center / contain no-repeat;
   -webkit-mask: url("../media/type=short,%20color=brand.svg") center / contain no-repeat;
@@ -658,8 +658,8 @@
 
 .dd-actions .button {
   flex-direction: column;
-  height: var(--size-segment-sm);
-  border-radius: var(--radius-l);
+  height: var(--size-segment-small);
+  border-radius: var(--radius-16);
   gap: var(--space-4);
   white-space: nowrap;
 }
@@ -693,8 +693,8 @@
 }
 
 .dd-avatar {
-  width: var(--size-switch-sm);
-  height: var(--size-switch-sm);
+  width: var(--size-switch-small);
+  height: var(--size-switch-small);
   border-radius: var(--radius-compact);
   display: grid;
   place-items: center;
@@ -718,7 +718,7 @@
 
 .dd-phone {
   height: var(--size-phone);
-  border-radius: var(--radius-sheet);
+  border-radius: var(--radius-28);
   background: var(--surface-subtle);
   padding: var(--space-20) var(--space-16);
   display: flex;
@@ -728,7 +728,7 @@
 }
 
 .dd-phone-card {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
   padding: var(--space-16);
@@ -812,7 +812,7 @@
   justify-content: space-between;
   gap: var(--space-12);
   padding-block: var(--space-8);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
   font-size: var(--type-hint-size);
 }
 
@@ -839,7 +839,7 @@
 }
 
 .dd-ranges .button-group[data-kind="segment"][data-size="sm"] {
-  --segment-width: var(--size-segment-md);
+  --segment-width: var(--size-segment-medium);
 }
 
 @keyframes dd-grow {

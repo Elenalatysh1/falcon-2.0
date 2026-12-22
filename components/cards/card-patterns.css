@@ -16,9 +16,9 @@
 .pay-secure-note {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   text-align: center;
 }
 
@@ -34,8 +34,8 @@
   border-radius: var(--radius-card);
   background: var(--card-on-light);
   color: var(--card-on-dark);
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
 }
 
 .pay-check .hala-icon {

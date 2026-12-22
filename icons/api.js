@@ -23,10 +23,10 @@ const { icons, createElement, mirror } = globalThis.halaIcons;
 export const catalog = globalThis.halaIcons.catalog;
 
 const sizes = {
-  inline: "--icon-inline",
-  default: "--icon-default",
-  nav: "--icon-nav",
-  feature: "--icon-feature",
+  inline: "--size-icon-inline",
+  default: "--size-icon-default",
+  nav: "--size-icon-nav",
+  feature: "--size-icon-feature",
 };
 
 const tones = new Set(["default", "secondary"]);

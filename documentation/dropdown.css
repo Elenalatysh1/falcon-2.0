@@ -1,8 +1,8 @@
 /* Drop down page. Rows come from specimens.css; the control from components/inputs. */
 [data-page="dropdown"] .ddn-sheet {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--pad-card-y) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
 }
 
 [data-page="dropdown"] .ddn-cell {
@@ -50,7 +50,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="dropdown"] .ddn-dd-mark {
@@ -73,7 +73,7 @@
 
 [data-page="dropdown"] .ddn-bottom {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  border-radius: var(--radius-24) var(--radius-24) 0 0;
   box-shadow: var(--shadow-menu);
 }
 

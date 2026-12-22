@@ -26,7 +26,7 @@
 }
 
 .key-stat-value { display: flex; align-items: baseline; }
-.key-stat-text { font-family: var(--font-mono); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: var(--font-weight-semibold); }
+.key-stat-text { font-family: var(--font-mono); font-size: var(--type-number-large-size); line-height: var(--type-number-large-line); font-weight: var(--font-weight-semibold); }
 
 .key-stat-chart {
   align-self: stretch;
@@ -63,12 +63,12 @@
 /* Loading, Empty and Error hold the height of a Key stat with its chart. */
 .key-stat[data-state="loading"] { gap: var(--space-12); align-items: stretch; }
 .key-stat-top { display: flex; flex-direction: column; gap: var(--space-8); }
-.key-stat .ld-skeleton.key-stat-sk-label { width: calc(var(--space-4) * 20); height: var(--space-12); border-radius: var(--radius-xs); }
-.key-stat .ld-skeleton.key-stat-sk-value { width: calc(var(--space-4) * 35); height: var(--space-28); border-radius: var(--radius-xs); }
+.key-stat .ld-skeleton.key-stat-sk-label { width: calc(var(--space-4) * 20); height: var(--space-12); border-radius: var(--radius-4); }
+.key-stat .ld-skeleton.key-stat-sk-value { width: calc(var(--space-4) * 35); height: var(--space-28); border-radius: var(--radius-4); }
 .key-stat[data-size="s"] .ld-skeleton.key-stat-sk-value { height: var(--space-20); }
-.key-stat .ld-skeleton.key-stat-sk-chart { width: 100%; max-width: none; height: calc(var(--space-4) * 17.5); border-radius: var(--radius-m); }
+.key-stat .ld-skeleton.key-stat-sk-chart { width: 100%; max-width: none; height: calc(var(--space-4) * 17.5); border-radius: var(--radius-12); }
 .key-stat[data-size="s"] .ld-skeleton.key-stat-sk-chart { height: calc(var(--space-4) * 14.5); }
-.key-stat .ld-skeleton.key-stat-sk-footer { width: calc(var(--space-4) * 27.5); height: var(--space-16); border-radius: var(--radius-xs); }
+.key-stat .ld-skeleton.key-stat-sk-footer { width: calc(var(--space-4) * 27.5); height: var(--space-16); border-radius: var(--radius-4); }
 
 .key-stat[data-state="empty"],
 .key-stat[data-state="error"] { gap: var(--space-8); align-items: stretch; min-height: calc(var(--space-4) * 39.5); }
@@ -87,7 +87,7 @@
   text-align: center;
 }
 
-.key-stat-dash { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: var(--font-weight-semibold); }
+.key-stat-dash { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--type-number-large-size); line-height: var(--type-number-large-line); font-weight: var(--font-weight-semibold); }
 .key-stat-note { color: var(--text-tertiary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 
 .key-stat-error {
@@ -99,4 +99,4 @@
   line-height: var(--type-compact-line);
 }
 
-.key-stat-error .hala-icon { width: var(--icon-inline); height: var(--icon-inline); }
+.key-stat-error .hala-icon { width: var(--size-icon-inline); height: var(--size-icon-inline); }

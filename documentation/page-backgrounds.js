@@ -606,7 +606,7 @@
       [text.transfer, text.transferNote],
     ].forEach(([name, note]) => {
       const card = el("div", "card");
-      card.append(el("h3", "", name), el("p", "sub type-body-m", note));
+      card.append(el("h3", "", name), el("p", "sub type-body-regular", note));
       notes.append(card);
     });
     const row = el("div", "pb-phone-row");
@@ -630,7 +630,7 @@
     slot.replaceChildren();
     rules.forEach(([title, body]) => {
       const card = el("div", "card");
-      card.append(el("h3", "", title), el("p", "sub type-body-m", body));
+      card.append(el("h3", "", title), el("p", "sub type-body-regular", body));
       slot.append(card);
     });
   }

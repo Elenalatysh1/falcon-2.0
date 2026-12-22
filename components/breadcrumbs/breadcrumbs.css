@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: var(--space-16);
   padding: var(--space-20) var(--space-24);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -35,7 +35,7 @@
   margin: 0;
   padding: var(--gap-day) var(--space-4);
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-4);
   background: transparent;
   font-family: inherit;
   font-size: var(--type-compact-size);
@@ -77,15 +77,15 @@ button.bc-link:hover,
 
 .bc-link:focus-visible,
 .bc-link[data-state="focus"] {
-  outline: var(--border-width-emphasis) solid var(--text-primary);
-  outline-offset: calc(var(--border-width-emphasis) * -1);
+  outline: var(--stroke-focus) solid var(--text-primary);
+  outline-offset: calc(var(--stroke-focus) * -1);
   color: var(--text-primary);
 }
 
 .bc-link .hala-icon,
 .bc-current .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
   flex: none;
 }
 
@@ -96,8 +96,8 @@ button.bc-link:hover,
 }
 
 .bc-sep .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
 }
 
 .bc-back-chevron .hala-icon { transform: scaleX(-1); }
@@ -125,10 +125,10 @@ button.bc-link:hover,
 
 .bc-heading h3 {
   margin: 0;
-  font-size: var(--type-heading-l-line);
-  line-height: var(--type-heading-l-line);
+  font-size: var(--type-title-large-line);
+  line-height: var(--type-title-large-line);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--type-heading-l-tracking);
+  letter-spacing: var(--type-title-large-tracking);
 }
 
 .bc-heading p {
@@ -151,7 +151,7 @@ button.bc-link:hover,
   margin: 0;
   padding: var(--pad-input-x) var(--space-16);
   border: 0;
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: inherit;
@@ -199,7 +199,7 @@ button.bc-tile:hover {
   width: calc(var(--space-56) * 3 + var(--space-48) + var(--space-4));
   margin: 0;
   padding: var(--space-8);
-  border: var(--border-width) solid var(--border-input-muted);
+  border: var(--stroke-default) solid var(--border-input-muted);
   border-radius: var(--radius-control);
   background: var(--surface-card);
   box-shadow: var(--shadow-2);
@@ -214,7 +214,7 @@ button.bc-tile:hover {
   height: var(--size-md);
   margin: 0;
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
@@ -248,7 +248,7 @@ button.bc-tile:hover {
   margin: 0;
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 .bc-phone-card {
@@ -310,7 +310,7 @@ button.bc-tile:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--type-body-l-size);
+  font-size: var(--type-body-large-size);
   font-weight: var(--font-weight-semibold);
   text-align: center;
 }
@@ -336,10 +336,10 @@ button.bc-tile:hover {
 .bc-large {
   margin: 0;
   padding: 0 var(--space-4);
-  font-size: var(--type-heading-l-line);
-  line-height: var(--type-heading-l-line);
+  font-size: var(--type-title-large-line);
+  line-height: var(--type-title-large-line);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--type-heading-xl-tracking);
+  letter-spacing: var(--type-title-xlarge-tracking);
 }
 
 .bc-rows {
@@ -354,7 +354,7 @@ button.bc-tile:hover {
   margin: 0;
   padding: 0;
   border: 0;
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;

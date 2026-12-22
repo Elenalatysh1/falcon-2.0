@@ -233,12 +233,12 @@
     const mark = el("span", "wf-mark");
     const glyph = icon(current.icon, "nav");
     if (glyph) mark.append(glyph);
-    title.append(mark, el("h3", "wf-name type-heading-l", current.name));
+    title.append(mark, el("h3", "wf-name type-title-large", current.name));
     const meta = el("div", "wf-meta");
     current.meta.forEach(([key, value]) => {
       meta.append(badge({ variant: "tag", key, label: value }));
     });
-    lead.append(title, el("p", "wf-goal type-body-m", current.goal), meta);
+    lead.append(title, el("p", "wf-goal type-body-regular", current.goal), meta);
 
     const people = el("div", "wf-actors");
     people.append(el("span", "kicker quiet", "Actors"));
@@ -332,7 +332,7 @@
     });
     next.dataset.focus = "next";
     actions.append(previous, next);
-    copy.append(eyebrow, el("h3", "wf-step-name type-heading-m", item.title), el("p", "wf-long type-body-m", item.detail), components, actions);
+    copy.append(eyebrow, el("h3", "wf-step-name type-title-small", item.title), el("p", "wf-long type-body-regular", item.detail), components, actions);
 
     const side = el("div", "wf-side");
     if (item.rules.length) {

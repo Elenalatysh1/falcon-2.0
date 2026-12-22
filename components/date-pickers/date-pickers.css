@@ -23,7 +23,7 @@
 .date-picker button.input-trail {
   width: var(--target-web);
   height: var(--target-web);
-  margin: 0 calc((var(--icon-default) - var(--target-web)) / 2);
+  margin: 0 calc((var(--size-icon-default) - var(--target-web)) / 2);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -37,8 +37,8 @@
 }
 
 .date-picker button.input-trail .hala-icon {
-  width: var(--icon-default);
-  height: var(--icon-default);
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }
 
 .date-picker button.input-trail:focus-visible {
@@ -49,8 +49,8 @@
 .date-popover,
 .date-range-panel {
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-xl);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-20);
 }
 
 .date-popover {
@@ -85,7 +85,7 @@
 }
 
 .date-month {
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -146,11 +146,11 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
@@ -163,7 +163,7 @@
 .date-cell[data-today="true"]:not([data-selected="true"]),
 .date-cell[data-state="today"] {
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--action-primary);
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--action-primary);
 }
 
 .date-cell[data-selected="true"],
@@ -176,12 +176,12 @@
 
 .date-cell[data-state="range-start"],
 .date-cell[data-state="range-end"] {
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
 }
 
 .date-cell[data-state="focus"],
 .date-cell:focus-visible {
-  outline: var(--border-width-emphasis) solid var(--text-primary);
+  outline: var(--stroke-focus) solid var(--text-primary);
   outline-offset: 0;
 }
 
@@ -204,7 +204,7 @@
 
 .date-popover-foot {
   padding-top: var(--space-8);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 /* Range */
@@ -218,7 +218,7 @@
 /* The panel restacks by its own width, so the root has to fill its column. */
 .date-range[data-panel="true"] {
   width: 100%;
-  max-width: calc(var(--size-presets) + var(--size-md) * 14 + var(--space-24) + var(--pad-command-x) * 2 + var(--border-width) * 2);
+  max-width: calc(var(--size-date-presets) + var(--size-md) * 14 + var(--space-24) + var(--pad-command-x) * 2 + var(--stroke-default) * 2);
   container-type: inline-size;
 }
 
@@ -229,7 +229,7 @@
   min-height: var(--size-md);
   padding: 0 var(--space-12) 0 var(--space-14);
   gap: var(--space-8);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
   box-shadow: var(--shadow-0);
@@ -241,19 +241,19 @@
 /* Open: an ink ring, drawn inside so the pill doesn't move. */
 .date-range-trigger.button[data-open="true"] {
   border-color: var(--text-primary);
-  box-shadow: inset 0 0 0 var(--border-width) var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-default) var(--text-primary);
 }
 
 .date-range-trigger.button .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
 }
 
 .date-range-panel {
   box-sizing: border-box;
   width: 100%;
   display: grid;
-  grid-template-columns: var(--size-presets) minmax(0, 1fr);
+  grid-template-columns: var(--size-date-presets) minmax(0, 1fr);
   overflow: hidden;
   box-shadow: var(--shadow-date-range);
 }
@@ -267,20 +267,20 @@
   flex-direction: column;
   gap: var(--gap-day);
   padding: var(--space-12);
-  border-inline-end: var(--border-width) solid var(--border-subtle);
+  border-inline-end: var(--stroke-default) solid var(--border-subtle);
   background: var(--surface-input-readonly);
 }
 
 .date-preset {
-  min-height: var(--size-avatar-sm);
+  min-height: var(--size-avatar-small);
   margin: 0;
   padding: 0 var(--space-12);
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   text-align: start;
   cursor: pointer;
 }
@@ -337,7 +337,7 @@
 }
 
 .date-band .date-cell[data-selected="true"] {
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
 }
 
 .date-band .date-cell[data-in="true"],
@@ -351,7 +351,7 @@
   gap: var(--space-12);
   flex-wrap: wrap;
   padding-top: var(--space-12);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 .date-readout {
@@ -359,12 +359,12 @@
   height: var(--size-md);
   min-width: calc(var(--space-40) * 3);
   padding: 0 var(--space-12);
-  border: var(--border-width) solid var(--border-input);
-  border-radius: var(--radius-s);
+  border: var(--stroke-default) solid var(--border-input);
+  border-radius: var(--radius-8);
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-medium);
   background: var(--surface-card);
 }
@@ -381,7 +381,7 @@
 
 .date-days {
   color: var(--text-tertiary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
 }
 
 .date-range-actions {
@@ -392,7 +392,7 @@
 
 @container (max-width: 799px) {
   .date-range-panel { grid-template-columns: minmax(0, 1fr); }
-  .date-presets { flex-direction: row; flex-wrap: wrap; border-inline-end: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
+  .date-presets { flex-direction: row; flex-wrap: wrap; border-inline-end: 0; border-bottom: var(--stroke-default) solid var(--border-subtle); }
 }
 
 @container (max-width: 599px) {
@@ -410,7 +410,7 @@
   gap: var(--space-12);
   width: 100%;
   padding: var(--space-12) var(--space-16) var(--space-24);
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  border-radius: var(--radius-28) var(--radius-28) 0 0;
   background: var(--surface-card);
 }
 
@@ -432,15 +432,15 @@
 
 .date-sheet-title strong,
 .date-wheel-title strong {
-  font-size: var(--type-heading-m-size);
+  font-size: var(--type-title-small-size);
   font-weight: var(--font-weight-bold);
-  line-height: var(--type-heading-m-line);
+  line-height: var(--type-title-small-line);
 }
 
 .date-sheet-title span,
 .date-wheel-title span {
   font-family: var(--font-mono);
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-medium);
   color: var(--text-selected);
 }
@@ -495,7 +495,7 @@
   inset-inline: 0;
   top: calc(var(--target-web) * 2);
   height: var(--target-web);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-sunken);
   z-index: 0;
 }
@@ -526,13 +526,13 @@
   justify-content: center;
   color: var(--control-border);
   font-family: var(--font-mono);
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-medium);
 }
 
 .date-column[data-part="month"] .date-wheel-item {
   font-family: var(--font-sans);
-  font-size: var(--type-body-l-size);
+  font-size: var(--type-body-large-size);
   font-weight: var(--font-weight-regular);
 }
 
@@ -545,7 +545,7 @@
 }
 
 .date-column[data-part="month"] .date-wheel-item[data-on="true"] {
-  font-size: var(--type-label-m-size);
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-semibold);
 }
 

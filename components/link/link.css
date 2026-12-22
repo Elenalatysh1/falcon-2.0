@@ -7,8 +7,8 @@
   align-items: center;
   padding: var(--space-2) 0;
   font-family: inherit;
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
   font-weight: var(--font-weight-medium);
   color: var(--text-selected);
   text-decoration: underline;
@@ -20,5 +20,5 @@
 .link:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--space-2);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-4);
 }

@@ -1,7 +1,7 @@
 /* Workflows. Layout only — color, type, space, radius, and shadow come from foundations. */
 
 [data-page="workflows"] .wrap {
-  scroll-margin-top: calc(var(--size-control-web) + var(--space-32));
+  scroll-margin-top: calc(var(--size-control-fixed) + var(--space-32));
 }
 
 .wf-bar {
@@ -9,7 +9,7 @@
   top: 0;
   z-index: 1;
   background: var(--surface-canvas);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
 }
 
 .wf-bar-inner {
@@ -117,8 +117,8 @@
 }
 
 .wf-mark .hala-icon {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
 }
 
 .wf-avatar {
@@ -197,11 +197,11 @@
 }
 
 .wf-key {
-  width: var(--icon-badge-trend);
-  height: var(--icon-badge-trend);
-  border-radius: var(--radius-xs);
+  width: var(--size-icon-trend);
+  height: var(--size-icon-trend);
+  border-radius: var(--radius-4);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--stroke-default) solid var(--border-default);
   flex: none;
 }
 
@@ -240,11 +240,11 @@
 }
 
 .wf-step {
-  width: var(--size-presets);
+  width: var(--size-date-presets);
   margin: 0;
   padding: var(--pad-row-y);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-l);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
   box-shadow: var(--shadow-0);
   color: var(--text-primary);
@@ -265,7 +265,7 @@
 .wf-step[data-kind="decision"] {
   background: color-mix(in srgb, var(--status-warning-tint) 55%, var(--surface-card));
   border-color: var(--status-warning-border);
-  border-radius: var(--radius-xl) var(--radius-badge) var(--radius-xl) var(--radius-badge);
+  border-radius: var(--radius-20) var(--radius-6) var(--radius-20) var(--radius-6);
 }
 
 .wf-step[data-kind="end"] {
@@ -278,7 +278,7 @@
 }
 
 .wf-step[aria-pressed="true"] {
-  border-width: var(--border-width-emphasis);
+  border-width: var(--stroke-focus);
   border-color: var(--text-primary);
   box-shadow: var(--shadow-2);
 }
@@ -326,7 +326,7 @@
 }
 
 .wf-card-title {
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-bold);
 }
 
@@ -339,7 +339,7 @@
   align-items: center;
   gap: var(--space-12);
   padding-block: var(--space-8);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 .wf-lines .wf-line:first-child {
@@ -377,7 +377,7 @@
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-16);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
   background: var(--surface-hover);
 }
 
@@ -402,12 +402,12 @@
 .wf-check {
   align-items: flex-start;
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 .wf-check .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
   margin-top: var(--space-4);
   color: var(--action-primary);
 }
@@ -426,7 +426,7 @@
 .wf-rule-copy {
   color: var(--text-secondary);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 .wf-rule-copy {

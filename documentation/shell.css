@@ -16,7 +16,7 @@ body.docs {
   gap: var(--space-24);
   min-height: var(--layout-topbar);
   padding: 0 var(--space-24);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   background: var(--surface-card);
   color: var(--text-primary);
 }
@@ -76,7 +76,7 @@ body.docs {
 
 .docs-token-tile[data-swatch="true"] {
   background: var(--docs-token-swatch);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border-subtle);
+  box-shadow: inset 0 0 0 var(--stroke-default) var(--border-subtle);
 }
 
 .docs-app {
@@ -93,7 +93,7 @@ body.docs {
   height: 100%;
   overflow: hidden;
   padding: var(--space-24) var(--space-16) var(--space-32);
-  border-right: var(--border-width) solid var(--border-subtle);
+  border-right: var(--stroke-default) solid var(--border-subtle);
   background: var(--surface-card);
 }
 
@@ -102,9 +102,9 @@ body.docs {
   align-items: center;
   gap: var(--space-12);
   flex: none;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   color: var(--text-primary);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
   white-space: nowrap;
@@ -113,7 +113,7 @@ body.docs {
 .docs-mark {
   width: var(--space-32);
   height: var(--space-32);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: var(--gradient-primary);
   flex: none;
 }
@@ -136,7 +136,7 @@ body.docs {
   gap: var(--space-8);
   padding: 0 var(--space-8);
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--docs-type-body-s-size);
@@ -148,8 +148,8 @@ body.docs {
 .docs-chevron {
   width: var(--space-8);
   height: var(--space-8);
-  border-right: var(--border-width) solid currentColor;
-  border-bottom: var(--border-width) solid currentColor;
+  border-right: var(--stroke-default) solid currentColor;
+  border-bottom: var(--stroke-default) solid currentColor;
   transform: rotate(45deg);
   margin-top: calc(var(--space-4) * -1);
 }
@@ -182,7 +182,7 @@ body.docs {
   align-items: center;
   min-height: var(--size-sm);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   color: var(--text-secondary);
   font-size: var(--docs-type-body-s-size);
   text-decoration: none;
@@ -257,12 +257,12 @@ body.docs {
   min-height: var(--target-web);
   margin: 0;
   padding: 0 var(--pad-input-x);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-subtle);
   border-radius: var(--radius-pill);
   background: var(--surface-canvas);
   color: var(--text-tertiary);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   text-align: start;
   cursor: pointer;
   transition: transform var(--motion-instant), background-color var(--motion-instant), color var(--motion-instant);
@@ -283,8 +283,8 @@ body.docs {
 }
 
 .docs-search .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
   flex: none;
 }
 
@@ -352,7 +352,7 @@ body.docs {
   margin-inline: auto;
   padding: var(--space-12) var(--space-32);
   background: var(--surface-canvas);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
 }
 
 .docs-find[hidden] {

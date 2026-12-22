@@ -109,10 +109,10 @@ input {
 .doc-h2 {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--type-heading-l-size);
-  font-weight: var(--type-heading-l-weight);
-  line-height: var(--type-heading-l-line);
-  letter-spacing: var(--type-heading-l-tracking);
+  font-size: var(--type-title-large-size);
+  font-weight: var(--type-title-large-weight);
+  line-height: var(--type-title-large-line);
+  letter-spacing: var(--type-title-large-tracking);
 }
 
 [data-palettes] {
@@ -159,7 +159,7 @@ input {
   border: 0;
   padding: 0;
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   overflow: hidden;
   text-align: left;
   cursor: pointer;
@@ -220,19 +220,19 @@ input {
 }
 
 .panel {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-20) var(--space-24);
   gap: var(--space-12);
 }
 
 .card {
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   padding: var(--space-24);
   gap: var(--space-16);
 }
 
 .rule {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-16) var(--space-20);
   gap: var(--space-4);
 }
@@ -267,7 +267,7 @@ input {
 
 .table-card {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   padding: var(--space-8) var(--space-28);
   overflow-x: auto;
 }
@@ -283,7 +283,7 @@ input {
 .motion-row + .motion-row,
 .space-row + .space-row,
 .bp-row + .bp-row {
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 .table-head {
@@ -329,8 +329,8 @@ input {
 }
 
 .bar {
-  height: var(--icon-inline);
-  border-radius: var(--radius-xs);
+  height: var(--size-icon-inline);
+  border-radius: var(--radius-4);
   background: var(--brand-300);
   flex: none;
 }
@@ -386,7 +386,7 @@ input {
 
 .radius-card {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-16);
   display: flex;
   flex-direction: column;
@@ -396,7 +396,7 @@ input {
 .radius-shape {
   height: 72px;
   background: var(--action-soft);
-  border: var(--border-width) solid var(--action-primary);
+  border: var(--stroke-default) solid var(--action-primary);
 }
 
 .between {
@@ -411,14 +411,14 @@ input {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-20);
   padding: var(--space-24);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   background: var(--surface-canvas);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--stroke-default) solid var(--border-default);
 }
 
 .shadow-card {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-20);
   min-height: 150px;
   display: flex;
@@ -463,8 +463,8 @@ input {
   position: absolute;
   top: var(--space-4);
   left: var(--space-4);
-  width: var(--icon-default);
-  height: var(--icon-default);
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
   border-radius: var(--radius-pill);
   background: var(--action-primary);
   transform: translateX(0);
@@ -472,7 +472,7 @@ input {
 
 .notes {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-16) var(--space-24);
   display: flex;
   flex-wrap: wrap;
@@ -545,7 +545,7 @@ input {
 .dd-row .rule p {
   margin: var(--space-4) 0 0;
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   color: var(--text-secondary);
 }
 
@@ -557,12 +557,12 @@ input {
 
 .art {
   aspect-ratio: 1.586;
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
   padding: var(--space-16);
   display: flex;
   align-items: flex-end;
   font-family: var(--font-mono);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   letter-spacing: var(--tracking-mask);
   box-shadow: var(--shadow-card);
 }
@@ -580,7 +580,7 @@ input {
 }
 
 .token-row + .token-row {
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 .table-group {
@@ -628,7 +628,7 @@ input {
 }
 
 .anim-row + .anim-row {
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 @media (max-width: 800px) {

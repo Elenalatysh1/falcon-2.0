@@ -1,11 +1,11 @@
 /* Button. Every value comes from styles/foundations.css. */
 
 .button {
-  --button-height: var(--size-control-web);
+  --button-height: var(--size-control-fixed);
   --button-pad: var(--pad-button-x);
-  --button-font: var(--type-label-m-size);
+  --button-font: var(--type-label-medium-size);
   --button-weight: var(--font-weight-semibold);
-  --button-icon: var(--icon-default);
+  --button-icon: var(--size-icon-default);
   --button-gap: var(--gap-button-icon);
 
   position: relative;
@@ -45,23 +45,23 @@
 
 .button[data-size="lg"] {
   --button-height: var(--size-control-mobile);
-  --button-pad: var(--space-28); /* Figma space/28 on every platform; --pad-card-x drops to 16 on phones */
-  --button-icon: var(--icon-default);
+  --button-pad: var(--space-28); /* Figma space/28 on every platform; --layout-card-padding-x drops to 16 on phones */
+  --button-icon: var(--size-icon-default);
 }
 
 .button[data-size="md"] {
-  --button-height: var(--size-control-web);
+  --button-height: var(--size-control-fixed);
   --button-pad: var(--pad-button-x);
-  --button-font: var(--type-label-m-size);
-  --button-icon: var(--icon-default);
+  --button-font: var(--type-label-medium-size);
+  --button-icon: var(--size-icon-default);
 }
 
 .button[data-size="sm"] {
-  --button-height: var(--icon-tile-default);
+  --button-height: var(--size-icon-tile-default);
   --button-pad: var(--pad-input-x);
-  --button-font: var(--type-body-s-size);
+  --button-font: var(--type-body-small-size);
   --button-weight: var(--font-weight-medium);
-  --button-icon: var(--icon-inline);
+  --button-icon: var(--size-icon-inline);
 }
 
 .button[data-size="xs"] {
@@ -69,7 +69,7 @@
   --button-pad: var(--pad-badge-x);
   --button-font: var(--type-caption-size);
   --button-gap: var(--icon-gap-inline);
-  --button-icon: var(--icon-inline);
+  --button-icon: var(--size-icon-inline);
 }
 
 .button[data-icon-only="true"] {
@@ -83,7 +83,7 @@
 }
 
 .button[data-shape="wide"] {
-  --button-icon: var(--icon-feature);
+  --button-icon: var(--size-icon-feature);
   width: calc(var(--space-56) * 2 + var(--space-8));
   padding: 0;
 }
@@ -131,7 +131,7 @@
 .button[data-variant="secondary"] {
   background: var(--surface-card);
   color: var(--text-primary);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   box-shadow: var(--shadow-0);
 }
 
@@ -228,7 +228,7 @@
 .button[data-variant="glass-media"] {
   background: var(--glass-fill);
   color: var(--text-primary);
-  border: var(--border-width) solid var(--glass-stroke);
+  border: var(--stroke-default) solid var(--glass-stroke);
   box-shadow: var(--shadow-glass-highlight);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
@@ -301,14 +301,14 @@
   width: var(--button-icon);
   height: var(--button-icon);
   border-radius: var(--radius-pill);
-  border: var(--border-width-emphasis) solid color-mix(in srgb, currentColor 30%, transparent);
+  border: var(--stroke-focus) solid color-mix(in srgb, currentColor 30%, transparent);
   border-top-color: currentColor;
   animation: button-spin var(--motion-spin) linear infinite;
 }
 
 .button[data-shape="tile"] {
   --button-height: var(--size-sm);
-  --button-icon: var(--icon-inline);
+  --button-icon: var(--size-icon-inline);
   width: var(--button-height);
   padding: 0;
   border-radius: var(--icon-tile-radius-default);
@@ -318,7 +318,7 @@
 }
 
 .button[data-shape="tile"][data-variant="secondary"] {
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   background: transparent;
   color: var(--text-secondary);
 }
@@ -337,7 +337,7 @@
 
 .button[data-shape="round"] {
   --button-height: var(--size-md);
-  --button-icon: var(--icon-default);
+  --button-icon: var(--size-icon-default);
   width: var(--button-height);
   padding: 0;
   background: var(--surface-sunken);
@@ -384,7 +384,7 @@
   transition: background var(--motion-fast), box-shadow var(--motion-fast);
 }
 
-.button[data-shape="square"] .button-disc { border-radius: var(--radius-l); }
+.button[data-shape="square"] .button-disc { border-radius: var(--radius-16); }
 
 .button[data-stack="true"]:hover .button-disc,
 .button[data-stack="true"][data-state="hover"] .button-disc { background: var(--brand-100-hover); }
@@ -419,7 +419,7 @@
 
 .button[data-stack="true"][data-variant="outline"] .button-disc {
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border-default);
+  box-shadow: inset 0 0 0 var(--stroke-default) var(--border-default);
 }
 .button[data-stack="true"][data-variant="outline"]:hover .button-disc,
 .button[data-stack="true"][data-variant="outline"][data-state="hover"] .button-disc { background: var(--surface-hover); }
@@ -441,11 +441,11 @@
 
 .button[data-stack="true"]:focus-visible .button-disc,
 .button[data-stack="true"][data-state="focus"] .button-disc {
-  box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--text-primary);
 }
 .button[data-stack="true"][data-variant="primary"]:focus-visible .button-disc,
 .button[data-stack="true"][data-variant="primary"][data-state="focus"] .button-disc {
-  box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--text-primary), var(--shadow-brand);
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--text-primary), var(--shadow-brand);
 }
 
 .button[data-stack="true"]:disabled,
@@ -458,13 +458,13 @@
 }
 
 .button-disc .hala-icon {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
 }
 
 .button-badge {
-  min-width: var(--type-heading-m-size);
-  height: var(--type-heading-m-size);
+  min-width: var(--type-title-small-size);
+  height: var(--type-title-small-size);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface-inverse);
@@ -484,25 +484,25 @@
   height: var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--status-count);
-  box-shadow: 0 0 0 var(--border-width) var(--surface-sunken);
+  box-shadow: 0 0 0 var(--stroke-default) var(--surface-sunken);
 }
 
 .button[data-role="segment"][data-size="lg"],
 .button[data-role="segment"][data-size="md"] {
-  --button-height: var(--size-control-web);
+  --button-height: var(--size-control-fixed);
   --button-pad: var(--pad-button-x);
 }
 
 .button[data-role="segment"][data-size="sm"] {
   --button-height: var(--size-sm);
   --button-pad: var(--pad-chip-x);
-  --button-font: var(--type-body-s-size);
+  --button-font: var(--type-body-small-size);
 }
 
 .button[data-role="segment"] {
   --button-height: var(--space-28);
   --button-pad: var(--pad-input-x);
-  --button-font: var(--type-body-s-size);
+  --button-font: var(--type-body-small-size);
   background: transparent;
   color: var(--text-tertiary);
   border-color: transparent;
@@ -524,11 +524,11 @@
   --button-height: var(--space-28);
   --button-pad: var(--pad-chip-x);
   --button-gap: var(--icon-gap-inline);
-  --button-font: var(--type-body-s-size);
-  --button-icon: var(--icon-inline);
+  --button-font: var(--type-body-small-size);
+  --button-icon: var(--size-icon-inline);
   background: var(--surface-card);
   color: var(--text-primary);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
 }
@@ -562,8 +562,8 @@
   --button-height: var(--size-sm);
   --button-pad: var(--pad-chip-x);
   --button-gap: var(--icon-gap-inline);
-  --button-font: var(--type-body-s-size);
-  --button-icon: var(--icon-inline);
+  --button-font: var(--type-body-small-size);
+  --button-icon: var(--size-icon-inline);
 }
 
 .button[data-role="inline"][data-variant="ghost"] {
@@ -573,7 +573,7 @@
 .button[data-role="filter"] {
   background: var(--surface-card);
   color: var(--text-primary);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
 }
@@ -595,7 +595,7 @@
 .button:disabled,
 .button:disabled:hover,
 .button:disabled:active {
-  opacity: var(--opacity-disabled);
+  opacity: var(--opacity-45);
   box-shadow: var(--shadow-0);
   transform: none;
   pointer-events: none; /* no hover or pressed look while disabled */

@@ -172,11 +172,11 @@
     variants.replaceChildren();
     arabic.replaceChildren();
     [
-      ["Hero", "--type-amount-transfer", "ft-hero", 175000, "Account balance on Home and account pages. One per screen."],
+      ["Hero", "--type-number-transfer-size", "ft-hero", 175000, "Account balance on Home and account pages. One per screen."],
       ["Large", "--type-amount-xl", "ft-large", 25000, "Review totals, success screens, card spend."],
-      ["Medium", "--type-amount-drawer", "ft-medium", 1249, "KPI cards, list totals, chart tooltips."],
-      ["Row", "--type-amount-m", "type-amount-m", 86.25, "Transaction rows and table cells. Currency often sits in the column header instead."],
-      ["Inline", "--type-body-s-size", "ft-inline", 38.5, "Inside a sentence: “You sent SAR 38.50 to Careem.”"],
+      ["Medium", "--type-number-drawer-size", "ft-medium", 1249, "KPI cards, list totals, chart tooltips."],
+      ["Row", "--type-amount-m", "type-number-medium", 86.25, "Transaction rows and table cells. Currency often sits in the column header instead."],
+      ["Inline", "--type-body-small-size", "ft-inline", 38.5, "Inside a sentence: “You sent SAR 38.50 to Careem.”"],
     ].forEach(([name, token, size, value, use]) => {
       const row = el("div", "ft-size-row");
       const meta = el("div");
@@ -196,10 +196,10 @@
     ].forEach(([name, value, tone, signed, tag, copy]) => {
       const card = el("div", "rule");
       const row = name === "Foreign"
-        ? el("span", "ft-amount type-amount-m", store.hide ? "••••••" : "USD 1,200.00")
+        ? el("span", "ft-amount type-number-medium", store.hide ? "••••••" : "USD 1,200.00")
         : name === "Hidden"
-          ? el("span", "ft-amount type-amount-m", "••••••")
-          : amountText(value, "type-amount-m", tone, signed);
+          ? el("span", "ft-amount type-number-medium", "••••••")
+          : amountText(value, "type-number-medium", tone, signed);
       if (tag && name !== "Foreign") row.append(createBadge({ label: tag, tone: statusTone[tag] || "neutral", size: "sm" }));
       if (name === "Foreign" && !store.hide) row.append(moneyEl("span", "ft-quiet", tag));
       card.append(el("span", "kicker quiet", name), row, el("span", "ft-use", copy));
@@ -245,7 +245,7 @@
       copy.append(el("strong", "", name), el("span", "", `${detail} · ${time}`));
       who.append(face, copy);
       const amountTone = status === "Declined" ? "disabled" : status === "Pending" || status === "Scheduled" ? "muted" : value > 0 ? "in" : "";
-      const amount = amountText(value, "type-amount-m", amountTone, true);
+      const amount = amountText(value, "type-number-medium", amountTone, true);
       amount.classList.add("ft-amount-cell");
       const state = el("span");
       if (status) state.append(createBadge({ label: status, tone: statusTone[status], size: "sm" }));
@@ -534,9 +534,9 @@
     const approved = store.nafath === "done";
     const expired = store.nafath === "expired";
     const stack = el("div", "ft-nafath");
-    stack.append(el("h3", "type-heading-m", approved ? "Approved in Nafath" : expired ? "Request expired" : "Approve in the Nafath app"));
+    stack.append(el("h3", "type-title-small", approved ? "Approved in Nafath" : expired ? "Request expired" : "Approve in the Nafath app"));
     stack.append(el("p", "ft-use", approved ? "Identity confirmed. Sending the transfer now." : expired ? "No approval within 60 seconds. Send a new request." : "Open Nafath on your phone and choose the number below."));
-    if (waiting) stack.append(el("span", "ft-nafath-num type-amount-xl", "42"));
+    if (waiting) stack.append(el("span", "ft-nafath-num type-number-large", "42"));
     if (approved) {
       const mark = el("span", "ft-step-mark");
       mark.dataset.state = "done";

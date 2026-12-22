@@ -33,7 +33,7 @@
     svg.classList.add("hala-icon");
     svg.dataset.icon = name;
     if (size) svg.dataset.size = size;
-    svg.style.strokeWidth = "var(--icon-stroke)";
+    svg.style.strokeWidth = "var(--stroke-1-7)";
     svg.setAttribute("aria-hidden", "true");
     return svg;
   }
@@ -139,7 +139,7 @@
       if (shape === "list-row") {
         const copy = el("div", "ld-sk-copy");
         copy.append(bone(WIDTH(35), "var(--space-12)"), bone(WIDTH(22.5), WIDTH(2.5)));
-        node.append(bone("var(--size-avatar-sm)", "var(--size-avatar-sm)", "var(--radius-pill)"), copy, bone(WIDTH(16), "var(--space-12)"));
+        node.append(bone("var(--size-avatar-small)", "var(--size-avatar-small)", "var(--radius-pill)"), copy, bone(WIDTH(16), "var(--space-12)"));
       } else {
         node.append(
           bone("var(--space-16)", "var(--space-16)"),
@@ -218,10 +218,10 @@
     const root = el("div", "ld-parts");
     const samples = [
       ["Text line", "H 10–12 · r 6 · 40–90% width", lines(["85%", "60%"])],
-      ["Heading", "H 22 · r 8 · 50% width", bone("55%", "var(--type-body-m-line)", "var(--radius-s)")],
-      ["Amount", "H 26 · r 8 · Mono width", bone("70%", "var(--type-title-line)", "var(--radius-s)")],
+      ["Heading", "H 22 · r 8 · 50% width", bone("55%", "var(--type-body-regular-line)", "var(--radius-8)")],
+      ["Amount", "H 26 · r 8 · Mono width", bone("70%", "var(--type-title-medium-line)", "var(--radius-8)")],
       ["Avatar", "40 × 40 · circle", bone("var(--size-md)", "var(--size-md)", "var(--radius-pill)")],
-      ["Icon tile", "40 × 40 · r 12", bone("var(--size-md)", "var(--size-md)", "var(--radius-m)")],
+      ["Icon tile", "40 × 40 · r 12", bone("var(--size-md)", "var(--size-md)", "var(--radius-12)")],
       ["Badge", "H 22 · pill · 64 w", bone("calc(var(--space-56) + var(--space-8))", "var(--size-badge-feature)", "var(--radius-pill)")],
       ["Button", "H 40 · pill · 120 w", bone("calc(var(--space-56) * 2 + var(--space-8))", "var(--size-md)", "var(--radius-pill)")],
       ["Card / media", "r 16–20 · real ratio", bone("100%", "var(--space-56)", "var(--radius-control)")],
@@ -255,7 +255,7 @@
   function chartBars() {
     const wrap = el("div", "ld-bars");
     [38, 52, 44, 66, 58, 74, 62, 80, 70, 88, 76, 92].forEach((height, index) => {
-      const column = bone(null, `${height}%`, "var(--radius-badge)");
+      const column = bone(null, `${height}%`, "var(--radius-6)");
       column.style.setProperty("--ld-i", String(index));
       wrap.append(column);
     });
@@ -349,7 +349,7 @@
       kpiSlots.forEach((slot, index) => {
         slot.replaceChildren(loaded
           ? fade(index < 2 ? money(values[index], "m") : el("span", "ld-amount", values[index]))
-          : bone("75%", "var(--type-body-m-line)", "var(--radius-s)"));
+          : bone("75%", "var(--type-body-regular-line)", "var(--radius-8)"));
       });
       chartSlot.replaceChildren(loaded ? fade(chart()) : chartBars());
       if (loaded) {
@@ -380,7 +380,7 @@
       ROWS.forEach((row, index) => {
         if (!loaded) {
           const who = el("div", "ld-who");
-          who.append(bone("var(--icon-tile-default)", "var(--icon-tile-default)", "var(--radius-pill)"), bone(MERCHANT[index], "var(--space-12)"));
+          who.append(bone("var(--size-icon-tile-default)", "var(--size-icon-tile-default)", "var(--radius-pill)"), bone(MERCHANT[index], "var(--space-12)"));
           const amount = el("div", "ld-end");
           amount.append(bone(AMOUNTS[index], "var(--space-12)"));
           body.append(tableRow([
@@ -588,11 +588,11 @@
     function paint(loaded) {
       const name = loaded
         ? fade(el("p", "ld-company", "Khamis Arabia"))
-        : bone("60%", "var(--space-24)", "var(--radius-s)");
+        : bone("60%", "var(--space-24)", "var(--radius-8)");
       const balance = el("div", "ld-balance");
       const figure = loaded
         ? fade(withMoney(el("strong", ""), "175,000.00", "l"))
-        : bone("75%", "var(--size-sm)", "var(--radius-s)");
+        : bone("75%", "var(--size-sm)", "var(--radius-8)");
       const chips = el("div", "ld-chips");
       ["Transfer", "Pay", "Cards"].forEach((label) => chips.append(el("span", "", label)));
       balance.append(el("span", "ld-hello", "Available balance"), figure, chips);

@@ -5,7 +5,7 @@
 
 .cl-stage {
   padding: var(--space-20);
-  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  border-radius: 0 0 var(--radius-24) var(--radius-24);
   color: var(--text-primary);
 }
 .cl-stage[data-theme="dark"],
@@ -16,7 +16,7 @@
   gap: var(--space-32);
   margin: 0;
   padding: var(--space-24);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   color: var(--text-primary);
 }
 
@@ -28,9 +28,9 @@
 
 .cl-row-head { display: grid; align-content: start; gap: var(--space-4); }
 .cl-row-head h3,
-.cl-card-copy h3 { margin: 0; font-size: var(--type-body-m-size); font-weight: var(--font-weight-semibold); line-height: var(--type-body-m-line); }
+.cl-card-copy h3 { margin: 0; font-size: var(--type-body-regular-size); font-weight: var(--font-weight-semibold); line-height: var(--type-body-regular-line); }
 .cl-row-head p,
-.cl-card-copy p { margin: 0; color: var(--text-secondary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+.cl-card-copy p { margin: 0; color: var(--text-secondary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
 .cl-row-head code,
 .cl-card-copy code { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--docs-type-caption-size); overflow-wrap: anywhere; }
 
@@ -43,8 +43,8 @@
   min-width: 0;
   padding: 0 var(--space-12) var(--space-12);
   overflow: hidden;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-l);
+  border: var(--stroke-default) solid var(--border-subtle);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -63,7 +63,7 @@
   block-size: 64px;
   margin: 0 calc(var(--space-12) * -1) var(--space-8);
   padding: var(--space-8);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--stroke-default) solid var(--border-subtle);
   background: var(--cl-colour);
 }
 /* See-through colours sit on a checker so the alpha can be seen. */
@@ -85,18 +85,18 @@
 .cl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-32) var(--space-32); }
 .cl-card { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-20); align-items: start; }
 .cl-card-copy { display: grid; justify-items: start; gap: var(--space-4); min-width: 0; }
-.cl-grad { inline-size: 120px; block-size: 72px; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-m); }
+.cl-grad { inline-size: 120px; block-size: 72px; border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--radius-12); }
 .cl-copy { padding: 0; border: 0; background: none; color: var(--action-ghost-text); font-family: var(--font-mono); font-size: var(--docs-type-caption-size); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 
 .cl-dots { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); margin-block-start: var(--space-8); }
-.cl-dot { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: 24px; padding: 0; border: 0; border-radius: var(--radius-s); background: none; color: var(--text-primary); font-family: var(--font-sans); font-size: var(--docs-type-caption-size); cursor: pointer; }
+.cl-dot { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: 24px; padding: 0; border: 0; border-radius: var(--radius-8); background: none; color: var(--text-primary); font-family: var(--font-sans); font-size: var(--docs-type-caption-size); cursor: pointer; }
 .cl-dot .cl-num { color: var(--text-secondary); }
 .cl-dot i,
-.cl-spot { flex: none; inline-size: 16px; block-size: 16px; border: var(--border-width) solid var(--border-control); border-radius: var(--radius-pill); }
+.cl-spot { flex: none; inline-size: 16px; block-size: 16px; border: var(--stroke-default) solid var(--border-control); border-radius: var(--radius-pill); }
 
 tr:has(.cl-pair-cell) > td { vertical-align: middle; }
 .cl-pair-cell { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
-.cl-pair-chip { padding: var(--space-4) var(--space-12); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-s); font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); }
+.cl-pair-chip { padding: var(--space-4) var(--space-12); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--radius-8); font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); }
 .cl-search { max-inline-size: 360px; margin-block-end: var(--space-12); }
 .cl-count:empty { display: none; }
 
@@ -104,18 +104,18 @@ tr:has(.cl-pair-cell) > td { vertical-align: middle; }
 .cl-role-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
 .cl-role-panel,
 .cl-role-stage { display: grid; align-content: space-between; justify-items: center; gap: var(--space-20); }
-.cl-role-panel { padding: var(--space-24) var(--space-16) var(--space-16); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-l); background: var(--surface-card); color: var(--text-primary); }
+.cl-role-panel { padding: var(--space-24) var(--space-16) var(--space-16); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--radius-16); background: var(--surface-card); color: var(--text-primary); }
 .cl-role-stage { min-block-size: 320px; margin-block-start: var(--space-16); align-content: center; gap: var(--space-32); }
-.cl-role-stage[data-theme] { background: var(--surface-card); margin-inline: var(--space-16); margin-block-end: var(--space-16); border-radius: var(--radius-l); }
+.cl-role-stage[data-theme] { background: var(--surface-card); margin-inline: var(--space-16); margin-block-end: var(--space-16); border-radius: var(--radius-16); }
 .cl-role-panel small,
 .cl-role-stage small { color: var(--text-secondary); font-size: var(--docs-type-caption-size); text-align: center; }
 
 .cl-sample { display: grid; justify-items: center; gap: var(--space-24); inline-size: 100%; max-inline-size: 320px; }
 .cl-sample .cl-tip { position: relative; inset: auto; transform: none; }
 .cl-sample .feedback { inline-size: 100%; }
-.cl-layer { inline-size: 100%; max-inline-size: 320px; padding: var(--space-20); border-radius: var(--radius-l); background: var(--surface-canvas); box-sizing: border-box; }
-.cl-layer-card { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-l); background: var(--surface-card); }
-.cl-layer-subtle { display: grid; flex: 1; min-width: 0; padding: var(--space-12); border-radius: var(--radius-m); background: var(--surface-subtle); font-size: var(--docs-type-body-s-size); }
+.cl-layer { inline-size: 100%; max-inline-size: 320px; padding: var(--space-20); border-radius: var(--radius-16); background: var(--surface-canvas); box-sizing: border-box; }
+.cl-layer-card { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border: var(--stroke-default) solid var(--border-default); border-radius: var(--radius-16); background: var(--surface-card); }
+.cl-layer-subtle { display: grid; flex: 1; min-width: 0; padding: var(--space-12); border-radius: var(--radius-12); background: var(--surface-subtle); font-size: var(--docs-type-body-s-size); }
 .cl-layer-subtle span { color: var(--text-secondary); }
 .cl-avatars { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-8); }
 

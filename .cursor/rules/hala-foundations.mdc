@@ -29,8 +29,8 @@ A missing value is added to `styles/foundations.css` first. The component then r
 /* ✅ GOOD */
 .card {
   background: var(--surface-card);
-  padding: var(--pad-card-y) var(--pad-card-x);
-  border-radius: var(--radius-xl);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
+  border-radius: var(--radius-20);
   box-shadow: var(--shadow-1);
   color: var(--text-primary);
 }
@@ -41,7 +41,7 @@ A missing value is added to `styles/foundations.css` first. The component then r
 <div style={{ color: "#0C1F1A", padding: 16, borderRadius: 12 }} />
 
 /* ✅ GOOD */
-<div style={{ color: "var(--text-primary)", padding: "var(--space-16)", borderRadius: "var(--radius-m)" }} />
+<div style={{ color: "var(--text-primary)", padding: "var(--space-16)", borderRadius: "var(--radius-12)" }} />
 ```
 
 ## Use

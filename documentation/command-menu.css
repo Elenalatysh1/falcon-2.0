@@ -9,7 +9,7 @@
 [data-page="command-menu"] .cm-stage {
   position: relative;
   height: var(--size-command-stage);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
   background: var(--surface-canvas);
   overflow: hidden;
 }
@@ -26,7 +26,7 @@
 [data-page="command-menu"] .cm-side,
 [data-page="command-menu"] .cm-block {
   background: var(--surface-card);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
 }
 
 [data-page="command-menu"] .cm-main {
@@ -82,8 +82,8 @@
 [data-page="command-menu"] .spec-items > .command-menu,
 [data-page="command-menu"] .cm-stack > .command-menu {
   max-height: none;
-  box-shadow: 0 0 0 var(--border-width) var(--border-default);
-  margin: var(--border-width);
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-default);
+  margin: var(--stroke-default);
 }
 
 [data-page="command-menu"] .cm-rowlist {
@@ -94,8 +94,8 @@
   width: var(--size-command);
   max-width: 100%;
   padding: var(--space-8);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-l);
+  border: var(--stroke-default) solid var(--border-subtle);
+  border-radius: var(--radius-16);
   background: var(--surface-card);
 }
 

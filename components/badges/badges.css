@@ -15,7 +15,7 @@
   height: var(--size-badge);
   margin: 0;
   padding: 0 var(--pad-badge-x);
-  border: var(--border-width) solid transparent;
+  border: var(--stroke-default) solid transparent;
   border-radius: var(--radius-pill);
   background: var(--badge-tint);
   color: var(--badge-text);
@@ -30,8 +30,8 @@
 }
 
 .badge .hala-icon {
-  width: var(--icon-badge);
-  height: var(--icon-badge);
+  width: var(--size-icon-badge);
+  height: var(--size-icon-badge);
   color: var(--badge-fg);
   flex: none;
 }
@@ -51,13 +51,13 @@
 }
 
 .badge[data-size="lg"] .hala-icon {
-  width: var(--icon-badge-lg);
-  height: var(--icon-badge-lg);
+  width: var(--size-icon-badge-large);
+  height: var(--size-icon-badge-large);
 }
 
 .badge[data-size="lg"] .badge-pip {
-  width: var(--size-badge-dot-lg);
-  height: var(--size-badge-dot-lg);
+  width: var(--size-badge-dot-large);
+  height: var(--size-badge-dot-large);
 }
 
 .badge[data-size="sm"] {
@@ -67,8 +67,8 @@
 }
 
 .badge[data-size="sm"] .hala-icon {
-  width: var(--icon-badge-sm);
-  height: var(--icon-badge-sm);
+  width: var(--size-icon-badge-small);
+  height: var(--size-icon-badge-small);
 }
 
 .badge[data-tone="pending"],
@@ -234,7 +234,7 @@
   border: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
   gap: var(--gap-button-icon);
 }
@@ -254,7 +254,7 @@
 }
 
 .badge[data-variant="feature"] {
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   font-family: var(--type-overline-family);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-medium);
@@ -265,14 +265,14 @@
 .badge[data-variant="trend"] {
   padding: 0 var(--space-8);
   font-family: var(--font-mono);
-  font-size: var(--type-amount-m-size);
+  font-size: var(--type-number-medium-size);
   font-weight: var(--font-weight-medium);
   gap: var(--gap-input-label);
 }
 
 .badge[data-variant="trend"] .hala-icon {
-  width: var(--icon-badge-trend);
-  height: var(--icon-badge-trend);
+  width: var(--size-icon-trend);
+  height: var(--size-icon-trend);
   color: currentColor;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .badge[data-ring="true"] {
-  border: var(--border-width-emphasis) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--surface-card);
 }
 
 .badge[data-variant="count"][data-tone="dot"] {
@@ -321,14 +321,14 @@
 }
 
 .badge[data-variant="count"][data-tone="dot"][data-ring="true"] {
-  box-shadow: 0 0 0 var(--border-width-emphasis) var(--surface-card);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--surface-card);
 }
 
 .badge[data-variant="presence"] {
   width: var(--size-presence);
   height: var(--size-presence);
   padding: 0;
-  border: var(--border-width-emphasis) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--surface-card);
   background: var(--badge-solid);
 }
 
@@ -351,8 +351,8 @@
 }
 
 .badge[data-variant="presence"][data-tone="verified"] .hala-icon {
-  width: var(--icon-badge-sm);
-  height: var(--icon-badge-sm);
+  width: var(--size-icon-badge-small);
+  height: var(--size-icon-badge-small);
   color: currentColor;
 }
 
@@ -362,7 +362,7 @@
   background: var(--surface-sunken);
   border-color: var(--border-default);
   color: var(--text-primary);
-  font-size: var(--type-body-s-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-regular);
   gap: var(--space-4);
 }
@@ -396,8 +396,8 @@
 }
 
 .badge-remove .hala-icon {
-  width: var(--icon-inline);
-  height: var(--icon-inline);
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
   color: currentColor;
 }
 
@@ -428,8 +428,8 @@
 }
 
 .badge[data-variant="frosted"] .hala-icon {
-  width: var(--icon-badge-sm);
-  height: var(--icon-badge-sm);
+  width: var(--size-icon-badge-small);
+  height: var(--size-icon-badge-small);
   color: currentColor;
 }
 

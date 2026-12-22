@@ -90,19 +90,19 @@ const heights = [
   ["Badge", "--size-badge", "var(--brand-100)"],
   ["Small", "--size-sm", "var(--border-default)"],
   ["Default", "--size-md", "var(--border-strong)"],
-  ["Web primary", "--size-control-web", "var(--brand-300)"],
+  ["Web primary", "--size-control-fixed", "var(--brand-300)"],
   ["Mobile", "--size-control-mobile", "var(--brand-600)"],
   ["Input", "--size-input", "var(--text-primary)"],
 ];
 
 const radii = [
-  ["radius/4", "--radius-xs", "Checkbox inner, chart bars"],
-  ["radius/8", "--radius-s", "Inputs, small tiles"],
-  ["radius/12", "--radius-m", "Icon tiles, menu items, day cells"],
-  ["radius/16", "--radius-l", "Inner cards, list groups"],
-  ["radius/20", "--radius-xl", "Cards, modals, mobile groups"],
-  ["radius/24", "--radius-2xl", "Page cards, sidebar"],
-  ["radius/28", "--radius-sheet", "Bottom sheet top, mobile screen"],
+  ["radius/4", "--radius-4", "Checkbox inner, chart bars"],
+  ["radius/8", "--radius-8", "Inputs, small tiles"],
+  ["radius/12", "--radius-12", "Icon tiles, menu items, day cells"],
+  ["radius/16", "--radius-16", "Inner cards, list groups"],
+  ["radius/20", "--radius-20", "Cards, modals, mobile groups"],
+  ["radius/24", "--radius-24", "Page cards, sidebar"],
+  ["radius/28", "--radius-28", "Bottom sheet top, mobile screen"],
   ["radius/pill", "--radius-pill", "Buttons, chips, badges, toggles"],
 ];
 
@@ -117,12 +117,12 @@ const steps = [
 ];
 
 const strokes = [
-  ["stroke/0-5", "--border-width-hairline", "Hairline dividers, command menu"],
-  ["stroke/1", "--border-width", "Default border on cards, inputs, buttons"],
-  ["stroke/1-5", "--border-check", "Checkbox and radio rings, focused input border, today ring"],
-  ["stroke/2", "--border-width-emphasis", "Emphasis: selected badges, active inputs, focus ring"],
-  ["stroke/1-7", "--icon-stroke", "Lucide fallback icon stroke"],
-  ["stroke/2-2", "--icon-stroke-active", "Active Lucide fallback stroke"],
+  ["stroke/0-5", "--stroke-0-5", "Hairline dividers, command menu"],
+  ["stroke/1", "--stroke-default", "Default border on cards, inputs, buttons"],
+  ["stroke/1-5", "--stroke-1-5", "Checkbox and radio rings, focused input border, today ring"],
+  ["stroke/2", "--stroke-focus", "Emphasis: selected badges, active inputs, focus ring"],
+  ["stroke/1-7", "--stroke-1-7", "Lucide fallback icon stroke"],
+  ["stroke/2-2", "--stroke-2-2", "Active Lucide fallback stroke"],
 ];
 
 const sizes = [
@@ -130,60 +130,60 @@ const sizes = [
     ["size/control", "--size-control", "Buttons and controls. Web 44, mobile 52.", "44 · 52"],
     ["size/control-mobile", "--size-control-mobile", "Mobile value behind size/control"],
     ["size/input", "--size-input", "Text inputs with a floating label"],
-    ["size/field-small", "--size-input-sm", "Compact inputs and search"],
+    ["size/field-small", "--size-field-small", "Compact inputs and search"],
     ["size/md", "--size-md", "Medium buttons and icon buttons"],
     ["size/sm", "--size-sm", "Small buttons and icon buttons"],
     ["size/badge", "--size-badge", "Badges"],
     ["size/switch", "--size-switch", "Switch height"],
-    ["size/switch-small", "--size-switch-sm", "Small switch width"],
+    ["size/switch-small", "--size-switch-small", "Small switch width"],
     ["size/check", "--size-check", "Checkbox and radio"],
     ["size/otp", "--size-otp", "OTP field height"],
     ["size/otp-box", "--size-otp-box", "One OTP digit box"],
-    ["size/segment-small", "--size-segment-sm", "Segmented control, small segment"],
-    ["size/segment-medium", "--size-segment-md", "Segmented control, medium segment"],
-    ["size/segment-large", "--size-segment-lg", "Segmented control, large segment"],
+    ["size/segment-small", "--size-segment-small", "Segmented control, small segment"],
+    ["size/segment-medium", "--size-segment-medium", "Segmented control, medium segment"],
+    ["size/segment-large", "--size-segment-large", "Segmented control, large segment"],
     ["size/presence", "--size-presence", "Online dot on avatars"],
     ["size/badge-dot", "--size-badge-dot", "Status dot in badges"],
-    ["size/badge-dot-large", "--size-badge-dot-lg", "Large status dot"],
+    ["size/badge-dot-large", "--size-badge-dot-large", "Large status dot"],
     ["size/divider-dot", "--size-divider-dot", "Dot between inline items"],
     ["size/handle-bar", "--size-handle-bar", "Sheet handle height"],
   ]],
   ["Icons and icon tiles", [
-    ["size/icon-badge-small", "--icon-badge-sm", "Icon in a small badge"],
-    ["size/icon-trend", "--icon-badge-trend", "Trend arrow in badges"],
-    ["size/icon-badge", "--icon-badge", "Icon in a badge"],
-    ["size/icon-badge-large", "--icon-badge-lg", "Icon in a large badge"],
-    ["size/icon-inline", "--icon-inline", "Icon next to text"],
-    ["size/icon-default", "--icon-default", "Default icon"],
-    ["size/icon-nav", "--icon-nav", "Navigation icon"],
-    ["size/icon-feature", "--icon-feature", "Feature icon"],
-    ["size/icon-tile-inline", "--icon-tile-inline", "Inline icon tile, radius/8"],
-    ["size/icon-tile-default", "--icon-tile-default", "Default icon tile, radius/12"],
-    ["size/icon-tile-nav", "--icon-tile-nav", "Nav icon tile, radius/12"],
-    ["size/icon-tile-feature", "--icon-tile-feature", "Feature icon tile, radius/16"],
+    ["size/icon-badge-small", "--size-icon-badge-small", "Icon in a small badge"],
+    ["size/icon-trend", "--size-icon-trend", "Trend arrow in badges"],
+    ["size/icon-badge", "--size-icon-badge", "Icon in a badge"],
+    ["size/icon-badge-large", "--size-icon-badge-large", "Icon in a large badge"],
+    ["size/icon-inline", "--size-icon-inline", "Icon next to text"],
+    ["size/icon-default", "--size-icon-default", "Default icon"],
+    ["size/icon-nav", "--size-icon-nav", "Navigation icon"],
+    ["size/icon-feature", "--size-icon-feature", "Feature icon"],
+    ["size/icon-tile-inline", "--size-icon-tile-inline", "Inline icon tile, radius/8"],
+    ["size/icon-tile-default", "--size-icon-tile-default", "Default icon tile, radius/12"],
+    ["size/icon-tile-nav", "--size-icon-tile-nav", "Nav icon tile, radius/12"],
+    ["size/icon-tile-feature", "--size-icon-tile-feature", "Feature icon tile, radius/16"],
   ]],
   ["Overlays and layout", [
     ["size/popover", "--size-popover", "Popover width"],
     ["size/tooltip", "--size-tooltip", "Tooltip max width"],
-    ["size/date-presets", "--size-presets", "Date preset list width"],
+    ["size/date-presets", "--size-date-presets", "Date preset list width"],
     ["size/calendar", "--size-calendar", "Calendar width"],
-    ["size/modal-small", "--size-modal-s", "Small modal"],
+    ["size/modal-small", "--size-modal-small", "Small modal"],
     ["size/modal-confirm", "--size-modal-confirm", "Confirm dialog"],
-    ["size/dropdown", "--size-dropdown-panel", "Dropdown panel"],
+    ["size/dropdown", "--size-dropdown", "Dropdown panel"],
     ["size/drawer", "--size-drawer", "Drawer"],
-    ["size/modal-medium", "--size-modal-m", "Medium modal"],
+    ["size/modal-medium", "--size-modal-medium", "Medium modal"],
     ["size/command", "--size-command", "Command menu width"],
     ["size/command-field", "--size-command-field", "Command menu search height"],
     ["size/drawer-edit", "--size-drawer-edit", "Edit drawer"],
-    ["size/modal-large", "--size-modal-l", "Large modal"],
+    ["size/modal-large", "--size-modal-large", "Large modal"],
     ["layout/content-max", "--layout-content-max", "Max content width"],
     ["layout/card-min", "--layout-card-min", "Smallest card in a grid"],
     ["layout/sidebar", "--layout-sidebar", "Sidebar"],
     ["layout/sidebar-rail", "--layout-sidebar-rail", "Collapsed sidebar"],
     ["layout/topbar", "--layout-topbar", "Top bar height"],
     ["layout/tabbar", "--layout-tabbar", "Mobile tab bar height"],
-    ["layout/columns", "--layout-grid-columns", "Grid columns (a count, not px)"],
-    ["layout/gutter", "--layout-grid-gap", "Grid gutter"],
+    ["layout/columns", "--layout-columns", "Grid columns (a count, not px)"],
+    ["layout/gutter", "--layout-gutter", "Grid gutter"],
   ]],
   ["Touch targets", [
     ["target/web", "--target-web", "Smallest clickable area on web"],
@@ -214,10 +214,10 @@ const platform = [
 ];
 
 const iconSizes = [
-  ["Inline", "inline", "--icon-inline", "--icon-tile-inline", "--icon-tile-radius-inline"],
-  ["Default", "default", "--icon-default", "--icon-tile-default", "--icon-tile-radius-default"],
-  ["Nav", "nav", "--icon-nav", "--icon-tile-nav", "--icon-tile-radius-nav"],
-  ["Feature", "feature", "--icon-feature", "--icon-tile-feature", "--icon-tile-radius-feature"],
+  ["Inline", "inline", "--size-icon-inline", "--size-icon-tile-inline", "--icon-tile-radius-inline"],
+  ["Default", "default", "--size-icon-default", "--size-icon-tile-default", "--icon-tile-radius-default"],
+  ["Nav", "nav", "--size-icon-nav", "--size-icon-tile-nav", "--icon-tile-radius-nav"],
+  ["Feature", "feature", "--size-icon-feature", "--size-icon-tile-feature", "--icon-tile-radius-feature"],
 ];
 
 const breakpoints = [
@@ -275,7 +275,7 @@ function renderHeights(root) {
     const item = el("div", "height");
     const mark = document.createElement("i");
     mark.style.height = `var(${variable})`;
-    mark.style.borderRadius = variable === "--size-input" ? "var(--radius-s)" : "var(--radius-pill)";
+    mark.style.borderRadius = variable === "--size-input" ? "var(--radius-8)" : "var(--radius-pill)";
     mark.style.background = background;
     item.append(mark, el("span", "mono mono-strong", value(variable)), el("span", "use", name));
     root.append(item);

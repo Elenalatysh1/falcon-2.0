@@ -9,10 +9,10 @@
 [data-page="amounts"] .amd-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
 
 /* KPI cards and the activity card keep the Figma fill, radius and padding. */
-[data-page="amounts"] .amd-card { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; padding: var(--space-20); border-radius: var(--radius-l); background: var(--surface-subtle); }
+[data-page="amounts"] .amd-card { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; padding: var(--space-20); border-radius: var(--radius-16); background: var(--surface-subtle); }
 [data-page="amounts"] .amd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 5)), 1fr)); gap: var(--space-16); }
 [data-page="amounts"] .amd-kpis .amd-card { justify-content: flex-start; }
-[data-page="amounts"] .amd-title { margin: 0; color: var(--text-primary); font-size: var(--type-body-m-size); line-height: var(--type-body-m-line); font-weight: var(--font-weight-medium); }
+[data-page="amounts"] .amd-title { margin: 0; color: var(--text-primary); font-size: var(--type-body-regular-size); line-height: var(--type-body-regular-line); font-weight: var(--font-weight-medium); }
 [data-page="amounts"] .amd-card .list { gap: var(--space-4); }
 [data-page="amounts"] .amd-side { display: flex; flex: none; align-items: center; gap: var(--space-12); }
 
@@ -25,8 +25,8 @@
 [data-page="amounts"] .amd-screen { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; }
 [data-page="amounts"] .amd-send { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding-block-start: var(--space-48); }
 [data-page="amounts"] .amd-available { display: flex; align-items: center; gap: var(--space-4); color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
-[data-page="amounts"] .amd-spent { padding: var(--space-16); border-radius: var(--radius-l); background: var(--surface-card); }
-[data-page="amounts"] .amd-list { padding: var(--space-8); border-radius: var(--radius-l); background: var(--surface-card); }
+[data-page="amounts"] .amd-spent { padding: var(--space-16); border-radius: var(--radius-16); background: var(--surface-card); }
+[data-page="amounts"] .amd-list { padding: var(--space-8); border-radius: var(--radius-16); background: var(--surface-card); }
 
 /* States: Key stat keeps the width Figma gives it. */
 [data-page="amounts"] .amd-cell { display: flex; justify-content: flex-start; }

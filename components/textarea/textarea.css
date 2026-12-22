@@ -14,11 +14,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  min-height: calc(var(--size-input) + var(--size-control-web));
+  min-height: calc(var(--size-input) + var(--size-control-fixed));
   margin: 0;
   padding: var(--pad-badge-x) var(--pad-input-x);
-  border: var(--border-width) solid var(--border-input);
-  border-radius: var(--radius-s);
+  border: var(--stroke-default) solid var(--border-input);
+  border-radius: var(--radius-8);
   background: var(--surface-card);
   box-shadow: var(--shadow-0);
   cursor: text;
@@ -38,7 +38,7 @@
 
 .ta-box:focus-within,
 .ta-field[data-state="focus"] .ta-box {
-  border-width: var(--border-check);
+  border-width: var(--stroke-1-5);
   border-color: var(--text-primary);
   box-shadow: var(--shadow-input);
 }
@@ -89,8 +89,8 @@
 
 /* Empty and not focused: the label is the placeholder. */
 .ta-field[data-empty="true"] .ta-box:not(:focus-within) .ta-label {
-  font-size: var(--type-body-m-size);
-  line-height: var(--type-body-m-line);
+  font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-regular-line);
   color: var(--text-placeholder);
 }
 
@@ -111,16 +111,16 @@
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: var(--type-body-m-size);
-  line-height: var(--type-body-m-line);
+  font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-regular-line);
   white-space: pre-wrap;
 }
 
 .ta-area {
   width: 100%;
   resize: none;
-  min-height: calc(var(--type-body-m-line) * var(--ta-min, 3));
-  max-height: calc(var(--type-body-m-line) * var(--ta-max, 8));
+  min-height: calc(var(--type-body-regular-line) * var(--ta-min, 3));
+  max-height: calc(var(--type-body-regular-line) * var(--ta-max, 8));
   overflow-y: hidden;
   caret-color: var(--text-primary);
 }
@@ -132,16 +132,16 @@
 .ta-area[data-resize="vertical"] {
   resize: vertical;
   max-height: none;
-  min-height: calc(var(--type-body-m-line) * 6);
+  min-height: calc(var(--type-body-regular-line) * 6);
   overflow: auto;
   font-size: var(--type-compact-size);
-  line-height: var(--type-body-m-line);
+  line-height: var(--type-body-regular-line);
 }
 
 .ta-caret {
   display: inline-block;
-  width: var(--border-check);
-  height: var(--icon-default);
+  width: var(--stroke-1-5);
+  height: var(--size-icon-default);
   margin-inline-start: var(--gap-day);
   background: var(--text-primary);
   vertical-align: calc(var(--space-4) * -1);
@@ -162,8 +162,8 @@
   width: var(--space-8);
   height: var(--space-8);
   background:
-    linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 40% / 100% var(--border-width) no-repeat,
-    linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 80% / 55% var(--border-width) no-repeat;
+    linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 40% / 100% var(--stroke-default) no-repeat,
+    linear-gradient(var(--text-disabled), var(--text-disabled)) 100% 80% / 55% var(--stroke-default) no-repeat;
   transform: rotate(-45deg);
 }
 
@@ -198,9 +198,9 @@
   margin: 0;
   color: var(--control-border);
   font-family: var(--font-mono);
-  font-size: var(--type-amount-m-size);
-  font-weight: var(--type-amount-m-weight);
-  line-height: var(--type-amount-m-line);
+  font-size: var(--type-number-medium-size);
+  font-weight: var(--type-number-medium-weight);
+  line-height: var(--type-number-medium-line);
   white-space: nowrap;
   opacity: 0;
 }
@@ -243,7 +243,7 @@
   flex-direction: column;
   gap: var(--space-12);
   padding: var(--space-20) var(--space-24);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
 }
 
 .ta-kicker[dir="ltr"] {
@@ -274,7 +274,7 @@
   flex-direction: column;
   gap: var(--space-12);
   padding: var(--space-20);
-  border: var(--border-width) solid var(--border-input-muted);
+  border: var(--stroke-default) solid var(--border-input-muted);
   border-radius: var(--radius-group);
   box-shadow: var(--shadow-2);
 }
@@ -291,7 +291,7 @@
   margin: 0;
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 .ta-chips {
@@ -304,7 +304,7 @@
   height: calc(var(--space-28) + var(--space-4));
   margin: 0;
   padding: 0 var(--space-12);
-  border: var(--border-width) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-control);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
   color: var(--text-primary);
@@ -368,7 +368,7 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-12);
-  border-radius: var(--radius-xs) var(--radius-control) var(--radius-control) var(--radius-control);
+  border-radius: var(--radius-4) var(--radius-control) var(--radius-control) var(--radius-control);
   background: var(--surface-subtle);
 }
 
@@ -386,14 +386,14 @@
 .ta-bubble p {
   margin: 0;
   font-size: var(--type-compact-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   white-space: pre-wrap;
 }
 
 .ta-composer {
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--border-input);
+  border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-control);
   background: var(--surface-card);
   box-shadow: var(--shadow-0);
@@ -404,17 +404,17 @@
 
 .ta-composer:focus-within,
 .ta-composer[data-focus="true"] {
-  border-width: var(--border-check);
+  border-width: var(--stroke-1-5);
   border-color: var(--text-primary);
   box-shadow: var(--shadow-input);
 }
 
 .ta-composer .ta-area {
-  min-height: calc(var(--type-heading-m-line) * 2);
-  max-height: calc(var(--type-heading-m-line) * 6);
+  min-height: calc(var(--type-title-small-line) * 2);
+  max-height: calc(var(--type-title-small-line) * 6);
   padding: var(--space-12) var(--pad-input-x) var(--space-4);
   font-size: var(--type-menu-size);
-  line-height: var(--type-body-m-line);
+  line-height: var(--type-body-regular-line);
 }
 
 .ta-tools {
@@ -429,7 +429,7 @@
   height: var(--size-sm);
   margin: 0;
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-tertiary);
   display: inline-flex;
@@ -516,9 +516,9 @@
 
 .ta-phone-title {
   margin: 0;
-  font-size: var(--type-body-l-size);
+  font-size: var(--type-body-large-size);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--type-body-l-line);
+  line-height: var(--type-body-large-line);
 }
 
 .ta-phone-body {
@@ -537,8 +537,8 @@
 .ta-fake {
   height: calc(var(--space-56) + var(--space-4));
   padding: 0 var(--pad-input-x);
-  border: var(--border-width) solid var(--border-input);
-  border-radius: var(--radius-s);
+  border: var(--stroke-default) solid var(--border-input);
+  border-radius: var(--radius-8);
   background: var(--surface-card);
   display: flex;
   flex-direction: column;
@@ -562,11 +562,11 @@
 
 .ta-phone-field {
   width: 100%;
-  min-height: calc(var(--type-heading-m-line) * 3 + var(--size-control-mobile));
+  min-height: calc(var(--type-title-small-line) * 3 + var(--size-control-mobile));
   margin: 0;
   padding: var(--pad-badge-x) var(--pad-input-x);
-  border: var(--border-width) solid var(--border-input);
-  border-radius: var(--radius-s);
+  border: var(--stroke-default) solid var(--border-input);
+  border-radius: var(--radius-8);
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -578,7 +578,7 @@
 }
 
 .ta-phone[data-open="true"] .ta-phone-field {
-  border-width: var(--border-check);
+  border-width: var(--stroke-1-5);
   border-color: var(--text-primary);
   box-shadow: var(--shadow-input);
 }
@@ -589,7 +589,7 @@
 
 .ta-phone-field span {
   font-size: var(--type-input-size);
-  line-height: var(--type-heading-m-line);
+  line-height: var(--type-title-small-line);
 }
 
 .ta-phone-field span[data-placeholder="true"] {
@@ -637,7 +637,7 @@
   height: var(--space-32);
   padding: 0 var(--space-12);
   color: var(--text-secondary);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
 }
 
 .ta-keys-bar button {
@@ -646,7 +646,7 @@
   background: transparent;
   color: var(--brand-action);
   font-family: var(--font-sans);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
@@ -660,7 +660,7 @@
 .ta-key-row span {
   width: var(--space-32);
   height: var(--space-40);
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-6);
   background: var(--surface-card);
   box-shadow: var(--shadow-1);
   display: flex;
@@ -671,7 +671,7 @@
 
 .ta-chat-bar {
   background: var(--surface-card);
-  border-bottom: var(--border-width) solid var(--border-input-muted);
+  border-bottom: var(--stroke-default) solid var(--border-input-muted);
 }
 
 .ta-support {
@@ -694,7 +694,7 @@
 }
 
 .ta-chat-bar strong {
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
 }
 
 .ta-chat-bar span {
@@ -714,19 +714,19 @@
 .ta-msg {
   max-width: 78%;
   padding: var(--space-12);
-  font-size: var(--type-body-m-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-small-line);
 }
 
 .ta-msg[data-side="them"] {
   align-self: flex-start;
-  border-radius: var(--radius-xs) var(--radius-group) var(--radius-group) var(--radius-group);
+  border-radius: var(--radius-4) var(--radius-group) var(--radius-group) var(--radius-group);
   background: var(--surface-card);
 }
 
 .ta-msg[data-side="me"] {
   align-self: flex-end;
-  border-radius: var(--radius-group) var(--radius-xs) var(--radius-group) var(--radius-group);
+  border-radius: var(--radius-group) var(--radius-4) var(--radius-group) var(--radius-group);
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
 }
@@ -737,7 +737,7 @@
   gap: var(--space-8);
   padding: var(--space-12) var(--space-12) var(--space-20);
   background: var(--surface-card);
-  border-top: var(--border-width) solid var(--border-input-muted);
+  border-top: var(--stroke-default) solid var(--border-input-muted);
 }
 
 .ta-round {
@@ -765,10 +765,10 @@
   min-height: var(--space-40);
   max-height: calc(var(--space-56) * 2 + var(--space-8));
   padding: var(--space-8) var(--pad-input-x);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   background: var(--surface-sunken);
   font-size: var(--type-input-size);
-  line-height: var(--type-body-m-line);
+  line-height: var(--type-body-regular-line);
 }
 
 .ta-box:focus-visible,

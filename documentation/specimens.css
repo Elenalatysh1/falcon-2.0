@@ -11,7 +11,7 @@
 .spec-matrix-head,
 .spec-row {
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   color: var(--docs-text-tertiary);
 }
 

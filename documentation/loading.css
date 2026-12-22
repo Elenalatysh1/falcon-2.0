@@ -1,6 +1,6 @@
 /* Loading chapter. Controls come from components/loading. */
 
-[data-page="loading"] .ld-lines-list { align-items: start; padding: var(--space-24) var(--space-28); background: var(--surface-card); border-radius: var(--radius-2xl); }
+[data-page="loading"] .ld-lines-list { align-items: start; padding: var(--space-24) var(--space-28); background: var(--surface-card); border-radius: var(--radius-24); }
 [data-page="loading"] .ld-lines-list > .spec-items > * { min-width: 0; }
 [data-page="loading"] .ld-lines-list > .spec-items > :is(.ld-col, .ld-stage:not(.ld-phone-card), .ld-skeleton[data-shape="table-row"], .ld-skeleton[data-shape="list-row"]) { flex: 1 1 100%; }
 [data-page="loading"] .ld-lines-list > .spec-items > .spec-items[dir="rtl"] { flex: 0 1 100%; }
@@ -12,11 +12,11 @@
 [data-page="loading"] .ld-lines-list .ld-parts { padding: 0; }
 [data-page="loading"] [data-load="which"] { display: flex; flex-direction: column; gap: var(--space-12); }
 [data-page="loading"] .ld-screen { display: flex; flex-direction: column; gap: var(--space-12); padding-bottom: var(--space-16); }
-[data-page="loading"] .ld-screen .ld-skeleton[data-shape="list-row"] { border-radius: var(--radius-l); }
-[data-page="loading"] .ld-screen-card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-l); background: var(--surface-card); }
+[data-page="loading"] .ld-screen .ld-skeleton[data-shape="list-row"] { border-radius: var(--radius-16); }
+[data-page="loading"] .ld-screen-card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-16); background: var(--surface-card); }
 [data-page="loading"] .ld-screen-card .ld-btn { width: 100%; }
 [data-page="loading"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); }
-[data-page="loading"] .bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-s-line); }
+[data-page="loading"] .bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
 [data-page="loading"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
 [data-page="loading"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
 

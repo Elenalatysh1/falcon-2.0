@@ -62,7 +62,7 @@
     [label("Home icon", "Show home icon on the first step."), createBreadcrumbs({ items: [{ label: "Home", home: true, onClick: () => {} }, ...path("Transfers", "Review")] })],
   ]));
 
-  const heading = el("strong", "type-heading-m", "Marketing card");
+  const heading = el("strong", "type-title-small", "Marketing card");
   const arabic = createBreadcrumbs({ items: [...path("الرئيسية", "البطاقات"), { label: current("بطاقة التسويق", "•• 4417") }], locale: "ar" });
   mount("narrow").append(lines([
     [label("Narrow web", "A chevron and the parent name, not \"Back\"."), createBreadcrumbs({ items: path("Cards", "Marketing card"), back: true }), heading],

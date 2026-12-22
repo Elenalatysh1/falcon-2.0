@@ -40,7 +40,7 @@
 [data-page="inputs"] .in-parts li span {
   color: var(--docs-text-tertiary);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="inputs"] p.in-meta {
@@ -113,7 +113,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="inputs"] .in-rule-mark {

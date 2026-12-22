@@ -33,7 +33,7 @@
     svg.classList.add("hala-icon");
     svg.dataset.icon = name;
     if (size) svg.dataset.size = size;
-    svg.style.strokeWidth = "var(--icon-stroke)";
+    svg.style.strokeWidth = "var(--stroke-1-7)";
     svg.setAttribute("aria-hidden", "true");
     return svg;
   }

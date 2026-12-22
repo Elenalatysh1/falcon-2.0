@@ -5,7 +5,7 @@
   align-items: flex-end;
   gap: var(--gap-tabs);
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   font-family: var(--font-sans);
 }
 
@@ -29,15 +29,15 @@
   align-items: stretch;
   gap: var(--gap-tab-underline);
   min-height: var(--target-web);
-  margin: 0 0 calc(var(--border-width) * -1);
+  margin: 0 0 calc(var(--stroke-default) * -1);
   padding: var(--pad-tab-top) var(--pad-tab-x) 0;
   border: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-tertiary);
   font: inherit;
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -123,13 +123,13 @@
 
 .tab:focus-visible,
 .tab[data-state="focus"] {
-  outline: var(--border-width-emphasis) solid var(--text-primary);
+  outline: var(--stroke-focus) solid var(--text-primary);
   outline-offset: 0;
   color: var(--text-primary);
 }
 
 .tabs[data-scroll="true"] .tab:focus-visible {
-  outline-offset: calc(var(--border-width-emphasis) * -1);
+  outline-offset: calc(var(--stroke-focus) * -1);
 }
 
 .tab:disabled,

@@ -2,8 +2,8 @@
 
 [data-page="tabs"] .tbs-sheet {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--pad-card-y) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
 }
 
 [data-page="tabs"] [data-tabs="web"] .spec-lines > .spec-row,
@@ -14,7 +14,7 @@
 
 [data-page="tabs"] .tbs-cell-box {
   width: 100%;
-  max-width: var(--size-dropdown-panel);
+  max-width: var(--size-dropdown);
   min-width: 0;
 }
 
@@ -50,8 +50,8 @@
 }
 
 [data-page="tabs"] .tbs-page-title {
-  font-size: var(--type-heading-l-size);
-  line-height: var(--type-heading-l-line);
+  font-size: var(--type-title-large-size);
+  line-height: var(--type-title-large-line);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
@@ -67,15 +67,15 @@
   flex-direction: column;
   gap: var(--space-12);
   width: 100%;
-  max-width: var(--size-dropdown-panel);
+  max-width: var(--size-dropdown);
   padding: var(--space-20) var(--space-16) var(--space-16);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-sheet);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-28);
   background: var(--surface-card);
 }
 
 [data-page="tabs"] .tbs-phone-title {
-  font-size: var(--type-heading-m-size);
+  font-size: var(--type-title-small-size);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
@@ -95,7 +95,7 @@
   justify-content: space-between;
   gap: var(--space-16);
   padding: var(--pad-row-y) 0;
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   font-size: var(--type-menu-size);
 }
 
@@ -152,7 +152,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="tabs"] .tbs-dd-mark {

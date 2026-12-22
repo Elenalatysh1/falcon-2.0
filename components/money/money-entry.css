@@ -38,13 +38,13 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-4);
   background: none;
   color: inherit;
   font-family: var(--font-mono);
-  font-size: var(--type-amount-transfer);
+  font-size: var(--type-number-transfer-size);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--type-amount-transfer-line);
+  line-height: var(--type-number-transfer-line);
   font-variant-numeric: tabular-nums;
   caret-color: var(--action-primary);
   text-align: start;
@@ -60,7 +60,7 @@
 }
 
 .me-amount-row:has(.me-amount-input:focus-visible) {
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   box-shadow: var(--focus-ring);
 }
 
@@ -73,8 +73,8 @@
   gap: var(--space-4);
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--type-body-s-size);
-  line-height: var(--type-body-s-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
 }
 
 .me-amount[data-state="error"] .me-caption { color: var(--status-error-text); }
@@ -92,7 +92,7 @@
   gap: var(--space-4);
   direction: ltr;
   font-family: var(--font-mono);
-  font-size: var(--type-amount-m-size);
+  font-size: var(--type-number-medium-size);
 }
 
 .me-amount:lang(ar) .me-caption {
@@ -139,7 +139,7 @@
 
 .me-key[data-style="keys"] {
   block-size: var(--size-key-compact);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
 }
 
 .me-key[data-style="keys"]:is([data-kind="digit"], [data-kind="decimal"]) {
@@ -153,12 +153,12 @@
 
 .me-key-digit {
   font-family: var(--font-mono);
-  font-size: var(--type-amount-keypad);
-  line-height: var(--type-amount-keypad-line);
+  font-size: var(--type-number-keypad-size);
+  line-height: var(--type-number-keypad-line);
 }
 
 .me-key[data-style="keys"] .me-key-digit {
-  line-height: var(--type-amount-drawer-line);
+  line-height: var(--type-number-drawer-line);
   margin-block-end: calc(var(--space-4) * -1);
 }
 
@@ -171,8 +171,8 @@
 }
 
 .me-key .hala-icon {
-  inline-size: var(--icon-nav);
-  block-size: var(--icon-nav);
+  inline-size: var(--size-icon-nav);
+  block-size: var(--size-icon-nav);
 }
 
 @media (hover: hover) {
@@ -258,7 +258,7 @@ button.me-key:active:not(:disabled),
   margin: 0;
   padding: var(--space-4) 0 0;
   border: 0;
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: none;
   color: var(--text-secondary);
   font: inherit;
@@ -288,7 +288,7 @@ button.me-key:active:not(:disabled),
 .me-recipient[data-state="disabled"] { color: var(--text-disabled); cursor: default; }
 
 .me-recipient:disabled :is(.me-avatar, .me-new),
-.me-recipient[data-state="disabled"] :is(.me-avatar, .me-new) { opacity: var(--opacity-disabled); }
+.me-recipient[data-state="disabled"] :is(.me-avatar, .me-new) { opacity: var(--opacity-45); }
 
 .me-ring {
   position: relative;
@@ -297,7 +297,7 @@ button.me-key:active:not(:disabled),
   inline-size: var(--size-recipient-ring);
   block-size: var(--size-recipient-ring);
   box-sizing: border-box;
-  border: var(--border-width-emphasis) solid transparent;
+  border: var(--stroke-focus) solid transparent;
   border-radius: var(--radius-pill);
   transition: border-color var(--motion-fast) var(--ease-standard);
 }
@@ -312,7 +312,7 @@ button.me-key:active:not(:disabled),
   block-size: var(--size-recipient);
   box-sizing: border-box;
   border-radius: var(--radius-pill);
-  font-size: var(--type-heading-m-size);
+  font-size: var(--type-title-small-size);
   font-weight: var(--font-weight-bold);
 }
 
@@ -326,7 +326,7 @@ button.me-key:active:not(:disabled),
 .me-avatar[data-tone="3"] { background: var(--avatar-tint-3); color: var(--avatar-text-3); }
 .me-avatar[data-tone="4"] { background: var(--avatar-tint-4); color: var(--avatar-text-4); }
 .me-avatar[data-tone="5"] { background: var(--avatar-tint-5); color: var(--avatar-text-5); }
-.me-new .hala-icon { width: var(--icon-nav); height: var(--icon-nav); color: var(--text-secondary); }
+.me-new .hala-icon { width: var(--size-icon-nav); height: var(--size-icon-nav); color: var(--text-secondary); }
 
 .me-check {
   position: absolute;
@@ -337,7 +337,7 @@ button.me-key:active:not(:disabled),
   inline-size: var(--size-recipient-check);
   block-size: var(--size-recipient-check);
   box-sizing: border-box;
-  border: var(--border-width-emphasis) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--surface-card);
   border-radius: var(--radius-pill);
   background: var(--text-selected);
   color: var(--surface-card);

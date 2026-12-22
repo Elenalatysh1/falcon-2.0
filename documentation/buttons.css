@@ -4,11 +4,11 @@
 [data-page="button"] .btn-variant,
 [data-page="button"] .btn-panel {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-24);
 }
 
 [data-page="button"] .btn-sheet {
-  padding: var(--space-8) var(--pad-card-x);
+  padding: var(--space-8) var(--layout-card-padding-x);
 }
 
 [data-page="button"] .btn-size {
@@ -17,7 +17,7 @@
   gap: var(--space-24);
   align-items: center;
   padding: var(--space-20) 0;
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 [data-page="button"] .btn-size:first-child {
@@ -28,7 +28,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }
@@ -52,7 +52,7 @@
 [data-page="button"] .btn-use,
 [data-page="button"] .btn-help {
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   color: var(--docs-text-tertiary);
 }
 
@@ -65,7 +65,7 @@
 }
 
 [data-page="button"] .btn-state-head {
-  padding: 0 var(--pad-card-x);
+  padding: 0 var(--layout-card-padding-x);
 }
 
 [data-page="button"] .btn-state-head span {
@@ -85,7 +85,7 @@
 }
 
 [data-page="button"] .btn-variant {
-  padding: var(--space-20) var(--pad-card-x);
+  padding: var(--space-20) var(--layout-card-padding-x);
 }
 
 [data-page="button"] .btn-variant-copy {
@@ -96,7 +96,7 @@
 }
 
 [data-page="button"] .btn-variant-copy strong {
-  font-size: var(--type-body-m-size);
+  font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -132,7 +132,7 @@
 [data-page="button"] .btn-spec-card,
 [data-page="button"] .btn-rule {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   padding: var(--space-16) var(--space-20);
   display: flex;
   flex-direction: column;
@@ -151,12 +151,12 @@
   align-items: flex-start;
   gap: var(--space-12);
   font-weight: var(--font-weight-regular);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="button"] .btn-mark {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
@@ -177,7 +177,7 @@
 }
 
 [data-page="button"] .btn-panel {
-  padding: var(--pad-card-y) var(--pad-card-x);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
@@ -250,7 +250,7 @@
 
 [data-page="button"] .btn-variant[data-surface] .btn-cell {
   padding: var(--space-8);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
 }
 
 [data-page="button"] .btn-variant[data-surface="glass"] .btn-cell {
@@ -285,13 +285,13 @@
 [data-page="button"] .btn-matrix + .btn-matrix {
   margin-top: var(--space-32);
   padding-top: var(--space-32);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
 }
 
 [data-page="button"] .btn-matrix-head,
 [data-page="button"] .btn-matrix-row {
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
   color: var(--docs-text-tertiary);
 }
 

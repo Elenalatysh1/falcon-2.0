@@ -2,8 +2,8 @@
 
 [data-page="badges"] .bd-sheet {
   background: var(--surface-card);
-  border-radius: var(--radius-2xl);
-  padding: var(--pad-card-y) var(--pad-card-x);
+  border-radius: var(--radius-24);
+  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
@@ -56,7 +56,7 @@
 [data-page="badges"] .bd-inverse {
   display: inline-flex;
   padding: var(--space-8);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-12);
   background: var(--surface-inverse);
 }
 
@@ -76,8 +76,8 @@
 
 [data-page="badges"] .bd-anchor {
   position: relative;
-  width: var(--size-control-web);
-  height: var(--size-control-web);
+  width: var(--size-control-fixed);
+  height: var(--size-control-fixed);
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
   color: var(--text-primary);
@@ -89,8 +89,8 @@
 }
 
 [data-page="badges"] .bd-anchor > .hala-icon {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
 }
 
 [data-page="badges"] .bd-anchor[data-art="info"] {
@@ -131,7 +131,7 @@
 }
 
 [data-page="badges"] .bd-count {
-  min-width: var(--size-switch-sm);
+  min-width: var(--size-switch-small);
   text-align: center;
   font-family: var(--font-mono);
   font-size: var(--docs-type-body-s-size);
@@ -146,8 +146,8 @@
 }
 
 [data-page="badges"] .bd-nav-row {
-  height: calc(var(--size-control-web) - var(--space-4));
-  border-radius: var(--radius-m);
+  height: calc(var(--size-control-fixed) - var(--space-4));
+  border-radius: var(--radius-12);
   padding: 0 var(--space-12);
   display: flex;
   align-items: center;
@@ -168,14 +168,14 @@
 }
 
 [data-page="badges"] .bd-nav-row .hala-icon {
-  width: var(--icon-default);
-  height: var(--icon-default);
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }
 
 [data-page="badges"] .bd-tabs {
   display: flex;
   justify-content: space-around;
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-subtle);
   padding-top: var(--space-12);
 }
 
@@ -196,8 +196,8 @@
 }
 
 [data-page="badges"] .bd-tab .hala-icon {
-  width: var(--icon-nav);
-  height: var(--icon-nav);
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
 }
 
 [data-page="badges"] .bd-tab .badge {
@@ -211,9 +211,9 @@
   align-items: baseline;
   gap: var(--icon-gap-default);
   font-family: var(--font-mono);
-  font-size: var(--type-heading-l-size);
+  font-size: var(--type-title-large-size);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--type-heading-l-tracking);
+  letter-spacing: var(--type-title-large-tracking);
 }
 
 [data-page="badges"] .bd-company {
@@ -254,7 +254,7 @@
 
 [data-page="badges"] .bd-art {
   aspect-ratio: 1.586;
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-16);
   padding: var(--pad-row-y);
   display: flex;
   flex-direction: column;
@@ -290,7 +290,7 @@
 
 [data-page="badges"] .bd-table-head {
   padding: var(--space-8) 0;
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-subtle);
   color: var(--text-label);
   font-family: var(--font-mono);
   font-size: var(--type-overline-size);
@@ -305,7 +305,7 @@
 
 [data-page="badges"] .bd-table-row {
   padding: var(--space-12) 0;
-  border-bottom: var(--border-width) solid var(--surface-sunken);
+  border-bottom: var(--stroke-default) solid var(--surface-sunken);
   font-size: var(--docs-type-body-s-size);
 }
 
@@ -344,7 +344,7 @@
   background: transparent;
   margin: 0;
   padding: var(--space-4);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -359,7 +359,7 @@
   align-items: center;
   gap: var(--space-12);
   padding: var(--space-12) 0;
-  border-top: var(--border-width) solid transparent;
+  border-top: var(--stroke-default) solid transparent;
 }
 
 [data-page="badges"] .bd-person + .bd-person {
@@ -367,8 +367,8 @@
 }
 
 [data-page="badges"] .bd-person .bd-anchor {
-  width: calc(var(--size-control-web) - var(--space-4));
-  height: calc(var(--size-control-web) - var(--space-4));
+  width: calc(var(--size-control-fixed) - var(--space-4));
+  height: calc(var(--size-control-fixed) - var(--space-4));
   font-size: var(--docs-type-body-s-size);
 }
 
@@ -412,19 +412,19 @@
 }
 
 [data-page="badges"] .bd-hero .bd-anchor {
-  width: var(--icon-tile-feature);
-  height: var(--icon-tile-feature);
-  font-size: var(--type-heading-m-size);
+  width: var(--size-icon-tile-feature);
+  height: var(--size-icon-tile-feature);
+  font-size: var(--type-title-small-size);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="badges"] .bd-hero .bd-amount span {
-  font-size: var(--type-body-l-size);
+  font-size: var(--type-body-large-size);
   color: var(--docs-text-tertiary);
 }
 
 [data-page="badges"] .bd-meta {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   background: var(--surface-subtle);
   padding: var(--space-4) var(--space-16);
 }
@@ -435,7 +435,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--icon-gap-default);
-  border-top: var(--border-width) solid var(--border-default);
+  border-top: var(--stroke-default) solid var(--border-default);
   font-weight: var(--font-weight-medium);
 }
 
@@ -522,7 +522,7 @@
 }
 
 [data-page="badges"] .bd-empty {
-  padding: var(--pad-card-y) 0;
+  padding: var(--layout-card-padding-y) 0;
   text-align: center;
   color: var(--docs-text-tertiary);
 }
@@ -532,14 +532,14 @@
   align-items: center;
   gap: var(--pad-row-y);
   padding: var(--space-12);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-20);
   background: var(--surface-subtle);
 }
 
 [data-page="badges"] .bd-mini {
   width: calc(var(--space-56) + var(--space-4));
   height: calc(var(--space-32) + var(--space-8));
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-8);
   flex: none;
   box-shadow: var(--shadow-1);
 }
@@ -577,8 +577,8 @@
   align-items: center;
   gap: var(--space-12);
   padding: var(--pad-row-y);
-  border-radius: var(--radius-xl);
-  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-20);
+  border: var(--stroke-default) solid var(--border-default);
 }
 
 [data-page="badges"] .bd-profile .bd-copy strong {
@@ -625,8 +625,8 @@
   align-items: center;
   gap: var(--space-12);
   padding: var(--space-20) 0 var(--space-8);
-  font-size: var(--type-heading-l-size);
-  line-height: var(--type-heading-l-line);
+  font-size: var(--type-title-large-size);
+  line-height: var(--type-title-large-line);
   font-weight: var(--font-weight-bold);
 }
 
@@ -640,7 +640,7 @@
   display: flex;
   gap: var(--space-12);
   font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
+  line-height: var(--type-body-small-line);
 }
 
 [data-page="badges"] .bd-dd-mark {
