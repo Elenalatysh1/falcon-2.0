@@ -194,6 +194,7 @@
   border-radius: var(--radius-pill);
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   font-size: var(--type-compact-size);
   font-weight: var(--font-weight-medium);
   display: inline-flex;
@@ -469,9 +470,12 @@
   display: inline-block;
   width: var(--size-icon-default);
   height: var(--size-icon-default);
-  border-radius: var(--radius-pill);
-  border: var(--stroke-focus) solid color-mix(in srgb, var(--text-tertiary) 25%, transparent);
-  border-top-color: var(--text-primary);
+  --spin-arc: var(--text-primary);
+  --spin-track: var(--text-tertiary);
+  /* Figma icon Essential/loading: a 1.5 line on the 16 grid, a soft track and a quarter turn on top. */
+  background: conic-gradient(var(--spin-arc) 25%, color-mix(in srgb, var(--spin-track) 25%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
+  mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
   animation: ld-spin var(--motion-spin) linear infinite;
   flex: none;
   box-sizing: border-box;
@@ -488,13 +492,12 @@
 }
 
 .ld-spin[data-tone="inverse"] {
-  border-color: color-mix(in srgb, var(--text-on-action) 30%, transparent);
-  border-top-color: var(--text-on-action);
+  --spin-arc: var(--text-on-action);
+  --spin-track: var(--text-on-action);
 }
 
 .ld-spin[data-tone="quiet"] {
-  border-color: color-mix(in srgb, var(--text-tertiary) 20%, transparent);
-  border-top-color: var(--text-tertiary);
+  --spin-arc: var(--text-tertiary);
 }
 
 .ld-spin[hidden],
@@ -627,6 +630,7 @@
   border-radius: var(--radius-pill);
   background: var(--gradient-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
   font-size: var(--type-body-regular-size);
   font-weight: var(--font-weight-semibold);
   box-shadow: var(--shadow-brand);
@@ -640,6 +644,7 @@
   border-radius: var(--radius-pill);
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   font-size: var(--type-compact-size);
   font-weight: var(--font-weight-medium);
 }
@@ -651,6 +656,7 @@
   border-radius: var(--radius-pill);
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .ld-btn[data-busy="true"] {

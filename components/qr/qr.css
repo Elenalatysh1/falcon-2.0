@@ -213,6 +213,7 @@
   padding-inline: var(--icon-gap-feature) var(--icon-gap-inline);
   border-radius: var(--radius-control);
   background: var(--background-canvas);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .qr-card-link > .hala-icon {

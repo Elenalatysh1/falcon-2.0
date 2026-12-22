@@ -185,7 +185,7 @@
     ["Shape", "Radius and elevation", "Soft corners, pill buttons, tinted shadows.", "#space/space-radius"],
     ["Motion", "Motion", "Smooth springs, seven durations, reduced motion.", "#motion"],
     ["Brand", "Logo", "Wordmark, symbol, app icons, favicons.", "#logo"],
-    ["Icons", "Icons", "Hala twotone set, 85 approved icons.", "#icons"],
+    ["Icons", "Icons", "90 names, one two-tone set.", "#icons"],
     ["Art", "Illustrations", "Glass spot illustrations for every state.", ""],
   ].forEach(([tag, name, copy, href]) => {
     const item = href ? el("a", "gs-mini") : card("gs-mini");

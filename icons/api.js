@@ -1,6 +1,6 @@
 /**
  * HALA DNA icon API. Hala icons from the HALA DNA Figma set, twotone and filled.
- * A few names Hala does not draw stay on Lucide 0.453.0 (ISC).
+ * Only LinkedIn, which Figma has no icon for, is drawn from Lucide 0.453.0 (ISC).
  * Import foundations.css, then:
  *
  *   import { icon } from "./icons/api.js";
@@ -19,7 +19,7 @@ import "../vendor/hala-icons.js";
 
 const { icons, createElement, mirror } = globalThis.halaIcons;
 
-/** HALA DNA name → Hala icon name (or a kept Lucide name). */
+/** HALA DNA name → Hala icon name. */
 export const catalog = globalThis.halaIcons.catalog;
 
 const sizes = {

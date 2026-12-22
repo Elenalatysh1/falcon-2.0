@@ -171,8 +171,8 @@
 }
 
 .me-key .hala-icon {
-  inline-size: var(--size-icon-nav);
-  block-size: var(--size-icon-nav);
+  inline-size: var(--size-icon-large);
+  block-size: var(--size-icon-large);
 }
 
 @media (hover: hover) {

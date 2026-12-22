@@ -241,7 +241,7 @@
       key.append(el("span", "me-key-digit", "."));
       key.setAttribute("aria-label", copy.decimal);
     } else {
-      const glyph = icon(kind === "delete" ? "backspace" : "face-id", "nav");
+      const glyph = icon(kind === "delete" ? "backspace" : "face-id-keypad", "nav");
       if (glyph) key.append(glyph);
       key.setAttribute("aria-label", kind === "delete" ? copy.remove : copy.biometric);
     }

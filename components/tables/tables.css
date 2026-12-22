@@ -133,6 +133,7 @@
 .tbl-bulk .button[data-variant="ghost"] {
   background: var(--surface-inverse-button);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
 }
 
 .tbl-bulk .button[data-icon-only="true"] {

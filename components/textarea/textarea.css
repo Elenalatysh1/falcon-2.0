@@ -753,11 +753,13 @@
 .ta-round[data-tone="sunken"] {
   background: var(--background-sunken);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .ta-round[data-tone="brand"] {
   background: var(--gradient-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
 }
 
 .ta-pill {

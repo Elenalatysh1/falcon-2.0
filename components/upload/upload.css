@@ -14,11 +14,12 @@
   border-radius: var(--icon-tile-radius-nav);
   background: var(--tile-neutral);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
-.upl-tile[data-tone="brand"] { background: var(--status-success-tint); color: var(--text-selected); }
-.upl-tile[data-tone="info"] { background: var(--status-info-tint); color: var(--status-info-text); }
-.upl-tile[data-tone="warning"] { background: var(--status-warning-tint); color: var(--status-warning-text); }
-.upl-tile[data-tone="error"] { background: var(--status-error-tint); color: var(--status-error-text); }
+.upl-tile[data-tone="brand"] { background: var(--status-success-tint); color: var(--text-selected); --icon-secondary: currentColor; }
+.upl-tile[data-tone="info"] { background: var(--status-info-tint); color: var(--status-info-text); --icon-secondary: currentColor; }
+.upl-tile[data-tone="warning"] { background: var(--status-warning-tint); color: var(--status-warning-text); --icon-secondary: currentColor; }
+.upl-tile[data-tone="error"] { background: var(--status-error-tint); color: var(--status-error-text); --icon-secondary: currentColor; }
 .upl-tile[data-size="slot"] { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); border-radius: var(--radius-12); }
 
 /* Dropzone */

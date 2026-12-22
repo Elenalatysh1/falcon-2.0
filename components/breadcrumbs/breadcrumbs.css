@@ -284,6 +284,7 @@ button.bc-tile:hover {
   border: 0;
   background: transparent;
   color: var(--action-primary);
+  --icon-secondary: currentColor;
   font-family: inherit;
   font-size: var(--type-input-size);
   display: inline-flex;
@@ -295,6 +296,7 @@ button.bc-tile:hover {
 
 .bc-back[data-platform="android"] {
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   padding-inline: var(--space-4);
 }
 

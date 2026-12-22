@@ -481,6 +481,7 @@
   width: var(--size-field-small);
   justify-content: center;
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 [data-page="dividers"] .dv-phone {

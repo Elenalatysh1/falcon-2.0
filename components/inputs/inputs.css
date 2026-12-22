@@ -461,11 +461,13 @@ button.input-box {
 .input-trail {
   display: inline-flex;
   color: var(--text-tertiary);
+  --icon-secondary: currentColor;
   flex: none;
 }
 
 .input-trail[data-tone="secondary"] {
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
 }
 
 .input-action,

@@ -119,19 +119,17 @@
 .accordion-spinner {
   width: var(--space-12);
   height: var(--space-12);
-  color: var(--text-primary);
-  display: flex;
+  display: block;
   flex: none;
+  /* Figma icon Essential/loading: a 1.5 line on the 16 grid, a soft track and a quarter turn on top. */
+  background: conic-gradient(var(--text-primary) 25%, color-mix(in srgb, var(--text-tertiary) 25%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
+  mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
+  animation: accordion-spin var(--motion-spin) linear infinite;
 }
 
 .accordion-spinner[hidden] {
   display: none;
-}
-
-.accordion-spinner .hala-icon {
-  width: var(--space-12);
-  height: var(--space-12);
-  animation: accordion-spin var(--motion-spin) linear infinite;
 }
 
 .accordion-chevron {
@@ -425,7 +423,7 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion-chevron,
   .accordion-panel,
-  .accordion-spinner .hala-icon,
+  .accordion-spinner,
   .accordion[data-variant="card"] .accordion-item,
   .accordion[data-variant="grouped"] .accordion-chevron {
     transition: none;

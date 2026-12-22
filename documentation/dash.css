@@ -596,6 +596,7 @@
 .dd-account .dd-eye {
   background: var(--surface-inverse-chip);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
 }
 
 .dd-account {
@@ -667,6 +668,7 @@
 .dd-actions .button[data-variant="secondary"] {
   background: var(--surface-inverse-chip);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
 }
 
 .dd-account-row {

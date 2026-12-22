@@ -94,7 +94,7 @@
 .nv-head { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16) var(--space-12) var(--space-8); }
 .nv-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-icon-tile-default); padding: 0 var(--icon-gap-inline); }
 .nv-stage[data-mode="tablet"] .nv-brand-row { justify-content: center; padding: 0; }
-.nv-brand-row .nv-icon-btn { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); border-radius: var(--radius-compact); color: var(--text-secondary); }
+.nv-brand-row .nv-icon-btn { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); border-radius: var(--radius-compact); color: var(--text-secondary); --icon-secondary: currentColor; }
 .nv-logo { height: var(--size-icon-nav); width: auto; display: block; }
 .nv-word { height: var(--size-icon-nav); }
 .nv-logo-btn { position: relative; display: flex; padding: var(--space-4); border: 0; border-radius: var(--radius-12); background: transparent; cursor: pointer; }
@@ -146,6 +146,7 @@
   border-radius: var(--radius-12);
   background: transparent;
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
   font: inherit;
   font-size: var(--type-compact-size);
   font-weight: var(--font-weight-medium);
@@ -153,10 +154,12 @@
   cursor: pointer;
 }
 .nv-item:hover, .nv-item[data-state="hover"] { background: var(--background-hover); }
-.nv-item[data-on="true"] { background: var(--background-selected); color: var(--text-primary); font-weight: var(--font-weight-semibold); }
-.nv-item:active, .nv-item[data-state="pressed"] { background: var(--surface-nav-pressed); color: var(--text-nav-active); }
+.nv-item[data-on="true"] { background: var(--background-selected); color: var(--text-primary); --icon-secondary: var(--text-tertiary); font-weight: var(--font-weight-semibold); }
+/* Figma: the icon of the open page is green, the label stays ink. */
+.nv-item[data-on="true"] > .hala-icon { color: var(--text-selected); --icon-secondary: currentColor; }
+.nv-item:active, .nv-item[data-state="pressed"] { background: var(--surface-nav-pressed); color: var(--text-nav-active); --icon-secondary: currentColor; }
 .nv-item:focus-visible, .nv-item[data-state="focus"] { outline: var(--stroke-focus) solid var(--text-primary); outline-offset: calc(var(--stroke-focus) * -1); }
-.nv-item[data-state="disabled"] { color: var(--text-disabled); opacity: var(--opacity-60); cursor: not-allowed; }
+.nv-item[data-state="disabled"] { color: var(--text-disabled); --icon-secondary: currentColor; opacity: var(--opacity-60); cursor: not-allowed; }
 .nv-item[data-state] { pointer-events: none; }
 .nv-stage[data-mode="tablet"] .nv-item,
 .nv-rail-sample .nv-item {
@@ -202,7 +205,7 @@
   padding: var(--icon-gap-default) var(--space-12) var(--space-12);
   border-top: var(--stroke-default) solid var(--border-quiet);
 }
-.nv-side-foot .nv-icon-btn { color: var(--text-secondary); }
+.nv-side-foot .nv-icon-btn { color: var(--text-secondary); --icon-secondary: currentColor; }
 .nv-account-row {
   position: relative;
   display: flex;
@@ -371,10 +374,11 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   cursor: pointer;
 }
 .nv-icon-btn:hover { background: var(--background-hover); }
-.nv-icon-btn[data-open="true"] { background: var(--action-soft); color: var(--brand-action); }
+.nv-icon-btn[data-open="true"] { background: var(--action-soft); color: var(--brand-action); --icon-secondary: currentColor; }
 .nv-dot {
   position: absolute;
   top: var(--space-12);
@@ -642,6 +646,7 @@
   border-radius: var(--radius-pill);
   background: var(--glass-fill);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-glass-control);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
@@ -655,7 +660,7 @@
   background: linear-gradient(var(--glass-pressed), var(--glass-pressed)), var(--glass-fill);
 }
 .nv-glass-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--gap-day); }
-.nv-glass-btn[data-tone="prominent"] { border-color: transparent; background: var(--action-primary); color: var(--text-on-action); }
+.nv-glass-btn[data-tone="prominent"] { border-color: transparent; background: var(--action-primary); color: var(--text-on-action); --icon-secondary: currentColor; }
 .nv-glass-group {
   display: inline-flex;
   border: var(--stroke-default) solid var(--glass-stroke);
@@ -669,7 +674,7 @@
 .nv-glass-group .nv-glass-btn:hover { background: var(--glass-hover); }
 .nv-glass-group .nv-glass-btn:active { background: var(--glass-pressed); }
 .nv-appbar[data-tone="media"] .nv-glass-btn,
-.nv-appbar[data-tone="media"] .nv-glass-group { background: var(--glass-media-fill); color: var(--glass-on-media-text); }
+.nv-appbar[data-tone="media"] .nv-glass-group { background: var(--glass-media-fill); color: var(--glass-on-media-text); --icon-secondary: currentColor; }
 .nv-appbar[data-tone="media"] .nv-glass-group .nv-glass-btn { background: transparent; }
 .nv-device[data-platform="ios"][data-style="glass"] .nv-device-bar {
   background: transparent;
@@ -942,7 +947,7 @@
 .nv-footer-top { display: grid; grid-template-columns: minmax(calc(var(--space-56) * 4), 1.2fr) repeat(4, minmax(0, 1fr)); gap: var(--space-20); }
 .nv-brand p { margin: var(--space-12) 0; color: var(--text-secondary); font-size: var(--type-compact-size); line-height: var(--type-body-small-line); max-width: calc(var(--space-56) * 5); }
 .nv-social { display: flex; gap: var(--space-8); }
-.nv-social span { width: var(--target-web); height: var(--target-web); border-radius: var(--radius-pill); background: var(--background-sunken); color: var(--text-primary); display: flex; align-items: center; justify-content: center; }
+.nv-social span { width: var(--target-web); height: var(--target-web); border-radius: var(--radius-pill); background: var(--background-sunken); color: var(--text-primary); --icon-secondary: var(--text-tertiary); display: flex; align-items: center; justify-content: center; }
 .nv-col { display: flex; flex-direction: column; gap: var(--space-8); }
 .nv-col strong { font-family: var(--font-sans); font-size: var(--type-overline-size); letter-spacing: var(--type-overline-tracking); color: var(--text-tertiary); }
 .nv-col span { color: var(--text-secondary); font-size: var(--type-compact-size); }

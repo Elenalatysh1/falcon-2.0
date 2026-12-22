@@ -19,15 +19,16 @@ tile.append(icon("cards", { tone: "default" }));
 
 - Hala icons are filled shapes on a 16 grid in two tones: icon/primary and icon/secondary. No strokes.
 - Color is `currentColor`. Set it with a text or status token (`--text-primary`, `--text-tertiary`, `--brand-600`, `--danger`). No gradient or one-off color.
+- Where an icon is `--text-primary`, set `--icon-secondary: var(--text-tertiary)` next to it. In every other color set `--icon-secondary: currentColor`, so the icon has one tone.
 - Both tones use `currentColor` unless you pass `tone: "default"` (text/primary + text/tertiary) or `tone: "secondary"` (text/secondary + text/tertiary). The secondary tone reads `--icon-secondary`.
 - Sizes are `inline` 16, `default` 20, `nav` 22, and `feature` 28. One size per row.
 - Names come from the HALA DNA catalog in `icons/api.js`: `transfers`, `search`, `cards`. The same name is used on Web, Android, and iOS.
 - An icon-only control has a tooltip and an accessible name.
 - In RTL, `data-mirror` icons flip. Search, check, bell, card, clock, and charts do not.
 
-## Lucide fallbacks
+## LinkedIn
 
-Eight HALA DNA names have no Hala match and stay on Lucide 0.453.0 (ISC), as in the Figma Lucide category: `account`, `wallet`, `savings`, `trend-up`, `trend-down`, `delivery`, `email`, `phone`. The spinner (`loader-circle`) and `linkedin` also stay on Lucide. These draw at `var(--stroke-1-7)` (1.7), and active navigation uses `var(--stroke-2-2)` (2.2).
+`linkedin` has no icon in Figma, so it is drawn from Lucide 0.453.0 (ISC) at `var(--stroke-1-7)`, or `var(--stroke-2-2)` when active. Every other icon comes from Figma. The loading ring is not an icon: use the spinner from Loading.
 
 ## Animated icons
 

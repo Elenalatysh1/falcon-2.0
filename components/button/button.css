@@ -21,6 +21,7 @@
   border-radius: var(--radius-pill);
   background: var(--gradient-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
   font-family: var(--font-sans);
   font-size: var(--button-font);
@@ -95,6 +96,7 @@
 .button[data-variant="primary"] {
   background: var(--gradient-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
 }
 
 .button[data-variant="primary"]:hover,
@@ -119,6 +121,7 @@
 .button[data-variant="ink"] {
   background: var(--background-inverse);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -132,6 +135,7 @@
 .button[data-variant="secondary"] {
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
 }
@@ -165,6 +169,7 @@
 .button[data-quiet="true"] {
   background: var(--background-sunken);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   border-color: transparent;
   box-shadow: var(--shadow-0);
 }
@@ -180,6 +185,7 @@
 .button[data-variant="tonal"] {
   background: var(--action-soft);
   color: var(--text-selected);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -196,6 +202,7 @@
 .button[data-variant="ghost"] {
   background: transparent;
   color: var(--action-ghost-text);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -212,6 +219,7 @@
 .button[data-variant="destructive"] {
   background: var(--error-soft);
   color: var(--danger);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -229,6 +237,7 @@
 .button[data-variant="glass-media"] {
   background: var(--glass-fill);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   border: var(--stroke-default) solid var(--glass-stroke);
   box-shadow: var(--shadow-glass-control);
   -webkit-backdrop-filter: blur(var(--glass-blur));
@@ -238,6 +247,7 @@
 .button[data-variant="glass-media"] {
   background: var(--glass-media-fill);
   color: var(--glass-on-media-text);
+  --icon-secondary: currentColor;
 }
 
 .button[data-variant="glass"]:hover,
@@ -300,9 +310,10 @@
   box-sizing: border-box;
   width: var(--button-icon);
   height: var(--button-icon);
-  border-radius: var(--radius-pill);
-  border: var(--stroke-focus) solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
+  /* Figma icon Essential/loading: a 1.5 line on the 16 grid, a soft track and a quarter turn on top. */
+  background: conic-gradient(currentColor 25%, color-mix(in srgb, currentColor 25%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
+  mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
   animation: button-spin var(--motion-spin) linear infinite;
 }
 
@@ -314,6 +325,7 @@
   border-radius: var(--icon-tile-radius-default);
   background: transparent;
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -321,18 +333,21 @@
   border: var(--stroke-default) solid var(--border-button);
   background: transparent;
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
 }
 
 .button[data-shape="tile"][data-quiet="true"] {
   background: var(--background-sunken);
   border-color: transparent;
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
 }
 
 .button[data-shape="tile"]:hover,
 .button[data-shape="tile"][data-state="hover"] {
   background: var(--background-hover);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .button[data-shape="round"] {
@@ -342,6 +357,7 @@
   padding: 0;
   background: var(--background-sunken);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-0);
 }
 
@@ -362,6 +378,7 @@
   background: transparent;
   border: 0;
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-0);
   flex-direction: column;
   font-size: var(--type-caption-size);
@@ -381,6 +398,7 @@
   justify-content: center;
   background: var(--action-soft);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   transition: background var(--motion-fast), box-shadow var(--motion-fast);
 }
 
@@ -394,6 +412,7 @@
 .button[data-stack="true"][data-variant="primary"] .button-disc {
   background: var(--gradient-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
 }
 .button[data-stack="true"][data-variant="primary"]:hover .button-disc,
 .button[data-stack="true"][data-variant="primary"][data-state="hover"] .button-disc {
@@ -409,6 +428,7 @@
 .button[data-stack="true"][data-variant="ink"] .button-disc {
   background: var(--background-inverse);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
 }
 .button[data-stack="true"][data-variant="ink"]:hover .button-disc,
 .button[data-stack="true"][data-variant="ink"][data-state="hover"] .button-disc,
@@ -431,12 +451,14 @@
 .button[data-stack="true"][data-selected="true"]:hover .button-disc {
   background: var(--background-inverse);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 .button[data-stack="true"][data-variant="tonal"][data-selected="true"] .button-disc,
 .button[data-stack="true"][data-variant="tonal"][data-selected="true"]:hover .button-disc {
   background: var(--action-primary);
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
 }
 
 .button[data-stack="true"]:focus-visible .button-disc,
@@ -449,11 +471,12 @@
 }
 
 .button[data-stack="true"]:disabled,
-.button[data-stack="true"][aria-disabled="true"] { color: var(--text-disabled); }
+.button[data-stack="true"][aria-disabled="true"] { color: var(--text-disabled); --icon-secondary: currentColor; }
 .button[data-stack="true"]:disabled .button-disc,
 .button[data-stack="true"][aria-disabled="true"] .button-disc {
   background: var(--background-disabled);
   color: var(--text-disabled);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -505,6 +528,7 @@
   --button-font: var(--type-body-small-size);
   background: transparent;
   color: var(--text-tertiary);
+  --icon-secondary: currentColor;
   border-color: transparent;
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
@@ -515,6 +539,7 @@
 .button[data-role="segment"][data-selected="true"]:active {
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-1);
   font-weight: var(--font-weight-semibold);
   transform: none;
@@ -528,6 +553,7 @@
   --button-icon: var(--size-icon-inline);
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
@@ -538,6 +564,7 @@
 .button[data-role="chip"][data-selected="true"]:active {
   background: var(--background-inverse);
   color: var(--text-on-inverse);
+  --icon-secondary: currentColor;
   border-color: var(--background-inverse);
   transform: none;
 }
@@ -547,6 +574,7 @@
   font-weight: var(--font-weight-medium);
   background: var(--background-sunken);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-0);
 }
 
@@ -555,6 +583,7 @@
 .button[data-role="amount"][data-selected="true"]:active {
   background: var(--action-soft);
   color: var(--action-primary);
+  --icon-secondary: currentColor;
   transform: none;
 }
 
@@ -573,6 +602,7 @@
 .button[data-role="filter"] {
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
@@ -583,6 +613,7 @@
 .button[data-role="filter"][data-selected="true"]:active {
   background: var(--action-soft);
   color: var(--action-primary);
+  --icon-secondary: currentColor;
   border-color: var(--action-primary);
   transform: none;
 }
@@ -616,6 +647,7 @@
   box-shadow: var(--shadow-glass-control);
   background: var(--glass-fill);
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
   border-color: var(--glass-stroke);
 }
 
@@ -640,6 +672,7 @@
   box-shadow: var(--shadow-glass-control);
   background: var(--glass-media-fill);
   color: var(--glass-on-media-text);
+  --icon-secondary: currentColor;
   border-color: var(--glass-stroke);
 }
 

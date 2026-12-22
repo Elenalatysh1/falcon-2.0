@@ -354,6 +354,7 @@
 
 .studio-device[data-platform="android"] .studio-appbar .button {
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .studio-body {

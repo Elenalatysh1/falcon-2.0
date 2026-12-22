@@ -51,9 +51,9 @@
     ["0-5", "Hairline between rows", "Divider"],
     ["default", "Border of a card, field or button", "Text field, Menu, Data table"],
     ["1-5", "Checkbox, radio and focused field", "Checkbox, Text field, Choice chip"],
-    ["1-7", "Lines of a fallback icon", "Lucide icons in the code"],
+    ["1-7", "Lines of the LinkedIn icon", "Icon at rest"],
     ["focus", "Focus ring and selected state", "List item, Tab item, Selection card"],
-    ["2-2", "Lines of an active fallback icon", "Lucide icons in the code"],
+    ["2-2", "Lines of the LinkedIn icon when active", "Icon in the active state"],
     ["4", "Ring around a status dot", "Status badge"],
   ].map(([step, use, parts]) => ({ name: `stroke/${step}`, css: `--stroke-${step}`, shape: "line", use, parts }));
 

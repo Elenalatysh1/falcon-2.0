@@ -61,8 +61,9 @@ for (const key of Object.keys(animatedSums)) {
   if (!animated[key.split("/")[1]]) throw new Error(`${key}: in animated-sums.json but not exported`);
 }
 
-/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can. */
-const renamed = { delete: "backspace" };
+/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can,
+ * and "face-id" stays the scan frame; the keypad has its own Face ID icon in Figma. */
+const renamed = { delete: "backspace", "face-id": "face-id-keypad" };
 for (const [from, to] of Object.entries(renamed)) {
   hala[to] = hala[from];
   delete hala[from];
@@ -250,19 +251,8 @@ const aliases = {
   "building-2": "office-badge",
 };
 
-/** Kept on Lucide, as in the Figma Lucide category, plus icons Hala does not draw. */
-const lucideKept = [
-  "landmark",
-  "wallet",
-  "piggy-bank",
-  "trending-up",
-  "trending-down",
-  "truck",
-  "mail",
-  "phone",
-  "linkedin",
-  "loader-circle",
-];
+/** Drawn from Lucide because the Figma library has no such icon. */
+const lucideKept = ["linkedin"];
 
 const pascal = (kebab) => kebab.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
 
@@ -288,8 +278,8 @@ const out = `/**
  *   const svg = halaIcons.createElement(halaIcons.icons.Send2);
  *
  * Keys are PascalCase. Hala names (Send2), the Lucide names components
- * already use (Send, Plus, X) and HALA DNA names (Transfers) all work. Names Hala does not draw stay on
- * Lucide 0.453.0 (ISC). Missing names are collected in halaIcons.missing.
+ * already use (Send, Plus, X) and HALA DNA names (Transfers) all work.
+ * Only LinkedIn, which Figma has no icon for, is drawn from Lucide 0.453.0 (ISC). Missing names are collected in halaIcons.missing.
  *
  * Icons with an Animated variant draw their moving parts as groups:
  *
@@ -303,6 +293,8 @@ const out = `/**
   const lucide = ${JSON.stringify(lucide)};
   const catalog = ${JSON.stringify(catalog)};
   const mirror = ${JSON.stringify(mirror)};
+  /* Hala name → its group and name on the Figma Icons page. */
+  const figma = ${JSON.stringify(Object.fromEntries(Object.keys(sums).map((n) => [renamed[n.split("/")[1]] || n.split("/")[1], n.split("/")])))};
 
   const pascal = (kebab) => kebab.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
   const table = {};
@@ -390,6 +382,11 @@ const out = `/**
     missing,
     catalog: { ...catalog },
     mirror: new Set(mirror),
+    /** Name of the component in Figma, such as "icon / Essential / send-2". */
+    figmaName: (name) => {
+      const kebab = catalog[name] || name;
+      return figma[kebab] ? \`icon / \${figma[kebab].join(" / ")}\` : "";
+    },
     names: () => Object.keys(hala),
     animatedNames: () => Object.keys(animated),
     aliases: () => ({ ...aliases }),

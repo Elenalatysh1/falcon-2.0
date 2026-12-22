@@ -220,6 +220,7 @@
   background: var(--background-selected);
   border-color: var(--action-primary);
   color: var(--text-selected);
+  --icon-secondary: currentColor;
 }
 
 .button-group[data-kind="icon"] {
@@ -238,6 +239,7 @@
   width: var(--size-md);
   border-radius: var(--radius-8);
   color: var(--text-secondary);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
 }
 
@@ -245,6 +247,7 @@
 .button-group[data-kind="icon"] > .button[data-role="segment"]:active:not([data-selected="true"]) {
   background: var(--background-hover);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   transform: none;
 }
 
@@ -253,6 +256,7 @@
 .button-group[data-kind="icon"] > .button[data-role="segment"][data-selected="true"]:active {
   background: var(--background-primary);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-1);
   transform: none;
 }
@@ -313,12 +317,14 @@
 
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"] {
   color: var(--danger);
+  --icon-secondary: currentColor;
 }
 
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"]:hover,
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"]:active {
   background: var(--status-error-tint);
   color: var(--danger);
+  --icon-secondary: currentColor;
 }
 
 .button-group-readout {
@@ -392,6 +398,7 @@
 .button-group[data-variant="primary"] .button-group-bar > .button:hover,
 .button-group[data-variant="primary"] .button-group-bar > .button:active {
   color: var(--text-on-action);
+  --icon-secondary: currentColor;
   box-shadow: var(--shadow-0);
   transform: none;
 }
@@ -408,6 +415,7 @@
 .button-group[data-variant="secondary"] .button-group-bar > .button:hover,
 .button-group[data-variant="secondary"] .button-group-bar > .button:active {
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
   box-shadow: var(--shadow-0);
   transform: none;
 }
@@ -615,12 +623,14 @@
 .button-group[data-kind="pair"][data-layout="stack"] > .button[data-variant="ghost"] {
   --button-height: var(--space-48);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .button-group[data-kind="pair"][data-layout="stack"] > .button[data-variant="ghost"]:hover,
 .button-group[data-kind="pair"][data-layout="stack"] > .button[data-variant="ghost"]:active {
   background: var(--background-hover);
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 :lang(ar) .button-group-choice,

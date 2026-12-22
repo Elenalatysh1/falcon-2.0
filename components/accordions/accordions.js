@@ -22,7 +22,6 @@
     confirm: "check",
     expand: "chevron-down",
     language: "globe",
-    loader: "loader-circle",
     notifications: "bell",
   };
 
@@ -157,8 +156,6 @@
       if (loading) {
         const spin = document.createElement("span");
         spin.className = "accordion-spinner";
-        const glyph = drawIcon("loader");
-        if (glyph) spin.append(glyph);
         trigger.append(spin);
       }
 

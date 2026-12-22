@@ -378,6 +378,7 @@ input {
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 
 .doc-page [data-theme] {
