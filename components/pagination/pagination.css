@@ -193,3 +193,10 @@
 .pgz-end[data-state="loading"] { flex-direction: column; align-items: stretch; }
 .pgz-end[data-state="loading"] .ld-skeleton { padding-block: 0; padding-inline: 0; background: transparent; }
 .pgz-end[data-state="loading"] .ld-bone { background: var(--border-default); }
+
+/* All the page numbers on a phone: no space between them, and a narrow gap mark. */
+@container (max-width: 360px) {
+  .pgz-numbers,
+  .pgz-pages { gap: 0; }
+  .pgz-gap { min-width: var(--space-5); }
+}

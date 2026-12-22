@@ -32,13 +32,13 @@
   /* Each state says the reason and the next step: a plain translation of the English Figma copy (to confirm). */
   const AR_FULL = {
     drag: { title: "أفلت الملف لرفعه" },
-    error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG أو PNG." },
+    error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG أو PNG." },
     disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." },
   };
   const AR_COMPACT = {
     default: { title: "أفلت السجل التجاري أو تصفّح", hint: "PDF أو JPG · حتى 10 ميجابايت" },
     drag: { title: "أفلت السجل التجاري لرفعه", hint: "PDF أو JPG · حتى 10 ميجابايت" },
-    error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG." },
+    error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." },
     disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
   };
   const COMPACT = [

@@ -45,7 +45,7 @@
     ["Careem", "Yesterday", "Yesterday", "Jeddah", "Visa", -38.5, "Settled", "Operations •• 2086", "كريم"],
     ["Online store #2041", "Yesterday", "Yesterday", "Online", "Apple Pay", 420, "Settled", "Marketing •• 4417", "المتجر #2041"],
     ["Hungerstation", "12 Oct", "12 Oct", "Malqa", "mada", 212, "Refunded", "Marketing •• 4417", "هنقرستيشن"],
-    ["STC Pay top-up", "12 Oct", "12 Oct", "Online", "Transfer", 5000, "Declined", "", "شحن STC Pay"],
+    ["STC Pay top-up", "12 Oct", "12 Oct", "Online", "Transfer", -5000, "Declined", "", "شحن STC Pay"],
     ["Panda", "11 Oct", "11 Oct", "Jeddah", "mada", -640.75, "Settled", "Marketing •• 4417", "بنده"],
   ].map(([merchant, when, day, branch, method, amount, status, card, merchantAr]) => ({
     merchant, merchantAr, when, day, branch, method, amount, status, card,
@@ -90,9 +90,10 @@
     "Omar Bakr": "عمر بكر", "Sara Al-Otaibi": "سارة العتيبي", "Fahad Al-Qahtani": "فهد القحطاني",
     Search: "بحث", Pending: "معلّقة", Refunded: "مستردّة",
     Filters: "الفلاتر", Reset: "إعادة ضبط", "No results · change filters": "لا نتائج · غيّر الفلاتر",
-    Visa: "فيزا", Transfer: "تحويل",
+    Visa: "فيزا", Transfer: "تحويل", Merchant: "التاجر", Amount: "المبلغ",
   };
   const tr = (lang, text) => (lang === "ar" && AR[text]) || text;
+  const whenText = (lang, text) => (lang === "ar" ? text.replace("Today", "اليوم").replace("Yesterday", "أمس").replace("Oct", "أكتوبر") : text);
   const showResults = (lang, n) => (lang === "ar" ? `عرض ${n} ${n >= 3 && n <= 10 ? "نتائج" : "نتيجة"}` : `Show ${n} result${n === 1 ? "" : "s"}`);
 
   function localize(node, lang) {
@@ -804,14 +805,9 @@
         table.append(empty);
         return;
       }
-      /* The list itself is not part of the filter bar; the Arabic sample shows the bar only. */
-      if (lang === "ar") {
-        table.hidden = true;
-        return;
-      }
       const headRow = el("div", "flt-grid flt-thead");
       ["Merchant", "Branch", "Method", "Amount", "Status"].forEach((name, index) => {
-        const cell = el("span", "", name);
+        const cell = el("span", "", tr(lang, name));
         if (index === 3) cell.className = "flt-amount";
         headRow.append(cell);
       });
@@ -819,13 +815,13 @@
       list.forEach((row) => {
         const line = el("div", "flt-grid flt-row");
         const merchant = el("div", "flt-merchant");
-        merchant.append(el("strong", "", row.merchant), el("span", "", row.when));
+        merchant.append(el("strong", "", lang === "ar" ? row.merchantAr : row.merchant), el("span", "", whenText(lang, row.when)));
         const amount = el("span", "flt-amount");
         /* A declined row never reads as money in: it is struck through. */
         amount.append(row.status === "Declined" ? amountNode(-Math.abs(row.amount), { signed: true, kind: "declined" }) : amountNode(row.amount, { signed: true }));
         const status = el("span", "flt-status");
-        status.append(statusBadge(row.status, TONE[row.status]));
-        line.append(merchant, el("span", "flt-quiet", row.branch), el("span", "flt-quiet", row.method), amount, status);
+        status.append(statusBadge(tr(lang, row.status), TONE[row.status]));
+        line.append(merchant, el("span", "flt-quiet", tr(lang, row.branch)), el("span", "flt-quiet", tr(lang, row.method)), amount, status);
         table.append(line);
       });
     }
@@ -1269,12 +1265,11 @@
         activity.append(empty);
       } else {
         const card = el("div", "flt-list");
-        const when = (text) => (lang === "ar" ? text.replace("Today", "اليوم").replace("Yesterday", "أمس").replace("Oct", "أكتوبر") : text);
         card.append(window.createList({
           divided: true,
           items: list.map((tx) => window.createTransactionRow({
             merchant: lang === "ar" ? tx.merchantAr : tx.merchant,
-            detail: `${when(tx.when)} · ${tr(lang, tx.method)}`,
+            detail: `${whenText(lang, tx.when)} · ${tr(lang, tx.method)}`,
             amount: tx.amount,
             flow: tx.status === "Declined" ? "declined" : tx.amount > 0 ? "in" : "out",
           })),

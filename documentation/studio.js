@@ -84,7 +84,9 @@
       const pay = el("div", "studio-row");
       pay.append(el("span", "", t.pay), amount("44.00"));
       const actions = el("div", "studio-actions");
-      actions.append(window.createButton({ label: t.cancel, variant: "secondary", size: "md" }), makeButton(t, "web"));
+      const main = makeButton(t, "web");
+      /* Two buttons side by side share one size. */
+      actions.append(window.createButton({ label: t.cancel, variant: "secondary", size: main.dataset.size || "md" }), main);
       box.append(to, pay, actions);
       page.append(box);
       frame.append(bar, page);
@@ -423,10 +425,11 @@
     const size = options.size;
     const loading = options.status === "loading";
     return window.createButton({
-      label: loading ? (options.lang === "ar" ? "جاري الدفع…" : "Paying…") : t.button,
+      /* Loading keeps the same label and amount, so the button keeps its width. */
+      label: t.button,
       variant: options.variant,
       size,
-      amount: options.showAmount && !loading ? "44.00" : undefined,
+      amount: options.showAmount ? "44.00" : undefined,
       amountLabel: options.lang === "ar" ? "ريال" : "riyals",
       block: platform !== "web",
       loading,
@@ -786,6 +789,12 @@
     },
   };
 
+  /* The total follows the chosen range, so the two never disagree. */
+  const totals = {
+    en: [["Spent today", "431.50"], ["Spent this week", "1,284.50"], ["Spent this month", "3,240.00"], ["Spent this year", "38,460.00"]],
+    ar: [["مصروف اليوم", "431.50"], ["مصروف الأسبوع", "1,284.50"], ["مصروف الشهر", "3,240.00"], ["مصروف السنة", "38,460.00"]],
+  };
+  let showView = () => {};
   const sizeFor = () => (state.size === "block" ? { block: true } : { size: state.size });
 
   function sample(platform) {
@@ -793,7 +802,7 @@
     const mobile = platform !== "web";
     if (state.type === "segment") {
       const options = w.views.slice(0, Number(state.count));
-      return group({ kind: "segment", ...sizeFor(), label: w.title.segment, options, value: options[0], state: state.status === "default" ? "" : state.status });
+      return group({ kind: "segment", ...sizeFor(), label: w.title.segment, options, value: options[0], onChange: (value) => showView(options.indexOf(value)), state: state.status === "default" ? "" : state.status });
     }
     if (state.type === "choice") {
       return group({ kind: "choice", label: w.title.choice, options: w.amounts.map((label, i) => ({ label, value: String(i) })), value: "1" });
@@ -834,7 +843,7 @@
   /* The screen around each group, built from the same studio blocks as the Button page. */
   const screens = {
     en: {
-      segment: { hero: ["Spent this week", "1,284.50"], rows: [["Al Baik", "44.00"], ["Jarir Bookstore", "215.00"], ["STC", "172.50"]] },
+      segment: { hero: totals.en[0], rows: [["Al Baik", "44.00"], ["Jarir Bookstore", "215.00"], ["STC", "172.50"]] },
       choice: { hero: ["Monthly card limit", "10,000"], rows: [["Card", "mada \u2022\u2022 3301"], ["Spent", "3,240.00"]] },
       filter: { hero: ["Selected methods", "1,284.50"], rows: [["mada", "812.00"], ["Visa", "472.50"]] },
       icon: { hero: ["Spent this month", "3,240.00"], rows: [["Food", "940.00"], ["Shopping", "1,610.00"], ["Bills", "690.00"]] },
@@ -843,7 +852,7 @@
       pair: { hero: ["You send", "2,500.00"], rows: [["To", "Nour Trading"], ["Fee", "0.00"]] },
     },
     ar: {
-      segment: { hero: ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", "1,284.50"], rows: [["\u0627\u0644\u0628\u064a\u0643", "44.00"], ["\u0645\u0643\u062a\u0628\u0629 \u062c\u0631\u064a\u0631", "215.00"], ["STC", "172.50"]] },
+      segment: { hero: totals.ar[0], rows: [["\u0627\u0644\u0628\u064a\u0643", "44.00"], ["\u0645\u0643\u062a\u0628\u0629 \u062c\u0631\u064a\u0631", "215.00"], ["STC", "172.50"]] },
       choice: { hero: ["\u062d\u062f \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0634\u0647\u0631\u064a", "10,000"], rows: [["\u0627\u0644\u0628\u0637\u0627\u0642\u0629", "mada \u2022\u2022 3301"], ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0634\u0647\u0631", "3,240.00"]] },
       filter: { hero: ["\u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u0645\u062d\u062f\u062f\u0629", "1,284.50"], rows: [["\u0645\u062f\u0649", "812.00"], ["Visa", "472.50"]] },
       icon: { hero: ["\u0645\u0635\u0631\u0648\u0641 \u0627\u0644\u0634\u0647\u0631", "3,240.00"], rows: [["\u0627\u0644\u0645\u0637\u0627\u0639\u0645", "940.00"], ["\u0627\u0644\u062a\u0633\u0648\u0642", "1,610.00"], ["\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631", "690.00"]] },
@@ -864,6 +873,10 @@
     slot.append(sample(platform));
     const hero = el("div", "studio-hero");
     hero.append(el("small", "", data.hero[0]), amount(data.hero[1]));
+    showView = (index) => {
+      const [label, value] = totals[state.lang][index];
+      hero.replaceChildren(el("small", "", label), amount(value));
+    };
     const box = el("div", "studio-box");
     data.rows.forEach(([label, value]) => {
       const row = el("div", "studio-row");
@@ -1706,18 +1719,19 @@
   if (!["ios", "android", "web"].includes(state.platform)) state.platform = "ios";
 
   const statuses = [["empty", "Empty"], ["focus", "Focus"], ["filled", "Filled"], ["near", "Near limit"], ["error", "Error"], ["disabled", "Disabled"]];
-  const long = "Invoice INV-2041, September supplies for the Olaya branch, second of three payments under the signed contract";
+  /* The counter counts the real text, so near is just under 140 and error is just over it. */
+  const long = "Invoice INV-2041, September supplies for the Olaya branch, second of three payments under the signed supply contract, order 118";
 
   const words = {
-    en: { title: "New transfer", label: "Note to beneficiary", value: "Invoice INV-2041, September supplies", long, help: "Shown on their statement", error: "Note is too long", to: "To", name: "Nour Trading", amount: "Amount", next: "Review transfer" },
-    ar: { title: "تحويل جديد", label: "ملاحظة للمستفيد", value: "فاتورة INV-2041، توريدات سبتمبر", long: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا، الدفعة الثانية من ثلاث دفعات حسب العقد الموقّع", help: "تظهر في كشف حسابه", error: "الملاحظة طويلة", to: "إلى", name: "مؤسسة نور التجارية", amount: "المبلغ", next: "مراجعة التحويل" },
+    en: { title: "New transfer", label: "Note to beneficiary", value: "Invoice INV-2041, September supplies", long, more: ", due by the end of October", help: "Shown on their statement", error: "Note is too long", to: "To", name: "Nour Trading", amount: "Amount", next: "Review transfer" },
+    ar: { title: "تحويل جديد", label: "ملاحظة للمستفيد", value: "فاتورة INV-2041، توريدات سبتمبر", long: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا في الرياض، الدفعة الثانية من ثلاث دفعات حسب عقد التوريد الموقّع، أمر الشراء رقم 118", more: "، تستحق قبل نهاية شهر أكتوبر القادم", help: "تظهر في كشف حسابه", error: "الملاحظة طويلة", to: "إلى", name: "مؤسسة نور التجارية", amount: "المبلغ", next: "مراجعة التحويل" },
   };
 
   function fieldNode() {
     const w = words[state.lang];
     const s = state.status;
-    const value = s === "empty" ? "" : s === "near" || s === "error" ? w.long : w.value;
-    const count = { empty: "0/140", focus: "36/140", filled: "36/140", near: "128/140", error: "152/140", disabled: "36/140" }[s];
+    const value = s === "empty" ? "" : s === "near" ? w.long : s === "error" ? w.long + w.more : w.value;
+    const count = `${value.length}/140`;
     return window.createTextArea({
       label: w.label,
       value,
@@ -1725,6 +1739,7 @@
       error: s === "error" ? w.error : "",
       state: s === "near" ? "filled" : s,
       count: state.counter === "on" ? count : "",
+      caret: s === "focus",
       tone: s === "near" ? "warn" : s === "error" ? "over" : "",
       visual: true,
       grip: false,
@@ -2096,7 +2111,7 @@
     else if (set === "row") {
       node.append(panel(w.sizes.map((label, i) => {
         const row = window.createChoice({ kind: "radio", label, checked: i === 0, disabled: i === 0 && state.status === "disabled" });
-        row.append(money("1,240.00", "span", "choice-extra sel-money"));
+        row.append(money(["990.00", "1,240.00", "1,490.00"][i], "span", "choice-extra sel-money"));
         return row;
       })));
     } else if (set === "card") node.append(...w.cards.map(card));
@@ -2374,7 +2389,8 @@
     };
     if (s === "error") extra.error = errors[state.lang][state.kind];
     if (state.helper === "off") extra.helper = "";
-    const empty = s === "placeholder";
+    /* An error that asks for a choice comes with nothing chosen. */
+    const empty = s === "placeholder" || s === "error";
     if (empty) Object.assign(extra, { value: state.kind === "multi" ? [] : "", query: "" });
     else if (state.kind === "combobox") extra.query = s === "open" ? demo.data[state.lang].query : demo.data[state.lang].banks[2][1];
     const node = demo[state.kind](extra, state.lang);
@@ -2407,7 +2423,7 @@
       "  options,",
       state.kind === "multi" ? '  countLabel: (n, total) => `${n} of ${total} selected`,' : null,
       state.helper === "on" && s !== "error" ? '  helper: "Shown on the receipt",' : null,
-      s === "error" ? '  error: "Choose a purpose to continue",' : null,
+      s === "error" ? `  error: "${errors.en[state.kind]}",` : null,
       s === "disabled" ? "  disabled: true," : null,
       s === "open" ? "  open: true," : null,
       "});",
@@ -2870,7 +2886,7 @@
 
   const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
 
-  /* Status, English, Arabic. Cancelled has no Arabic word yet, so it is English only. */
+  /* Status, English, Arabic. */
   const statuses = [
     ["settled", "Settled", "مُسدَّد"],
     ["pending", "Pending", "معلّق"],
@@ -2882,7 +2898,7 @@
     ["draft", "Draft", "مسودة"],
     ["expired", "Expired", "منتهي"],
     ["active", "Active", "نشطة"],
-    ["cancelled", "Cancelled", ""],
+    ["cancelled", "Cancelled", "ملغاة"],
   ];
   const copy = {
     en: { title: "Transaction", merchant: "Merchant", name: "Jarir Bookstore", card: "Card", date: "Date", when: "Today, 11:08" },
@@ -2976,7 +2992,7 @@
 
       function props() {
         api.props.replaceChildren(
-          prop("Status", statuses.filter((item) => state.lang === "en" || item[2]).map((item) => [item[0], item[1]]), "status"),
+          prop("Status", statuses.map((item) => [item[0], item[1]]), "status"),
           prop("Style", [["subtle", "Subtle"], ["outline", "Outline"], ["solid", "Solid"], ["dot", "Dot"]], "style"),
           prop("Size", [["lg", "L"], ["md", "M"], ["sm", "S"]], "size"),
           prop("Show icon", [["on", "On"], ["off", "Off"]], "icon"),
@@ -3168,7 +3184,7 @@
     const t = copy[state.lang];
     const value = badgeValue();
     const note = value === undefined ? "" : `, ${value === 4 ? t.count : value === "selected" ? t.selected : t.online}`;
-    return { type: state.type, size: state.size, tone: Number(state.tone), initials: t.initials, badge: value, label: `${t.name}${note}` };
+    return { type: state.type, size: state.size, tone: state.type === "image" ? undefined : Number(state.tone), initials: t.initials, badge: value, label: `${t.name}${note}` };
   }
 
   function field() {
@@ -3896,7 +3912,7 @@
       title: "Transfers",
       alert: { success: ["Payroll sent", "42 salaries are on their way."], info: ["Instant settlement", "Get POS sales in seconds."], warning: ["Daily limit close", "Limits reset at midnight."], error: ["Transfer failed", "The bank rejected the IBAN."], neutral: ["New statement", "September is ready."] },
       action: "View",
-      compact: "CR verified",
+      compact: { success: "CR verified", info: "CR under review", warning: "CR expires in 12 days", error: "CR expired" },
       toast: "Changes saved",
       snack: "Copied",
       push: ["New payment", "POS Olaya · counter 1"],
@@ -3907,7 +3923,7 @@
       title: "التحويلات",
       alert: { success: ["تم إرسال الرواتب", "42 راتباً في الطريق."], info: ["تسوية فورية", "مبيعاتك خلال ثوانٍ."], warning: ["اقتربت من الحد", "يُعاد ضبطه منتصف الليل."], error: ["فشل التحويل", "رفض البنك رقم الآيبان."], neutral: ["كشف جديد", "كشف سبتمبر جاهز."] },
       action: "عرض",
-      compact: "تم التحقق من السجل",
+      compact: { success: "تم التحقق من السجل", info: "السجل قيد المراجعة", warning: "ينتهي السجل خلال 12 يوماً", error: "انتهى السجل التجاري" },
       toast: "تم حفظ التغييرات",
       snack: "تم النسخ",
       push: ["تم استلام دفعة", "نقطة بيع العليا · الكاشير 1"],
@@ -3925,7 +3941,7 @@
     if (mobile) screen.append(window.createFeedback({ kind: "push", tone: "success", title: t.push[0], description: t.push[1], time: t.now, avatar: "H" }));
     screen.append(window.createFeedback({ kind: "alert", tone, style: state.style, title, description, action: t.action, dismissible: true }));
     /* Compact has no neutral variant in Figma. */
-    if (tone !== "neutral") screen.append(window.createFeedback({ kind: "compact", tone, title: t.compact }));
+    if (tone !== "neutral") screen.append(window.createFeedback({ kind: "compact", tone, title: t.compact[tone] }));
     screen.append(mobile
       ? window.createFeedback({ kind: "snackbar", tone: "success", title: t.snack, action: t.undo })
       : window.createFeedback({ kind: "toast", tone: "success", title: t.toast, action: t.undo }));
@@ -3934,22 +3950,23 @@
 
   function snippets() {
     const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const [title, message] = copy.en.alert[state.tone];
     const web = [
       "createFeedback({",
       '  kind: "alert",',
       `  tone: "${state.tone}",`,
       `  style: "${state.style}",`,
-      '  title: "Payroll sent",',
-      '  description: "42 salaries are on their way.",',
-      '  action: "View report",',
+      `  title: "${title}",`,
+      `  description: "${message}",`,
+      '  action: "View",',
       "  dismissible: true,",
       "});",
     ].join("\n");
-    const ios = `HalaInlineAlert("Payroll sent", message: "42 salaries are on their way.", tone: .${state.tone}, style: .${state.style})`;
+    const ios = `HalaInlineAlert("${title}", message: "${message}", tone: .${state.tone}, style: .${state.style})`;
     const android = [
       "HalaInlineAlert(",
-      '  title = "Payroll sent",',
-      '  message = "42 salaries are on their way.",',
+      `  title = "${title}",`,
+      `  message = "${message}",`,
       `  tone = FeedbackTone.${Name(state.tone)},`,
       `  style = AlertStyle.${Name(state.style)},`,
       ")",
@@ -4402,13 +4419,13 @@
   const copy = {
     en: {
       send: "Send money", to: "To", supplier: "Almarai Supply Co.", from: "From", account: "Main account •• 4410", amount: "Amount", next: "Continue",
-      limits: "Card limits", card: "Activate card", goals: "Goals", savings: "Savings goal", setup: "Account setup", done: "3 of 4 done", goalNote: "On track",
+      limits: "Card limits", card: "Activate card", goals: "Goals", savings: "Savings goal", setup: "Account setup", done: "3 of 4 done", goalNote: "On track", limitNote: "Close to the limit",
       steps: ["Recipient", "Amount", "Review", "Approval"],
       check: [["Order placed", "Done 14 Oct", "done"], ["Card printed", "Done 18 Oct", "done"], ["Activate your card", "Tap Activate when the card arrives.", "current", "Activate"], ["Set your PIN", "Available after activation.", "upcoming"]],
     },
     ar: {
       send: "إرسال أموال", to: "إلى", supplier: "شركة المراعي", from: "من", account: "الحساب الرئيسي •• 4410", amount: "المبلغ", next: "متابعة",
-      limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "على المسار",
+      limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "على المسار", limitNote: "قريب من الحد",
       steps: ["المستفيد", "المبلغ", "المراجعة", "الموافقة"],
       check: [["تم الطلب", "تم في 14 أكتوبر", "done"], ["طُبعت البطاقة", "تم في 18 أكتوبر", "done"], ["فعّل بطاقتك", "اضغط تفعيل عند وصول البطاقة.", "current", "تفعيل"], ["عيّن الرقم السري", "متاح بعد التفعيل.", "upcoming"]],
     },
@@ -4437,7 +4454,7 @@
       card(window.createProgressChecklist({ lang, steps: t.check.map(([name, description, status, action]) => ({ title: name, description, status, action })) }));
     } else {
       title = t.goals;
-      [[t.savings, t.goalNote, 80, "brand"], [t.setup, t.done, 75, "brand"], [t.limits, t.goalNote, 90, "warning"]].forEach(([name, note, value, tone]) => {
+      [[t.savings, t.goalNote, 80, "brand"], [t.setup, t.done, 75, "brand"], [t.limits, t.limitNote, 90, "warning"]].forEach(([name, note, value, tone]) => {
         const row = el("div", "pgd-goal");
         const text = el("div");
         text.append(el("b", "", name), el("small", "", note));
@@ -5377,8 +5394,8 @@
     }
     if (state.component === "sidebar") screen.append(main);
     else screen.append(part("topbar"), main);
-    if (state.component === "tabbar" || (state.component === "topbar" && type !== "modal")) screen.append(part("tabbar"));
-    return { title: ar ? "حلا للأعمال" : "Hala Business", address: "app.hala.com", node: screen };
+    if (state.component === "tabbar") screen.append(part("tabbar"));
+    return { title: ar ? "هلا للأعمال" : "Hala Business", address: "app.hala.com", node: screen };
   }
 
   const pick = (value) => value[0].toUpperCase() + value.slice(1);
@@ -5808,13 +5825,15 @@
     });
     const go = (next) => { state.page = next; redraw(); };
     if (state.pattern === "dots") {
-      const card = el("div", "pgz-card-art");
+      const pageNow = ((state.page - 1) % 4) + 1;
+      const card = window.createPaymentCard({ product: ["corporate", "purchase", "platinum", "expense"][pageNow - 1], last4: ["4417", "2086", "7731", "9902"][pageNow - 1], lang });
+      card.classList.add("pgz-card-art");
       screen.append(card, window.createPagination({ kind: "dots", lang, tone: state.tone, page: ((state.page - 1) % 4) + 1, pages: 4, onPage: go }), rows);
     } else {
       screen.append(rows);
       /* Phones do not show page numbers: the list loads more as it scrolls. */
       if (!web || state.pattern === "scroll") screen.append(window.createListEnd({ state: state.end, lang }));
-      else if (state.pattern === "table") screen.append(window.createPagination({ lang, page: state.page, pages: 25, total: 248, size: 10, onPage: go }));
+      else if (state.pattern === "table") screen.append(window.createPagination({ lang, page: state.page, pages: 50, total: 248, size: 5, sizes: [5, 10, 25], onPage: go }));
       else if (state.pattern === "step") screen.append(window.createPagination({ kind: "step", lang, page: state.page, pages: 248, total: 248, size: 1, onPage: go }));
       else screen.append(window.createPagination({ kind: "more", lang, page: 1, pages: 25, total: 248, size: 5 }));
     }
@@ -5822,7 +5841,7 @@
   }
 
   const WEB = {
-    table: 'createPagination({ page: 5, pages: 25, total: 248, size: 10, onPage, onSize });',
+    table: 'createPagination({ page: 5, pages: 50, total: 248, size: 5, sizes: [5, 10, 25], onPage, onSize });',
     step: 'createPagination({ kind: "step", page: 1, pages: 248, total: 248, size: 1, onPage });',
     more: 'createPagination({ kind: "more", page: 1, total: 248, size: 5, onMore });',
     dots: 'createPagination({ kind: "dots", page: 2, pages: 4, onPage });',
@@ -5884,14 +5903,25 @@
         shot.append(device(state, null, content));
         api.stage.replaceChildren(stageBar(), shot);
         codeTab.refresh();
+        props();
       }
       redraw = draw;
 
-      api.props.replaceChildren(
-        prop("Pattern", [["table", "Numbered"], ["step", "Previous / next"], ["more", "Load more"], ["dots", "Page dots"], ["scroll", "Infinite scroll"]], "pattern"),
-        prop("List end", [["loading", "Loading"], ["failed", "Failed"], ["end", "End"], ["filtered", "Filtered"]], "end"),
-        prop("Dots tone", [["brand", "Brand"], ["neutral", "Neutral"]], "tone"),
-      );
+      /* Each pattern shows only the choices that change it. Phones have no page numbers, so they always end the list. */
+      let shown = "";
+      function props() {
+        const list = state.platform !== "web" || state.pattern === "scroll";
+        const now = `${list}-${state.pattern === "dots"}`;
+        if (now === shown) return;
+        shown = now;
+        const inside = api.props.contains(document.activeElement);
+        api.props.replaceChildren(...[
+          prop("Pattern", [["table", "Numbered"], ["step", "Previous / next"], ["more", "Load more"], ["dots", "Page dots"], ["scroll", "Infinite scroll"]], "pattern"),
+          state.pattern !== "dots" && list ? prop("List end", [["loading", "Loading"], ["failed", "Failed"], ["end", "End"], ["filtered", "Filtered"]], "end") : null,
+          state.pattern === "dots" ? prop("Dots tone", [["brand", "Brand"], ["neutral", "Neutral"]], "tone") : null,
+        ].filter(Boolean));
+        if (inside) api.props.querySelector('[aria-checked="true"]')?.focus();
+      }
 
       const which = section("Which pattern to use", "Pick by how people move through the list.");
       which.append(table(["Pattern", "When", "Use it for"], [
@@ -6020,12 +6050,18 @@
     const stage = el("div", "ov-web");
     stage.dir = ar ? "rtl" : "ltr";
     stage.lang = lang;
-    const names = ar ? ["البيك", "مكتبة جرير", "شركة نور", "كريم", "بنده"] : ["Al Baik", "Jarir Bookstore", "Nour Trading", "Careem", "Panda"];
+    /* Card actions open over cards; everything else over merchants. */
+    const overCards = state.pattern === "menu" || MOBILE.includes(state.pattern);
+    const names = overCards
+      ? (ar ? ["التسويق •• 4417", "العمليات •• 2086", "السفر •• 7731", "الوقود •• 9902"] : ["Marketing •• 4417", "Operations •• 2086", "Travel •• 7731", "Fuel •• 9902"])
+      : (ar ? ["البيك", "مكتبة جرير", "شركة نور", "كريم", "بنده"] : ["Al Baik", "Jarir Bookstore", "Nour Trading", "Careem", "Panda"]);
     names.forEach((name) => stage.append(el("div", "ov-web-row", name)));
     if (!MOBILE.includes(state.pattern)) {
       if (state.pattern === "menu") {
         const menu = window.createOverlay({ kind: "menu", inline: true, lang });
         menu.classList.add("ov-web-menu");
+        /* The menu hangs from the button on the row it belongs to. */
+        [...stage.children].forEach((row) => row.append(window.createButton({ variant: "ghost", size: "sm", iconOnly: true, icon: "more", ariaLabel: `${ar ? "خيارات" : "Options for"} ${row.textContent}` })));
         stage.append(menu);
       } else if (state.pattern === "tooltip") {
         const tip = el("div", "ov-web-tip");
@@ -6149,7 +6185,7 @@
         ["Bottom sheet", "Height", "Opens at the height its content needs. Drag or tap the handle to resize; × is there too."],
         ["Bottom sheet", "Action", "Primary button fixed at the bottom, above the home indicator."],
         ["Bottom sheet", "Keyboard", "The sheet moves up with the keyboard and never covers the focused field."],
-        ["Action sheet", "Cancel", "Always present, in its own block, in bold. Android back does the same."],
+        ["Action sheet", "Close", "Always present, in its own block, in bold. Android back does the same."],
         ["Action sheet", "Not for", "Choosing values. Use a bottom sheet with radios instead."],
         ["Full-screen modal", "Header", "× at the start and the step count beside it, with the title above the fields."],
         ["Full-screen modal", "Leaving", "× with typed data asks before discarding."],
@@ -7220,6 +7256,12 @@
     stat: [["ready", "Ready"], ["fix", "Fix"], ["skipped", "Skipped"]],
   };
 
+  /* Drag over and Error say what is happening, as in Usage. */
+  const TEXT = {
+    en: { drag: { title: "Drop to upload" }, error: { title: "This is a .docx file", hint: "Upload a PDF, JPG or PNG." } },
+    ar: { drag: { title: "أفلت الملف لرفعه" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG أو PNG." } },
+  };
+
   const snippets = () => ({
     web: {
       dropzone: 'createDropzone({ state: "default", onFiles: (files) => upload(files) });',
@@ -7244,7 +7286,7 @@
     box.dir = lang === "ar" ? "rtl" : "ltr";
     if (state.part === "dropzone" || state.part === "compact") {
       const text = state.part === "compact" && lang === "en" ? { title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" } : {};
-      box.append(window.createDropzone({ size: state.part === "compact" ? "compact" : "full", state: value, lang, ...text }));
+      box.append(window.createDropzone({ size: state.part === "compact" ? "compact" : "full", state: value, lang, ...text, ...TEXT[lang][value] }));
     } else if (state.part === "row") {
       const copy = lang === "ar"
         ? { uploading: "2.1 ميجابايت · بقي 3 ث", uploaded: "1.2 ميجابايت · تم الرفع", failed: "كبير جداً · 14.2 ميجابايت. الحد 10 ميجابايت." }
@@ -7255,7 +7297,7 @@
       const detail = lang === "ar" ? "PDF أو JPG أو PNG · حتى 10 ميجابايت" : "PDF, JPG or PNG · up to 10 MB";
       box.append(window.createDocumentSlot({ lang, status: value, title, detail, progress: 64 }));
     } else {
-      const label = lang === "ar" ? "جاهز للدفع" : { ready: "Ready to pay", fix: "Need fixing", skipped: "Skipped" }[value];
+      const label = (lang === "ar" ? { ready: "جاهز للدفع", fix: "يحتاج إلى تصحيح", skipped: "تم تخطيه" } : { ready: "Ready to pay", fix: "Need fixing", skipped: "Skipped" })[value];
       box.append(window.createImportStat({ tone: value, count: value === "ready" ? 39 : value === "fix" ? 3 : 0, label }));
     }
     return box;
@@ -7631,6 +7673,7 @@
   const SIZES = { amount: [["xs", "XS"], ["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]], stat: [["s", "S"], ["m", "M"], ["l", "L"]] };
   const LABEL = { amount: "Kind", stat: "State" };
 
+  const amountValue = () => ({ debit: -8250, declined: -2150, muted: 2150, eur: 8250 }[state.value.amount] ?? 1240);
   const amountOptions = () => {
     const v = state.value.amount;
     const opts = { size: state.size.amount };
@@ -7653,7 +7696,7 @@
 
   const snippets = () => ({
     web: state.part === "amount"
-      ? `createAmount(${state.value.amount === "masked" ? 1240 : state.value.amount === "debit" ? 8250 : 1240}, ${JSON.stringify(amountOptions()).replace(/"(\w+)":/g, "$1: ").replace(/,/g, ", ")});`
+      ? `createAmount(${amountValue()}, ${JSON.stringify(amountOptions()).replace(/"(\w+)":/g, "$1: ").replace(/,/g, ", ")});`
       : `createKeyStat({ label: "Total sales", value: 1240, size: "${state.size.stat}", state: "${state.value.stat}", trend: "12.4%", caption: "vs previous period", sparkline: true });`,
     ios: 'Text(amount, format: .currency(code: "SAR")).font(.halaNumber(.large)).monospacedDigit()',
     android: 'AmountText(value = 1240.0, size = AmountSize.M, kind = AmountKind.Credit)',
@@ -7669,9 +7712,7 @@
     const box = el("div", "amd-view");
     box.dir = lang === "ar" ? "rtl" : "ltr";
     if (state.part === "amount") {
-      const v = state.value.amount;
-      const number = v === "debit" ? 8250 : v === "declined" ? 2150 : v === "muted" ? 2150 : v === "credit" ? 1240 : v === "eur" ? 8250 : 1240;
-      box.append(window.createAmount(number, amountOptions()));
+      box.append(window.createAmount(amountValue(), amountOptions()));
     } else {
       const card = el("div", "amd-card");
       card.append(window.createKeyStat(statOptions()));
@@ -7852,7 +7893,7 @@
       entry: `createAmountEntry({ value: ${state.value.entry === "empty" ? '""' : state.value.entry === "error" ? 52000 : 1250}, balance: 45000${state.value.entry === "warning" ? ', state: "warning"' : ""} });`,
       pad: `createKeypad({ type: "${state.value.pad}", style: "${state.style.pad}", onKey: (kind, digit) => entry.press(kind, digit) });`,
       strip: `createRecipientStrip({ recipients, selected: "Almarai", showAccount: ${state.value.strip === "on"} });`,
-      key: `createKey({ kind: "${state.value.key}", digit: "1", style: "${state.style.key}", state: "${state.keyState}" });`,
+      key: `createKey({ kind: "${state.value.key}", digit: "2", style: "${state.style.key}", state: "${state.keyState}" });`,
     }[state.part],
     ios: 'AmountEntry(value: $amount, balance: 45_000) { KeypadView(type: .amount) }',
     android: 'AmountEntry(value = amount, balance = 45000.0) { Keypad(type = KeypadType.Amount) }',
@@ -7876,7 +7917,7 @@
       box.append(window.createRecipientStrip({ recipients: RECIPIENTS, selected: "Almarai", showAccount: state.value.strip === "on", lang }));
     } else {
       const wrap = el("div", "med-key-stage");
-      wrap.append(window.createKey({ kind: state.value.key, digit: "1", letters: "ABC", style: state.style.key, state: state.keyState === "default" ? "specimen" : state.keyState, lang }));
+      wrap.append(window.createKey({ kind: state.value.key, digit: "2", letters: "ABC", style: state.style.key, state: state.keyState === "default" ? "specimen" : state.keyState, lang }));
       box.append(wrap);
     }
     return box;

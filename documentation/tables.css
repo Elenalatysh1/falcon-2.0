@@ -185,6 +185,9 @@
 .dtd-matrix .dt-td { justify-content: flex-start; min-width: 0; padding-inline: var(--space-3); }
 .dtd-matrix .dt-td[data-type="amount"] { justify-content: flex-end; }
 [data-page="data-tables"] .dtd-frame { margin-inline: 0; }
+/* The desktop table keeps its columns; on a narrow page it scrolls sideways. */
+[data-page="data-tables"] .dtd-frame[data-width="desktop"] { overflow-x: auto; }
+[data-page="data-tables"] .dtd-frame[data-width="desktop"] > * { min-width: calc(var(--space-10) * 24); }
 [data-page="data-tables"] .dtd-frame[data-width="tablet"] { max-width: calc(var(--space-10) * 19); }
 [data-page="data-tables"] .dtd-frame[data-width="mobile"] { max-width: calc(var(--space-10) * 9 + var(--space-6)); }
 [data-page="data-tables"] .dtd-phone { display: flex; justify-content: center; --size-phone: calc(var(--space-14) * 14); }

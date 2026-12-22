@@ -216,7 +216,7 @@
 .badge[data-tone="ink"][data-variant="subtle"],
 .badge[data-tone="gradient"][data-variant="subtle"] {
   background: var(--badge-solid);
-  color: var(--text-on-brand);
+  color: var(--badge-text);
 }
 
 .badge[data-variant="solid"] .hala-icon,

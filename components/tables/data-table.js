@@ -96,7 +96,11 @@
     return svg;
   }
 
-  function initials(name) {
+  /* Arabic shows one letter, as in Figma: without the article and without the word for shop, company or pharmacy. */
+  const ARABIC_INITIAL = { "STC Pay": "س" };
+  function initials(name, lang) {
+    if (lang === "ar" && ARABIC_INITIAL[name]) return ARABIC_INITIAL[name];
+    if (/^[\u0600-\u06ff]/.test(name)) return name.replace(/^(شركة|مكتبة|صيدلية|مطاعم)\s+/, "").replace(/^ال/, "")[0];
     const words = name.split(/[\s·]+/).filter(Boolean);
     return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
   }
@@ -112,10 +116,10 @@
   }
 
   function amount(row, size) {
-    const declined = row.status === "Declined";
-    return createAmount(declined ? Math.abs(row.amount) : row.amount, {
-      signed: !declined,
-      kind: declined ? "muted" : row.amount > 0 ? "credit" : "plain",
+    /* A declined payment is struck through, as in Amounts and Lists. */
+    return createAmount(row.amount, {
+      signed: true,
+      kind: row.status === "Declined" ? "declined" : row.amount > 0 ? "credit" : "plain",
       size: size || "s",
     });
   }
@@ -124,8 +128,8 @@
     return createBadge({ label: copy.statuses[row.status], tone: TONE[row.status], variant: "subtle", size: "sm", icon: true });
   }
 
-  function avatar(row) {
-    const node = el("span", "list-avatar", initials(row.name));
+  function avatar(row, lang) {
+    const node = el("span", "list-avatar", lang === "ar" ? initials(row.ar || row.name, "ar") : initials(row.name));
     node.dataset.tone = String(row.tone);
     node.setAttribute("aria-hidden", "true");
     return node;
@@ -182,7 +186,7 @@
       meta.append(el("span", "dt-mono", dateText(row, copy)), el("span", "dt-dot", "·"), el("span", "dt-mono", methodText(row, copy)));
       text.append(meta);
     }
-    wrap.append(avatar(row), text);
+    wrap.append(avatar(row, lang), text);
     return wrap;
   }
 
@@ -236,7 +240,8 @@
       numbers.append(button);
       last = value;
     });
-    const compact = el("span", "dt-pages-compact", `${page} / ${pages}`);
+    const compact = el("bdi", "dt-pages-compact", `${page} / ${pages}`);
+    compact.dir = "ltr";
     compact.setAttribute("aria-hidden", "true");
     nav.append(prev, numbers, compact, next);
     return nav;
@@ -586,7 +591,12 @@
       const to = Math.min(state.page * state.size, rows.length);
       const [range, of] = copy.range(from, to, rows.length);
       const count = el("span", "dt-range");
-      count.append(el("strong", "", range), el("span", "dt-range-of", of));
+      /* Numbers read left to right in Arabic too: 1–10, not 10–1. */
+      const shown = el("bdi", "", range);
+      shown.dir = "ltr";
+      const strong = el("strong");
+      strong.append(shown);
+      count.append(strong, el("span", "dt-range-of", of));
       foot.append(count, pager(state.page, pages, copy, (page) => { state.page = page; state.focus = `page-${page}`; paint(true); }), sizes(state.size, copy, (size) => { state.size = size; state.page = 1; state.focus = `size-${size}`; paint(true); }));
       return foot;
     }

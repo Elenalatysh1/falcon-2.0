@@ -80,7 +80,8 @@
 
   function fillCells() {
     const grid = matrix(["Web", "Mobile"], CELLS.map(([name, state, day]) => [name, [state, day]]),
-      (size, [state, day]) => createDateCell(state, day, size.toLowerCase()));
+      /* Touch has no hover, so the Mobile cell stays empty. */
+      (size, [state, day]) => (state === "hover" && size === "Mobile" ? el("span", "", "–") : createDateCell(state, day, size.toLowerCase())));
     grid.classList.add("dp-matrix");
     grid.querySelectorAll(".spec-row").forEach((row, index) => row.append(el("small", "", CELLS[index][3])));
     mount("cells").append(surface(grid));

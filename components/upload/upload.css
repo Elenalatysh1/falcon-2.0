@@ -142,7 +142,7 @@
 }
 .upl-stat[data-tone="fix"] { background: var(--status-error-tint); color: var(--status-error-text); }
 .upl-stat[data-tone="skipped"] { background: var(--surface-sunken); color: var(--text-secondary); }
-.upl-count { font-family: var(--font-mono); font-size: var(--type-amount-drawer); line-height: var(--type-amount-drawer-line); font-weight: var(--font-weight-semibold); }
+.upl-count { inline-size: fit-content; font-family: var(--font-mono); font-size: var(--type-amount-drawer); line-height: var(--type-amount-drawer-line); font-weight: var(--font-weight-semibold); }
 .upl-label { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 
 .upl-issue {

@@ -29,6 +29,13 @@
 [data-page="charts"] .chd-sum { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--space-1) / 2); }
 [data-page="charts"] .chd-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7)), 1fr)); gap: var(--space-4); }
 
+/* Phones: thinner padding, so a seven digit amount stays inside its card. */
+@media (max-width: 480px) {
+  [data-page="charts"] .chd-dash { padding: var(--space-3); }
+  [data-page="charts"] .chd-card,
+  [data-page="charts"] .chd-kpi { padding: var(--space-4); }
+}
+
 [data-page="charts"] .chd-w-web { max-width: 100%; }
 [data-page="charts"] .chd-w-ipad { width: 100%; max-width: calc(var(--space-14) * 15); }
 [data-page="charts"] .chd-w-phone { width: 100%; max-width: calc(var(--space-14) * 7 - var(--space-2)); }
@@ -46,6 +53,8 @@
 [data-page="charts"] .chd-screen { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; }
 
 /* In the state rows, charts keep the width Figma gives them. */
+/* Room above a pair for its three-line tooltip, so it does not cover the bar in the row above. */
+[data-page="charts"] .spec-matrix .ch-bar-solo[data-series="pair"] { margin-block-start: calc(var(--space-14) * 2); }
 [data-page="charts"] .spec-items > .ch-bars { width: 100%; max-width: calc(var(--space-14) * 11 + var(--space-6)); margin-block-start: var(--space-6); }
 [data-page="charts"] .spec-items > .ch-card[data-platform="web"] { width: 100%; max-width: calc(var(--space-14) * 13 - var(--space-2)); }
 [data-page="charts"] .spec-items > .ch-card[data-platform="app"] { width: 100%; max-width: calc(var(--space-14) * 6 + var(--space-5) + var(--space-1) / 2); }

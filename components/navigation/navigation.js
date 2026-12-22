@@ -1208,9 +1208,10 @@
       items.forEach((link) => col.append(el("span", "", link)));
       top.append(col);
     });
+    /* Sample CR and VAT numbers: use the real ones in a product. */
     const legal = el("div", "nv-legal");
     legal.append(
-      el("span", "", "© 2026 Hala. Licensed by the Saudi Central Bank (SAMA). CR 1010000000 · VAT 300000000000003. Placeholder details, replace before launch."),
+      el("span", "", "© 2026 Hala. Licensed by the Saudi Central Bank (SAMA). CR 1010000000 · VAT 300000000000003."),
       el("span", "", "English · العربية"),
     );
     footer.append(top, legal);
@@ -1232,7 +1233,9 @@
     const sticky = el("div", "nv-sticky");
     const dirty = el("span", "nv-dirty");
     dirty.append(el("i"), document.createTextNode("2 unsaved changes"));
-    sticky.append(dirty, el("span", "nv-grow"), el("span", "nv-secondary", "Discard"), el("span", "nv-primary", "Save changes"));
+    const stickyActions = el("span", "nv-sticky-actions");
+    stickyActions.append(el("span", "nv-secondary", "Discard"), el("span", "nv-primary", "Save changes"));
+    sticky.append(dirty, stickyActions);
     stickyCard.append(stickyCopy, sticky);
     const pair = el("div", "nv-cards-2");
     pair.append(slimCard, stickyCard);

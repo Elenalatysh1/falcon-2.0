@@ -53,7 +53,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  padding-block: var(--space-2);
   min-height: var(--table-row-height);
+  box-sizing: border-box;
 }
 .dt-bulk-count { font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
 .dt-bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-inline-start: auto; }
@@ -342,6 +344,8 @@ span.dt-icon-btn { cursor: default; }
 
 /* Table breakpoint · Mobile: the outline drops (table/outline-width 0). */
 @container dt (max-width: 599px) {
+  /* Names wrap here, so three lines need air above and below. */
+  .dt-columns .dt-body .dt-row { padding-block: var(--space-1); }
   .dt-preset .dt-card { border-width: 0; border-radius: 0; }
   .dt-preset .dt-identity { gap: var(--space-2); }
   .dt-toolbar { display: none; }

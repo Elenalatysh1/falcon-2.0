@@ -59,7 +59,7 @@
   const MONTHS_AR = ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل"];
   /* Bar heights as the Figma Bar chart sets them: 92, 115, 108, 77, 81, 90 and 148 of 160. */
   const WEEK = [92, 115, 108, 77, 81, 90, 148].map((n) => n / 160);
-  /* The week adds up to the sales total of the app card, 288,410: 5,494 transactions at 52.50 on average, POS and Online together. */
+  /* The week adds up to the sales total of the web and app cards, 288,410: 5,494 transactions at 52.50 on average, POS and Online together. */
   const SALES_SCALE = 288410 / WEEK.reduce((sum, share) => sum + share, 0);
 
   function el(tag, className, text) {
@@ -255,11 +255,11 @@
   function webHeader(options, copy, lang) {
     const head = el("div", "flt-chart-head ch-web-head");
     const totals = el("div", "flt-total-wrap");
-    const kicker = el("span", "flt-kicker", options.title || copy.sales);
+    const kicker = el("span", "flt-kicker", options.title || copy.appTitle);
     const total = el("span", "ch-total");
-    total.append(amount(options.state === "empty" ? 0 : options.total == null ? 226500 : options.total, "l"));
+    total.append(amount(options.state === "empty" ? 0 : options.total == null ? 288410 : options.total, "l"));
     const delta = el("span", "ch-delta");
-    delta.append(trend(`${options.trend == null ? "12.4" : options.trend}%`, "up"), el("span", "", copy.vs));
+    delta.append(trend(`${options.trend == null ? "6.2" : options.trend}%`, "up"), el("span", "", copy.vs));
     totals.append(kicker, total);
     /* No sales, so nothing to compare. */
     if (options.state !== "empty") totals.append(delta);
@@ -578,7 +578,7 @@
   const FLOW_MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
   const FLOW_MONTHS_AR = ["نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"];
   const FLOW_IN = [412, 388, 455, 430, 498, 520, 476, 540, 565, 512, 590, 612];
-  const FLOW_OUT = [365, 402, 398, 421, 450, 470, 488, 455, 510, 530, 520, 548];
+  const FLOW_OUT = [365, 402, 398, 421, 450, 470, 488, 455, 510, 530, 520, 548.2];
 
   function money(value) {
     return Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -644,7 +644,11 @@
     head.append(sums, tools);
     const plot = el("div", "ch-flow-plot");
     const axis = el("div", "ch-flow-axis");
-    ["750K", "500K", "250K", "0"].forEach((label) => axis.append(el("span", "", label)));
+    [750000, 500000, 250000, 0].forEach((value) => {
+      const label = el("span");
+      label.append(createAmount(value, { size: "xs", whole: true }));
+      axis.append(label);
+    });
     const body = el("div", "ch-flow-body");
     const grid = el("div", "ch-flow-grid");
     grid.setAttribute("aria-hidden", "true");

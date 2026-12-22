@@ -144,10 +144,16 @@
 [data-page="overlays"] .studio-browser .ov-web { position: relative; min-height: calc(var(--space-14) * 9); contain: layout; }
 [data-page="overlays"] .ov-web { display: flex; flex-direction: column; gap: var(--space-2); }
 [data-page="overlays"] .ov-web-row { padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--surface-subtle); font-size: var(--type-body-s-size); }
-[data-page="overlays"] .ov-web-menu { align-self: flex-end; }
+[data-page="overlays"] .ov-web-row:has(button) { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-1); }
+/* The menu opens over the rows, under the button it belongs to. */
+[data-page="overlays"] .ov-web-menu { position: absolute; inset-block-start: calc(var(--space-14) + var(--space-2)); inset-inline-end: var(--space-6); }
+/* On a phone the full-screen modal starts under the status bar, so the time stays readable. */
+[data-page="overlays"] .studio-device .overlay[data-kind="fullscreen"] .overlay-panel { top: var(--size-status-bar); }
 [data-page="overlays"] .ov-web-tip { display: flex; align-items: center; gap: var(--space-2); padding-block-end: var(--space-10); font-size: var(--type-body-s-size); }
 /* The scrim covers the whole page card in the browser frame. */
 [data-page="overlays"] .studio-browser .studio-box { padding: 0; }
 [data-page="overlays"] .studio-browser .ov-web { padding: var(--space-4); border-radius: inherit; }
 /* The Arabic tooltip is wider than its label; keep it off the menu beside it. */
 [data-page="overlays"] .ov-tip-space:has([lang="ar"]) { margin-inline: var(--space-10); }
+/* Same reason in the browser frame: keep it inside the white card. */
+[data-page="overlays"] .ov-web-tip:lang(ar) { padding-inline-start: var(--space-3); }

@@ -18,6 +18,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Marketing header on a phone: logo and sign in, then the links, then the call to action. */
+  [data-page="navigation"] .nv-mbar { justify-content: space-between; padding-block: var(--space-4); }
+  [data-page="navigation"] .nv-links { order: 1; flex: 1 1 100%; justify-content: space-between; }
+  [data-page="navigation"] .nv-link { padding-inline: 0; }
+  [data-page="navigation"] .nv-mbar > .nv-primary { order: 2; flex: 1 1 100%; }
+
   [data-page="navigation"] .nv-feature {
     grid-column: auto;
     grid-row: auto;
@@ -29,6 +35,12 @@
 [data-page="navigation"] .studio-device .studio-body { padding-inline: 0; }
 [data-page="navigation"] .nv-screen { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-block-size: calc(var(--space-14) * 7); }
 [data-page="navigation"] .nv-screen-main { flex: 1; padding-inline: var(--space-3); }
-[data-page="navigation"] .studio-stage .nv-tabitem { flex: 1; min-width: 0; }
+[data-page="navigation"] .studio-stage .nv-tabbar:not([data-layout="floating"]) .nv-tabitem { flex: 1; min-width: 0; }
 [data-page="navigation"] [data-nav="mobile"] > [dir="rtl"] { align-self: flex-start; }
 [data-page="navigation"] [data-nav="mobile"] > * { min-width: 0; max-width: 100%; }
+
+/* Beside the side menu the page is narrow: keep the marketing links on one line. */
+@media (min-width: 761px) and (max-width: 1279px) {
+  [data-page="navigation"] .nv-links { flex-wrap: nowrap; gap: 0; }
+  [data-page="navigation"] .nv-link { padding-inline: var(--space-2); }
+}

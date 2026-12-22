@@ -54,7 +54,7 @@
   gap: var(--gap-day);
   padding: var(--gap-day);
   border-radius: var(--radius-pill);
-  background: var(--border-default);
+  background: var(--surface-pressed);
 }
 
 .es-tab,

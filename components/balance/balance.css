@@ -213,7 +213,8 @@
 }
 
 .br-switcher { max-inline-size: 100%; }
-.br-switcher .button-label { overflow: hidden; text-overflow: ellipsis; }
+/* Padding inside the cut area keeps the g and the Arabic dots; the negative margin keeps the height. */
+.br-switcher .button-label { overflow: hidden; text-overflow: ellipsis; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
 
 .br-logo {
   display: grid;

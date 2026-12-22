@@ -442,10 +442,6 @@ body.docs {
     transform: none;
   }
 
-  .docs-search-label {
-    display: none;
-  }
-
   .docs-menu {
     display: flex;
     align-items: center;
@@ -459,5 +455,12 @@ body.docs {
     font: inherit;
     font-size: var(--docs-type-body-s-size);
     cursor: pointer;
+  }
+}
+
+/* Phones have no keyboard: show the word, not the shortcut. */
+@media (max-width: 760px) {
+  .docs-search .command-menu-kbd {
+    display: none;
   }
 }

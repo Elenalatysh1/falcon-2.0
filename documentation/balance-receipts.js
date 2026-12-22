@@ -7,7 +7,7 @@
   const RECEIVED = 2530;
   const IBAN = "SA57 3010 •••• 1951";
   const ACTIVITY = [
-    { initials: "AB", merchant: "Al Baik · Olaya", merchantAr: "البيك · العليا", detail: "12:41 · mada •• 3301", detailAr: "12:41 · مدى •• 3301", amount: 820.5, flow: "out", status: "Pending", statusAr: "معلّق" },
+    { initials: "AB", merchant: "Al Baik · Olaya", merchantAr: "البيك · العليا", detail: "12:41 · mada •• 3301", detailAr: "12:41 · مدى •• 3301", amount: 86.25, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
     { initials: "NT", merchant: "Nour Trading Co", merchantAr: "شركة نور للتجارة", detail: "11:20 · Bank transfer", detailAr: "11:20 · تحويل بنكي", amount: 1240, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
     { initials: "ST", merchant: "STC Business", merchantAr: "إس تي سي للأعمال", detail: "10:05 · Bill payment", detailAr: "10:05 · سداد فاتورة", amount: 345, flow: "out", status: "Settled", statusAr: "مُسدَّد" },
     { initials: "JA", merchant: "Jarir Bookstore", merchantAr: "مكتبة جرير", detail: "09:12 · mada •• 3301", detailAr: "09:12 · مدى •• 3301", amount: 219, flow: "out", status: "Pending", statusAr: "معلّق" },
@@ -261,7 +261,7 @@
         ["Arabic · Stacked · Hidden", createBalanceHeader({ balance: BALANCE, trend: 8.1, lang: "ar", layout: "stacked", masked: true })],
       ])),
       group("Receipt card · Review, Success, Pending", matrix(["Review", "Success", "Pending"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => receipt(column.toLowerCase(), lang))),
-      group("Detail row · Amount, Total — existing Lists component, two new styles", matrix(["Amount", "Total"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => {
+      group("Detail row · Amount, Total", matrix(["Amount", "Total"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => {
         const node = column === "Amount" ? amountRow(1200, lang) : createDetails([{ label: copyOf(lang).total, value: 1250, style: "total" }]);
         return rtl(node, lang);
       })),

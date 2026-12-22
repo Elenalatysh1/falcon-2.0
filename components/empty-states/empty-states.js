@@ -622,7 +622,7 @@
       mark.dataset.tone = tone;
       const actions = el("div", "es-actions");
       actions.append(cta(primary, "ink", undefined, undefined, "md"));
-      if (secondary) actions.append(cta(secondary, "secondary"));
+      if (secondary) actions.append(cta(secondary, "secondary", undefined, undefined, "md"));
       card.append(mark, el("h3", "", title), el("p", "", desc), actions);
       root.append(card);
     });

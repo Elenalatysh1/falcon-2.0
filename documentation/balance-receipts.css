@@ -13,6 +13,8 @@
 
 /* Web frames: the App shell sidebar, the top bar and the page */
 .brd-app {
+  box-sizing: border-box;
+  border: var(--border-width) solid var(--border-subtle);
   display: flex;
   min-block-size: calc(var(--space-14) * 15);
   overflow: hidden;
@@ -22,7 +24,7 @@
 
 .brd-app:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 .brd-app > .nv-side { flex: none; }
-.brd-main { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
+.brd-main { container: nv-main / inline-size; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
 .brd-page { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
 
 .brd-activity {
@@ -39,6 +41,7 @@
 }
 
 .brd-stage { position: relative; overflow: hidden; border-radius: var(--radius-l); }
+.brd-stage .brd-app { isolation: isolate; }
 .brd-stage .overlay[data-contained="true"] { position: absolute; inset: 0; }
 
 .brd-a4 {
@@ -74,6 +77,8 @@
 [data-br="states"] .spec-matrix { padding-block-end: var(--space-2); }
 /* A receipt card never gets narrower than its longest row; a narrow page scrolls the row instead. */
 [data-br="states"] .spec-matrix:has(> .br-receipt) { grid-template-columns: fit-content(calc(var(--space-14) * 2)) repeat(var(--cols), minmax(calc(var(--space-14) * 5), 1fr)); overflow-x: auto; }
+/* Balance cards keep the phone width, so the IBAN and its button stay on one line. */
+[data-br="states"] .spec-matrix:has(> .br-hero) { grid-template-columns: fit-content(calc(var(--space-14) * 2)) repeat(var(--cols), minmax(calc(var(--space-14) * 6 + var(--space-2)), 1fr)); overflow-x: auto; }
 [data-br="states"] .br-balance-header,
 [data-br="states"] .br-receipt,
 [data-br="states"] .list-details { inline-size: 100%; box-sizing: border-box; }
@@ -84,10 +89,10 @@
 .brd-switcher { align-self: flex-start; margin-block-end: var(--space-2); }
 [data-br="responsive"] { display: flex; flex-direction: column; }
 .brd-frames { display: flex; flex-direction: column; }
-.brd-frame { box-sizing: border-box; inline-size: 100%; border-radius: var(--radius-l); background: var(--surface-canvas); overflow: hidden; }
+.brd-frame { box-sizing: border-box; border: var(--border-width) solid var(--border-subtle); inline-size: 100%; border-radius: var(--radius-l); background: var(--surface-canvas); overflow: hidden; }
 .brd-frame[data-width="tablet"] { max-inline-size: calc(var(--space-14) * 14.9); }
 .brd-frame[data-width="mobile"] { max-inline-size: calc(var(--space-14) * 7); }
-.brd-frame .brd-app { border-radius: 0; }
+.brd-frame .brd-app { border: 0; border-radius: 0; }
 .brd-app-frame { display: flex; flex-direction: column; min-block-size: calc(var(--space-14) * 15); }
 .brd-app-frame > .brd-home { flex: 1; padding: var(--space-4); }
 .brd-frame .brd-activity { padding: var(--space-3) var(--space-4); }
@@ -101,3 +106,5 @@
 
 /* Studio stage */
 .brd-view { display: grid; justify-items: center; inline-size: 100%; }
+/* These two take the width of what holds them. */
+.brd-view > :is(.br-balance-header, .br-perforation) { inline-size: 100%; box-sizing: border-box; --br-notch: var(--surface-canvas); }

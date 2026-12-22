@@ -46,9 +46,9 @@
   };
 
   const BRANCHES = [
-    { label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 412600, share: 100 },
-    { label: "Al Malqa, Riyadh", labelAr: "الملقا، الرياض", amount: 318000, share: 77 },
-    { label: "Jeddah Corniche", labelAr: "كورنيش جدة", amount: 264300, share: 64 },
+    { label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 83400, share: 100 },
+    { label: "Al Malqa, Riyadh", labelAr: "الملقا، الرياض", amount: 64220, share: 77 },
+    { label: "Jeddah Corniche", labelAr: "كورنيش جدة", amount: 53380, share: 64 },
   ];
   const COUNTERPARTIES = [
     { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "positive" },
@@ -174,7 +174,7 @@
     const t = T[lang];
     const tiles = el("div", "chd-kpis");
     tiles.append(
-      kpi(lang, { label: t.balance, value: 1284530.2, trend: "4.2%", caption: t.balanceCaption, spark: "rising" }),
+      kpi(lang, { label: t.balance, value: 1284530.2, trend: "10.4%", caption: t.balanceCaption, spark: "rising" }),
       kpi(lang, { label: t.moneyIn, value: 612000, trend: "3.7%", caption: t.monthCaption, spark: "rising" }),
       kpi(lang, { label: t.moneyOut, value: 548200, trend: "5.4%", bad: true, caption: t.monthCaption, spark: "rising" }),
       kpi(lang, { label: t.pending, count: 6, caption: t.pendingCaption }),
@@ -217,11 +217,7 @@
     card.append(sums, createBarChart({ count: 6, series: "pair", lang, labels: FLOW.months[lang].slice(-6), values: flowValues(6), scale: FLOW.scale }));
     const list = el("div", "chd-card");
     list.append(el("h3", "chd-h", t.counterparties));
-    [
-      { label: "Careem", labelAr: "كريم", amount: 98400, trend: "12.4%", shape: "rising", tone: "positive" },
-      { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 41250, trend: "6.0%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
-      { label: "STC", labelAr: "إس تي سي", amount: 22900, trend: "0.0%", shape: "flat", tone: "neutral", trendTone: "flat" },
-    ].forEach((row) => list.append(createRankedRow({ ...row, lang, style: "stacked", trend: row.trend, trendTone: row.trendTone || "up" })));
+    COUNTERPARTIES.slice(0, 3).forEach((row) => list.append(createRankedRow({ ...row, lang, style: "stacked", trend: row.trend, trendTone: row.trendTone || "up" })));
     body.append(card, list);
     return body;
   }

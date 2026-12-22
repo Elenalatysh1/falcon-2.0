@@ -217,9 +217,9 @@
       [label("Detail row", "Text, mono, amount and total."), box(facts(false))],
       [label("Detail row · Arabic"), arabic(facts(true))],
       [label("Transaction detail", "A transaction once opened: in the Read drawer on web, a bottom sheet on mobile."), box(detail(DAYS[0].rows[0]))],
-      [label("Product row · select", "Tick to pick products."), box(product({}), product({ selected: true }), product({ price: 40, oldPrice: 36, unitPrice: 20 }))],
-      [label("Product row · cart", "The bin shows at 1, minus above 1."), box(product({ kind: "cart" }), product({ kind: "cart", quantity: 3 }))],
-      [label("Product row · Arabic"), arabic(productAr({ selected: true }), productAr({ kind: "cart", quantity: 2 }))],
+      [label("Product row · select", "Tick to pick products."), box(product({}), product({ selected: true }), product({ price: 36, oldPrice: 40, unitPrice: 18 }))],
+      [label("Product row · cart", "The bin shows at 1, minus above 1."), box(product({ kind: "cart" }), product({ kind: "cart", quantity: 3, price: 54, unitPrice: 18 }))],
+      [label("Product row · Arabic"), arabic(productAr({ selected: true }), productAr({ kind: "cart", quantity: 2, price: 36, unitPrice: 18 }))],
       [label("Product card", "Default, in cart, unavailable."), cards(false)],
       [label("Product card · Arabic"), rtl(cards(true))],
     ]));

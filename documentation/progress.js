@@ -81,11 +81,11 @@
     };
     mount("stepper").append(lines([
       ["Try it", box(stepperFlow())],
-      ["Current 1", box(stepper(1))],
-      ["Current 2", box(stepper(2))],
-      ["Current 3", box(stepper(3))],
-      ["Current 4", box(stepper(4))],
-      ["Five steps", box(stepper(3, "en", 5))],
+      ["Current 1", box(stepper(1), "pgd-desk")],
+      ["Current 2", box(stepper(2), "pgd-desk")],
+      ["Current 3", box(stepper(3), "pgd-desk")],
+      ["Current 4", box(stepper(4), "pgd-desk")],
+      ["Five steps", box(stepper(3, "en", 5), "pgd-desk")],
       ["Tablet", width("tablet", stepper(3))],
       ["Mobile", width("mobile", stepper(3))],
       ["Arabic", rtl(box(stepperFlow("ar")))],
@@ -102,7 +102,7 @@
   function fillChecklist() {
     mount("checklist").append(lines([
       ["Try it", box(liveChecklist(), "pgd-meter")],
-      ["Horizontal", box(checklist({ layout: "horizontal" }))],
+      ["Horizontal", box(checklist({ layout: "horizontal" }), "pgd-desk")],
       ["Arabic", rtl(box(checklist({ lang: "ar" }), "pgd-meter"))],
     ]));
   }

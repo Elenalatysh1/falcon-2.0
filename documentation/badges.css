@@ -220,7 +220,7 @@
   border-radius: var(--icon-tile-radius-default);
   padding: var(--pad-row-y) var(--space-4);
   background: var(--gradient-approved);
-  color: var(--text-on-inverse);
+  color: var(--card-on-dark);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -235,7 +235,7 @@
 [data-page="badges"] .bd-company div span {
   font-family: var(--font-mono);
   font-size: var(--docs-type-caption-size);
-  color: var(--border-strong);
+  color: var(--card-on-dark-muted);
 }
 
 [data-page="badges"] .bd-company .badge {
@@ -260,7 +260,7 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  color: var(--text-on-inverse);
+  color: var(--card-on-dark);
 }
 
 [data-page="badges"] .bd-art .badge {
@@ -270,7 +270,7 @@
 [data-page="badges"] .bd-art[data-art="brand"] { background: var(--gradient-card); }
 [data-page="badges"] .bd-art[data-art="metal"] {
   background: var(--gradient-card-metal);
-  color: var(--text-primary);
+  color: var(--card-on-light);
 }
 [data-page="badges"] .bd-art[data-art="ink"] { background: var(--gradient-card-ink); }
 

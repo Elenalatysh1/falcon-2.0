@@ -317,6 +317,7 @@
 .list-product[data-selected="true"] { background: var(--surface-selected); }
 .list-product[data-selected="true"] .list-title { color: var(--text-selected); }
 .list-product .list-copy { overflow: hidden; }
+.list-product .list-unit { flex-wrap: wrap; column-gap: var(--space-1); row-gap: 0; }
 .list-check {
   display: grid;
   place-items: center;

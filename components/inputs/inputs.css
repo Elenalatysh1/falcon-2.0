@@ -274,19 +274,29 @@ button.input-box {
 
 .input[data-state="focus"][data-locked="true"] .input-value {
   caret-color: transparent;
+  /* As wide as its text, so the drawn caret sits right after it. */
+  field-sizing: content;
+  flex: 0 1 auto;
+  width: auto;
 }
 
 .input-caret {
   display: none;
   width: var(--border-check);
   height: var(--icon-default);
-  margin-left: var(--gap-input-label);
+  margin-inline-start: var(--gap-input-label);
   background: var(--action-primary);
   flex: none;
 }
 
 .input[data-state="focus"][data-locked="true"] .input-caret {
   display: inline-block;
+}
+
+/* Numbers read left to right in Arabic too, so their caret sits on the right. */
+[dir="rtl"] .input-value[dir="ltr"] + .input-caret {
+  order: -1;
+  margin-inline: 0 var(--gap-input-label);
 }
 
 .input[data-size="md"] .input-caret {

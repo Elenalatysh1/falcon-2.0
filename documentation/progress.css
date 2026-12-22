@@ -7,6 +7,12 @@
 [data-page="progress"] .pgd-meter { max-inline-size: calc(var(--space-14) * 8); }
 [data-page="progress"] .spec-items > .spec-items[dir="rtl"]:has(> .pgd-meter) { flex: 0 1 calc(var(--space-14) * 8); }
 [data-page="progress"] .spec-items > .spec-items[dir="rtl"]:has(> .pgd-device) { flex: 0 1 calc(var(--space-14) * 6); }
+/* Desktop and tablet examples keep their own width; on a narrow page they scroll sideways instead of turning into the phone version. */
+[data-page="progress"] .pgd-desk,
+[data-page="progress"] .pgd-width[data-width="tablet"] { overflow-x: auto; padding-block-end: var(--space-2); }
+[data-page="progress"] .pgd-desk > * { min-inline-size: calc(var(--space-14) * 13); }
+[data-page="progress"] .pgd-width[data-width="tablet"] > * { min-inline-size: calc(var(--space-14) * 10); }
+[data-page="progress"] [data-pg="bar"] .spec-matrix { grid-template-columns: max-content repeat(var(--cols), minmax(var(--space-14), 1fr)); }
 [data-page="progress"] .pgd-width[data-width="tablet"] { max-inline-size: calc(var(--space-14) * 11); }
 [data-page="progress"] .pgd-width[data-width="mobile"] { max-inline-size: calc(var(--space-14) * 6); }
 [data-page="progress"] .pgd-cell { display: flex; justify-content: center; align-items: center; }

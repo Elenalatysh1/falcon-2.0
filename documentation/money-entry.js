@@ -16,9 +16,9 @@
       { value: "almarai-dairy", label: "Almarai Dairy", code: "SA61 •••• 0457 · Alinma", initials: "AD", mark: "contact" },
     ],
     ar: [
-      { value: "almarai-supply", label: "شركة المراعي للتوريد", code: "SA44 •••• 8812 · الراجحي", initials: "شم", mark: "contact" },
-      { value: "almarai-restaurants", label: "مطاعم المراعي", code: "SA03 •••• 2210 · الأهلي", initials: "مم", mark: "contact" },
-      { value: "almarai-dairy", label: "المراعي للألبان", code: "SA61 •••• 0457 · الإنماء", initials: "مل", mark: "contact" },
+      { value: "almarai-supply", label: "شركة المراعي للتوريد", code: "SA44 •••• 8812 · الراجحي", initials: "م", mark: "contact" },
+      { value: "almarai-restaurants", label: "مطاعم المراعي", code: "SA03 •••• 2210 · الأهلي", initials: "م", mark: "contact" },
+      { value: "almarai-dairy", label: "المراعي للألبان", code: "SA61 •••• 0457 · الإنماء", initials: "م", mark: "contact" },
     ],
   };
   const T = {
@@ -126,7 +126,7 @@
 
   const PHONES = {
     send: { platform: "ios", lang: "en", title: "Send money", body: (lang) => sendMoney(lang), foot: (lang) => sendFoot(lang) },
-    pin: { platform: "android", lang: "en", title: "Enter PIN", body: () => pinTop(), foot: () => pinKeys() },
+    pin: { platform: "android", lang: "en", title: "Verify", body: () => pinTop(), foot: () => pinKeys() },
     arabic: { platform: "ios", lang: "ar", theme: "dark", title: "إرسال الأموال", body: (lang) => sendMoney(lang), foot: (lang) => sendFoot(lang) },
   };
 
@@ -210,7 +210,7 @@
   function fillMobile() {
     mount("mobile").append(
       group("Send money · iOS", host("send")),
-      group("Enter PIN · Android", host("pin")),
+      group("Verification code · Android", host("pin")),
       group("Send money · Arabic · iOS · dark", host("arabic")),
     );
   }

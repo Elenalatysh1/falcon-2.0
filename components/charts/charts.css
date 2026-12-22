@@ -163,6 +163,13 @@
   height: 100%;
 }
 
+/* Twelve pairs on a phone: tighter gaps, so each bar keeps a width you can read. */
+.ch-plot { container: ch-plot / inline-size; }
+@container ch-plot (max-width: 320px) {
+  .ch-bars[data-count="12"] .ch-cols { gap: var(--space-1); }
+  .ch-bars[data-count="12"] .ch-bar[data-series="pair"] .ch-fill { gap: var(--border-width); }
+}
+
 .ch-bar[data-series="pair"] .ch-part {
   flex: 1;
   border-radius: var(--chart-bar-radius) var(--chart-bar-radius) calc(var(--radius-xs) / 2) calc(var(--radius-xs) / 2);
@@ -236,6 +243,9 @@
 
 /* Labels wider than their bars on a narrow chart: every third hour, every second Arabic month, then every third month. */
 .ch-axis { container-type: inline-size; }
+@container (max-width: 320px) {
+  .ch-bars[data-count="12"] .ch-axis { gap: var(--space-1); }
+}
 @container (min-width: 241px) and (max-width: 560px) {
   .ch-axis[data-dense="months"]:lang(ar) span:nth-last-child(even) { visibility: hidden; }
 }
@@ -723,6 +733,7 @@
 /* Narrow: the name takes its own line, so it is never cut. */
 @media (max-width: 599px) {
   .ch-rank[data-style="sparkline"] { gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+  .ch-legend-row { gap: var(--space-2); }
   .ch-rank[data-style="sparkline"] .ch-rank-label { flex: 1 0 100%; }
   .ch-lspark-row { grid-template-columns: var(--size-otp) minmax(0, 1fr) var(--size-segment-sm); gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
   .ch-lspark-row .list-amount { justify-self: end; }

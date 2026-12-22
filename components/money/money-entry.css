@@ -353,6 +353,9 @@ button.me-key:active:not(:disabled),
 
 .me-recipient-name {
   max-inline-size: 100%;
+  /* Room for the letters that go below the line; the negative margin keeps the size. */
+  padding-block: calc(var(--space-1) / 2);
+  margin-block: calc(var(--space-1) / -2);
   line-height: var(--type-caption-line);
   overflow: hidden;
   font-size: var(--type-caption-size);

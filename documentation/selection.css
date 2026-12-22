@@ -238,6 +238,11 @@
   gap: var(--space-3);
 }
 
+/* Cards with a title and a line of text need room for the control beside them. */
+[data-page="selection"] .sel-states:has(> .sel-mini > .choice-copy) {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-14) * 3), 1fr));
+}
+
 [data-page="selection"] .sel-state {
   display: flex;
   flex-direction: column;
@@ -256,6 +261,8 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+[data-page="selection"] .sel-mini > .choice-copy { flex: 1; min-width: 0; }
 
 [data-page="selection"] .sel-mini[data-on="true"] {
   border-color: var(--action-primary);
@@ -503,6 +510,7 @@
   padding: 0 var(--space-2);
   font-size: var(--docs-type-caption-size);
   font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 
 @media (max-width: 760px) {

@@ -557,7 +557,7 @@
             cell.style.justifyContent = "center";
           } else if (column.id === "amount") {
             const outgoing = el("span", "tbl-amount");
-            outgoing.append(window.createAmount(-Math.abs(row.amount), { size: "s", signed: true }));
+            outgoing.append(window.createAmount(-Math.abs(row.amount), { size: "s", signed: true, kind: row.status === "Declined" ? "declined" : "plain" }));
             cell.append(outgoing);
             cell.style.display = "flex";
             cell.style.justifyContent = "flex-end";
@@ -616,7 +616,7 @@
 
       const foot = el("div", "tbl-foot");
       const waiting = list.filter(pending).length;
-      const total = list.reduce((sum, row) => sum + row.amount, 0);
+      const total = list.filter(pending).reduce((sum, row) => sum + row.amount, 0);
       const summary = el("span", "", `${waiting} waiting for review · total `);
       summary.append(window.createAmount(total));
       foot.append(summary);
@@ -966,9 +966,9 @@
     phone.dataset.scroll = "true";
     phone.append(el("h3", "tbl-phone-title", "Terminals"));
     [
-      ["Olaya · Counter 1", "T-0412", "Online", "success", [["Today", "18,420"], ["Payments", "214"], ["Last seen", "2 min"]]],
-      ["Olaya · Drive-thru", "T-0413", "Low paper", "warning", [["Today", "9,105"], ["Payments", "131"], ["Last seen", "5 min"]]],
-      ["Malqa · Counter", "T-0521", "Offline", "danger", [["Today", "0"], ["Payments", "0"], ["Last seen", "3 h"]]],
+      ["Olaya · Counter 1", "T-0412", "Online", "success", [["Today", 18420], ["Payments", "214"], ["Last seen", "2 min"]]],
+      ["Olaya · Drive-thru", "T-0413", "Low paper", "warning", [["Today", 9105], ["Payments", "131"], ["Last seen", "5 min"]]],
+      ["Malqa · Counter", "T-0521", "Offline", "danger", [["Today", 0], ["Payments", "0"], ["Last seen", "3 h"]]],
     ].forEach(([name, id, status, tone, metrics]) => {
       const card = el("div", "tbl-terminal");
       const top = el("div", "tbl-terminal-top");
@@ -984,7 +984,8 @@
       const grid = el("div", "tbl-metrics");
       metrics.forEach(([label, value]) => {
         const item = el("div", "");
-        const amount = el("strong", "", value);
+        const amount = el("strong", "", typeof value === "number" ? "" : value);
+        if (typeof value === "number") amount.append(window.createAmount(value, { size: "xs", whole: true }));
         if (tone === "danger" && label === "Last seen") amount.dataset.tone = "danger";
         item.append(el("span", "", label), amount);
         grid.append(item);
@@ -1021,7 +1022,9 @@
       line.setAttribute("role", "row");
       grid.append(line);
       row.forEach((value, index) => {
-        const cell = el("span", "tbl-stmt-cell", value || "—");
+        const money = rowIndex && index >= 2 && value;
+        const cell = el("span", "tbl-stmt-cell", money ? "" : value || "—");
+        if (money) cell.append(window.createAmount(Number(value.replace(/,/g, "")), { size: "xs", kind: index === 2 ? "credit" : "plain" }));
         cell.setAttribute("role", rowIndex ? "cell" : "columnheader");
         if (!rowIndex) cell.dataset.head = "true";
         if (!index) cell.dataset.pin = "true";

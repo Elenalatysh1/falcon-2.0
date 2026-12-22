@@ -11,7 +11,7 @@
   const DESIGNS = [
     { product: "hurr-sadu", title: "Sadu · Bedouin weave", subtitle: "السدو — نجد" },
     { product: "hurr-najdi", title: "Najdi parapet · Diriyah", subtitle: "الدرعية" },
-    { product: "hurr-nafud", title: "Nafud dunes · Empty Quarter", subtitle: "الربع الخالي" },
+    { product: "hurr-nafud", title: "Nafud dunes · Northern Arabia", subtitle: "كثبان النفود" },
     { product: "hurr-asiri", title: "Al-Qatt Al-Asiri · Asir", subtitle: "القط العسيري" },
   ];
   const OFFER = {

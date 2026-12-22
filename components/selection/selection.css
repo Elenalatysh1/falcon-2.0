@@ -43,6 +43,9 @@
   font-family: var(--font-mono);
 }
 
+/* An amount keeps its own left-to-right direction, so its margin is set by side. */
+[dir="rtl"] .choice-extra { margin-left: 0; margin-right: auto; }
+
 .choice-glyph {
   width: var(--icon-default);
   height: var(--icon-default);
