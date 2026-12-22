@@ -555,7 +555,7 @@ button.input-box {
 }
 
 .input[data-success="true"] .input-hint {
-  color: var(--status-success);
+  color: var(--status-success-text);
 }
 
 .input[data-warning="true"] .input-hint {
@@ -629,7 +629,7 @@ button.input-box {
 
 .input-strength[data-level="good"],
 .input-strength[data-level="strong"] {
-  color: var(--status-success);
+  color: var(--status-success-text);
 }
 
 .input-rules {
@@ -835,7 +835,7 @@ button.input-box {
 }
 
 .input-option-reason {
-  color: var(--text-disabled);
+  color: var(--text-label);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
 }
@@ -1114,7 +1114,7 @@ button.input-box {
 }
 
 .otp-msg[data-tone="success"] {
-  color: var(--status-success);
+  color: var(--status-success-text);
 }
 
 .otp-msg[data-tone="error"] {

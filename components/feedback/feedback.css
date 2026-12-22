@@ -105,7 +105,7 @@
 .feedback-time {
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
-  color: var(--text-disabled);
+  color: var(--text-label);
   white-space: nowrap;
 }
 
@@ -184,6 +184,10 @@
 
 .feedback[data-kind="alert"][data-style="outline"] .feedback-desc {
   color: var(--text-secondary);
+}
+
+.feedback[data-kind="alert"] .feedback-link {
+  color: var(--feedback-text);
 }
 
 .feedback[data-kind="alert"][data-style="filled"] {

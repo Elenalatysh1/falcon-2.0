@@ -491,7 +491,7 @@
   build({
     page: "button",
     title: "Button",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=179-32`,
     source: `${REPO}/components/button`,
     fill(panes, api) {
@@ -712,7 +712,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow (Glass stays 100%), Show amount uses the Amount text component, Quiet is a variant (quiet: true still works), the default has no shadow, and Large keeps 28 padding on phones."],
+      [["2026-12-22", "Code", "The light end of the green gradient is darker, so white words read at 4.5:1 or more in Default and Hover. Same change in Figma."],
+        ["2026-12-14", "Code", "The button now matches Figma: Disabled fades to 45% with no shadow (Glass stays 100%), Show amount uses the Amount text component, Quiet is a variant (quiet: true still works), the default has no shadow, and Large keeps 28 padding on phones."],
         ["2026-12-14", "Docs", "New page layout: the component and its Figma properties at the top, a light or dark device, visual accessibility rules."],
         ["2026-12-13", "Docs", "This page moved to the new component layout: playground, code, specs."],
         ["2026-12-08", "Figma", "Liquid Glass: one recipe for every glass surface (Glass/Control)."],
@@ -1513,7 +1514,7 @@
   build({
     page: "inputs",
     title: "Input fields",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=650-1379`,
     source: `${REPO}/components/inputs`,
     fill(panes, api) {
@@ -1675,7 +1676,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Fields match Figma: body and caption type, mono numbers, success green, status mark on success only, compact radius 8, OTP borders, and the Riyal sign in amounts."],
+      [["2026-12-22", "Code", "Success messages, the strength word and the reason under a disabled option use darker words. Same change in Figma."],
+        ["2026-12-14", "Code", "Fields match Figma: body and caption type, mono numbers, success green, status mark on success only, compact radius 8, OTP borders, and the Riyal sign in amounts."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."],
         ["2026-10-24", "Docs", "Page aligned with HALA DNA."],
         ["2026-10-15", "Code", "Component added."]].forEach(([date, where, text]) => {
@@ -2173,7 +2175,7 @@
   build({
     page: "selection",
     title: "Selection controls",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=754-28572`,
     source: `${REPO}/components/selection`,
     fill(panes, api) {
@@ -2280,7 +2282,7 @@
       specs.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Checkbox", "18, radius 4, border 1.5 control/border", code("--size-check, --radius-xs, --border-check, --control-border")],
+          ["Checkbox", "18, radius 5, border 1.5 control/border", code("--size-check, --radius-check, --border-check, --control-border")],
           ["Radio", "18 circle, 8 dot", code("--size-check, --space-2")],
           ["Toggle L", "52 × 32, knob 26", code("--size-control-mobile, --size-sm, --size-switch")],
           ["Toggle M", "44 × 26, knob 20", code("--size-control-web, --size-switch, --icon-default")],
@@ -2318,7 +2320,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Controls match Figma: checkbox radius, hover colours, toggle knob and track, vertical Nav tiles, and the Riyal sign in amounts."],
+      [["2026-12-22", "Code", "Checkbox corner is 5, like Figma."],
+        ["2026-12-14", "Code", "Controls match Figma: checkbox radius, hover colours, toggle knob and track, vertical Nav tiles, and the Riyal sign in amounts."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -2461,7 +2464,7 @@
   build({
     page: "dropdown",
     title: "Drop down",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=777-37303`,
     source: `${REPO}/components/inputs`,
     fill(panes, api) {
@@ -2578,7 +2581,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "The select matches Figma: helper, error and disabled states, a menu that opens and closes, Clear all inside the menu, round marks and green tags."],
+      [["2026-12-22", "Code", "The reason under a disabled option uses text/label, so it can be read. Checkbox corner is 5. Same change in Figma."],
+        ["2026-12-14", "Code", "The select matches Figma: helper, error and disabled states, a menu that opens and closes, Clear all inside the menu, round marks and green tags."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -2971,7 +2975,7 @@
   build({
     page: "badges",
     title: "Badges",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4120-1094`,
     source: `${REPO}/components/badges`,
     fill(panes, api) {
@@ -3116,7 +3120,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Badge colours, type and sizes now follow Figma."],
+      [["2026-12-22", "Code", "The red counter is darker (count, 4.7:1). The frosted badge on a light card keeps its dark words in the dark theme. Same change in Figma."],
+        ["2026-12-14", "Code", "Badge colours, type and sizes now follow Figma."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -4001,7 +4006,7 @@
   build({
     page: "feedback",
     title: "Feedback",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=757-30608`,
     source: `${REPO}/components/feedback`,
     fill(panes, api) {
@@ -4129,7 +4134,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Tone colours, radii, spacing, shadows and toast icons now follow Figma. Notifications can use links."],
+      [["2026-12-22", "Code", "Times use text/label, the link in an inline alert uses the colour of its text, and the snackbar action and icon read in the dark theme. Same change in Figma."],
+        ["2026-12-14", "Code", "Tone colours, radii, spacing, shadows and toast icons now follow Figma. Notifications can use links."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -4510,7 +4516,7 @@
   build({
     page: "progress",
     title: "Progress & steppers",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4372-73974`,
     source: `${REPO}/components/progress`,
     fill(panes, api) {
@@ -4633,7 +4639,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Added Progress ring, the Scheduled step status, the horizontal checklist and the Tablet stepper, all from Figma."],
+      [["2026-12-22", "Code", "The title of the current step is 15, like the other steps."],
+        ["2026-12-14", "Code", "Added Progress ring, the Scheduled step status, the horizontal checklist and the Tablet stepper, all from Figma."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -5427,7 +5434,7 @@
   build({
     page: "navigation",
     title: "Navigation",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4260-31044`,
     source: `${REPO}/components/navigation`,
     fill(panes, api) {
@@ -5573,7 +5580,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Sidebar matches Figma: flush panel, selected fill without a side bar, dark focus ring, neutral counters, search moved to the web top bar, sans account line. Plain close icon and Android arrow back."],
+      [["2026-12-22", "Code", "The red counter is darker, so its number reads. Same change in Figma."],
+        ["2026-12-14", "Code", "Sidebar matches Figma: flush panel, selected fill without a side bar, dark focus ring, neutral counters, search moved to the web top bar, sans account line. Plain close icon and Android arrow back."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, state tables; guide, motion and sizes moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -6346,7 +6354,7 @@
   build({
     page: "command-menu",
     title: "Command menu",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4216-15`,
     source: `${REPO}/components/command-menu`,
     fill(panes, api) {
@@ -6484,7 +6492,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Command menu matches Figma: menu, rows, keycaps, search entry and the mobile search screen, with Arabic."],
+      [["2026-12-22", "Code", "Arabic avatars show one letter. On phones a long subtitle ends in … before the amount."],
+        ["2026-12-14", "Code", "Command menu matches Figma: menu, rows, keycaps, search entry and the mobile search screen, with Arabic."],
         ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -7091,7 +7100,7 @@
   build({
     page: "time-picker",
     title: "Time picker",
-    updated: "15 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=6083-134221`,
     source: `${REPO}/components/time-picker`,
     fill(panes, api) {
@@ -7209,7 +7218,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-15", "Code", "Time picker follows Figma: field, slot list, columns, opening hours, wheel and dial, with Arabic copy."],
+      [["2026-12-22", "Code", "Closed, the summary and the note of the opening hours card use text/label. Same change in Figma."],
+        ["2026-12-15", "Code", "Time picker follows Figma: field, slot list, columns, opening hours, wheel and dial, with Arabic copy."],
         ["2026-12-15", "Docs", "New page layout: which picker and do and don’t moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -7493,7 +7503,7 @@
   build({
     page: "charts",
     title: "Charts",
-    updated: "15 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4403-109583`,
     source: `${REPO}/components/charts`,
     fill(panes, api) {
@@ -7626,7 +7636,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-15", "Code", "Charts follow Figma: single and pair bars, Bar chart counts, Chart card web and app, Share bar legends, three Ranked row styles, Sparkline shapes and tones, Line chart."],
+      [["2026-12-22", "Code", "Other in a Share bar uses chart/average, so it shows on the card. Same change in Figma."],
+        ["2026-12-15", "Code", "Charts follow Figma: single and pair bars, Bar chart counts, Chart card web and app, Share bar legends, three Ranked row styles, Sparkline shapes and tones, Line chart."],
         ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added, Arabic as a row in each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);

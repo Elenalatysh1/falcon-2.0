@@ -74,7 +74,8 @@ const modeGroups = {};
 
 function applyModes(pageId) {
   currentPage = pageId;
-  const themed = themedPages.has(pageId);
+  // Rebuilt pages carry .studio-page and follow the Light and Dark switch in every section.
+  const themed = themedPages.has(pageId) || Boolean(document.querySelector(`.doc-page.studio-page[data-page="${CSS.escape(pageId)}"]`));
   if (themed) scroll.dataset.theme = theme;
   else delete scroll.dataset.theme;
   if (docsPlatform === "web") delete scroll.dataset.platform;

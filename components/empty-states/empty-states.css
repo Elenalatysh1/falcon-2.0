@@ -719,7 +719,7 @@
 .es-code[data-tone="quiet"] { color: var(--border-input-quiet); }
 .es-code[data-tone="danger"] { color: var(--status-error-track); }
 .es-code[data-tone="brand"] { color: var(--brand-300); }
-.es-code[data-tone="warning"] { color: var(--status-warning-on-inverse); }
+.es-code[data-tone="warning"] { color: var(--ref-warning-350); }
 .es-page h3 { margin: var(--space-1) 0 0; font-size: var(--type-heading-m-size); }
 .es-page p { margin: 0; max-width: calc(var(--space-14) * 4 + var(--space-8) + var(--space-1)); color: var(--text-tertiary); font-size: var(--type-compact-size); line-height: var(--type-body-s-line); }
 

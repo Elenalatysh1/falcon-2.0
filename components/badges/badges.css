@@ -305,7 +305,7 @@
 
 .badge[data-variant="count"][data-tone="inverse"] {
   background: color-mix(in srgb, var(--surface-card) 18%, transparent);
-  color: var(--text-on-brand);
+  color: var(--text-on-inverse);
 }
 
 .badge[data-ring="true"] {
@@ -416,15 +416,15 @@
 .badge[data-variant="frosted"][data-surface="light"] {
   background: color-mix(in srgb, var(--text-on-brand) 60%, transparent);
   border-color: color-mix(in srgb, var(--text-on-brand) 70%, transparent);
-  color: var(--status-info-text);
+  color: var(--status-frozen-text-light);
 }
 
 .badge[data-variant="frosted"] .badge-pip {
-  background: var(--status-success-on-inverse);
+  background: var(--brand-300);
 }
 
 .badge[data-variant="frosted"][data-surface="light"] .badge-pip {
-  background: var(--status-info);
+  background: var(--status-info-solid);
 }
 
 .badge[data-variant="frosted"] .hala-icon {

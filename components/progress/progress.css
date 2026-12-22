@@ -202,7 +202,6 @@
 }
 .pg-check-step[data-status="upcoming"] .pg-check-step-title { color: var(--text-secondary); }
 .pg-check-step[data-status="scheduled"] .pg-check-step-title { color: var(--text-tertiary); }
-.pg-check-step[data-status="current"] .pg-check-step-title { font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
 .pg-check-desc { color: var(--text-secondary); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
 .pg-check-step[data-status="error"] .pg-check-desc { color: var(--status-error-text); }
 .pg-check-action { padding-block-start: var(--space-2); }

@@ -272,7 +272,7 @@
 .tp-hours-head p,
 .tp-hours-note {
   margin: 0;
-  color: var(--text-disabled);
+  color: var(--text-label);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
@@ -346,8 +346,12 @@
 
 .tp-dash,
 .tp-closed {
-  color: var(--text-disabled);
+  color: var(--text-label);
   font-size: var(--type-body-s-size);
+}
+
+.tp-dash {
+  color: var(--text-disabled);
 }
 
 .tp-split {

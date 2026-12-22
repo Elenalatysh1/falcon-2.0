@@ -209,7 +209,7 @@
 }
 
 .button[data-variant="destructive"] {
-  background: var(--status-error-tint);
+  background: var(--error-soft);
   color: var(--status-danger);
   box-shadow: var(--shadow-0);
 }

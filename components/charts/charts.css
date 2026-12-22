@@ -226,7 +226,7 @@
   position: absolute;
   inset-inline: 0;
   inset-block-end: var(--ch-avg, 50%);
-  border-block-start: var(--border-width-emphasis) dashed var(--text-tertiary);
+  border-block-start: var(--border-width-emphasis) dashed var(--chart-average);
   pointer-events: none;
 }
 
@@ -273,7 +273,7 @@
 .ch-seg[data-tone="3"], .ch-swatch[data-tone="3"] { background: var(--chart-3); }
 .ch-seg[data-tone="4"], .ch-swatch[data-tone="4"] { background: var(--chart-4); }
 .ch-seg[data-tone="inverse"], .ch-swatch[data-tone="inverse"] { background: var(--surface-inverse); }
-.ch-seg[data-tone="muted"], .ch-swatch[data-tone="muted"] { background: var(--chart-bar-muted); }
+.ch-seg[data-tone="muted"], .ch-swatch[data-tone="muted"] { background: var(--chart-average); }
 
 .ch-legend { display: flex; flex-direction: column; gap: var(--dim-space-10); }
 .ch-legend-pair { display: flex; gap: var(--space-6); }
@@ -715,7 +715,7 @@
 .ch-meter-seg[data-tone="2"] { background: var(--chart-2); }
 .ch-meter-seg[data-tone="3"] { background: var(--chart-3); }
 .ch-meter-seg[data-tone="4"] { background: var(--chart-4); }
-.ch-meter-seg[data-tone="5"] { background: var(--text-disabled); }
+.ch-meter-seg[data-tone="5"] { background: var(--chart-average); }
 
 .ch-meter-list { display: flex; flex-direction: column; gap: var(--space-2); }
 .ch-meter-row {
@@ -726,7 +726,7 @@
 }
 .ch-meter-row .ch-legend-label { flex: 1; }
 
-.ch-swatch[data-tone="5"] { background: var(--text-disabled); }
+.ch-swatch[data-tone="5"] { background: var(--chart-average); }
 .ch-swatch[data-tone="out"] { background: var(--surface-inverse); }
 .ch-swatch[data-tone="net"] { background: transparent; }
 

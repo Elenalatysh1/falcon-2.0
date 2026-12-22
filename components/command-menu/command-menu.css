@@ -37,7 +37,8 @@
 }
 
 /* Figma keeps the send icon as drawn in Arabic rows. */
-[dir="rtl"] .command-menu-row .hala-icon[data-mirror="true"] {
+[dir="rtl"] .command-menu-row .hala-icon[data-mirror="true"],
+.command-menu-row[dir="rtl"] .hala-icon[data-mirror="true"] {
   transform: none;
 }
 
@@ -281,6 +282,13 @@
   line-height: var(--type-caption-line);
   color: var(--text-tertiary);
   text-align: match-parent;
+}
+
+/* On phones a long subtitle ends in … before the amount. */
+.command-menu[data-variant="mobile"] .command-menu-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .command-menu-meta {

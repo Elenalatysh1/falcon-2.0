@@ -664,7 +664,7 @@
 }
 
 .studio-code .tk-k { color: var(--text-inverse-mint); font-weight: var(--font-weight-semibold); }
-.studio-code .tk-s { color: var(--status-warning-on-inverse); }
+.studio-code .tk-s { color: var(--ref-warning-350); }
 .studio-code .tk-c { color: var(--text-inverse-tertiary); }
 
 /* --surface-inverse turns light in the dark theme; the code block stays a dark surface. */

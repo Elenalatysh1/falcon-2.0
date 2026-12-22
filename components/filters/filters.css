@@ -804,7 +804,7 @@
 .flt-art[data-art="brand"] { background: var(--gradient-card); }
 .flt-art[data-art="metal"] { background: var(--gradient-card-metal); }
 .flt-art[data-art="ink"] { background: var(--gradient-card-ink); }
-.flt-art[data-art="fuel"] { background: linear-gradient(135deg, var(--brand-700), var(--status-success-on-inverse)); }
+.flt-art[data-art="fuel"] { background: linear-gradient(135deg, var(--brand-700), var(--brand-300)); }
 .flt-art[data-art="cancelled"] { background: linear-gradient(135deg, var(--status-neutral-border), var(--border-strong)); }
 
 /* Mobile filter row: search, filter button, scrolling chips. */

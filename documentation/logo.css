@@ -629,7 +629,7 @@
 
 [data-page="logo"] .lg-safe {
   inset: calc(var(--space-10) + var(--border-width-emphasis));
-  border-color: var(--status-warning-on-inverse);
+  border-color: var(--ref-warning-350);
   border-radius: var(--radius-pill);
 }
 
@@ -661,7 +661,7 @@
 
 [data-page="logo"] .lg-key-safe {
   background: transparent;
-  border: var(--border-check) solid var(--status-warning-on-inverse);
+  border: var(--border-check) solid var(--ref-warning-350);
   border-radius: var(--radius-pill);
 }
 
@@ -829,7 +829,7 @@
 [data-page="logo"] .lg-og {
   aspect-ratio: 1200 / 630;
   background:
-    radial-gradient(60% 80% at 85% 110%, color-mix(in srgb, var(--status-success-on-inverse) 35%, transparent), transparent 70%),
+    radial-gradient(60% 80% at 85% 110%, color-mix(in srgb, var(--brand-300) 35%, transparent), transparent 70%),
     var(--brand-500);
   display: flex;
   align-items: center;

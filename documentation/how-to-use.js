@@ -7,7 +7,7 @@
   --brand-500: #009A78;  --brand-600: #0B8F6E;
   --brand-700: #0A7559;  --brand-800: #0E7C62;
   --brand-100: #E3F6EF;  --brand-50: #F3FBF8;
-  --gradient-primary: linear-gradient(90deg,#0A7559,#2C957A);
+  --gradient-primary: linear-gradient(90deg,#0A7559,#1F8066);
   --text-primary: #0C1F1A;  --text-secondary: #4A615A;
   --text-tertiary: #5E7770; --text-disabled: #9AACA6;
   --surface-canvas: #EEF3F1; --surface-card: #FFFFFF;

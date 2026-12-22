@@ -2,48 +2,11 @@ const read = (node, name) => getComputedStyle(node).getPropertyValue(name).trim(
 
 const value = (name) => read(document.documentElement, name);
 
-const hexOf = (node, name) => read(node, name).toUpperCase();
-
-function lum(color) {
-  const h = color.replace("#", "");
-  const channels = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  const linear = channels.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-}
-
-function ratio(a, b) {
-  const x = lum(a);
-  const y = lum(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-
-function grade(r) {
-  if (r >= 7) return "AAA";
-  if (r >= 4.5) return "AA";
-  return "Large";
-}
-
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
-}
-
-function copyText(text) {
-  const done = () => {
-    const slot = document.querySelector('[data-page="colors"] [data-copied]');
-    slot.textContent = `Copied ${text}`;
-    clearTimeout(copyText.timer);
-    copyText.timer = setTimeout(() => {
-      slot.textContent = "";
-    }, 1600);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(done);
-    return;
-  }
-  done();
 }
 
 function themed(mode, className) {
@@ -54,149 +17,7 @@ function themed(mode, className) {
 
 const modes = [["light", "Light mode"], ["dark", "Dark mode"]];
 
-/* Colors */
-
-const palettes = [
-  ["Brand", "Logo, primary actions, links, focus and selection.", [
-    ["green/500", "--brand-500", "Logo, app icon"],
-    ["green/550", "--brand-600", "Selected, checkboxes"],
-    ["green/700", "--brand-700", "Pressed primary"],
-    ["green/800", "--brand-800", "Links, tertiary"],
-    ["green/300", "--brand-300", "Chart fills"],
-    ["green/100", "--brand-100", "Success tint, chips"],
-    ["green/25", "--brand-50", "Soft highlight"],
-  ]],
-  ["Text", "Text uses ink at several strengths. Never pure black.", [
-    ["text/primary", "--text-primary", "Headings, body"],
-    ["text/secondary", "--text-secondary", "Descriptions"],
-    ["text/tertiary", "--text-tertiary", "Captions, meta"],
-    ["text/label", "--text-label", "Section labels"],
-    ["text/disabled", "--text-disabled", "Disabled text"],
-  ]],
-  ["Surfaces", "Cards sit on the canvas. Gray containers sit inside cards.", [
-    ["background/canvas", "--surface-canvas", "Page background"],
-    ["background/primary", "--surface-card", "Cards, modals"],
-    ["background/subtle", "--surface-subtle", "Inside cards"],
-    ["background/sunken", "--surface-sunken", "Icon tiles, tracks"],
-    ["background/hover", "--surface-hover", "Row hover"],
-    ["background/inverse", "--surface-inverse", "Tooltips, dark cards"],
-  ]],
-  ["Borders", "Pick by how strong the edge needs to be.", [
-    ["border/quiet", "--border-subtle", "Dividers"],
-    ["border/default", "--border-default", "Card edges"],
-    ["border/button", "--border-control", "Outline buttons"],
-    ["border/input", "--border-input", "Text fields"],
-    ["border/strong", "--border-strong", "Table header"],
-  ]],
-  ["Status", "Strong colors for icons and marks. Status only.", [
-    ["success", "--status-success", "Settled, done"],
-    ["warning", "--status-warning", "Pending"],
-    ["error", "--status-error", "Errors, declined"],
-    ["danger", "--status-danger", "Destructive"],
-    ["info", "--status-info", "Information"],
-    ["scheduled", "--status-scheduled", "Scheduled"],
-    ["count", "--status-count", "Unread counts"],
-  ]],
-  ["Charts", "Order for chart series. Green first, then blue, amber, purple.", [
-    ["chart/1", "--chart-1", "Main series"],
-    ["chart/2", "--chart-2", "Comparison"],
-    ["chart/3", "--chart-3", "Third"],
-    ["chart/4", "--chart-4", "Fourth"],
-    ["chart/grid", "--chart-grid", "Grid lines"],
-  ]],
-  ["Component states", "Hover, pressed, selected and disabled fills used by controls.", [
-    ["text/on-action", "--text-on-brand", "Text and icons on the green button"],
-    ["text/on-inverse", "--text-on-inverse", "Text on ink buttons and tooltips"],
-    ["text/selected", "--text-selected", "Selected and applied controls"],
-    ["background/inverse-hover", "--surface-inverse-hover", "Ink button hover and pressed"],
-    ["background/pressed", "--surface-pressed", "Pressed secondary, quiet and ghost"],
-    ["border/control-hover", "--border-control-hover", "Secondary button hover border"],
-    ["action/soft-hover", "--brand-100-hover", "Tonal button hover"],
-    ["action/soft-pressed", "--brand-100-pressed", "Tonal button pressed"],
-    ["error/soft", "--status-error-tint", "Destructive button background"],
-    ["error/soft-hover", "--status-error-tint-hover", "Destructive button hover"],
-    ["error/soft-pressed", "--status-error-tint-pressed", "Destructive button pressed"],
-    ["background/selected", "--surface-selected", "Selected row in menus and lists"],
-    ["background/disabled", "--surface-disabled", "Disabled buttons, chips and tiles"],
-    ["action/ghost-text", "--brand-800", "Ghost button text and icons"],
-    ["control/border", "--control-border", "Checkbox and radio border, off"],
-    ["control/on-pressed", "--control-on-pressed", "Checked control while pressed"],
-    ["control/track-pressed", "--control-track-pressed", "Toggle track while pressed, off"],
-    ["control/track-hover", "--control-track-hover", "Toggle track on hover, off"],
-    ["error/track", "--status-error-track", "Toggle track in error, off"],
-    ["control/knob", "--control-knob", "Toggle knob, stays light in both modes"],
-  ]],
-  ["Status colours", "Each status has a tint, text and border for badges, alerts and rows.", [
-    ["status/success/tint", "--status-success-tint", "Settled · subtle background"],
-    ["status/success/text", "--status-success-text", "Settled · text"],
-    ["status/success/border", "--status-success-border", "Settled · outline"],
-    ["status/success/on-inverse", "--status-success-on-inverse", "Success dot on dark card art"],
-    ["status/warning/tint", "--status-warning-tint", "Pending · subtle background"],
-    ["status/warning/text", "--status-warning-text", "Pending · text"],
-    ["status/warning/border", "--status-warning-border", "Pending · outline"],
-    ["status/warning/solid", "--status-warning-solid", "Pending · solid"],
-    ["status/processing/fg", "--status-processing", "Processing · icon and dot"],
-    ["status/processing/tint", "--status-processing-tint", "Processing · subtle background"],
-    ["status/processing/border", "--status-processing-border", "Processing · outline"],
-    ["status/processing/solid", "--status-processing-solid", "Processing · solid"],
-    ["status/scheduled/tint", "--status-scheduled-tint", "Scheduled · subtle background"],
-    ["status/scheduled/text", "--status-scheduled-text", "Scheduled · text"],
-    ["status/scheduled/border", "--status-scheduled-border", "Scheduled · outline"],
-    ["status/error/tint", "--status-error-tint", "Declined · subtle background"],
-    ["status/error/text", "--status-error-text", "Declined · text"],
-    ["status/error/border", "--status-error-border", "Declined · outline"],
-    ["status/info/tint", "--status-info-tint", "Frozen · subtle background"],
-    ["status/info/text", "--status-info-text", "Frozen · text"],
-    ["status/info/border", "--status-info-border", "Frozen · outline"],
-    ["status/neutral/text", "--status-neutral-text", "Refunded · text"],
-    ["status/neutral/border", "--status-neutral-border", "Refunded · outline"],
-    ["status/neutral/solid", "--status-neutral-solid", "Refunded · solid"],
-    ["status/expired/fg", "--status-expired", "Expired · icon and dot"],
-    ["status/expired/solid", "--status-expired-solid", "Expired · solid"],
-    ["status/expired/tint", "--status-expired-tint", "Expired · subtle background"],
-    ["status/expired/text", "--status-expired-text", "Expired · text"],
-    ["status/expired/border", "--status-expired-border", "Expired · outline"],
-    ["status/draft/solid", "--status-draft-solid", "Draft · solid"],
-    ["status/online", "--status-online", "Online presence dot"],
-  ]],
-  ["Input colours", "Field borders and backgrounds by state.", [
-    ["input/border-hover", "--border-input-hover", "Field border on hover"],
-    ["input/border-muted", "--border-input-muted", "Disabled and read-only field border"],
-    ["input/border-quiet", "--border-input-quiet", "Rule ticks and checks, off"],
-    ["input/divider", "--border-input-divider", "Divider inside a field (prefix)"],
-    ["text/placeholder", "--text-placeholder", "Label sitting inside an empty field"],
-    ["text/hint", "--text-hint", "Helper line under a field"],
-    ["input/bg-disabled", "--surface-input-disabled", "Disabled field background"],
-    ["input/bg-readonly", "--surface-input-readonly", "Read-only field background"],
-    ["input/bg-error", "--surface-input-error", "Field background in error"],
-    ["input/bg-success", "--surface-input-success", "Field and OTP background on success"],
-  ]],
-];
-
-const grads = [
-  ["Primary button", "Action/Primary", "--gradient-primary", "One primary per screen."],
-  ["Card · emerald", "Gradient/Card", "--gradient-card", "Corporate card art."],
-  ["Haze", "Gradient/Haze", "--gradient-haze", "Onboarding and sign-in background."],
-  ["Approved banner", "Gradient/Approved", "--gradient-approved", "Verified company card (KYB)."],
-];
-
-const cardArt = [
-  ["Purchase", "card/purchase/*", "--gradient-card", "--text-on-brand", "Emerald, white text"],
-  ["Corporate", "card/corporate/*", "--gradient-card-ink", "--text-on-brand", "Ink, lime product line"],
-  ["Platinum", "card/platinum/*", "--gradient-card-metal", "--text-primary", "Metal, ink text"],
-];
-
 const rules = {
-  colors: [
-    ["Use action/primary (--brand-600) for buttons, borders and focus.", "Use green/500 (Hala green) for text below 18 px. It is for the logo and app icon."],
-    ["Use text/primary for reading text on the page.", "Use inverse text on the page background."],
-    ["Pair each status with its soft background and its text token.", "Signal an error with color alone and no words."],
-  ],
-  roles: [
-    ["Use background/inverse for tooltips and snackbars, with background/primary text on it.", "Use background/inverse as a page or card background."],
-    ["Layer surfaces: background/canvas for the page, background/primary for cards, background/subtle inside cards, background/sunken for tiles and tracks.", "Put a card on a surface of the same color, or skip a layer."],
-    ["Show status with words and its color: success, warning, error or info.", "Signal status with color alone."],
-  ],
   type: [
     ["Use Display for covers and marketing.", "Use Display for a screen title inside the app."],
     ["Use Title/XLarge for the page title and Title/Large for section titles.", "Set a local font size for a screen title."],
@@ -221,81 +42,6 @@ const rules = {
   ],
 };
 
-function renderPalettes(board) {
-  board.replaceChildren();
-  const card = hexOf(board, "--surface-card");
-  const ink = hexOf(board, "--text-primary");
-  palettes.forEach(([name, desc, items]) => {
-    const block = el("div", "stack");
-    const title = el("div", "group-title");
-    title.append(el("strong", "", name), el("span", "", desc));
-    const grid = el("div", "swatches");
-    items.forEach(([figma, variable, use]) => {
-      const color = hexOf(board, variable);
-      const onCard = ratio(color, card);
-      const onInk = ratio(color, ink);
-      const useCard = onCard >= onInk;
-      const button = el("button", "swatch");
-      button.type = "button";
-      button.title = `Copy ${color}`;
-      button.addEventListener("click", () => copyText(color));
-      const chip = el("span", "swatch-color");
-      chip.style.background = `var(${variable})`;
-      const ratioLabel = el("span", "swatch-ratio", `${(useCard ? onCard : onInk).toFixed(1)}:1`);
-      ratioLabel.style.color = useCard ? "var(--surface-card)" : "var(--text-primary)";
-      chip.append(ratioLabel);
-      const body = el("span", "swatch-body");
-      body.append(
-        el("span", "swatch-name", figma),
-        el("span", "tok", variable),
-        el("span", "mono", color),
-        el("span", "use", use),
-      );
-      button.append(chip, body);
-      grid.append(button);
-    });
-    block.append(title, grid);
-    board.append(block);
-  });
-}
-
-function setupModes(board) {
-  const buttons = document.querySelectorAll("[data-mode-switch] button");
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      board.dataset.theme = button.dataset.mode;
-      buttons.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
-      renderPalettes(board);
-    });
-  });
-  board.dataset.theme = "light";
-  renderPalettes(board);
-}
-
-function renderGrads(root) {
-  grads.forEach(([name, figma, variable, use]) => {
-    const row = el("div", "grad-row");
-    const chip = el("span", "grad-chip");
-    chip.style.background = `var(${variable})`;
-    const copy = el("div", "grad-copy");
-    copy.append(el("span", "grad-name", name), el("span", "tok", `${figma} · ${variable}`), el("span", "use", use));
-    row.append(chip, copy);
-    root.append(row);
-  });
-}
-
-function renderCardArt(root) {
-  cardArt.forEach(([name, figma, gradient, ink, use]) => {
-    const item = el("div", "stack");
-    item.style.gap = "var(--space-2)";
-    const art = el("div", "art", "•••• 3399");
-    art.style.background = `var(${gradient})`;
-    art.style.color = `var(${ink})`;
-    item.append(art, el("span", "grad-name", name), el("span", "tok", `${figma} · ${gradient}`), el("span", "use", use));
-    root.append(item);
-  });
-}
-
 function renderRules(root, rows) {
   rows.forEach(([good, bad], index) => {
     const row = el("div", "dd-row");
@@ -308,67 +54,6 @@ function renderRules(root, rows) {
   });
 }
 
-/* Color roles */
-
-function tipSample() {
-  return el("span", "role-tip", "Saved");
-}
-
-function layerSample() {
-  const canvas = el("div", "role-canvas");
-  const card = el("div", "role-card");
-  const subtle = el("div", "role-subtle");
-  subtle.append(document.createTextNode("Card"), el("span", "", "Subtle container inside"));
-  card.append(el("span", "role-tile"), subtle);
-  canvas.append(card);
-  return canvas;
-}
-
-function avatarSample() {
-  const row = el("div", "role-avatars");
-  ["AS", "ST", "KT", "FA", "MO"].forEach((initials, index) => {
-    const avatar = el("span", "role-avatar", initials);
-    avatar.style.background = `var(--avatar-tint-${index + 1})`;
-    avatar.style.color = `var(--avatar-text-${index + 1})`;
-    row.append(avatar);
-  });
-  row.append(el("span", "role-badge", "Frozen"));
-  return row;
-}
-
-const roles = [
-  ["Tooltip and snackbar", "Use background/inverse for the surface. The words on it are background/primary.", "background/inverse + background/primary", tipSample,
-    (node) => `Contrast ${ratio(hexOf(node, "--surface-inverse"), hexOf(node, "--surface-card")).toFixed(1)}:1`],
-  ["Surfaces and layers", "Cards sit on the canvas. Gray containers sit inside cards. Sunken is for icon tiles and tracks.", "background/canvas → primary → subtle → sunken", layerSample,
-    (node) => `Card against canvas ${ratio(hexOf(node, "--surface-card"), hexOf(node, "--surface-canvas")).toFixed(1)}:1`],
-  ["Avatars and frozen", "Initials sit on avatar/tint-1…5 with the matching avatar/text. These are decorative, not status. A frozen card or account uses status/frozen.", "avatar/tint-1…5 + avatar/text-1…5 · status/frozen/*", avatarSample,
-    (node) => {
-      const lowest = Math.min(...[1, 2, 3, 4, 5].map((n) => ratio(hexOf(node, `--avatar-tint-${n}`), hexOf(node, `--avatar-text-${n}`))));
-      return `Lowest contrast ${lowest.toFixed(1)}:1 (${grade(lowest)})`;
-    }],
-];
-
-function renderRoles(root) {
-  roles.forEach(([name, desc, tokens, sample, measure]) => {
-    const block = el("div", "stack");
-    const title = el("div", "group-title");
-    title.append(el("strong", "", name), el("span", "", desc));
-    const grid = el("div", "cols-2");
-    modes.forEach(([mode, label]) => {
-      const panel = themed(mode, "panel mode-panel");
-      const note = el("span", "use");
-      const area = el("div", "sample-area");
-      area.append(sample());
-      panel.append(el("span", "kicker quiet", label), el("span", "tok", tokens), note, area);
-      grid.append(panel);
-      requestAnimationFrame(() => {
-        note.textContent = measure(panel);
-      });
-    });
-    block.append(title, grid);
-    root.append(block);
-  });
-}
 
 /* Typography */
 
@@ -962,10 +647,6 @@ function renderAnimations(root) {
 const page = (id) => document.querySelector(`[data-page="${id}"]`);
 const slot = (id, hook) => page(id).querySelector(hook);
 
-setupModes(slot("colors", "[data-palettes]"));
-renderGrads(slot("colors", "[data-grads]"));
-renderCardArt(slot("colors", "[data-card-art]"));
-renderRoles(slot("color-roles", "[data-roles]"));
 renderFamilies(slot("typography", "[data-families]"));
 renderScale(slot("typography", "[data-scale]"));
 renderNotes(slot("typography", "[data-type-rules]"), typeRules);

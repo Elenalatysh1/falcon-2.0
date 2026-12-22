@@ -30,7 +30,7 @@
   --text-primary: #0C1F1A;
   --text-secondary: #4A615A;
   --text-tertiary: #4A615A;
-  --text-label: #6B827B;
+  --text-label: #5C736C;
   --text-selected: #0A7559;
   --text-disabled: #9AACA6;
   --text-placeholder: #6B6B6B;
@@ -64,8 +64,8 @@
 
   /* Glass bars — iOS top bar (scrolled) and floating tab bar. Android bars stay tonal. */
   --glass-bar-blur: 24px;
-  --glass-selected-pill: rgba(11, 143, 110, 0.08);
-  --glass-selected-pill-pressed: rgba(11, 143, 110, 0.2);
+  --glass-selected-pill: #E3F6EF;
+  --glass-selected-pill-pressed: #C2E8DA;
   --glass-art-objects: rgba(15, 252, 200, 0.29);
   --glass-scroll-edge: rgba(238, 243, 241, 0.9);
   --glass-scroll-edge-end: rgba(238, 243, 241, 0);
@@ -132,6 +132,7 @@
   --status-info-solid: #2F5BD3;
   --status-warning-strong: #B45309;
   --ref-error-450: #E5484D;
+  --ref-warning-350: #F5B94A;
   /* Figma skeleton/base. */
   --skeleton-base: #E1E8E5;
   --status-error: #E02424;
@@ -139,6 +140,7 @@
   --status-error-solid: #E02424;
   --status-error-track: #F3C4C4;
   --status-error-tint: #FDECEC;
+  --error-soft: #FDECEC;
   --status-error-tint-hover: #FBDCDC;
   --status-error-tint-pressed: #F8CACA;
   --status-error-text: #8A1414;
@@ -164,6 +166,8 @@
   --status-info-strong: #2F5BD3;
   --status-frozen-tint: var(--status-info-tint);
   --status-frozen-text: var(--status-info-text);
+  /* The Light value in both themes: a light card stays light in dark mode. */
+  --status-frozen-text-light: #1E3A8A;
   --status-frozen-border: var(--status-info-border);
   --status-expired: #9A6A6A;
   --status-expired-solid: #8A5A5A;
@@ -171,7 +175,7 @@
   --status-expired-text: #6B3A3A;
   --status-expired-border: #E8D5D5;
   --status-online: #0FA37F;
-  --status-count: #E5484D;
+  --status-count: #E02424;
 
   /* Avatars — decorative initials, not status */
   --avatar-tint-1: var(--status-warning-tint);
@@ -199,9 +203,9 @@
   --mark-alinma: #6D4C2F;
 
   /* Gradients — use sparingly */
-  --gradient-primary: linear-gradient(90deg, #0A7559, #2C957A);
-  --gradient-primary-hover: linear-gradient(90deg, #0C8466, #35A487);
-  --gradient-primary-pressed: linear-gradient(90deg, #08654D, #24826A);
+  --gradient-primary: linear-gradient(90deg, #0A7559, #1F8066);
+  --gradient-primary-hover: linear-gradient(90deg, #0C8466, #23856B);
+  --gradient-primary-pressed: linear-gradient(90deg, #08654D, #1A7058);
   --gradient-card: linear-gradient(135deg, #0F3D33, #0A7559 60%, #2C957A);
   --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.22), transparent 70%), #FFFFFF;
   --gradient-hero: radial-gradient(60% 70% at 85% 110%, rgba(61, 245, 176, 0.28), rgba(61, 245, 176, 0) 70%), radial-gradient(50% 60% at 0% 0%, rgba(44, 149, 122, 0.25), rgba(44, 149, 122, 0) 70%), #0C1F1A;
@@ -522,6 +526,7 @@
   /* Charts: past bars are mint, the latest or tapped bar is chart/1, muted is the grid. */
   --chart-bar: #9DD3C2;
   --chart-bar-muted: var(--border-default);
+  --chart-average: #5C736C;
   --chart-plot: 160px;
   --chart-bar-radius: 6px;
   --chart-share-height: 10px;
@@ -826,8 +831,8 @@
   --glass-hover: rgba(255, 255, 255, 0.08);
   --glass-pressed: rgba(255, 255, 255, 0.12);
   --glass-highlight: rgba(255, 255, 255, 0.12);
-  --glass-selected-pill: rgba(64, 179, 154, 0.2);
-  --glass-selected-pill-pressed: rgba(64, 179, 154, 0.3);
+  --glass-selected-pill: #1A3A30;
+  --glass-selected-pill-pressed: #2A5848;
   --glass-art-objects: rgba(3, 160, 125, 0.29);
   --glass-scroll-edge: rgba(0, 0, 0, 0.9);
   --glass-scroll-edge-end: rgba(0, 0, 0, 0);
@@ -895,6 +900,7 @@
   --status-error: #FF7171;
   --status-error-track: #5A2A2E;
   --status-error-tint: #3A1A1D;
+  --error-soft: #4A1A1F;
   --status-error-tint-hover: #5A1F25;
   --status-error-tint-pressed: #6B242B;
   --status-error-text: #F7A1A1;
@@ -921,7 +927,9 @@
   --status-expired-text: #E3C1C1;
   --status-expired-border: #4A3639;
   --status-online: #2BC59B;
-  --status-count: #FF7171;
+  --status-count: #E02424;
+  --status-success-on-inverse: #0A7559;
+  --status-warning-on-inverse: #B45309;
   --status-frozen-tint: var(--status-info-tint);
   --status-frozen-text: var(--status-info-text);
   --status-frozen-border: var(--status-info-border);
@@ -938,8 +946,9 @@
 
   --chart-1: #40B39A;
   --chart-grid: #262626;
-  --chart-bar: #2A6B5A;
+  --chart-bar: #0E7C62;
   --chart-bar-muted: #262626;
+  --chart-average: #A9B8B3;
 
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-2: 0 18px 36px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);

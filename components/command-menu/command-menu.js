@@ -54,7 +54,7 @@
       move: "تنقّل",
       open: "فتح",
       scope: "النطاق",
-      results: (n) => `${n} نتائج`,
+      results: (n) => (n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتان" : `${n} ${n > 10 ? "نتيجة" : "نتائج"}`),
       searching: "",
       noResults: (q) => `لا نتائج لـ "${q}"`,
       hint: "جرّب اسماً أو آيباناً أو مبلغاً أو آخر 4 أرقام من البطاقة.",
@@ -132,11 +132,15 @@
       .toLowerCase();
   }
 
-  function leading(item, mobile) {
+  /* Arabic avatars show one letter, without ال. */
+  const initialsOf = (item, lang) => (lang === "ar" && item.ar ? item.ar[0].replace(/^ال/, "")[0] : item.initials);
+
+  function leading(item, mobile, lang) {
     if (item.initials) {
+      const initials = initialsOf(item, lang);
       return window.createAvatar
-        ? window.createAvatar({ initials: item.initials, tone: 1, size: "s" })
-        : el("span", "command-menu-tile", item.initials);
+        ? window.createAvatar({ initials, tone: 1, size: "s" })
+        : el("span", "command-menu-tile", initials);
     }
     const name = (mobile && item.mobileIcon) || item.icon;
     if (window.createIconTile) return window.createIconTile({ icon: name, tone: item.tone });
@@ -181,7 +185,7 @@
       line.dir = "auto";
       copy.append(line);
     }
-    node.append(leading(item, variant === "mobile"), copy);
+    node.append(leading(item, variant === "mobile", lang), copy);
     if (item.amount) node.append(meta(item));
     if (item.kbd && variant === "web") {
       const keys = el("span", "command-menu-keys");
