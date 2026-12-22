@@ -18,11 +18,6 @@ function themed(mode, className) {
 const modes = [["light", "Light mode"], ["dark", "Dark mode"]];
 
 const rules = {
-  type: [
-    ["Use Display for covers and marketing.", "Use Display for a screen title inside the app."],
-    ["Use Title/XLarge for the page title and Title/Large for section titles.", "Set a local font size for a screen title."],
-    ["Set amounts, IBANs and codes in a Number style (Hala Mono). The Riyal is in the font at U+E100 and U+20C1.", "Set amounts in a word style such as Body/Medium, or take the Riyal from another font."],
-  ],
   space: [
     ["Use a space token for gaps and padding, like space/16 (--space-4).", "Type a value like 15, or use an off-scale step outside its component."],
     ["Use size/control (--size-control) for button and control height. It becomes 52 on mobile by itself.", "Type 44 into a button height. It stays 44 on mobile and fails the tap target."],
@@ -54,149 +49,11 @@ function renderRules(root, rows) {
   });
 }
 
-
-/* Typography */
-
-const families = [
-  ["Interface", "Hala DS Font", "--font-sans", "Aa", "Business banking for Saudi companies", "300 · 400 · 500 · 600 · 700", "ltr"],
-  ["Numbers and codes", "Hala Mono", "--font-mono", "0 1", "−25,000.00 · SA57 •• 1951", "400 · 500 · 600", "ltr"],
-  ["Arabic", "Hala DS Font", "--font-arabic", "أب", "خدمات مصرفية للشركات", "400 · 500 · 600 · 700", "rtl"],
-];
-
-const scale = [
-  ["Display/Large", "display", "Page hero, onboarding", "Welcome", "48/52 · 700", "34/40 · 700"],
-  ["Title/XLarge", "heading-xl", "Page title", "Transactions", "34/40 · 700", "28/34 · 700"],
-  ["Title/Large", "heading-l", "Section title", "Recent activity", "26/32 · 700", "22/28 · 700"],
-  ["Title/Small", "heading-m", "Card and modal title", "Add beneficiary", "18/24 · 700", "19/24 · 700"],
-  ["Body/Large", "body-l", "Intro paragraphs", "We check the IBAN with the bank before saving.", "17/26 · 400", "17/24 · 400"],
-  ["Body/Regular", "body-m", "Default UI text", "Payments you send and receive appear here.", "15/22 · 400", "16/22 · 400"],
-  ["Body/Small", "body-s", "Descriptions, helper", "Must be registered to the owner’s ID.", "14/20 · 400", "14/20 · 400"],
-  ["Label/Medium", "label-m", "Buttons, row titles", "Continue", "15/20 · 600", "16/20 · 600"],
-  ["Caption/Regular", "caption", "Meta, timestamps", "Today, 12:41 · mada", "13/16 · 400", "13/16 · 400"],
-  ["Overline/Regular", "overline", "Section labels", "Accept payments", "11/14 · 500", "11/14 · 500"],
-  ["Number/Large", "amount-xl", "Balances, totals", "175,000.00", "32/36 · 600", "30/34 · 600"],
-  ["Number/Medium", "amount-m", "List amounts, IBANs", "−25,000.00", "15/20 · 500", "15/20 · 500"],
-];
-
-const typeRules = [
-  ["Numbers in Mono", "Amounts, IBANs, card digits, dates and codes use a Number style (Hala Mono) so columns line up."],
-  ["Amount format", "Riyal sign first, then the minus, then the number: “−25,000.00”. Thousands comma, 2 decimals, in English and Arabic alike."],
-  ["Weights", "Use 400, 500, 600 and 700. 300 is only for the HALA wordmark in headers."],
-  ["Mobile minimum", "Body 16 pt on iOS and Android to avoid zoom and to meet Dynamic Type."],
-];
-
-const arMap = [
-  ["Title/XLarge", "34/40 · 700", "36/48 · 700", "+2 px, line height ×1.35"],
-  ["Title/Small", "18/24 · 700", "19/28 · 700", "+1 px"],
-  ["Body/Regular", "15/22 · 400", "16/28 · 400", "Line height 1.75 for readability"],
-  ["Body/Small", "14/20 · 400", "15/24 · 400", "+1 px, taller line"],
-  ["Label/Medium", "15/20 · 600", "16/24 · 600", "Buttons keep 600"],
-  ["Overline/Regular", "11/14 · 500", "12/16 · 500", "No caps or letter-spacing in Arabic"],
-];
-
-const rtl = [
-  ["Mirror the layout", "Sidebar right, back arrow points right, progress fills right to left."],
-  ["Don’t mirror", "Numbers, IBANs, card numbers, charts’ time axis, media controls, the logo."],
-  ["Icons", "Mirror direction icons (arrows, send). Keep symbols as is (check, search, bell)."],
-  ["Gradients", "Reverse button gradients so the darker side stays at the start."],
-  ["Letter-spacing", "Never add letter-spacing to Arabic; it breaks the connected letters."],
-  ["Mixed text", "Wrap numbers and Latin names in a direction-isolated span (unicode-bidi: isolate)."],
-];
-
-const typeModes = [
-  ["Display/Large", "48 / 52", "34 / 40", "48 / 52", "34 / 40"],
-  ["Title/XLarge", "34 / 40", "28 / 34", "36 / 48", "36 / 48"],
-  ["Title/Large", "26 / 32", "22 / 28", "26 / 32", "22 / 28"],
-  ["Title/Medium", "20 / 26"],
-  ["Title/Small", "18 / 24", "19 / 24", "19 / 28", "19 / 28"],
-  ["Body/Large", "17 / 26", "17 / 24", "17 / 26", "17 / 24"],
-  ["Body/Regular", "15 / 22", "16 / 22", "16 / 28", "16 / 28"],
-  ["Body/Medium", "16 / 22"],
-  ["Body/Small", "14 / 20", "14 / 20", "15 / 24", "15 / 24"],
-  ["Label/Medium", "15 / 20", "16 / 20", "16 / 24", "16 / 24"],
-  ["Label/Small Strong", "14 / 20"],
-  ["Label/Regular", "14 / 20"],
-  ["Caption/Large", "13 / 18"],
-  ["Caption/Regular", "13 / 16"],
-  ["Overline/Regular", "11 / 14", "11 / 14", "12 / 16", "12 / 16"],
-  ["Label/Badge", "11 / 14"],
-  ["Number/Large", "32 / 36", "30 / 34", "32 / 36", "30 / 34"],
-  ["Number/Medium", "15 / 20"],
-  ["Number/Drawer", "28 / 32"],
-  ["Number/Transfer", "38 / 42"],
-  ["Number/Keypad", "26 / 32"],
-  ["Mono/Caption", "13 / 18"],
-];
-
-function renderFamilies(root) {
-  families.forEach(([role, name, variable, glyph, sample, weights, dir]) => {
-    const card = el("div", "family");
-    card.append(el("span", "kicker quiet", role));
-    const mark = el("span", "glyph", glyph);
-    mark.style.fontFamily = `var(${variable})`;
-    mark.dir = dir;
-    const line = el("span", "family-sample", sample);
-    line.style.fontFamily = `var(${variable})`;
-    line.dir = dir;
-    card.append(mark, el("span", "family-name", name), line, el("span", "mono", `${weights} · ${variable}`));
-    root.append(card);
-  });
-}
-
-function renderScale(root) {
-  const head = el("div", "scale table-head");
-  ["Style", "Sample", "Web", "Mobile"].forEach((label) => head.append(el("span", "", label)));
-  root.append(head);
-  scale.forEach(([figma, id, use, sample, web, mobile]) => {
-    const row = el("div", "scale");
-    const name = el("div", "stack");
-    name.style.gap = "var(--space-1)";
-    name.append(el("span", "swatch-name", figma), el("span", "tok", `--type-${id}`), el("span", "use", use));
-    const specimen = el("span", "sample", sample);
-    specimen.style.fontFamily = `var(--type-${id}-family)`;
-    specimen.style.fontSize = `var(--type-${id}-size)`;
-    specimen.style.fontWeight = `var(--type-${id}-weight)`;
-    specimen.style.letterSpacing = `var(--type-${id}-tracking)`;
-    specimen.style.lineHeight = `var(--type-${id}-line)`;
-    specimen.style.textTransform = `var(--type-${id}-transform)`;
-    row.append(name, specimen, el("span", "mono mono-strong", web), el("span", "mono mono-strong", mobile));
-    root.append(row);
-  });
-}
-
 function renderNotes(root, rows) {
   rows.forEach(([title, body]) => {
     const card = el("div", "rule");
     card.append(el("strong", "", title), el("span", "use", body));
     root.append(card);
-  });
-}
-
-function renderArTable(root) {
-  const head = el("div", "ar-table table-head");
-  ["Style", "English", "Arabic", "Note"].forEach((label) => head.append(el("span", "", label)));
-  root.append(head);
-  arMap.forEach(([style, en, ar, note]) => {
-    const row = el("div", "ar-table");
-    row.append(el("span", "label", style), el("span", "mono mono-strong", en), el("span", "mono mono-strong", ar), el("span", "use", note));
-    root.append(row);
-  });
-}
-
-function renderTypeModes(root) {
-  const head = el("div", "mode-row table-head");
-  ["Style", "Web", "Mobile", "Arabic web", "Arabic mobile"].forEach((label) => head.append(el("span", "", label)));
-  root.append(head);
-  typeModes.forEach(([name, web, ...rest]) => {
-    const row = el("div", "mode-row");
-    row.append(el("span", "label", name), el("span", "mono mono-strong", web));
-    [0, 1, 2].forEach((index) => {
-      const cell = rest[index] || web;
-      const node = el("span", "mono mono-strong", cell);
-      if (cell === web) node.classList.add("is-same");
-      row.append(node);
-    });
-    root.append(row);
   });
 }
 
@@ -647,12 +504,6 @@ function renderAnimations(root) {
 const page = (id) => document.querySelector(`[data-page="${id}"]`);
 const slot = (id, hook) => page(id).querySelector(hook);
 
-renderFamilies(slot("typography", "[data-families]"));
-renderScale(slot("typography", "[data-scale]"));
-renderNotes(slot("typography", "[data-type-rules]"), typeRules);
-renderArTable(slot("typography", "[data-ar]"));
-renderNotes(slot("typography", "[data-rtl]"), rtl);
-renderTypeModes(slot("typography", "[data-type-modes]"));
 renderSpace(slot("space", "[data-space]"));
 renderPads(slot("space", "[data-pads]"));
 renderHeights(slot("space", "[data-heights]"));

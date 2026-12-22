@@ -1009,8 +1009,11 @@
 :lang(ar),
 [dir="rtl"] {
   --font-sans: var(--font-arabic);
+  --type-display-tracking: 0;
   --type-heading-xl-size: 36px;
   --type-heading-xl-line: 48px;
+  --type-heading-xl-tracking: 0;
+  --type-heading-l-tracking: 0;
   --type-heading-m-size: 19px;
   --type-heading-m-line: 28px;
   --type-body-m-size: 16px;
@@ -1026,6 +1029,7 @@
   --type-overline-weight: 500;
   --type-overline-tracking: 0;
   --type-overline-transform: none;
+  --type-amount-xl-tracking: 0;
 }
 
 body {
