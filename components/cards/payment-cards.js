@@ -9,7 +9,8 @@
  *   size "full" | "medium". state "active" | "frozen" | "inactive" | "expired" | "placeholder".
  *   scheme overrides the product's network: "Visa" | "mada" | "Mastercard". The card never mirrors in Arabic.
  *   contactless: true shows the tap icon on the right (Show contactless). side "details" shows number, expiry, CVV and name with a copy button each and Hide;
- *   onShowDetails adds the Show details button on the front.
+ *   onShowDetails adds the Show details button on the front. onCopy(field) runs after a copy; readOnlyDetails: true leaves out copy and Hide.
+ *   To ask for Face ID or a PIN, hide the details again after 30 s, or add a card, use card-patterns.js.
  * createNetworkMark({ network, surface, mono, label })  network "visa" | "mada" | "mastercard", surface "light" | "dark" | "auto".
  *   mono: the single-colour mada on light art whose colour would swallow the green bar.
  *   "auto" follows data-theme, for marks on the page rather than on card art.
@@ -51,6 +52,7 @@
       validThru: "Valid thru",
       cvv: "CVV",
       copy: (field) => `Copy ${field}`,
+      copied: (field) => `${field} copied`,
       ending: (scheme, last4) => `${scheme} ending ${last4}`,
       add: "Add a card",
       cards: "Cards",
@@ -66,6 +68,7 @@
       validThru: "صالحة حتى",
       cvv: "رمز الأمان",
       copy: (field) => `نسخ ${field}`,
+      copied: (field) => `تم نسخ ${field}`,
       ending: (scheme, last4) => `${scheme} تنتهي بـ ${last4}`,
       add: "أضف بطاقة",
       cards: "البطاقات",
@@ -174,7 +177,7 @@
     card.dataset.product = product;
     card.dataset.surface = spec.surface;
     /* A picture, unless it holds buttons (Show details, copy, Hide). */
-    const holdsButtons = options.side === "details" || Boolean(options.onShowDetails);
+    const holdsButtons = (options.side === "details" && !options.readOnlyDetails) || Boolean(options.onShowDetails);
     card.setAttribute("role", holdsButtons ? "group" : "img");
     const status = copy.states[state];
     const network = spec.tier && !options.scheme ? `${spec.scheme} ${spec.tier}` : spec.scheme;
@@ -228,21 +231,48 @@
     const d = { number: "4847 2911 0283 3399", expiry: "08/29", cvv: "482", name: "SARA AL OTAIBI", ...(options.details || {}) };
     const veil = el("span", "pay-details");
     veil.lang = lang;
-    const copyButton = (field) => {
+    const said = el("span", "pay-said");
+    said.setAttribute("role", "status");
+    const copyButton = (field, value) => {
       const button = window.createButton ? window.createButton({ variant: "glass-media", size: "xs", icon: "copy", iconOnly: true, ariaLabel: copy.copy(field) }) : el("button");
       button.classList.add("pay-copy");
+      let timer;
+      button.addEventListener("click", () => {
+        navigator.clipboard?.writeText(String(value).replace(/\s/g, "")).catch(() => {});
+        const swap = (name) => {
+          const next = icon(name, "inline");
+          const now = button.querySelector(".hala-icon");
+          if (now && next) {
+            next.dataset.size = now.dataset.size;
+            now.replaceWith(next);
+          }
+        };
+        swap("confirm");
+        button.dataset.copied = "true";
+        said.textContent = copy.copied(field);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          swap("copy");
+          delete button.dataset.copied;
+          said.textContent = "";
+        }, 1600);
+        if (options.onCopy) options.onCopy(field);
+      });
       return button;
     };
     const field = (label, value, name, mono) => {
       const group = el("span", "pay-field");
       const text = el("span", "pay-field-text");
       text.append(el("span", "pay-field-label", label), el("span", "pay-field-value", value));
-      group.append(text, copyButton(name));
+      group.append(text);
+      if (!options.readOnlyDetails) group.append(copyButton(name, value));
       return group;
     };
     const row = el("span", "pay-details-row");
     row.append(field(copy.validThru, d.expiry, copy.validThru), field(copy.cvv, d.cvv, copy.cvv));
     veil.append(field(copy.number, d.number, copy.number), row, el("span", "pay-holder", d.name));
+    if (options.readOnlyDetails) return veil;
+    veil.append(said);
     const hide = window.createButton ? window.createButton({ label: copy.hide, variant: "glass-media", size: "xs", icon: "hide" }) : el("button", "", copy.hide);
     hide.classList.add("pay-hide");
     if (options.onHide) hide.addEventListener("click", options.onHide);

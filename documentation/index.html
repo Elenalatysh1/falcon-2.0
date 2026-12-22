@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=ca-1222b">
+  <link rel="stylesheet" href="../styles/foundations.css?v=bc-1222">
   <link rel="stylesheet" href="page.css?v=me-5">
   <link rel="stylesheet" href="icons.css?v=rv-1222">
   <link rel="stylesheet" href="logo.css?v=me-5">
@@ -30,7 +30,8 @@
   <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/loading/loading.css?v=rv-1222">
   <link rel="stylesheet" href="../components/progress/progress.css?v=pg-1">
-  <link rel="stylesheet" href="../components/cards/payment-cards.css?v=rv-1222">
+  <link rel="stylesheet" href="../components/cards/payment-cards.css?v=bc-1222">
+  <link rel="stylesheet" href="../components/cards/card-patterns.css?v=bc-1222">
   <link rel="stylesheet" href="../components/money/money-entry.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/balance/balance.css?v=rv-1222q">
   <link rel="stylesheet" href="../components/qr/qr.css?v=ca-1222b">
@@ -82,12 +83,12 @@
   <link rel="stylesheet" href="workflows.css?v=me-5">
   <link rel="stylesheet" href="fintech.css?v=me-5">
   <link rel="stylesheet" href="banking.css?v=me-5">
-  <link rel="stylesheet" href="card.css?v=nb-9">
+  <link rel="stylesheet" href="card.css?v=bc-1222">
   <link rel="stylesheet" href="dash.css?v=me-5">
   <link rel="stylesheet" href="summary-confirm.css?v=sc-2">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-6">
   <link rel="stylesheet" href="getting-started.css?v=me-5">
-  <link rel="stylesheet" href="studio.css?v=ca-1222b">
+  <link rel="stylesheet" href="studio.css?v=bc-1222">
   <link rel="stylesheet" href="shell.css?v=rv-1222q">
 </head>
 <body class="docs">
@@ -3522,210 +3523,57 @@
           <header class="wrap head">
             <p class="kicker">Hala UI · Patterns</p>
             <h1 class="type-display">Bank card</h1>
-            <p class="lede type-body-l">How a Hala card looks, how big it is, which states it can be in, and how the number, network marks and sensitive details behave. Every card is a real bank card shape, ISO ID-1 at 1.586 to 1. Name, limits and actions stay outside it.</p>
-            <nav class="nav" aria-label="Bank card">
-              <a href="#card-anatomy"><span class="kicker">01</span> Anatomy</a>
-              <a href="#card-size"><span class="kicker">02</span> Size and ratio</a>
-              <a href="#card-kinds"><span class="kicker">03</span> Two kinds</a>
-              <a href="#card-designs"><span class="kicker">04</span> Designs</a>
-              <a href="#card-states"><span class="kicker">05</span> States</a>
-              <a href="#card-reveal"><span class="kicker">06</span> Reveal</a>
-              <a href="#card-networks"><span class="kicker">07</span> Networks</a>
-              <a href="#card-brands"><span class="kicker">08</span> Network guidelines</a>
-              <a href="#card-number"><span class="kicker">09</span> Card number</a>
-              <a href="#card-list"><span class="kicker">10</span> In a list</a>
-              <a href="#card-rules"><span class="kicker">11</span> Rules</a>
-            </nav>
+            <p class="lede type-body-l">How a bank card behaves in Hala: showing its number, adding one, the order of the networks and what mada, Visa and Mastercard ask for. The card itself is on the <a href="#payment-cards">Payment cards</a> page.</p>
           </header>
           <main>
-            <section class="wrap" id="card-anatomy">
-              <div class="titles">
-                <p class="kicker">01</p>
-                <h2 class="doc-h2">Anatomy</h2>
-                <p class="sub type-body-m">Six pieces, each in a fixed place on the card. Everything else is the artwork, low contrast behind them.</p>
-              </div>
-              <div class="bcard-stack" data-bc="anatomy"></div>
-            </section>
-            <section class="wrap" id="card-size">
-              <div class="titles">
-                <p class="kicker">02</p>
-                <h2 class="doc-h2">Size and ratio</h2>
-                <p class="sub type-body-m">A Hala card is the size of every bank card, ISO/IEC 7810 ID-1. Set the width. The height and the corner follow from it, on Web, iOS and Android.</p>
-              </div>
-              <div class="bcard-split">
-                <div class="card bcard-iso" data-bc="iso"></div>
-                <div class="card bcard-stack" data-bc="iso-spec"></div>
-              </div>
-              <div class="table-card" data-bc="size-table"></div>
-              <div class="card bcard-lineup" data-bc="lineup"></div>
-              <div class="bcard-split">
-                <div class="card bcard-stack" data-bc="stacked"></div>
-                <div class="card bcard-stack" data-bc="size-rules"></div>
-              </div>
-            </section>
-            <section class="wrap" id="card-kinds">
-              <div class="titles">
-                <p class="kicker">03</p>
-                <h2 class="doc-h2">Two kinds</h2>
-                <p class="sub type-body-m">The file sent to the wallets is stricter than the card drawn inside Hala. They must still look like the same card.</p>
-              </div>
-              <div class="bcard-pair" data-bc="kinds"></div>
-            </section>
-            <section class="wrap" id="card-designs">
-              <div class="titles">
-                <p class="kicker">04</p>
-                <h2 class="doc-h2">Designs and networks</h2>
-                <p class="sub type-body-m">The Hala corporate card in green, lime and navy. One chassis carries Visa, Mastercard or mada, always the official file at the top-left. Visa is white on dark art. mada is single-color black on lime, where its green bar would vanish.</p>
-              </div>
-              <div class="bcard-designs" data-bc="designs"></div>
-              <div class="bcard-art" data-bc="art-files"></div>
-              <div class="auto-grid" data-bc="marks"></div>
-            </section>
-            <section class="wrap" id="card-states">
-              <div class="titles">
-                <p class="kicker">05</p>
-                <h2 class="doc-h2">States</h2>
-                <p class="sub type-body-m">A badge sits on the card. A veil may dim the whole card evenly, mark included. The mark alone is never greyed out, redrawn or recolored.</p>
-              </div>
-              <div class="bcard-states" data-bc="states"></div>
-            </section>
             <section class="wrap" id="card-reveal">
               <div class="titles">
-                <p class="kicker">06</p>
-                <h2 class="doc-h2">Reveal</h2>
-                <p class="sub type-body-m">Card number, expiry and CVV stay hidden until Face ID or a PIN. They show for 60 seconds, then hide again. Copy is per field.</p>
+                <h2 class="doc-h2">Card details</h2>
+                <p class="sub type-body-m">The number, expiry and CVV stay hidden until Face ID or a PIN, then hide again after 30 seconds.</p>
               </div>
-              <div class="bcard-split">
-                <div class="card bcard-stack">
-                  <div class="bcard-head">
-                    <span class="kicker quiet">Card details</span>
-                    <span class="bcard-timer" data-bc="reveal-timer" hidden></span>
-                  </div>
-                  <div class="bcard-fields">
-                    <div data-bc="reveal-fields"></div>
-                    <div class="bcard-auth" data-bc="reveal-auth" hidden>
-                      <strong>Confirm it's you</strong>
-                      <span class="bcard-quiet">Face ID or PIN</span>
-                    </div>
-                  </div>
-                  <div class="bcard-foot">
-                    <span class="bcard-hint" data-bc="reveal-msg"></span>
-                    <span data-bc="reveal-toggle-slot"></span>
-                  </div>
-                </div>
-                <div class="bcard-phone">
-                  <span class="kicker quiet">On a phone</span>
-                  <div class="bcard-fields">
-                    <div data-bc="reveal-mobile"></div>
-                    <div class="bcard-auth" hidden>
-                      <strong>Confirm it's you</strong>
-                      <span class="bcard-quiet">Face ID or PIN</span>
-                    </div>
-                  </div>
-                  <div data-bc="reveal-mobile-slot"></div>
-                </div>
-              </div>
-              <div class="auto-grid">
-                <div class="card bcard-stack">
-                  <span class="kicker quiet">Who sees what</span>
-                  <div class="bcard-spec"><strong>Default</strong><span class="bcard-quiet">Last 4 digits only.</span></div>
-                  <div class="bcard-spec"><strong>Cardholder</strong><span class="bcard-quiet">Full number, expiry and CVV after Face ID or PIN, for 60 seconds.</span></div>
-                  <div class="bcard-spec"><strong>Staff</strong><span class="bcard-quiet">First 6 and last 4. Never the full number, expiry or CVV.</span></div>
-                </div>
-                <div class="card bcard-stack">
-                  <span class="kicker quiet">How the number is written</span>
-                  <div class="bcard-spec"><strong>Groups</strong><span class="bcard-quiet">Four digits, then a space. 4716 2210 8093 7731.</span></div>
-                  <div class="bcard-spec"><strong>Direction</strong><span class="bcard-quiet">Left to right, even on an Arabic screen.</span></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="card-networks">
-              <div class="titles">
-                <p class="kicker">07</p>
-                <h2 class="doc-h2">Networks</h2>
-                <p class="sub type-body-m">mada comes first and stays the same height as the other marks. “First” follows the reading direction. Official files, full color.</p>
-              </div>
-              <div class="bcard-split">
-                <div class="card bcard-stack">
-                  <div class="bcard-head">
-                    <span class="kicker quiet">Accepted</span>
-                    <span data-bc="lang"></span>
-                  </div>
-                  <div class="bcard-accept" data-bc="accept"></div>
-                  <div class="bcard-bad" data-bc="bad-rows"></div>
-                </div>
-                <div class="card bcard-stack">
-                  <span class="kicker quiet">When marks share a row</span>
-                  <div data-bc="parity"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="card-brands">
-              <div class="titles">
-                <p class="kicker">08</p>
-                <h2 class="doc-h2">Network guidelines</h2>
-                <p class="sub type-body-m">What mada, Visa and Mastercard require, taken from their own brand guidelines. The rules are the same on Web, iOS and Android. Where two networks differ, follow the stricter rule.</p>
-              </div>
-              <div class="table-card" data-bc="glance"></div>
-              <div class="card bcard-stack">
-                <div class="bcard-head">
-                  <span data-bc="brand-switch"></span>
-                  <a class="bcard-source" data-bc="brand-source" target="_blank" rel="noopener"></a>
-                </div>
-                <div class="bcard-brand" data-bc="brand-panel" role="tabpanel"></div>
-              </div>
+              <div data-bc="reveal"></div>
             </section>
             <section class="wrap" id="card-number">
               <div class="titles">
-                <p class="kicker">09</p>
-                <h2 class="doc-h2">Card number</h2>
-                <p class="sub type-body-m">The first 6 digits name the network. A mada BIN wins when the card is also Visa or Mastercard. The last digit is a Luhn check. This demo table is not the production BIN list.</p>
+                <h2 class="doc-h2">Add a card</h2>
+                <p class="sub type-body-m">The preview becomes the card once the number is known. Type in the form or fill it with a sample.</p>
               </div>
-              <div class="bcard-split">
-                <div class="card bcard-stack bcard-pan">
-                  <div data-bc="pan-field"></div>
-                  <div class="bcard-marks" data-bc="samples"></div>
-                </div>
-                <div class="bcard-stack">
-                  <div class="bcard-secure">
-                    <div class="bcard-stack">
-                      <strong>3-D Secure</strong>
-                      <span class="bcard-quiet">Hala logo top-left and the mada secure mark top-right. Then the merchant, date and time, amount and last 4 digits, and the one-time code with a resend timer.</span>
-                    </div>
-                    <span class="bcard-secure-slot">mada secure</span>
-                  </div>
-                  <div class="card bcard-stack">
-                    <span class="kicker quiet">Demo BINs</span>
-                    <span class="bcard-mono bcard-quiet">588845 · 440647 · 446404 · 457865 · 968208 · 636120 · 417633 · 468540 · 529415 · 543357</span>
-                    <span class="bcard-quiet">Visa starts with 4. Mastercard starts with 51–55 or 22–27. Production uses the processor’s BIN table.</span>
-                  </div>
-                </div>
+              <div data-bc="add"></div>
+            </section>
+            <section class="wrap" id="card-networks">
+              <div class="titles">
+                <h2 class="doc-h2">Networks</h2>
+                <p class="sub type-body-m">mada first in the reading direction, and every mark at the same height.</p>
               </div>
+              <div data-bc="networks"></div>
+            </section>
+            <section class="wrap" id="card-states">
+              <div class="titles">
+                <h2 class="doc-h2">States</h2>
+                <p class="sub type-body-m">What each state means and the one action it offers.</p>
+              </div>
+              <div data-bc="states"></div>
             </section>
             <section class="wrap" id="card-list">
               <div class="titles">
-                <p class="kicker">10</p>
                 <h2 class="doc-h2">In a list</h2>
-                <p class="sub type-body-m">The employee, nickname, type and spend sit beside the card. Arabic flips the row. The artwork and the mada mark do not mirror.</p>
+                <p class="sub type-body-m">Name, holder and spend sit beside the card. Arabic flips the row, never the art.</p>
               </div>
-              <div class="bcard-split">
-                <div class="card bcard-stack" data-bc="list"></div>
-                <div class="card bcard-stack bcard-rtl" data-bc="list-ar">
-                </div>
-              </div>
-              <p class="bcard-quiet bcard-rtl">تصميم البطاقة لا ينعكس، وشعار مدى ثنائي اللغة ولا يُعكس. ترتيب الشعارات فقط يتبع اتجاه القراءة.</p>
+              <div data-bc="list"></div>
             </section>
-            <section class="wrap" id="card-rules">
+            <section class="wrap" id="card-kinds">
               <div class="titles">
-                <p class="kicker">11</p>
-                <h2 class="doc-h2">Rules</h2>
+                <h2 class="doc-h2">Wallet file and in-app card</h2>
+                <p class="sub type-body-m">The file for Apple Pay and Google Pay is stricter than the card inside Hala. Both must look like the same card.</p>
               </div>
-              <div class="auto-grid" data-bc="rules"></div>
-              <div class="bcard-confirm">
-                <strong>Confirm before launch</strong>
-                <div class="bcard-stack" data-bc="confirm"></div>
+              <div data-bc="kinds"></div>
+            </section>
+            <section class="wrap" id="card-brands">
+              <div class="titles">
+                <h2 class="doc-h2">Network guidelines</h2>
+                <p class="sub type-body-m">What mada, Visa and Mastercard ask for in their own guidelines. Where two differ, follow the stricter one.</p>
               </div>
-              <p class="bcard-quiet">Sources: <a href="https://ai.paytabs.com/wp-content/uploads/2017/05/mada-Branding-Guidelines-English-V03.pdf" target="_blank" rel="noopener">mada Branding Guidelines, e-commerce V03</a> and the mada brand manual, <a href="https://brand.visa.com/d/jRrXyxW9FN93/visa-brand-center#/-/home" target="_blank" rel="noopener">Visa Brand Center</a> (Brand Mark, Digital Card, Ecommerce, Visa Secure), <a href="https://www.mastercard.com/brandcenter/us/en/brand-requirements/mastercard.html" target="_blank" rel="noopener">Mastercard Branding Requirements</a> (updated December 2023), PCI DSS 3.3.</p>
+              <div data-bc="brands"></div>
             </section>
           </main>
         </article>
@@ -4002,7 +3850,8 @@
   <script src="../components/breadcrumbs/breadcrumbs.js?v=rv-1222"></script>
   <script src="../components/loading/loading.js?v=rv-1222"></script>
   <script src="../components/progress/progress.js?v=pg-1"></script>
-  <script src="../components/cards/payment-cards.js?v=rv-1222"></script>
+  <script src="../components/cards/payment-cards.js?v=bc-1222"></script>
+  <script src="../components/cards/card-patterns.js?v=bc-1222"></script>
   <script src="../components/money/money-entry.js?v=me-2"></script>
   <script src="../components/balance/balance.js?v=ca-1222b"></script>
   <script src="../components/qr/encode.js?v=qr-1222f"></script>
@@ -4051,13 +3900,13 @@
   <script src="workflows.js?v=me-6"></script>
   <script src="fintech.js?v=in-4r"></script>
   <script src="banking.js?v=me-7"></script>
-  <script src="card.js?v=pc-1"></script>
+  <script src="card.js?v=bc-1222"></script>
   <script src="dash.js?v=me-5r"></script>
   <script src="summary-confirm.js?v=ca-1222b"></script>
   <script src="page-backgrounds.js?v=pb-6"></script>
   <script src="introduction.js?v=hd-3r"></script>
   <script src="how-to-use.js?v=hd-3"></script>
-  <script src="studio.js?v=ca-1222b"></script>
+  <script src="studio.js?v=bc-1222"></script>
   <script src="docs.js?v=qr-1222f"></script>
 </body>
 </html>

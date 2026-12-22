@@ -1,556 +1,42 @@
-/* Bank card. Layout only — color, type, space, radius, and shadow come from foundations. */
-
-[data-page="card"] .wrap,
-[data-page="card"] section[id] {
-  scroll-margin-top: calc(var(--size-control-web) + var(--space-8));
-}
-
-[data-page="card"] [hidden] {
-  display: none;
-}
-
-.bcard-split,
-.bcard-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.bcard-pair {
-  gap: var(--space-3);
-  align-items: stretch;
-}
-
-.bcard-stack,
-.bcard-kind,
-.bcard-design,
-.bcard-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.bcard-stage {
-  display: grid;
-  place-items: center;
-  padding: var(--space-10) var(--space-8);
-  border-radius: var(--radius-2xl);
-  background: var(--surface-subtle);
-}
-
-/* Pins sit on the card in card units: --x and --y are Figma pixels of the 336 × 212 Full card. */
-.bcard-anatomy {
-  container-type: inline-size;
-  position: relative;
-  inline-size: 100%;
-  max-inline-size: var(--card-width-full);
-}
-
-.bcard-anatomy .pay-card {
-  max-inline-size: none;
-}
-
-.bcard-pin {
-  width: var(--size-badge);
-  height: var(--size-badge);
-  border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
-  color: var(--text-on-inverse);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-focus);
-}
-
-.bcard-pin[data-float="true"] {
-  position: absolute;
-  left: calc(var(--x) * 100cqi / 336);
-  top: calc(var(--y) * 100cqi / 336);
-  transform: translate(-50%, -50%);
-  transition: transform var(--motion-fast) var(--ease-spring), background-color var(--motion-fast) var(--ease-standard);
-}
-
-.bcard-pin[data-float="true"][data-active="true"] {
-  background: var(--action-primary);
-  transform: translate(-50%, -50%) scale(var(--motion-bounce-scale));
-}
-
-.bcard-parts .bcard-line {
-  cursor: default;
-}
-
-/* Size and ratio */
-.bcard-iso {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  padding: var(--space-8) var(--space-6);
-}
-
-.bcard-iso-figure {
-  display: grid;
-  grid-template-columns: minmax(0, var(--card-width-full)) auto;
-  gap: var(--space-3);
-  justify-content: center;
-  inline-size: 100%;
-}
-
-.bcard-iso-card {
-  position: relative;
-}
-
-.bcard-iso-card .pay-card {
-  max-inline-size: none;
-}
-
-.bcard-corner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--card-corner-x) * 2);
-  height: calc(var(--card-corner-y) * 2);
-  border: var(--border-width-step) dashed var(--action-primary);
-  border-radius: var(--radius-pill);
-  pointer-events: none;
-}
-
-.bcard-dim {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-secondary);
-}
-
-.bcard-dim[data-axis="x"] {
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.bcard-dim-line {
-  align-self: stretch;
-  border: var(--border-width) solid var(--text-tertiary);
-}
-
-.bcard-dim[data-axis="x"] .bcard-dim-line {
-  height: var(--space-2);
-  border-bottom: 0;
-}
-
-.bcard-dim[data-axis="y"] .bcard-dim-line {
-  width: var(--space-2);
-  border-inline-start: 0;
-}
-
-.bcard-dim-label {
-  font-size: var(--docs-type-caption-size);
-  white-space: nowrap;
-}
-
-.bcard-dim[data-axis="y"] .bcard-dim-label {
-  writing-mode: vertical-rl;
-}
-
-.bcard-iso-note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--docs-type-caption-size);
-}
-
-.bcard-corner-key {
-  width: var(--space-3);
-  height: var(--space-3);
-  border: var(--border-width-step) dashed var(--action-primary);
-  border-radius: var(--radius-pill);
-}
-
-.bcard-code {
-  display: block;
-  max-inline-size: 100%;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-s);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  text-align: center;
-}
-
-.bcard-size-row {
-  display: grid;
-  grid-template-columns: var(--size-segment-md) var(--size-segment-lg) var(--size-segment-sm) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: baseline;
-  min-width: calc(var(--size-card-hero) * 1.6);
-  padding-block: var(--space-3);
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
-}
-
-.bcard-size-row + .bcard-size-row {
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-.bcard-lineup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.bcard-lineup-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-8) var(--space-6);
-}
-
-.bcard-lineup-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.bcard-lineup-item[data-kind="full"] {
-  flex: 0 1 var(--card-width-full);
-}
-
-.bcard-lineup-item[data-kind="medium"] {
-  flex: 0 1 var(--card-width-medium);
-}
-
-.bcard-lineup-caption {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  font-size: var(--docs-type-body-s-size);
-}
-
-.bcard-pile {
-  position: relative;
-  width: var(--size-card-selector);
-  max-width: 100%;
-  height: calc(var(--size-card-selector) * 212 / 336 + (var(--size-control-web) + var(--space-3)) * 2);
-  margin-block: var(--space-2);
-}
-
-.bcard-pile-card {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--i) * (var(--size-control-web) + var(--space-3)));
-}
-
-.bcard-art {
-  display: grid;
-  gap: var(--space-3);
-  margin-block-start: var(--space-6);
-}
-
-.bcard-art-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.bcard-art-item {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.bcard-art-image {
-  display: block;
-  inline-size: 100%;
-  max-inline-size: var(--size-card-hero);
-  aspect-ratio: var(--card-aspect);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-@media (max-width: 599px) {
-  .bcard-art-row { grid-template-columns: minmax(0, 1fr); }
-}
-
-.bcard-line,
-.bcard-spec {
-  display: grid;
-  gap: var(--space-3);
-  align-items: baseline;
-  padding-block: var(--space-3);
-  border-top: var(--border-width) solid var(--border-subtle);
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
-}
-
-.bcard-line {
-  grid-template-columns: var(--size-badge) var(--size-segment-lg) minmax(0, 1fr);
-}
-
-.bcard-spec {
-  grid-template-columns: var(--size-segment-md) minmax(0, 1fr);
-}
-
-.bcard-line:first-child,
-.bcard-spec:first-child {
-  border-top-color: transparent;
-}
-
-.bcard-quiet {
-  color: var(--text-secondary);
-}
-
-.bcard-kicker {
-  color: var(--text-selected);
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-medium);
-}
-
-.bcard-kicker[data-tone="error"] {
-  color: var(--status-error-text);
-}
-
-.bcard-check {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-start;
-  font-size: var(--docs-type-body-s-size);
-}
-
-.bcard-check .hala-icon {
-  color: var(--status-success);
-  flex: none;
-}
-
-.bcard-never {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.bcard-never .badge {
-  text-decoration: line-through;
-}
-
-.bcard-designs,
-.bcard-states {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.bcard-states {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.bcard-frame {
-  position: relative;
-  aspect-ratio: var(--card-aspect);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
-.bcard-frame .pay-card {
-  max-inline-size: none;
-}
-
-.bcard-veil {
-  position: absolute;
-  inset: 0;
-}
-
-.bcard-veil[data-tone="pending"] { background: color-mix(in srgb, var(--surface-card) 28%, transparent); }
-.bcard-veil[data-tone="frozen"] { background: color-mix(in srgb, var(--status-info-tint) 55%, transparent); }
-.bcard-veil[data-tone="locked"] { background: color-mix(in srgb, var(--surface-card) 22%, transparent); }
-.bcard-veil[data-tone="shipped"] { background: color-mix(in srgb, var(--surface-card) 18%, transparent); }
-.bcard-veil[data-tone="expired"],
-.bcard-veil[data-tone="replaced"] { background: var(--overlay-scrim-menu); }
-.bcard-veil[data-tone="cancelled"] { background: var(--overlay-scrim); }
-
-.bcard-status {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-badge);
-  padding: 0 var(--space-2) 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-1);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-
-.bcard-status[data-tone="warning"] { color: var(--status-warning-text); }
-.bcard-status[data-tone="success"] { color: var(--status-success); }
-.bcard-status[data-tone="info"] { color: var(--status-info-text); }
-.bcard-status[data-tone="error"] { color: var(--status-error-text); }
-.bcard-status[data-tone="neutral"] { color: var(--text-secondary); }
-
-.bcard-cta {
-  color: var(--action-ghost-text);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-.bcard-preview {
-  display: grid;
-  place-items: center;
-  padding: var(--space-6);
-  border-radius: var(--radius-l);
-  background: var(--surface-subtle);
-}
-
-.bcard-preview[data-flat="true"] {
-  background: var(--surface-sunken);
-}
-
-.bcard-preview .pay-card,
-.bcard-wallet-file {
-  inline-size: var(--size-card-selector);
-}
-
-.bcard-wallet-file {
-  display: block;
-  aspect-ratio: var(--card-aspect);
-  outline: var(--border-width) dashed var(--border-strong);
-  outline-offset: var(--space-1);
-}
-
-/* The wallet file is square: the art is scaled past its own rounded corners and the dashed outline is the file edge. */
-.bcard-preview[data-flat="true"] .pay-card,
-.bcard-preview[data-flat="true"] .pay-face {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.bcard-preview[data-flat="true"] .pay-card {
-  outline: var(--border-width) dashed var(--border-strong);
-  outline-offset: var(--space-1);
-}
-
-.bcard-preview[data-flat="true"] .pay-art {
-  transform: scale(1.08);
-}
-
-.bcard-fields {
-  position: relative;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-l);
-  padding-inline: var(--space-4);
-}
-
-.bcard-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--size-control-mobile);
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-.bcard-field:first-child {
-  border-top-color: transparent;
-}
-
-.bcard-field .bcard-key {
-  width: var(--size-segment-md);
-  flex: none;
-  color: var(--text-secondary);
-  font-size: var(--docs-type-body-s-size);
-}
-
-.bcard-field .bcard-value {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.bcard-auth {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--surface-card) 92%, transparent);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.bcard-auth .hala-icon {
-  color: var(--action-primary);
-}
-
-.bcard-foot,
-.bcard-head,
-.bcard-row,
-.bcard-mark-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.bcard-row > .bcard-stack {
-  flex: 1;
-  min-width: 0;
-}
-
-.bcard-foot,
-.bcard-head {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.bcard-timer {
-  width: var(--size-switch-sm);
-  height: var(--size-switch-sm);
-  border-radius: var(--radius-pill);
-  background: conic-gradient(var(--action-primary) var(--pct, 0%), var(--status-success-tint) 0);
-  flex: none;
-}
-
-.bcard-phone {
-  border-radius: var(--radius-sheet);
-  background: var(--surface-subtle);
-  padding: var(--space-5) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.bcard-accept {
-  border-radius: var(--radius-l);
-  background: var(--surface-subtle);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.bcard-accept[dir="rtl"] {
-  font-family: var(--font-arabic);
-}
-
-.bcard-marks {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
+/* Bank card docs page layout. */
+[data-page="card"] .bcard-group { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; margin-top: var(--space-8); }
+[data-page="card"] [data-bc] > .bcard-group:first-child { margin-top: 0; }
+[data-page="card"] .bcard-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
+[data-page="card"] .lede a { color: var(--action-ghost-text); }
+.bcard-quiet { margin: 0; color: var(--text-secondary); }
+
+/* Grids */
+.bcard-two,
+.bcard-three,
+.bcard-states,
+.bcard-phones { display: grid; gap: var(--space-8) var(--space-5); align-items: start; }
+.bcard-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 6)), 1fr)); }
+.bcard-three { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-14) * 4.5)), 1fr)); }
+.bcard-states { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-14) * 4)), 1fr)); }
+.bcard-phones { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7.2)), 1fr)); }
+.bcard-two > .pay-secure { justify-self: center; }
+
+.bcard-figure { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; margin: 0; }
+.bcard-figure figcaption { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.bcard-figure figcaption > span { color: var(--text-secondary); }
+.bcard-next b { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+
+/* Phones from the studio device */
+.bcard-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-14) * 16); }
+[data-page="card"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
+.studio-screen .studio-body.bcard-body { justify-content: flex-start; align-items: stretch; padding: var(--space-2) var(--space-4) var(--space-4); overflow: auto; }
+/* No white cards on these screens, so the page is Primary (Hala background rule). */
+.studio-screen:has(> .bcard-body) { background: var(--surface-card); }
+.bcard-screen { display: flex; flex-direction: column; gap: var(--space-6); inline-size: 100%; }
+.bcard-screen > .pay-secure { align-self: center; }
+.bcard-screen:lang(ar),
+.bcard-accept:lang(ar),
+.bcard-list:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.bcard-samples { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Accepted networks */
+.bcard-accept { display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--type-body-s-size); }
+.bcard-marks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* Equal tiles, no fill: mada forbids a white box behind its logo. */
 .bcard-mark {
   display: inline-flex;
@@ -562,32 +48,44 @@
   border-radius: var(--radius-s);
   direction: ltr;
 }
+.bcard-mark[data-small="true"] { --mark-height: calc(var(--size-network-mark) * 0.6); }
 
-.bcard-mark[data-small="true"] {
-  --mark-height: calc(var(--size-network-mark) * 0.6);
+/* Cards in a list */
+.bcard-panel { min-inline-size: 0; padding: var(--space-2) var(--space-4) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-sunken); }
+.bcard-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.bcard-list-item { margin: 0; padding-block: var(--space-2); }
+.bcard-list-item + .bcard-list-item { border-top: var(--border-width) solid var(--border-subtle); }
+.bcard-list .list-item { padding-inline: 0; }
+/* A long name gives way, the last 4 digits never do. */
+.bcard-list .list-subtitle { display: flex; white-space: pre; }
+.bcard-holder { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.bcard-list { container-type: inline-size; }
+@container (max-width: 340px) {
+  .bcard-holder, .bcard-holder + span { display: none; }
 }
+.bcard-list-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
+.bcard-list-limit { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); font-size: var(--type-body-s-size); }
+.bcard-ending { flex: none; }
+.bcard-ending span { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-.bcard-glance-mark {
-  display: flex;
-  align-items: center;
-  min-height: var(--size-control-web);
-}
+/* Wallet file and in-app card */
+.bcard-two:has(.bcard-preview) + * { margin-top: var(--space-4); }
+.bcard-preview { display: grid; place-items: center; padding: var(--space-6); border-radius: var(--radius-l); background: var(--surface-sunken); }
+/* The wallet file is square: the art is scaled past its own rounded corners and the dashed outline is the file edge. */
+.bcard-preview[data-flat="true"] .pay-card { border-radius: 0; outline: var(--border-width) dashed var(--border-strong); outline-offset: var(--space-1); }
+.bcard-preview[data-flat="true"] .pay-face { border-radius: 0; box-shadow: none; }
+.bcard-preview[data-flat="true"] .pay-art { transform: scale(1.08); }
+.bcard-preview[data-flat="true"] :is(.pay-number, .pay-label) { display: none; }
 
-.bcard-files {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.bcard-file {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--docs-type-caption-size);
-  line-height: var(--type-body-s-line);
-}
-
+/* Network guidelines */
+.bcard-brand-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.bcard-source { justify-self: start; border-radius: var(--radius-s); color: var(--action-ghost-text); font-size: var(--type-body-s-size); font-weight: var(--font-weight-medium); text-decoration: none; }
+.bcard-source:hover { text-decoration: underline; }
+.bcard-source:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bcard-brand { display: flex; flex-direction: column; gap: var(--space-8); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.bcard-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-14) * 3.4)), 1fr)); gap: var(--space-4); }
+.bcard-file { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.bcard-file figcaption { color: var(--text-secondary); }
 /* Specimen tiles use the card colours, which stay the same in Dark mode. */
 .bcard-file-stage {
   --mark-height: var(--size-network-mark-lg);
@@ -599,12 +97,7 @@
   border-radius: var(--radius-l);
   background: var(--card-on-dark);
 }
-
-.bcard-file-stage[data-surface="dark"] {
-  border-color: transparent;
-  background: var(--card-on-light);
-}
-
+.bcard-file-stage[data-surface="dark"] { border-color: transparent; background: var(--card-on-light); }
 .bcard-clear {
   --mark-height: var(--size-network-mark);
   display: inline-flex;
@@ -612,258 +105,74 @@
   outline: var(--border-width) dashed var(--action-primary);
   background: color-mix(in srgb, var(--action-primary) 8%, transparent);
 }
+.bcard-brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 7)), 1fr)); gap: var(--space-8) var(--space-10); align-items: start; }
+.bcard-brand-group h4 { margin: 0 0 var(--space-2); font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
+.bcard-brand-group dl { display: grid; grid-template-columns: calc(var(--space-14) * 2) minmax(0, 1fr); margin: 0; }
+.bcard-brand-group :is(dt, dd) { margin: 0; padding-block: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
+.bcard-brand-group dt { font-weight: var(--font-weight-semibold); }
+.bcard-brand-group dd { color: var(--text-secondary); }
 
-.bcard-file-mini {
-  display: inline-flex;
-  line-height: 0;
-}
-
-.bcard-bad {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-
-.bcard-bad-card {
-  border: var(--border-width) solid var(--status-error-tint);
-  border-radius: var(--radius-control);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.bcard-glance {
-  display: grid;
-  grid-template-columns: var(--size-segment-md) repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  align-items: baseline;
-  min-width: calc(var(--size-card-hero) * 2);
-  padding-block: var(--space-3);
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-s-line);
-}
-
-.bcard-glance.table-head {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.bcard-glance + .bcard-glance {
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-
-.bcard-brand[data-motion="enter"] {
-  animation: motion-rise-in var(--motion-standard) var(--ease-standard);
-}
-
-.bcard-brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.bcard-brand-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-10);
-  align-items: start;
-}
-
-.bcard-source {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-web);
-  color: var(--action-ghost-text);
-  font-size: var(--docs-type-body-s-size);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  border-radius: var(--radius-s);
-}
-
-.bcard-source:hover {
-  text-decoration: underline;
-}
-
-.bcard-source:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.bcard-pan {
-  position: relative;
-}
-
-.bcard-net {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding-inline: var(--space-2);
-  direction: ltr;
-}
-
-.bcard-net[data-motion="enter"] {
-  animation: motion-pop-in var(--motion-popover) var(--ease-standard);
-}
-
-.bcard-hint[data-tone="error"] { color: var(--status-danger); }
-.bcard-hint[data-tone="success"] { color: var(--status-success); }
-.bcard-hint[data-tone=""] { color: var(--text-secondary); }
-
-.bcard-secure {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-l);
-}
-
-.bcard-secure-slot {
-  width: var(--size-segment-lg);
-  height: var(--size-control-mobile);
-  border: var(--border-width) dashed var(--border-strong);
-  border-radius: var(--radius-s);
+/* Overview: anatomy. Pins sit in card units: --x and --y are Figma pixels of the 336 × 212 Full card. */
+.bcard-anatomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 6)), 1fr)); gap: var(--space-6); align-items: start; }
+.bcard-stage { display: grid; place-items: center; padding: var(--space-10) var(--space-6); border-radius: var(--radius-l); background: var(--surface-sunken); }
+.bcard-anatomy { container-type: inline-size; position: relative; inline-size: 100%; max-inline-size: var(--card-width-full); }
+.bcard-parts { counter-reset: part; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.bcard-parts li { counter-increment: part; display: grid; grid-template-columns: var(--size-badge) minmax(0, 1fr); column-gap: var(--space-3); margin: 0; padding-block: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
+.bcard-parts li:first-child { border-top-color: transparent; }
+.bcard-parts li::before { content: counter(part); grid-row: 1 / span 2; }
+.bcard-parts li > span { grid-column: 2; color: var(--text-secondary); }
+.bcard-pin,
+.bcard-parts li::before {
   display: grid;
   place-items: center;
-  text-align: center;
+  box-sizing: border-box;
+  inline-size: var(--size-badge);
+  block-size: var(--size-badge);
+  border-radius: var(--radius-pill);
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
   font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
+  font-size: var(--type-mono-caption-size);
   font-weight: var(--font-weight-semibold);
 }
-
-.bcard-mini {
-  position: relative;
-  flex: none;
-  line-height: 0;
-}
-
-.bcard-freeze-dot {
+.bcard-pin {
   position: absolute;
-  inset-inline-start: var(--space-1);
-  top: var(--space-1);
-  width: var(--size-switch-sm);
-  height: var(--size-switch-sm);
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  color: var(--status-info-text);
-  display: grid;
-  place-items: center;
+  left: calc(var(--x) * 100cqi / 336);
+  top: calc(var(--y) * 100cqi / 336);
+  /* The card art stays the same in Dark mode, so the pins do too. */
+  background: var(--card-on-light);
+  color: var(--card-on-dark);
+  box-shadow: 0 0 0 var(--border-width-step) var(--card-on-dark);
+  transform: translate(-50%, -50%);
+  transition: transform var(--motion-fast) var(--ease-spring);
 }
+.bcard-pin[data-active="true"] { transform: translate(-50%, -50%) scale(1.2); }
+.bcard-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-14) * 6)), 1fr)); gap: var(--space-6); }
+.bcard-pair h3 { margin: 0 0 var(--space-3); font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
+.bcard-pair ul { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.bcard-pair li { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.bcard-pair li > .hala-icon { flex: none; inline-size: var(--space-4); block-size: var(--space-4); margin-top: var(--space-1); color: var(--status-success-text); }
+.bcard-pair [data-ok="false"] li > .hala-icon { color: var(--status-error-text); }
+.bcard-confirm { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-body-s-size); line-height: var(--type-body-s-line); }
+.bcard-confirm li { margin: 0; }
 
-.bcard-meter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+/* Specs figures */
+.bcard-iso { display: grid; grid-template-columns: minmax(0, var(--card-width-full)) auto; gap: var(--space-3); justify-content: center; padding: var(--space-8) var(--space-6); border-radius: var(--radius-l); background: var(--surface-sunken); }
+.bcard-iso-card { position: relative; grid-row: 2; }
+.bcard-corner { position: absolute; top: 0; left: 0; box-sizing: border-box; inline-size: calc(var(--card-corner-x) * 2); block-size: calc(var(--card-corner-y) * 2); border: var(--border-width-step) dashed var(--card-on-dark); border-radius: var(--radius-pill); pointer-events: none; }
+.bcard-dim { display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-mono-caption-size); }
+.bcard-dim[data-axis="x"] { grid-area: 1 / 1; border-bottom: var(--border-width) solid var(--border-strong); padding-block-end: var(--space-1); }
+.bcard-dim[data-axis="y"] { grid-area: 2 / 2; border-inline-start: var(--border-width) solid var(--border-strong); padding-inline-start: var(--space-2); }
+.bcard-iso-note { grid-area: 3 / 1; margin: 0; color: var(--text-secondary); font-size: var(--type-body-s-size); }
+.bcard-lineup { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-8) var(--space-6); }
+.bcard-lineup > [data-kind="full"] { flex: 0 1 var(--card-width-full); }
+.bcard-lineup > [data-kind="medium"] { flex: 0 1 var(--card-width-medium); }
+.bcard-pile { position: relative; inline-size: min(100%, var(--card-width-medium)); block-size: calc(var(--card-width-medium) * 212 / 336 + var(--space-14) * 2); }
+.bcard-pile-card { position: absolute; inset-inline: 0; top: calc(var(--i) * var(--space-14)); z-index: var(--i); }
+.bcard-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-14) * 2.6), 1fr)); gap: var(--space-6) var(--space-4); }
 
-.bcard-meter-track {
-  flex: 1;
-  height: var(--size-badge-dot);
-  border-radius: var(--radius-pill);
-  background: var(--chart-grid);
-  overflow: hidden;
-}
-
-.bcard-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--status-success);
-}
-
-.bcard-meter-fill[data-tone="warning"] {
-  background: var(--docs-status-warning-solid);
-}
-
-.bcard-rtl {
-  direction: rtl;
-  font-family: var(--font-arabic);
-}
-
-.bcard-rtl .bcard-mini,
-.bcard-rtl .bcard-mono,
-.bcard-rtl .bcard-mark {
-  direction: ltr;
-}
-
-.bcard-do {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.bcard-do-mark {
-  width: var(--size-switch);
-  height: var(--size-switch);
-  border-radius: var(--radius-pill);
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-
-.bcard-do-mark[data-ok="true"] {
-  background: var(--status-success-tint);
-  color: var(--status-success);
-}
-
-.bcard-do-mark[data-ok="false"] {
-  background: var(--status-error-tint);
-  color: var(--status-danger);
-}
-
-.bcard-confirm {
-  background: var(--status-warning-tint);
-  color: var(--status-warning-text);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.bcard-confirm li {
-  margin: 0;
-}
-
-.bcard-mono {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 1023px) {
-  .bcard-split,
-  .bcard-pair,
-  .bcard-designs,
-  .bcard-states,
-  .bcard-bad,
-  .bcard-brand-grid,
-  .bcard-spec {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bcard-line {
-    grid-template-columns: var(--size-badge) minmax(0, 1fr);
-    row-gap: var(--space-1);
-  }
-
-  .bcard-line > :last-child {
-    grid-column: 2;
-  }
-
-  .bcard-states,
-  .bcard-files {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bcard-stage {
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
-@media (max-width: 599px) {
-  .bcard-states {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 760px) {
+  .bcard-stage { padding: var(--space-6) var(--space-4); }
+  .bcard-iso { padding: var(--space-5) var(--space-4); }
+  .bcard-panel { padding-inline: var(--space-2); }
 }

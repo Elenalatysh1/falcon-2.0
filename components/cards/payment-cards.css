@@ -82,7 +82,7 @@
 }
 
 /* Network mark: official artwork, top-left, so it stays visible when cards stack (Visa Digital Card).
-   On the Full card Visa and mada are 23 high (Visa's digital minimum; mada is then 70 wide, above its 60).
+   On the Full card Visa and mada are 24 high, and 19 on Medium. mada is never narrower than 60, so on Medium it is 20 high.
    The Mastercard Symbol is 34 high, 55 wide. The Visa product identifier sits under the mark. */
 .pay-scheme {
   inset-block-start: calc(var(--card-unit) * 21);
@@ -106,8 +106,13 @@
 
 .pay-scheme .network-mark {
   display: block;
-  block-size: calc(var(--card-unit) * 23);
+  block-size: calc(var(--card-unit) * 24);
   inline-size: auto;
+}
+
+.pay-card[data-size="medium"] .pay-scheme .network-mark[data-network="mada"] {
+  block-size: auto;
+  inline-size: max(calc(var(--card-unit) * 72.6), var(--size-mada-min));
 }
 
 .pay-scheme .network-mark[data-network="mastercard"] {
@@ -600,6 +605,9 @@ button.pay-option:focus-visible {
 
 .pay-details > .pay-field { inset-block-start: calc(var(--card-unit) * 20); }
 
+/* Copied: the check stands in for the copy icon for a moment. */
+.pay-copy[data-copied="true"] { color: var(--card-on-dark); }
+
 .pay-details-row {
   inset-block-start: calc(var(--card-unit) * 67);
   display: flex;
@@ -617,4 +625,14 @@ button.pay-option:focus-visible {
   position: absolute;
   inset-block-start: calc(var(--card-unit) * 16);
   inset-inline-end: calc(var(--card-unit) * 16);
+}
+
+/* Read out, not shown: "Copied" and "Details hidden". */
+.pay-said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

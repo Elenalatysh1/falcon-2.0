@@ -245,8 +245,9 @@
 
     /* Hero: the component leads. Left: name, lede, Figma properties. Right: the live device. */
     const crumb = el("p", "studio-crumb");
-    const crumbLink = el("a", "", "Components");
-    crumbLink.href = "#components";
+    const [crumbName, crumbHref] = config.group || ["Components", "#components"];
+    const crumbLink = el("a", "", crumbName);
+    crumbLink.href = crumbHref;
     crumb.append(crumbLink, document.createTextNode(`\u00a0/ ${config.title}`));
     if (config.updated) {
       const updated = el("a", "studio-updated", `Updated ${config.updated}`);
@@ -8149,7 +8150,7 @@
   build({
     page: "payment-cards",
     title: "Payment cards",
-    updated: "15 Dec 2026",
+    updated: "22 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4386-80495`,
     source: `${REPO}/components/cards`,
     fill(panes, api) {
@@ -8251,18 +8252,18 @@
         ["Card carousel", "Style, Direction", "Carousel, Fanned; LTR, RTL", code("createCardCarousel({ cards, style, lang })")],
         ["Design option", "Title, Subtitle, Title (Arabic), Subtitle (Arabic), State, Direction", "text; Default, Selected; LTR, RTL", code("createDesignOption({ title, subtitle, state, lang })")],
         ["Card offer summary", "Card name, Card name (Arabic), Card type, Card type (Arabic), Direction", "text; LTR, RTL", code("createCardOfferSummary({ name, type, facts, fees, lang })")],
-        ["Not in code yet", "Add card pattern (live preview over the form)", "Pattern, not a component", code("Not built: waiting for a decision")],
+        ["Add card", "Live card preview over the form", "Pattern, not a component. See the Bank card page", code("createAddCard({ networkOf, onAdd })")],
       ]));
       const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
         ["Web", "Artwork is an image; label and last four are live text; the network mark is the official file from media/networks (createNetworkMark). Aspect ratio var(--card-aspect), corner var(--radius-card). The card is role img with “Purchase card, Visa ending 3399, Frozen”. Design option is a radiogroup with arrow keys. Placeholder is a button. The card stays left to right inside an RTL page."],
-        ["iOS", "PaymentCard, CardMini, TabView(.page) carousel, Picker rows. VoiceOver reads the card as one element. The carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots. Frozen uses .ultraThinMaterial under the badge. .aspectRatio(336/212) and a continuous RoundedRectangle at 3.714% of the width. Network marks as PDF vector assets. Targets 44 pt."],
-        ["Android", "PaymentCard, CardMini, HorizontalPager, RadioButton rows. contentDescription on the card. The pager snaps with Material 3 emphasized easing and honours the animator duration scale. Ripple on Design option and Placeholder. Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(width × 0.03714). Network marks as VectorDrawables. Targets 48 dp."],
+        ["iOS", "PaymentCard, CardMini, TabView(.page) carousel, Picker rows. VoiceOver reads the card as one element. The carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots. Frozen uses .ultraThinMaterial under the badge. .aspectRatio(336/212) and a RoundedRectangle of 16 on Full (4.76% of the width). Network marks as PDF vector assets. Targets 44 pt."],
+        ["Android", "PaymentCard, CardMini, HorizontalPager, RadioButton rows. contentDescription on the card. The pager snaps with Material 3 emphasized easing and honours the animator duration scale. Ripple on Design option and Placeholder. Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(16.dp) on Full, 4.76% of the width at other sizes. Network marks as VectorDrawables. Targets 48 dp."],
       ]);
       panes.code.append(codeSection, mapping, platforms);
 
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
-        ["Payment card", "Full 336 × 212, Medium 264 wide, aspect 1.586, corner 3.714% of the width, network mark 23 high 21 from the edges", "--card-width-full, --card-width-medium, --card-aspect, --radius-card, --card-unit"],
+        ["Payment card", "Full 336 × 212, Medium 264 wide, aspect 1.586, corner 16 on Full and in scale on Medium, network mark 24 high, 21 from the edges", "--card-width-full, --card-width-medium, --card-aspect, --radius-card, --card-unit"],
         ["State veil and badge", "Frozen 38%, Not activated 45%, Expired 55%, Locked 22%, Shipped 18%, Cancelled 42%, Replaced 55%; badge pill, blur 6", "--card-tint-frozen, --card-tint-inactive, --card-tint-expired, --card-on-dark, --card-on-light, --card-badge-blur"],
         ["Show details", "Glass on media button over the art; the Details side is a dark veil with number, expiry, CVV, name and a copy button per field", "--glass-media-fill, --surface-inverse"],
         ["Card mini", "S, M and L artwork only, same 1.586 ratio", "--radius-card"],
@@ -8279,7 +8280,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-15", "Code", "Card art re-exported from Figma (Corporate now grey, Hurr cards with HALA bottom-right, mada black on Cash). States Locked, Shipped, Cancelled and Replaced, Show contactless, Side Details and Show details added. Corporate no longer shows Business by default."],
+      [["2026-12-22", "Code", "Corner 16 on Full and network mark 24 high, like Figma. mada stays 60 wide on Medium. The copy buttons on the details side copy."],
+        ["2026-12-15", "Code", "Card art re-exported from Figma (Corporate now grey, Hurr cards with HALA bottom-right, mada black on Cash). States Locked, Shipped, Cancelled and Replaced, Show contactless, Side Details and Show details added. Corporate no longer shows Business by default."],
         ["2026-12-15", "Docs", "Page rebuilt in Figma order: Anatomy first, Card details, phones with the Figma bar and Tab bar. Old Components, Platforms and Use / Don't moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -9570,6 +9572,580 @@
       [["2026-12-22", "Code", "Confirm dialog matches Figma: the steps, the progress bar, the close button and the sizes. Back keeps the code, and Confirm asks for all six digits."],
         ["2026-12-22", "Code", "Result hero, the waiting page and the alert icons match Figma. Receipt card shows the fingerprint button on Android."],
         ["2026-12-22", "Docs", "Page rebuilt with the studio phone, a Transfers page you can click through, and iOS and Android code from the official guides."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        logList.append(row);
+      });
+      log.append(logList);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        const { platform, theme } = event.detail;
+        state.platform = platform;
+        state.theme = theme;
+        codeTab.setPlatform(platform);
+        draw();
+      });
+      draw();
+    },
+  });
+})();
+
+/* Bank card (Patterns) */
+(function () {
+  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  if (!window.halaBankCard) return;
+
+  const group = window.createButtonGroup;
+  const bank = window.halaBankCard;
+  const scroll = document.querySelector(".docs-scroll");
+  const state = {
+    part: "details",
+    product: "purchase",
+    sample: "none",
+    lang: "en",
+    platform: scroll?.dataset.platform || "web",
+    theme: scroll?.dataset.theme || "light",
+  };
+  const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
+  const PARTS = [["details", "Card details"], ["add", "Add a card"], ["networks", "Networks"], ["list", "Cards in a list"]];
+  const PRODUCTS = [["purchase", "Purchase"], ["expense", "Expense"], ["corporate", "Corporate"], ["cash", "Cash"], ["platinum", "Platinum"], ["sdb", "SDB"]];
+  const SAMPLES = [["none", "Empty"], ["mada", "mada"], ["visa", "Visa"], ["mastercard", "Mastercard"]];
+  const TITLE = {
+    en: { details: "Card details", add: "Add card", networks: "Payment method", list: "Cards" },
+    ar: { details: "تفاصيل البطاقة", add: "إضافة بطاقة", networks: "طريقة الدفع", list: "البطاقات" },
+  };
+  const lines = (rows) => rows.filter((row) => row !== null).join("\n");
+  const cap = (value) => value[0].toUpperCase() + value.slice(1);
+
+  const WEB = {
+    details: () => lines([
+      "const details = createCardDetails({",
+      `  product: "${state.product}",`,
+      '  last4: "3399",',
+      state.lang === "ar" ? '  lang: "ar",' : null,
+      "  authenticate: () => confirmIdentity(), // your PIN or passkey step, returns true or false",
+      "  load: () => fetchCardSecret(card.id), // { number, expiry, cvv, name }, asked for only after that",
+      "});",
+      "// Hides by itself after 30 s, or when the page goes to the background.",
+      "details.hideDetails(); // hide it yourself, for example on sign out",
+    ]),
+    add: () => lines([
+      "const form = createAddCard({",
+      state.lang === "ar" ? '  lang: "ar",' : null,
+      "  networkOf: (digits) => cardNetworkOf(digits, madaBins), // the BIN list from your processor",
+      "  onAdd: ({ number, name, expiry, cvv }) => {",
+      "    // Straight to the processor. Never store or log the CVV.",
+      "    tokenizeCard({ number, name, expiry, cvv });",
+      "  },",
+      "});",
+    ]),
+    networks: () => lines([
+      "// mada first. The row follows the reading direction, the marks never mirror.",
+      'const marks = ["mada", "visa", "mastercard"].map((network) =>',
+      '  createNetworkMark({ network, surface: "auto" })); // follows Light and Dark',
+      "row.append(...marks);",
+    ]),
+    list: () => lines([
+      "createListItem({",
+      '  title: "Main card",',
+      '  subtitle: "Abdulaziz Ali · Visa •• 4821",',
+      '  leadingNode: createCardMini({ product: "purchase", size: "m" }),',
+      "  amount: 4200,",
+      "  onClick: () => openCard(card.id),",
+      "});",
+    ]),
+  };
+
+  const IOS = {
+    details: () => lines([
+      "import LocalAuthentication",
+      "import SwiftUI",
+      "",
+      "struct CardDetailsView: View {",
+      "    let card: Card",
+      "    let loadSecret: () async throws -> CardSecret // number, expiry, CVV and name, from your server",
+      "    let onUsePIN: () -> Void",
+      "    @State private var secret: CardSecret? // kept in memory only",
+      "    @Environment(\\.scenePhase) private var scenePhase",
+      "    @Environment(\\.isSceneCaptured) private var isSceneCaptured",
+      "",
+      "    var body: some View {",
+      "        HalaPaymentCard(",
+      "            card: card,",
+      "            secret: isSceneCaptured ? nil : secret, // hidden while the screen is recorded or shared",
+      "            onShowDetails: { Task { await show() } },",
+      "            onHide: { secret = nil }",
+      "        )",
+      "        .task(id: secret) {",
+      "            guard secret != nil else { return }",
+      "            try? await Task.sleep(for: .seconds(30))",
+      "            if !Task.isCancelled { secret = nil }",
+      "        }",
+      "        .onChange(of: scenePhase) { _, phase in",
+      "            if phase == .background { secret = nil }",
+      "        }",
+      "    }",
+      "",
+      "    private func show() async {",
+      "        let context = LAContext() // a new one for every try",
+      '        context.localizedFallbackTitle = String(localized: "Use PIN")',
+      "        do {",
+      "            let confirmed = try await context.evaluatePolicy(",
+      "                .deviceOwnerAuthenticationWithBiometrics,",
+      '                localizedReason: String(localized: "Show the card number, expiry and CVV.")',
+      "            )",
+      "            if confirmed { secret = try await loadSecret() }",
+      "        } catch let error as LAError {",
+      "            // Closed on purpose: stay on the card. Anything else: offer the PIN.",
+      "            let closed: [LAError.Code] = [.userCancel, .systemCancel, .appCancel]",
+      "            if !closed.contains(error.code) { onUsePIN() }",
+      "        } catch {",
+      "            // The server did not answer: show the error message of the screen.",
+      "        }",
+      "    }",
+      "}",
+      "",
+      "// Copy: stays on this device and leaves the clipboard after a minute.",
+      "import UniformTypeIdentifiers",
+      "",
+      "func copyCardNumber(_ number: String) {",
+      "    UIPasteboard.general.setItems(",
+      "        [[UTType.plainText.identifier: number]],",
+      "        options: [.localOnly: true, .expirationDate: Date.now.addingTimeInterval(60)]",
+      "    )",
+      "}",
+    ]),
+    add: () => lines([
+      "import SwiftUI",
+      "",
+      "struct AddCardView: View {",
+      "    @State private var entry = CardEntry() // formats and checks the four fields",
+      "    @FocusState private var focus: Field?",
+      "    let onAdd: (CardEntry) -> Void",
+      "",
+      "    enum Field { case number, name, expiry, cvv }",
+      "",
+      "    var body: some View {",
+      "        ScrollView {",
+      "            VStack(spacing: 16) {",
+      "                HalaCardPreview(entry: entry, side: focus == .cvv ? .details : .front)",
+      "                    .frame(maxWidth: 264)",
+      '                HalaTextField("Card number", text: $entry.number)',
+      "                    .textContentType(.creditCardNumber)",
+      "                    .keyboardType(.numberPad)",
+      "                    .focused($focus, equals: .number)",
+      '                HalaTextField("Name on card", text: $entry.name)',
+      "                    .textContentType(.creditCardName)",
+      "                    .textInputAutocapitalization(.words)",
+      "                    .focused($focus, equals: .name)",
+      "                HStack(alignment: .top, spacing: 12) {",
+      '                    HalaTextField("Expiry (MM/YY)", text: $entry.expiry)',
+      "                        .textContentType(.creditCardExpiration)",
+      "                        .keyboardType(.numberPad)",
+      "                        .focused($focus, equals: .expiry)",
+      '                    HalaTextField("CVV", text: $entry.cvv)',
+      "                        .textContentType(.creditCardSecurityCode)",
+      "                        .keyboardType(.numberPad)",
+      "                        .focused($focus, equals: .cvv)",
+      "                }",
+      '                Button("Add card") { onAdd(entry) }',
+      "                    .buttonStyle(HalaButtonStyle(variant: .primary, size: .l))",
+      "                    .disabled(!entry.isValid)",
+      "            }",
+      "            .padding(16)",
+      "        }",
+      '        .navigationTitle("Add card")',
+      "        .navigationBarTitleDisplayMode(.inline)",
+      "    }",
+      "}",
+    ]),
+    networks: () => lines([
+      "// The row turns around in Arabic by itself. The files stay as they are: do not flip them.",
+      "HStack(spacing: 8) {",
+      "    ForEach(CardNetwork.accepted) { network in // mada, Visa, Mastercard",
+      "        Image(network.assetName) // a PDF from the network, with a Dark version",
+      "            .resizable()",
+      "            .scaledToFit()",
+      "            .frame(height: 24)",
+      "            .accessibilityLabel(network.name)",
+      "    }",
+      "}",
+    ]),
+    list: () => lines([
+      "List(cards) { card in",
+      "    NavigationLink(value: card) {",
+      "        HStack(spacing: 12) {",
+      "            HalaCardMini(product: card.product, size: .m)",
+      "                .accessibilityHidden(true) // the title names the card",
+      "            VStack(alignment: .leading) {",
+      "                Text(card.name)",
+      '                Text("\\(card.holder) · \\(card.network.name) •• \\(card.last4)")',
+      "                    .foregroundStyle(.secondary)",
+      "            }",
+      "            Spacer()",
+      "            HalaAmount(card.spent, size: .s)",
+      "        }",
+      "        .accessibilityElement(children: .combine)",
+      "    }",
+      "}",
+    ]),
+  };
+
+  const ANDROID = {
+    details: () => lines([
+      "@Composable",
+      "fun CardDetails(",
+      "    card: Card,",
+      "    secret: CardSecret?, // null while hidden. Kept in memory only",
+      "    onShowDetails: () -> Unit, // opens the biometric prompt, see Confirm & auth",
+      "    onHide: () -> Unit,",
+      ") {",
+      "    // Screenshots and the recent apps screen show a blank window.",
+      "    val window = LocalActivity.current?.window",
+      "    DisposableEffect(window) {",
+      "        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)",
+      "        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }",
+      "    }",
+      "    LaunchedEffect(secret) {",
+      "        if (secret != null) {",
+      "            delay(30.seconds)",
+      "            onHide()",
+      "        }",
+      "    }",
+      "    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onHide() } // the app went to the background",
+      "",
+      "    val clipboard = LocalClipboard.current",
+      "    val scope = rememberCoroutineScope()",
+      "    HalaPaymentCard(",
+      "        card = card,",
+      "        secret = secret,",
+      "        onShowDetails = onShowDetails,",
+      "        onHide = onHide,",
+      "        onCopy = { label, value ->",
+      "            val clip = ClipData.newPlainText(label, value).apply {",
+      "                description.extras = PersistableBundle().apply {",
+      "                    putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) // Android 13 hides the preview",
+      "                }",
+      "            }",
+      "            scope.launch { clipboard.setClipEntry(ClipEntry(clip)) }",
+      "        },",
+      "    )",
+      "}",
+    ]),
+    add: () => lines([
+      "@Composable",
+      "fun AddCardForm(state: AddCardState, onAdd: () -> Unit, modifier: Modifier = Modifier) {",
+      "    var isCvvFocused by remember { mutableStateOf(false) }",
+      "    val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)",
+      "    Column(",
+      "        modifier",
+      "            .verticalScroll(rememberScrollState())",
+      "            .padding(16.dp),",
+      "        verticalArrangement = Arrangement.spacedBy(16.dp),",
+      "        horizontalAlignment = Alignment.CenterHorizontally,",
+      "    ) {",
+      "        HalaCardPreview(state, showDetails = isCvvFocused, modifier = Modifier.width(264.dp))",
+      "        HalaTextField(",
+      "            state = state.number,",
+      "            label = stringResource(R.string.card_number),",
+      "            keyboardOptions = numbers,",
+      "            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.CreditCardNumber },",
+      "        )",
+      "        HalaTextField(",
+      "            state = state.name,",
+      "            label = stringResource(R.string.name_on_card),",
+      "            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),",
+      "            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.PersonFullName },",
+      "        )",
+      "        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {",
+      "            HalaTextField(",
+      "                state = state.expiry,",
+      "                label = stringResource(R.string.expiry),",
+      "                keyboardOptions = numbers,",
+      "                modifier = Modifier.weight(1f).semantics { contentType = ContentType.CreditCardExpirationDate },",
+      "            )",
+      "            HalaTextField(",
+      "                state = state.cvv,",
+      "                label = stringResource(R.string.cvv),",
+      "                keyboardOptions = numbers,",
+      "                modifier = Modifier",
+      "                    .weight(1f)",
+      "                    .onFocusChanged { isCvvFocused = it.isFocused }",
+      "                    .semantics { contentType = ContentType.CreditCardSecurityCode },",
+      "            )",
+      "        }",
+      "        HalaButton(",
+      "            text = stringResource(R.string.add_card),",
+      "            variant = HalaButtonVariant.Primary,",
+      "            size = HalaButtonSize.L,",
+      "            enabled = state.isValid,",
+      "            modifier = Modifier.fillMaxWidth(),",
+      "            onClick = onAdd,",
+      "        )",
+      "    }",
+      "}",
+    ]),
+    networks: () => lines([
+      "// The row turns around in Arabic by itself. Do not set autoMirrored on the logo files.",
+      "Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {",
+      "    CardNetwork.accepted.forEach { network -> // mada, Visa, Mastercard",
+      "        Image(",
+      "            painter = painterResource(network.logo), // the network's file, with a version in drawable-night",
+      "            contentDescription = network.name,",
+      "            modifier = Modifier.height(24.dp),",
+      "            contentScale = ContentScale.FillHeight,",
+      "        )",
+      "    }",
+      "}",
+    ]),
+    list: () => lines([
+      "LazyColumn {",
+      "    items(cards, key = { it.id }) { card ->",
+      "        ListItem(",
+      "            headlineContent = { Text(card.name) },",
+      '            supportingContent = { Text("${card.holder} · ${card.network.name} •• ${card.last4}") },',
+      "            leadingContent = { HalaCardMini(card.product, HalaCardMiniSize.M) }, // no description: the title names it",
+      "            trailingContent = { HalaAmount(card.spent, HalaAmountSize.S) },",
+      "            modifier = Modifier.clickable(role = Role.Button) { onOpenCard(card.id) },",
+      "        )",
+      "    }",
+      "}",
+    ]),
+  };
+
+  const snippets = () => ({ web: WEB[state.part](), ios: IOS[state.part](), android: ANDROID[state.part]() });
+  const codeNotes = {
+    web: "Real API from components/cards/card-patterns.js and payment-cards.js.",
+    ios: "Follows Apple's guides for Local Authentication, scene phase, text content types and the pasteboard. Hala views are the names we suggest for your app.",
+    android: "Follows the Android guides for autofill, secure windows and the clipboard. Hala composables are the names we suggest for your app.",
+  };
+
+  build({
+    page: "card",
+    group: ["Patterns", "#card"],
+    title: "Bank card",
+    updated: "22 Dec 2026",
+    figma: `${FIGMA_FILE}?node-id=6617-13424`,
+    source: `${REPO}/components/cards`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function node() {
+        const { lang, platform, part } = state;
+        if (part === "details") return bank.details(lang, platform, state.product);
+        if (part === "add") return bank.add(lang, state.sample === "none" ? "" : state.sample);
+        if (part === "networks") return bank.accepted(lang);
+        return bank.cardList(lang);
+      }
+
+      function props() {
+        api.props.replaceChildren();
+        const choose = (label, options, current, onChange) => {
+          const row = el("div", "studio-prop");
+          row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
+          api.props.append(row);
+        };
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
+        if (state.part === "details") choose("Product", PRODUCTS, state.product, (value) => { state.product = value; draw(); });
+        if (state.part === "add") choose("Card typed in", SAMPLES, state.sample, (value) => { state.sample = value; draw(); });
+      }
+
+      function draw() {
+        props();
+        const bar = el("div", "studio-stage-bar");
+        bar.append(el("span", "studio-stage-name", caption[state.platform]));
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+        );
+        bar.append(tools);
+        const shot = el("div", "studio-stage");
+        shot.append(bank.bell(device(state, null, () => ({ title: TITLE[state.lang][state.part], address: "business.hala.com/cards", node: node() })), state.lang));
+        api.stage.replaceChildren(bar, shot);
+        codeTab.refresh();
+      }
+
+      const rows = (title, sub, items) => {
+        const block = section(title, sub);
+        const list = el("div", "studio-rows");
+        items.forEach(([head, text]) => {
+          const row = el("div");
+          row.append(el("b", "", head), el("span", "", text));
+          list.append(row);
+        });
+        block.append(list);
+        return block;
+      };
+
+      const icon = (name) => {
+        const set = window.halaIcons;
+        const kebab = set.catalog[name] || name;
+        const svg = set.createElement(set.icons[kebab.split("-").map(cap).join("")]);
+        svg.classList.add("hala-icon");
+        svg.setAttribute("aria-hidden", "true");
+        return svg;
+      };
+
+      const anatomy = section("Anatomy", "Seven pieces, each in a fixed place. Everything else is the artwork behind them.");
+      anatomy.append(bank.anatomy());
+
+      const content = section("On the card", "What may be drawn on the art, and what never is.");
+      const pair = el("div", "bcard-pair");
+      [
+        [true, "Allowed", ["Hala logo, product line and card design", "Network mark: mada, Visa or Mastercard", "Visa product identifier: Business or Platinum Business", "Last 4 digits and the card type", "Contactless icon, optional"]],
+        [false, "Never", ["Cardholder name, real or placeholder", "Full card number, BIN, expiry date, CVV or CVC", "Chip, magnetic stripe, hologram or signature panel", "Fake embossing, shading or 3D"]],
+      ].forEach(([ok, title, items]) => {
+        const block = el("div");
+        block.dataset.ok = String(ok);
+        const list = el("ul");
+        items.forEach((text) => {
+          const item = el("li", "", text);
+          item.prepend(icon(ok ? "check" : "x"));
+          list.append(item);
+        });
+        block.append(el("h3", "", title), list);
+        pair.append(block);
+      });
+      content.append(pair);
+
+      const dodont = section("Do and don't", "Habits that keep cards safe and recognisable.");
+      const list = el("div", "bd-dd");
+      [
+        [true, "Show only the last 4 digits until the holder confirms with Face ID, fingerprint or PIN."],
+        [false, "Keep the full details open for more than 30 seconds, or after the app goes to the background."],
+        [true, "List mada first, at the same height as the other networks."],
+        [false, "Recolour, redraw or grey out a network mark on its own, or push people toward one network."],
+        [true, "Use only the official files in media/networks: white on dark art, colour on light art, mada black on light colour art."],
+        [false, "Mirror the card art or the mada logo in Arabic."],
+        [true, "Show a state with the badge and the veil over the whole card."],
+        [false, "Put the name, nickname or limits on the card. They sit outside it."],
+        [true, "Set the width of the card only. The height and the corner follow."],
+        [false, "Write “Mada”, “MADA”, “mada credit card”, “VISA”, “MasterCard” or “Master card”."],
+      ].forEach(([ok, text]) => {
+        const entry = el("div", "bd-dd-item");
+        const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+        mark.dataset.ok = ok ? "true" : "false";
+        mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+        entry.append(mark, el("span", "", text));
+        list.append(entry);
+      });
+      dodont.append(list);
+
+      const confirm = section("Confirm before launch", "Open points with the networks and the wallets.");
+      const open = el("ul", "bcard-confirm");
+      [
+        "Wallet files: media/cards/wallet and media/cards/backgrounds still hold the older green, lime and navy Corporate art. Export new 1536 × 969 PNG files from the current art, then send them for Visa and mada review.",
+        "Mastercard card art and its Identity Check (3-D Secure) mark, from Mastercard Connect.",
+        "The exact layout and sizes when mada shares a card with Visa or Mastercard, from Saudi Payments or the processor.",
+        "The current mada master file and the mada secure mark, from Saudi Payments. media/networks uses the logo from the e-commerce guideline PDF.",
+        "mada card art rules for Apple Pay and Google Pay, and each wallet's own card art rules.",
+        "The contactless icon: a library stand-in until Hala has the licensed EMVCo file.",
+        "The production BIN table from the card processor.",
+      ].forEach((text) => open.append(el("li", "", text)));
+      confirm.append(open);
+
+      const sources = section("Sources", "Where the rules come from.");
+      const links = el("div", "studio-rows");
+      [
+        ["mada", "mada Branding Guidelines, e-commerce V03, and the mada brand manual", "https://ai.paytabs.com/wp-content/uploads/2017/05/mada-Branding-Guidelines-English-V03.pdf"],
+        ["Visa", "Visa Brand Center: Brand Mark, Digital Card, Ecommerce, Visa Secure", "https://brand.visa.com/d/jRrXyxW9FN93/visa-brand-center#/-/home"],
+        ["Mastercard", "Mastercard Branding Requirements, updated December 2023", "https://www.mastercard.com/brandcenter/us/en/brand-requirements/mastercard.html"],
+        ["PCI DSS", "Requirement 3.4.1: show no more than the BIN and the last 4 digits, unless there is a documented business need", "https://www.pcisecuritystandards.org/faqs/1492/"],
+      ].forEach(([name, text, href]) => {
+        const row = el("div");
+        const link = el("a", "bcard-source", `${text} ↗`);
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        row.append(el("b", "", name), link);
+        links.append(row);
+      });
+      sources.append(links);
+      panes.overview.append(anatomy, content, dodont, confirm, sources);
+
+      const code = (text) => ({ text, code: true });
+      const codeSection = section("Code", "The snippet follows the part chosen at the top of the page.");
+      codeSection.append(codeTab);
+      const mapping = section("Figma → code properties", "The Figma boards and the code that builds them.");
+      mapping.append(table(["Figma", "What it is", "Web"], [
+        ["Payment card · Side=Front, Show details", "Button Glass on media, S, over the art", code("createCardDetails({ product, last4, authenticate, load })")],
+        ["Payment card · Side=Details", "Number, Valid thru, CVV and name with a copy button each, and Hide", code("createPaymentCard({ side: \"details\", details, onHide, onCopy })")],
+        ["Add card (pattern)", "Card preview over the form", code("createAddCard({ networkOf, onAdd })")],
+        ["Scheme mark", "The official mada, Visa and Mastercard files", code("createNetworkMark({ network, surface })")],
+        ["Card mini", "Art only, for rows and pickers", code("createCardMini({ product, size })")],
+      ]));
+      const platforms = rows("Platform notes", "What each platform does its own way.", [
+        ["Web", "The fields use the browser's card autofill names (cc-number, cc-name, cc-exp, cc-csc). Details hide on visibilitychange."],
+        ["iOS", "Ask with LAContext and offer your own PIN screen as the fallback. Hide on scenePhase background and while the screen is captured. Copies stay on the device and expire."],
+        ["Android", "Ask with BiometricPrompt. FLAG_SECURE blanks screenshots and the recent apps screen. Hide on ON_STOP. Mark copies as sensitive."],
+        ["Security", "Fetch the full number only after the check, over your own secure connection, and keep it in memory only. Never store the CVV."],
+      ]);
+      panes.code.append(codeSection, mapping, platforms);
+
+      const size = section("Size", "The outline of every bank card, ISO/IEC 7810 ID-1: 85.60 × 53.98 mm, or 1.586 to 1.");
+      size.append(bank.iso(), table(["Size", "Width × height", "Corner", "Use"], [
+        ["Full", "336 × 212", "16", "Card details and the mobile carousel. Fills a phone column up to 336."],
+        ["Medium", "264 × 167", "12.6", "Cards grid on Web and tablet, and the Add a card preview."],
+        ["Mini L", "120 × 76", "5.7", "Art only. Design picker and card offer summary."],
+        ["Mini M", "88 × 56", "4.2", "Art only. Card rows and payment pickers."],
+        ["Mini S", "48 × 30", "2.3", "Art only. Transaction rows. Fine for a generic card image (Mastercard: 36 or more), too small for an exact replica (54)."],
+        ["Wallet file", "1536 × 969 px", "0", "PNG for Apple Pay, Google Pay and network review."],
+      ]));
+      const actual = section("Actual size", "The five sizes next to each other.");
+      actual.append(bank.lineup());
+      const sizing = section("Sizing rules", "The same numbers are px on Web, pt on iOS and dp on Android.");
+      sizing.append(table(["Rule", "Detail", "Tokens"], [
+        ["Width only", "Set the width. The ratio gives the height. Never crop or stretch the art.", code("--card-width-full, --card-width-medium, --card-aspect")],
+        ["Corner", "16 on Full, and it scales with the width. A little rounder than the 3.18 mm of a plastic card.", code("--radius-card")],
+        ["Fluid", "Full fills its column up to 336, never wider. Below 264, use Full scaled down, not Medium.", code("--card-unit")],
+        ["Below 120", "Card mini: art only. The number and the mark need Medium or Full.", code("--card-mini-s, --card-mini-m, --card-mini-l")],
+        ["Shadow", "On the card, over a neutral background. Never on the art itself.", code("--shadow-card")],
+      ]));
+      const stack = section("Stacked", "Like a wallet: each card behind shows a strip of 56, so the network mark and the logo stay visible. Stack only after people have seen every card in full.");
+      stack.append(bank.stacked());
+      const marks = section("Network marks", "Sizes on the card art and beside it.");
+      marks.append(table(["Topic", "Value", "Tokens"], [
+        ["On Full", "24 high, 21 from the top and the side. The Mastercard Symbol is 34 high", code("--card-unit")],
+        ["On Medium", "19 high, 17 from the edges. mada is 20 high, to stay 60 wide", code("--card-unit, --size-mada-min")],
+        ["In a row", "24 high, all the same", code("--size-network-mark")],
+        ["Colour", "Visa: white or Visa Blue only, never silver or gold. mada: colour on white, white wordmark on dark, all black on light colour. Mastercard: always full colour", "Official files"],
+        ["Clear space", "mada: ⅓ of the logo width. Visa: 0.25 × the height of the mark. Mastercard: ¼ of one circle's width", "Official rules"],
+        ["Minimum", "mada 60 wide. Visa 23 high; payment screens may go smaller while the mark stays clear. Mastercard card image 36 wide, 54 for a replica", code("--size-mada-min, --size-visa-min")],
+        ["Mark on two networks", "mada with Visa or Mastercard: confirm the layout with Saudi Payments or the processor", "To confirm"],
+      ]));
+      const parts = section("Card details and Add a card", "Sizes and tokens by part.");
+      parts.append(table(["Part", "Size", "Tokens"], [
+        ["Show details", "Button Glass on media, S, 69 from the top and 16 from the side of Full", code("createButton({ variant: \"glass-media\", size: \"sm\" })")],
+        ["Details side", "Label 10, number 15 mono, copy button per field, Hide top-right", code("--card-on-light, --card-on-dark")],
+        ["Time shown", "30 seconds", code("createCardDetails({ seconds: 30 })")],
+        ["Turn", "The card turns once in 300 ms. With reduced motion it fades", code("--motion-standard, --ease-standard")],
+        ["Add a card", "Preview Medium, then fields and Button L, 16 apart. Expiry and CVV share a row, 12 apart", code("--space-4, --space-3")],
+      ]));
+      const art = section("Artwork files", "In-app art in media/cards, with the logo and the product line. The network mark, last 4 and card type are live.");
+      art.append(bank.artFiles());
+      panes.specs.append(size, actual, sizing, stack, marks, parts, art);
+
+      panes.accessibility.append(rows("Accessibility", "What this must do for everyone.", [
+        ["Card", "One picture with a name such as “Purchase card, Visa ending 3399, Frozen”. The state is in the name, not only in the badge."],
+        ["Show details", "When the details open, the focus moves to Hide and the screen reader says how long they stay. When they close, it says so and the focus goes back to Show details."],
+        ["Time limit", "People can open the details again as many times as they need. Nothing they typed is lost."],
+        ["Copy", "Each copy button names its field: “Copy Card number”. The result is read out."],
+        ["Form", "Every field has a visible label, the right keyboard and card autofill. Errors say what to fix and are read out."],
+        ["Networks", "Each mark has its name as text: mada, Visa, Mastercard."],
+        ["Motion", "The card turns once. With reduced motion it fades."],
+        ["Arabic and RTL", "The page mirrors. The card, the marks, the numbers and the dates stay left to right."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const logList = el("div", "studio-log");
+      [["2026-12-22", "Code", "New: Card details that hide again after 30 seconds, and Add a card with a live preview, both from the Figma board."],
+        ["2026-12-22", "Code", "The card matches Figma: corner 16 on Full, network mark 24 high, mada never narrower than 60 on Medium. The copy buttons on the details side copy."],
+        ["2026-12-22", "Docs", "Page rebuilt with the studio phone, the current Hala products and state names, and iOS and Android code from the official guides."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

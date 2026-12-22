@@ -416,9 +416,9 @@
      so every size scales from the same layout. Card colours do not change in Dark mode. */
   --card-aspect: 336 / 212;
   --card-unit: calc(100cqi / 336);
-  /* ISO/IEC 7810 ID-1: 85.60 × 53.98 mm, corner 3.18 mm. As percentages so the corner scales with any card width. */
-  --card-corner-x: 3.714%;
-  --card-corner-y: 5.887%;
+  /* Figma radius/16 on the Full card (336 × 212). As percentages so the corner scales with any card width. */
+  --card-corner-x: 4.762%;
+  --card-corner-y: 7.547%;
   --radius-card: var(--card-corner-x) / var(--card-corner-y);
   --card-width-full: 336px;
   --card-width-medium: 264px;

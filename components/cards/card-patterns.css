@@ -1,0 +1,102 @@
+/* HALA DNA card patterns: Card details (reveal) and Add a card. Load after payment-cards.css. */
+
+.pay-secure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: var(--card-width-full);
+}
+
+.pay-secure-stage {
+  position: relative;
+}
+
+.pay-secure-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-body-s-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-body-s-line);
+  text-align: center;
+}
+
+/* While the phone asks for Face ID or the PIN. A fixed card colour, like the details side. */
+.pay-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--card-on-light);
+  color: var(--card-on-dark);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+}
+
+.pay-check .hala-icon {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+}
+
+.pay-secure:lang(ar),
+.pay-add:lang(ar) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+.pay-secure-stage[data-motion="flip"] > *,
+.pay-add-stage[data-motion="flip"] > * {
+  animation: pay-flip var(--motion-standard) var(--ease-standard);
+}
+
+@keyframes pay-flip {
+  from { transform: perspective(60rem) rotateY(80deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-secure-stage[data-motion="flip"] > *,
+  .pay-add-stage[data-motion="flip"] > * { animation-name: pay-fade; }
+}
+
+[data-reduce-motion="true"] .pay-secure-stage[data-motion="flip"] > *,
+[data-reduce-motion="true"] .pay-add-stage[data-motion="flip"] > * { animation-name: pay-fade; }
+
+@keyframes pay-fade {
+  from { opacity: 0; }
+}
+
+/* Add a card: preview, three rows of fields and the button, 16 apart. */
+.pay-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 100%;
+}
+
+.pay-add-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.pay-add-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* Numbers read left to right and still start at the side the field starts. */
+.pay-add[dir="rtl"] input[dir="ltr"] { text-align: right; }
+
+.pay-add .input-hint:empty { display: none; }
+
+.pay-add-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  direction: ltr;
+}
