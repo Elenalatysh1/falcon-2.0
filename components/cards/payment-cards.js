@@ -227,7 +227,7 @@
     const veil = el("span", "pay-details");
     veil.lang = lang;
     const copyButton = (field) => {
-      const button = window.createButton ? window.createButton({ variant: "glass-media", size: "sm", icon: "copy", iconOnly: true, ariaLabel: copy.copy(field) }) : el("button");
+      const button = window.createButton ? window.createButton({ variant: "glass-media", size: "xs", icon: "copy", iconOnly: true, ariaLabel: copy.copy(field) }) : el("button");
       button.classList.add("pay-copy");
       return button;
     };
@@ -241,7 +241,7 @@
     const row = el("span", "pay-details-row");
     row.append(field(copy.validThru, d.expiry, copy.validThru), field(copy.cvv, d.cvv, copy.cvv));
     veil.append(field(copy.number, d.number, copy.number), row, el("span", "pay-holder", d.name));
-    const hide = window.createButton ? window.createButton({ label: copy.hide, variant: "glass-media", size: "sm", icon: "hide" }) : el("button", "", copy.hide);
+    const hide = window.createButton ? window.createButton({ label: copy.hide, variant: "glass-media", size: "xs", icon: "hide" }) : el("button", "", copy.hide);
     hide.classList.add("pay-hide");
     if (options.onHide) hide.addEventListener("click", options.onHide);
     veil.append(hide);

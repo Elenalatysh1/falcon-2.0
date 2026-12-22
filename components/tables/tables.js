@@ -102,7 +102,7 @@
   }
 
   function liveBadge(label) {
-    return el("span", "tbl-live", label || "Live");
+    return el("span", "tbl-live", label || "Interactive");
   }
 
   function choice(options) {
@@ -663,7 +663,7 @@
       const head = el("div", "tbl-card-head");
       head.append(el("h3", "tbl-title", "Team members"));
       head.querySelector(".tbl-title").dataset.size = "s";
-      head.append(liveBadge("Live · editable"));
+      head.append(liveBadge("Editable"));
       const scroll = el("div", "tbl-scroll");
       const table = el("div", "tbl-team");
       table.setAttribute("role", "table");
@@ -881,7 +881,7 @@
       state.focus = "";
       root.replaceChildren();
       const head = el("div", "tbl-card-head");
-      head.append(el("span", "tbl-kicker", "List rows · swipe actions"), liveBadge("Live · tap ⋯"));
+      head.append(el("span", "tbl-kicker", "List rows · swipe actions"), liveBadge("Tap ⋯"));
       const phone = el("div", "tbl-phone");
       phone.append(el("h3", "tbl-phone-title", "To review"), el("span", "tbl-overline", "This week"));
       const group = el("div", "tbl-list");

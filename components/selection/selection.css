@@ -39,7 +39,7 @@
 }
 
 .choice-extra {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-family: var(--font-mono);
 }
 

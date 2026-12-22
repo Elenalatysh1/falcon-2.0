@@ -8,7 +8,7 @@
       { id: "almarai", merchant: "Almarai Supply Co.", ar: "المراعي للتوريد", time: "10:05", method: "Transfer", amount: 12500, flow: "in", status: "Settled", tone: 2, category: "Sales" },
       { id: "stc", merchant: "STC Pay top-up", ar: "شحن STC Pay", time: "09:12", method: "Visa •• 1951", amount: 300, flow: "out", status: "Pending", tone: 3, category: "Wallet" },
     ] },
-    { en: "Yesterday · 18 Oct", ar: "أمس · 18 أكتوبر", total: 1191.5, rows: [
+    { en: "Yesterday · 18 Oct", ar: "أمس · 18 أكتوبر", total: 42.5, rows: [
       { id: "jarir", merchant: "Jarir Bookstore", ar: "مكتبة جرير", time: "18:30", method: "Visa •• 1951", amount: 1149, flow: "declined", status: "Declined", tone: 1, category: "Office" },
       { id: "careem", merchant: "Careem", ar: "كريم", time: "08:44", method: "mada •• 3301", amount: 42.5, flow: "out", status: "Settled", tone: 5, category: "Travel" },
     ] },
@@ -210,14 +210,14 @@
       )],
       [label("Day header", "Inline, and sticky on long lists."), box(
         createListHeader({ label: "Today · 19 Oct", total: 12136 }),
-        createListHeader({ label: "Yesterday · 18 Oct", total: 1191.5, sticky: true }),
+        createListHeader({ label: "Yesterday · 18 Oct", total: 42.5, sticky: true }),
         createListHeader({ label: "Cards" }),
       )],
       [label("Day header · Arabic"), arabic(createListHeader({ label: "اليوم · 19 أكتوبر", total: 12136 }))],
       [label("Detail row", "Text, mono, amount and total."), box(facts(false))],
       [label("Detail row · Arabic"), arabic(facts(true))],
       [label("Transaction detail", "A transaction once opened: in the Read drawer on web, a bottom sheet on mobile."), box(detail(DAYS[0].rows[0]))],
-      [label("Product row · select", "Tick to pick products."), box(product({}), product({ selected: true }), product({ price: 20, oldPrice: 18, unitPrice: 20 }))],
+      [label("Product row · select", "Tick to pick products."), box(product({}), product({ selected: true }), product({ price: 40, oldPrice: 36, unitPrice: 20 }))],
       [label("Product row · cart", "The bin shows at 1, minus above 1."), box(product({ kind: "cart" }), product({ kind: "cart", quantity: 3 }))],
       [label("Product row · Arabic"), arabic(productAr({ selected: true }), productAr({ kind: "cart", quantity: 2 }))],
       [label("Product card", "Default, in cart, unavailable."), cards(false)],

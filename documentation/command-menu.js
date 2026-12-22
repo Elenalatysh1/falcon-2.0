@@ -128,10 +128,9 @@
 
   function buildPhones() {
     mount("mobile").append(lines([
-      [label("Entry", "The search field on Home"), host("home")],
-      [label("Suggested", "Before typing"), host("suggested")],
-      [label("Results", "While typing"), host("results")],
-      [label("Arabic"), host("suggested", "ar"), host("results", "ar")],
+      [label("Entry", "The search field on Home"), host("home"), host("home", "ar")],
+      [label("Suggested", "Before typing"), host("suggested"), host("suggested", "ar")],
+      [label("Results", "While typing"), host("results"), host("results", "ar")],
     ]));
     painters.forEach((paint) => paint());
   }

@@ -5,7 +5,8 @@
  *
  * createBar({ series, state, values, amount })         one _Bar. series "single" | "pair", state "default" | "current" | "selected" | "muted".
  * createBarChart({ count, series, values, labels, states, selected, average, lang, onSelect })
- *   Not in Figma, off by default: muteOthers (grey the other bars when one is selected), axisAmounts (values on the grid lines).
+ *   Not in Figma, off by default: muteOthers (grey the other bars when one is selected), axisAmounts (values on the grid lines, in their own column),
+ *   scale (the amount at the top grid line), labelEvery (write every third label, say).
  *   A pair bar shows In, Out and Net on hover or tap; flow: false turns it off.
  *   count 6, 7, 12 or 24. values are heights from 0 to 1: { height } for single, { in, out } for pair.
  * createChartCard({ platform, state, lang, title, total, trend, values, labels, selected, onSelect, onPeriod })
@@ -81,11 +82,20 @@
     return window.createAmount ? createAmount(value, { size: size || "s" }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
   }
 
-  function trend(label, tone) {
-    const icon = tone === "down" ? "arrow-down-right" : tone === "flat" ? "minus" : "arrow-up-right";
+  /* tone says good (up) or bad (down); direction is the arrow, when it differs: less spend is good news. */
+  function trend(label, tone, direction) {
+    const way = direction || tone;
+    const icon = way === "down" ? "arrow-down-right" : way === "flat" ? "minus" : "arrow-up-right";
     return window.createBadge
       ? createBadge({ variant: "trend", tone: tone || "up", icon, label })
       : el("span", "ch-mono", label);
+  }
+
+  /* "Payroll due · ⃁ 340,000": the label of a threshold, with the Riyal sign. */
+  function dueLabel(className, lang, value) {
+    const node = el("span", className);
+    node.append(el("span", "", lang === "ar" ? "الرواتب · " : "Payroll due · "), window.createAmount ? createAmount(value, { size: "xs", whole: true }) : String(value));
+    return node;
   }
 
   function labelsFor(count, lang) {
@@ -107,6 +117,7 @@
 
   /* _Bar. Single stacks Online on top of POS; Pair puts money in next to money out. */
   function createBar(options = {}) {
+    const scale = options.scale || SALES_SCALE;
     const series = options.series === "pair" ? "pair" : "single";
     const state = options.state || "default";
     const values = options.values || (series === "pair" ? { in: 1, out: 0.87 } : { height: 1 });
@@ -141,7 +152,7 @@
     if (series === "pair" && options.flow !== false) {
       /* Not in Figma: a pair bar names money in, money out and the net. */
       const ar = options.lang === "ar";
-      const money = { in: Math.round(values.in * SALES_SCALE), out: Math.round(values.out * SALES_SCALE) };
+      const money = { in: Math.round(values.in * scale), out: Math.round(values.out * scale) };
       [[ar ? "الوارد" : "In", money.in, "in"], [ar ? "الصادر" : "Out", money.out, "out"], [ar ? "الصافي" : "Net", money.in - money.out, "net"]].forEach(([name, value, tone]) => {
         const row = el("span", "ch-tip-row");
         row.dataset.tone = tone;
@@ -150,7 +161,7 @@
       });
       tip.dataset.flow = "true";
     } else {
-      tip.append(amount(options.amount != null ? options.amount : Math.round((series === "pair" ? values.in : values.height) * SALES_SCALE), "xs"));
+      tip.append(amount(options.amount != null ? options.amount : Math.round((series === "pair" ? values.in : values.height) * scale), "xs"));
     }
     bar.append(tip);
     return bar;
@@ -163,8 +174,10 @@
     const values = options.values || sampleValues(count, series);
     const labels = options.labels || labelsFor(values.length, lang);
     const mean = values.reduce((sum, v) => sum + (series === "pair" ? v.in : v.height), 0) / values.length;
+    const scale = options.scale || SALES_SCALE;
     let selected = options.selected;
     const root = el("div", "ch-bars");
+    if (options.axisAmounts) root.dataset.axis = "true";
     root.dataset.count = String(values.length);
     root.dataset.series = series;
     root.lang = lang;
@@ -178,8 +191,8 @@
       return index === values.length - 1 ? "current" : "default";
     };
     const bars = values.map((value, index) => {
-      const bar = createBar({ series, state: stateOf(index), values: value, amount: options.amounts && options.amounts[index], flow: options.flow, lang });
-      bar.setAttribute("aria-label", `${labels[index]} ${Math.round((series === "pair" ? value.in : value.height) * SALES_SCALE)}`);
+      const bar = createBar({ series, state: stateOf(index), values: value, amount: options.amounts && options.amounts[index], flow: options.flow, scale, lang });
+      bar.setAttribute("aria-label", `${labels[index]} ${Math.round((series === "pair" ? value.in : value.height) * scale)}`);
       bar.addEventListener("click", () => {
         selected = selected === index ? undefined : index;
         bars.forEach((child, childIndex) => {
@@ -200,7 +213,7 @@
         const label = el("span", "ch-ylabel");
         label.style.insetBlockStart = `${top}%`;
         label.dir = "ltr";
-        label.append(amount(Math.round(share * SALES_SCALE), "xs"));
+        label.append(window.createAmount ? createAmount(Math.round(share * scale), { size: "xs", whole: true }) : amount(share * scale, "xs"));
         plot.append(label);
       });
     }
@@ -211,7 +224,7 @@
     }
     const axis = el("div", "ch-axis");
     labels.forEach((label, index) => {
-      const span = el("span", "", label);
+      const span = el("span", "", options.labelEvery && index % options.labelEvery ? "" : label);
       span.dataset.current = stateOf(index) === "current" || stateOf(index) === "selected" ? "true" : "false";
       axis.append(span);
     });
@@ -242,10 +255,12 @@
     const totals = el("div", "flt-total-wrap");
     const kicker = el("span", "flt-kicker", options.title || copy.sales);
     const total = el("span", "ch-total");
-    total.append(amount(options.total == null ? 226500 : options.total, "l"));
+    total.append(amount(options.state === "empty" ? 0 : options.total == null ? 226500 : options.total, "l"));
     const delta = el("span", "ch-delta");
     delta.append(trend(`${options.trend == null ? "12.4" : options.trend}%`, "up"), el("span", "", copy.vs));
-    totals.append(kicker, total, delta);
+    totals.append(kicker, total);
+    /* No sales, so nothing to compare. */
+    if (options.state !== "empty") totals.append(delta);
     const tools = el("div", "flt-chart-tools");
     const periods = lang === "ar" ? ["أسبوع", "شهر", "3 أشهر", "سنة"] : ["7D", "1M", "3M", "1Y"];
     let period = options.period || 0;
@@ -474,7 +489,7 @@
     const label = el("span", "ch-rank-label", name || "Olaya, Riyadh");
     const money = amount(options.amount == null ? 412600 : options.amount, "s");
     const spark = () => createSparkline({ shape: options.shape || "rising", tone: options.tone || "positive", values: options.values });
-    const badge = () => trend(options.trend || "12.4%", options.trendTone || "up");
+    const badge = () => trend(options.trend || "12.4%", options.trendTone || "up", options.trendDirection);
     if (style === "sparkline") {
       root.append(label, spark(), money, badge());
       return root;
@@ -514,7 +529,7 @@
     plot.append(svg);
     if (options.threshold !== false) {
       const rule = el("div", "ch-threshold");
-      rule.append(el("span", "ch-threshold-label", options.thresholdLabel || (lang === "ar" ? "الرواتب · 340,000" : "Payroll due · 340,000")));
+      rule.append(options.thresholdLabel ? el("span", "ch-threshold-label", options.thresholdLabel) : dueLabel("ch-threshold-label", lang, 340000));
       plot.append(rule);
     }
     const cross = el("div", "ch-cross");
@@ -610,7 +625,7 @@
     if (window.createButtonGroup) {
       tools.append(createButtonGroup({
         kind: "segment",
-        size: "sm",
+        size: "md",
         label: lang === "ar" ? "المدى" : "Range",
         value: String(range),
         options: [
@@ -627,7 +642,7 @@
     head.append(sums, tools);
     const plot = el("div", "ch-flow-plot");
     const axis = el("div", "ch-flow-axis");
-    ["600K", "400K", "200K", "0"].forEach((label) => axis.append(el("span", "", label)));
+    ["750K", "500K", "250K", "0"].forEach((label) => axis.append(el("span", "", label)));
     const body = el("div", "ch-flow-body");
     const grid = el("div", "ch-flow-grid");
     grid.setAttribute("aria-hidden", "true");
@@ -672,6 +687,7 @@
         sums.append(item);
       });
       cols.replaceChildren();
+      cols.dataset.count = String(data.months.length);
       data.months.forEach((month, index) => {
         const col = el("button", "ch-flow-col");
         col.type = "button";
@@ -680,7 +696,7 @@
         [["in", data.income[index]], ["out", data.spend[index]]].forEach(([name, value]) => {
           const bar = el("span", "ch-flow-bar");
           bar.dataset.series = name;
-          bar.style.height = `${Math.min(100, (value / 600) * 100)}%`;
+          bar.style.height = `${Math.min(100, (value / 750) * 100)}%`;
           pair.append(bar);
         });
         col.append(pair, el("span", "", month));
@@ -762,7 +778,7 @@
     svg.setAttribute("preserveAspectRatio", "none");
     svg.classList.add("ch-line-svg");
     svg.setAttribute("aria-hidden", "true");
-    const payroll = el("span", "ch-line-payroll", lang === "ar" ? "الرواتب · 340,000" : "Payroll due · 340,000");
+    const payroll = dueLabel("ch-line-payroll", lang, 340000);
     const cross = el("span", "ch-line-cross");
     const dot = el("span", "ch-line-dot");
     cross.hidden = true;
@@ -807,7 +823,11 @@
         : `${dayLabel(index)} · ${lang === "ar" ? "الرصيد" : "closing balance"}`;
       figure.replaceChildren(amount(rows[index], "l"));
       delta.dataset.up = change >= 0 ? "true" : "false";
-      delta.textContent = `${change >= 0 ? (lang === "ar" ? "ارتفاع " : "Up ") : (lang === "ar" ? "انخفاض " : "Down ")}${money(Math.abs(change))} ${lang === "ar" ? "منذ 22 سبتمبر" : "since 22 Sep"}`;
+      delta.replaceChildren(
+        el("span", "", change >= 0 ? (lang === "ar" ? "ارتفاع" : "Up") : (lang === "ar" ? "انخفاض" : "Down")),
+        amount(Math.abs(change), "xs"),
+        el("span", "", lang === "ar" ? "منذ 22 سبتمبر" : "since 22 Sep"),
+      );
       const active = point != null;
       cross.hidden = !active;
       dot.hidden = !active;

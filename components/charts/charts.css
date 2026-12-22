@@ -78,6 +78,9 @@
 .ch-bars[data-count="12"] { --ch-gap: var(--space-2); }
 .ch-bars[data-count="24"] { --ch-gap: var(--space-1); }
 
+/* The amounts of the grid lines sit in a column of their own, never on the bars. */
+.ch-bars[data-axis="true"] { padding-inline-start: calc(var(--space-14) + var(--space-8)); }
+
 .ch-plot { position: relative; height: var(--chart-plot); }
 
 .ch-grid,
@@ -205,7 +208,7 @@
 .ch-tip-row { display: flex; justify-content: space-between; gap: var(--space-4); font-size: var(--type-caption-size); }
 .ch-tip-row[data-tone="net"] { padding-block-start: calc(var(--space-1) / 2); border-block-start: var(--border-width) solid var(--border-on-inverse); }
 .ch-tip[data-flow="true"] .list-amount { color: var(--text-on-inverse); }
-.ch-ylabel { position: absolute; inset-inline-start: 0; z-index: 1; padding-inline-end: var(--space-1); background: var(--surface-card); color: var(--text-tertiary); translate: 0 -50%; pointer-events: none; }
+.ch-ylabel { position: absolute; inset-inline-end: 100%; padding-inline-end: var(--space-2); color: var(--text-tertiary); translate: 0 -50%; pointer-events: none; }
 .ch-ylabel .list-amount { color: var(--text-tertiary); }
 
 .ch-avg {
@@ -224,7 +227,7 @@
   line-height: var(--type-caption-line);
 }
 
-.ch-axis span { flex: 1; min-width: 0; text-align: center; }
+.ch-axis span { display: flex; flex: 1; justify-content: center; min-width: 0; white-space: nowrap; }
 .ch-axis span[data-current="true"] { color: var(--text-primary); }
 
 /* Share bar: parts of a whole. */
@@ -364,12 +367,13 @@
   translate: 0 -50%;
   background: var(--surface-card);
   color: var(--status-warning-text);
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-caption-size);
-  line-height: var(--type-mono-caption-line);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
 }
 
-.ch-line:lang(ar) .ch-threshold-label { font-family: var(--font-arabic); }
+.ch-threshold-label .list-amount,
+.ch-line-payroll .list-amount { color: inherit; }
 
 .ch-cross {
   position: absolute;
@@ -582,8 +586,9 @@
   padding-inline: var(--space-1);
   background: var(--surface-card);
   color: var(--status-warning-text);
-  font-family: var(--font-mono);
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
   translate: 0 -120%;
 }
 
@@ -697,3 +702,14 @@
 .ch-swatch[data-tone="5"] { background: var(--text-disabled); }
 .ch-swatch[data-tone="out"] { background: var(--surface-inverse); }
 .ch-swatch[data-tone="net"] { background: transparent; }
+
+/* Narrow: the name takes its own line, so it is never cut. */
+@media (max-width: 599px) {
+  .ch-rank[data-style="sparkline"] { gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+  .ch-rank[data-style="sparkline"] .ch-rank-label { flex: 1 0 100%; }
+  .ch-lspark-row { grid-template-columns: var(--size-otp) minmax(0, 1fr) var(--size-segment-sm); gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+  .ch-lspark-row .list-amount { justify-self: end; }
+  .ch-lspark-label { grid-column: 1 / -1; }
+  .ch-flow-cols[data-count="12"] .ch-flow-col:nth-child(odd) > :last-child { visibility: hidden; }
+  .ch-flow-cols[data-count="12"] .ch-flow-col > :last-child { white-space: nowrap; }
+}

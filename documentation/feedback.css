@@ -141,8 +141,8 @@
 
 [data-page="feedback"] .fb-swatches {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--icon-gap-inline);
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  gap: var(--space-3);
 }
 
 [data-page="feedback"] .fb-swatches > div {

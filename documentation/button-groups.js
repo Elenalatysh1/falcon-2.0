@@ -2,15 +2,13 @@
 (function () {
   const page = document.querySelector('[data-page="button-groups"]');
   if (!page || !window.createButtonGroup || !window.halaSpecimens) return;
-  const { el, matrix, lines, rtl } = window.halaSpecimens;
+  const { el, matrix, lines, rtl, money } = window.halaSpecimens;
   const group = window.createButtonGroup;
-
-  const RIYAL = "⃁";
 
   /* Titles and sentences from the Figma Board. */
   const guide = [
     ["Segmented control", "Switches between views of the same content. One always selected.", "Day · Week · Month"],
-    ["Single-choice chips", "Pick one value from a short set. Works like a radio group.", `${RIYAL} 5k · 10k · 25k`],
+    ["Single-choice chips", "Pick one value from a short set. Works like a radio group.", "\u20C1 5k · 10k · 25k"],
     ["Filter chips", "Turn several options on or off. Any number, including none.", "mada · Visa · Apple Pay"],
     ["Attached buttons", "Separate actions on one object, grouped to save space.", "Edit · Duplicate · Delete"],
     ["Action pair", "Primary and secondary action at the end of a form or dialog.", "Cancel · Save"],
@@ -95,7 +93,9 @@
     const root = mount("guide");
     guide.forEach(([title, copy, example]) => {
       const card = el("div", "grp-guide-card");
-      card.append(el("strong", "", title), el("p", "", copy), el("span", "grp-example", example));
+      const sample = el("span", "grp-example");
+      sample.append(money(example));
+      card.append(el("strong", "", title), el("p", "", copy), sample);
       root.append(card);
     });
   }

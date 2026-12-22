@@ -276,8 +276,9 @@
   pointer-events: none;
 }
 
+/* Hidden to the eye only, so screen readers still hear the button's name. */
 .button[data-loading="true"] > :not(.button-spinner) {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .button-spinner {

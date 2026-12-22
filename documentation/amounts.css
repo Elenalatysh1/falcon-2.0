@@ -16,9 +16,10 @@
 [data-page="amounts"] .amd-side { display: flex; flex: none; align-items: center; gap: var(--space-3); }
 
 /* Phones */
-[data-page="amounts"] .amd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-14) * 8)); min-width: 0; --size-phone: calc(var(--space-14) * 13); }
-[data-page="amounts"] .studio-stage { --size-phone: calc(var(--space-14) * 13); }
-[data-page="amounts"] .studio-top { grid-template-columns: minmax(0, 1fr); }
+[data-page="amounts"] [data-am="mobile"] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+[data-page="amounts"] [data-am="mobile"] > .amd-group { flex: 1 1 min(100%, calc(var(--space-14) * 8)); margin-top: 0; }
+[data-page="amounts"] .amd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-14) * 8)); min-width: 0; --size-phone: calc(var(--space-14) * 15); }
+[data-page="amounts"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
 .studio-screen .studio-body.amd-body { justify-content: flex-start; align-items: stretch; padding: var(--space-3) var(--space-4); overflow: hidden; }
 [data-page="amounts"] .amd-screen { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; }
 [data-page="amounts"] .amd-send { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding-block-start: var(--space-12); }
@@ -31,3 +32,6 @@
 [data-page="amounts"] .amd-cell .key-stat,
 [data-page="amounts"] .amd-states .key-stat { width: calc(var(--space-1) * 47.5); }
 [data-page="amounts"] .amd-states { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+/* Narrow: the badge moves under the amount, so the name keeps its room. */
+@media (max-width: 599px) { [data-page="amounts"] .amd-side { flex-direction: column-reverse; align-items: flex-end; gap: var(--space-1); } }

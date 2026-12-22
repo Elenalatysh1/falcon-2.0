@@ -171,13 +171,15 @@
   white-space: nowrap;
 }
 /* Sizes follow Figma Amount text: digits Number styles, the Riyal sign set in the next style up, and a box as tall as the sign's line. */
-.list-amount { --amount-sign: var(--type-body-m-size); min-height: var(--type-body-m-line); }
+.list-amount { --amount-sign: var(--type-body-m-size); --amount-line: var(--type-body-m-line); min-height: var(--amount-line); }
 .list-amount .list-sar { width: calc(var(--amount-sign) * 0.94); height: var(--amount-sign); }
 .list-amount[data-size="xs"] { font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); font-weight: var(--font-weight-regular); }
-.list-amount[data-size="s"] { --amount-sign: var(--type-body-l-size); min-height: var(--type-body-l-line); font-size: var(--type-amount-m-size); line-height: var(--type-amount-m-line); }
-.list-amount[data-size="m"] { --amount-sign: var(--type-heading-xl-size); min-height: var(--type-heading-xl-line); font-size: var(--type-amount-drawer); line-height: var(--type-amount-drawer-line); font-weight: var(--font-weight-semibold); }
-.list-amount[data-size="l"] { --amount-sign: var(--type-heading-xl-size); min-height: var(--type-heading-xl-line); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); letter-spacing: var(--type-amount-xl-tracking); font-weight: var(--font-weight-semibold); }
-.list-amount[data-size="xl"] { --amount-sign: var(--type-display-size); min-height: var(--type-display-line); font-size: var(--type-amount-transfer); line-height: var(--type-amount-transfer-line); font-weight: var(--font-weight-semibold); }
+.list-amount[data-size="s"] { --amount-sign: var(--type-body-l-size); --amount-line: var(--type-body-l-line); font-size: var(--type-amount-m-size); line-height: var(--type-amount-m-line); }
+.list-amount[data-size="m"] { --amount-sign: var(--type-heading-xl-size); --amount-line: var(--type-heading-xl-line); font-size: var(--type-amount-drawer); line-height: var(--type-amount-drawer-line); font-weight: var(--font-weight-semibold); }
+.list-amount[data-size="l"] { --amount-sign: var(--type-heading-xl-size); --amount-line: var(--type-heading-xl-line); font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); letter-spacing: var(--type-amount-xl-tracking); font-weight: var(--font-weight-semibold); }
+.list-amount[data-size="xl"] { --amount-sign: var(--type-display-size); --amount-line: var(--type-display-line); font-size: var(--type-amount-transfer); line-height: var(--type-amount-transfer-line); font-weight: var(--font-weight-semibold); }
+/* The digits fill the box and give it their baseline, so an amount sits on the line of the text around it. */
+.list-amount .list-digits { align-self: baseline; line-height: var(--amount-line); }
 .list-amount[data-kind="credit"] { color: var(--text-selected); }
 .list-amount[data-kind="muted"],
 .list-amount[data-kind="declined"] { color: var(--text-tertiary); }

@@ -6,7 +6,7 @@
   const WALLET = [
     { product: "purchase", title: "Purchase card", owner: "Operations", last4: "3399", state: "active", spent: 12000, limit: 20000 },
     { product: "expense", title: "Expense card", owner: "Frozen", last4: "7710", state: "frozen", spent: 4200, limit: 10000 },
-    { product: "hurr-sadu", title: "Hurr Business", owner: "Faisal A.", last4: "7710", state: "active", spent: 18000, limit: 20000 },
+    { product: "hurr-sadu", title: "Hurr Business", owner: "Faisal A.", last4: "5842", state: "active", spent: 18000, limit: 20000 },
   ];
   const DESIGNS = [
     { product: "hurr-sadu", title: "Sadu · Bedouin weave", subtitle: "السدو — نجد" },
@@ -330,7 +330,7 @@
       frame.append(cards);
       return { width, node: group(title, frame) };
     };
-    const items = [make("desktop", "Web · desktop"), make("tablet", "Cards · iPad app"), make("mobile", "Cards · phone app")];
+    const items = [make("desktop", "Web · desktop"), make("tablet", "Cards · iPad app · 760"), make("mobile", "Cards · phone app · 390")];
     function paint(choice) {
       frames.replaceChildren(...items.filter((item) => choice === "all" || item.width === choice).map((item) => item.node));
     }
@@ -339,7 +339,7 @@
       kind: "segment",
       size: "sm",
       label: "Breakpoint",
-      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Desktop" }, { value: "tablet", label: "iPad · 760" }, { value: "mobile", label: "Phone · 390" }],
+      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Desktop" }, { value: "tablet", label: "iPad" }, { value: "mobile", label: "Phone" }],
       value: "all",
       onChange: paint,
     });

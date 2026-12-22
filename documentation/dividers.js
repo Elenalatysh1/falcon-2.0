@@ -299,7 +299,9 @@
     ].forEach(([label, value], index) => {
       if (index) stats.append(createDivider({ variant: "vertical", tone: "default" }));
       const stat = el("span", "dv-stat");
-      stat.append(el("span", "", label), el("b", "", value));
+      const figure = el("b");
+      figure.append(value.includes(",") ? amount(value, "dv-stat-sum") : value);
+      stat.append(el("span", "", label), figure);
       stats.append(stat);
     });
 
@@ -368,7 +370,7 @@
     days.forEach(([day, sum, rows]) => {
       const group = el("div", "dv-day");
       const head = el("div", "dv-day-head");
-      head.append(el("strong", "", day), el("span", "dv-sum", sum));
+      head.append(el("strong", "", day), amount(sum, "dv-sum"));
       const card = el("div", "dv-activity");
       rows.forEach((row, index) => {
         card.append(personRow([row[0], row[1], row[2]], index === rows.length - 1, true));
@@ -395,14 +397,14 @@
     });
     frame.append(sticky, scroller);
     const note = el("p", "dv-note");
-    note.append(document.createTextNode("Scroll the list: the header line shows only once content goes under it. Live: "));
-    const state = el("span", "", "at top, no line");
+    note.append(document.createTextNode("Scroll the list: the header line shows only once content goes under it. Now: "));
+    const state = el("span", "", "at the top, no line");
     note.append(state, document.createTextNode("."));
     const threshold = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-1")) || 0;
     scroller.addEventListener("scroll", () => {
       const on = scroller.scrollTop > threshold;
       line.dataset.visible = on ? "true" : "false";
-      state.textContent = on ? "line visible" : "at top, no line";
+      state.textContent = on ? "line on" : "at the top, no line";
     });
     edge.append(frame, note);
     root.append(settings, activity, edge);

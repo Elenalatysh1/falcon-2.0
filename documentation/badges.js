@@ -276,7 +276,7 @@
         verified,
         badge({ tone: "warning", icon: "pending", label: "Verification pending" }),
         badge({ tone: "error", icon: "expired", label: "Documents needed" }),
-        badge({ tone: "info", icon: "info", label: "Documents needed" }),
+        badge({ tone: "info", icon: "info", label: "New beneficiary" }),
         ar(badge({ tone: "brand", icon: "confirm", label: "موثّق" }))],
       ["On a company card", company],
     ]);

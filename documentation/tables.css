@@ -192,16 +192,7 @@
 [data-page="data-tables"] .studio-body.dtd-phone-body { overflow-y: auto; scrollbar-width: none; }
 [data-page="data-tables"] .dtd-phone .dt { min-width: 0; }
 
-@media (max-width: 699px) {
-  [data-page="data-tables"] .dtd-phone .studio-device,
-  [data-page="data-tables"] .studio-stage .studio-device { zoom: 0.8; }
-}
 
 /* The playground takes the full width, so Web shows the Desktop table. */
 [data-page="data-tables"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 [data-page="data-tables"] .studio-browser { width: 100%; }
-
-/* Narrow windows keep the same phone as the Usage section, so rows are not cut. */
-@media (max-width: 599px) {
-  [data-page="data-tables"] .studio-stage .studio-device { height: var(--size-phone); }
-}

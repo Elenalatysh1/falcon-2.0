@@ -524,7 +524,8 @@
     add.dataset.tone = "sunken";
     const plus = icon("plus");
     if (plus) add.append(plus);
-    const pill = el("div", "ta-pill", "It was on 13 Oct at 22:10, the amount is 38.50 each time. Can you check and refund one of them?");
+    const pill = el("div", "ta-pill");
+    pill.append("It was on 13 Oct at 22:10, the amount is ", window.createAmount(38.5), " each time. Can you check and refund one of them?");
     const send = el("span", "ta-round");
     send.dataset.tone = "brand";
     const plane = icon("send");

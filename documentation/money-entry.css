@@ -69,7 +69,6 @@
 [data-page="money-entry"] .med-phone-host { display: flex; justify-content: center; min-width: 0; --size-phone: calc(var(--space-14) * 15); }
 [data-page="money-entry"] [data-me="mobile"] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
 [data-page="money-entry"] [data-me="mobile"] > .med-group { flex: 1 1 min(100%, calc(var(--space-14) * 8)); margin-top: 0; }
-[data-page="money-entry"] .studio-appbar strong { text-align: center; }
 .studio-screen .studio-body.med-body { justify-content: flex-start; align-items: stretch; padding: 0 var(--space-4); overflow: hidden; }
 [data-page="money-entry"] .med-screen { display: flex; flex-direction: column; width: 100%; }
 [data-page="money-entry"] .med-screen .me-amount { padding-block: var(--space-4); }

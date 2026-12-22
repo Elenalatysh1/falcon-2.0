@@ -74,7 +74,7 @@
   position: relative;
   border: var(--border-width) solid var(--control-border);
   background: var(--surface-card);
-  color: var(--icon-primary);
+  color: var(--text-primary);
   cursor: pointer;
 }
 

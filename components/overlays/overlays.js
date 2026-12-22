@@ -35,7 +35,7 @@
       statement: ["Export statement", "Choose the account, period and format."],
       statementFields: [["Account", "SA57 •• 1951 · Main"], ["Period", "1 Sep – 30 Sep 2026"], ["Format", "PDF"], ["Language", "English"], ["Send copy to", "finance@khamis.sa"]],
       export: "Export",
-      remove: ["Delete beneficiary?", "Khalid Al-Harbi will be removed. Scheduled transfers to him are cancelled."],
+      remove: ["Delete beneficiary?", "Khalid Al-Harbi will be removed. Scheduled transfers to Khalid are cancelled."],
       keep: "Keep", delete: "Delete",
       tx: ["Al Baik · Olaya", "15 Oct, 12:41 · mada •• 3301"], settled: "Settled",
       facts: [["Card", "Marketing •• 4417"], ["Terminal", "Olaya · 04"], ["Reference", "TX-2026-1015-0412"], ["Category", "Restaurants"]],
@@ -49,12 +49,12 @@
       accounts: [["Main account", "SA57 •• 1951", 175000], ["Payroll", "SA12 •• 2433", 82400], ["Savings", "SA88 •• 0412", 310000], ["Branch Jeddah", "SA30 •• 7710", 12900]],
       transfer: ["Transfer to Khalid Al-Harbi", "Arrives in minutes via sarie."], confirm: "Confirm transfer",
       methods: ["Choose a connection method", "Pick how to connect your noon account."],
-      methodRows: [["Sign in with noon", "Limits, PIN and freeze"], ["Use partner credentials", "Limits, PIN and freeze"]],
+      methodRows: [["Sign in with noon", "Opens a secure page by noon"], ["Use partner credentials", "Enter the ID and key from noon"]],
       web: ["Sign in with noon", "Secure page provided by noon", "Partner page"],
       resize: "Resize sheet",
       action: ["Marketing card •• 4417", "Choose what to do with this card."],
       actions: ["Freeze card", "Show card details", "Cancel card"],
-      steps: (n) => `Step ${n} of 2`, newTransfer: ["New transfer", "Enter the amount and recipient."],
+      steps: (n) => `Step ${n} of 2`, newTransfer: ["New transfer", "Enter the amount and recipient."], reviewTransfer: ["Review transfer", "Check the details before you send."],
       recipient: ["Recipient", "Khalid Al-Harbi"], amount: "Amount", available: "Available balance",
       purpose: ["Purpose", "Supplier payment"], to: "To", from: "From", fromValue: "Main · SA57 •• 1951", send: "Send transfer",
       notify: ["Turn on notifications?", "We alert you for every card payment and incoming transfer."], turnOn: "Turn on", notNow: "Not now",
@@ -86,12 +86,12 @@
       accounts: [["الحساب الرئيسي", "SA57 •• 1951", 175000], ["الرواتب", "SA12 •• 2433", 82400], ["الادخار", "SA88 •• 0412", 310000], ["فرع جدة", "SA30 •• 7710", 12900]],
       transfer: ["تحويل إلى خالد الحربي", "يصل خلال دقائق عبر سريع."], confirm: "تأكيد التحويل",
       methods: ["اختر طريقة الربط", "اختر كيف تربط حسابك في نون."],
-      methodRows: [["سجّل الدخول عبر نون", "الحدود والرمز والتجميد"], ["استخدم بيانات الشريك", "الحدود والرمز والتجميد"]],
+      methodRows: [["سجّل الدخول عبر نون", "تفتح صفحة آمنة من نون"], ["استخدم بيانات الشريك", "أدخل المعرّف والمفتاح من نون"]],
       web: ["سجّل الدخول عبر نون", "صفحة آمنة مقدّمة من نون", "صفحة الشريك"],
       resize: "تغيير ارتفاع الورقة",
       action: ["بطاقة التسويق •• 4417", "اختر ما تريد فعله بهذه البطاقة."],
       actions: ["تجميد البطاقة", "عرض بيانات البطاقة", "إلغاء البطاقة"],
-      steps: (n) => `الخطوة ${n} من 2`, newTransfer: ["تحويل جديد", "أدخل المبلغ والمستفيد."],
+      steps: (n) => `الخطوة ${n} من 2`, newTransfer: ["تحويل جديد", "أدخل المبلغ والمستفيد."], reviewTransfer: ["مراجعة التحويل", "تأكد من التفاصيل قبل الإرسال."],
       recipient: ["المستفيد", "خالد الحربي"], amount: "المبلغ", available: "الرصيد المتاح",
       purpose: ["الغرض", "مدفوعات موردين"], to: "إلى", from: "من", fromValue: "الرئيسي · SA57 •• 1951", send: "إرسال التحويل",
       notify: ["تفعيل الإشعارات؟", "نرسل لك تنبيهاً عند كل عملية بطاقة وكل تحويل وارد."], turnOn: "تفعيل", notNow: "ليس الآن",
@@ -615,7 +615,7 @@
     top.append(closeButton(root), el("span", "overlay-step", t.steps(review ? 2 : 1)), el("span", "overlay-balance"));
     const progress = el("div", "overlay-progress");
     if (window.createProgressBar) progress.append(window.createProgressBar({ value: review ? 100 : 50, size: "s", label: t.steps(review ? 2 : 1) }));
-    const head = header(root, t.newTransfer, { close: false });
+    const head = header(root, review ? t.reviewTransfer : t.newTransfer, { close: false });
     const body = el("div", "overlay-body");
     if (review) {
       if (window.createDetails) {
@@ -631,7 +631,7 @@
       box.append(el("span", "overlay-amount-label", t.amount));
       if (window.createAmount) box.append(window.createAmount(2400, { size: "l" }));
       const available = el("span", "overlay-available", t.available);
-      if (window.createAmount) available.append(" ", window.createAmount(48210.5, { size: "xs", kind: "muted" }));
+      if (window.createAmount) available.append(" ", window.createAmount(175000, { size: "xs", kind: "muted" }));
       box.append(available);
       body.append(field(t.recipient), box, field(t.purpose));
     }

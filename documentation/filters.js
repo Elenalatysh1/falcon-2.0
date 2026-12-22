@@ -124,9 +124,8 @@
 
   function buildPhones() {
     mount("mobile").append(lines([
-      [label("List", "Try the chips and the filter button"), host({})],
-      [label("Sheet", "Choices apply with one button"), host({ sheet: true })],
-      [label("Arabic"), host({ lang: "ar" }), host({ lang: "ar", sheet: true })],
+      [label("List", "Try the chips and the filter button"), host({}), host({ lang: "ar" })],
+      [label("Sheet", "Choices apply with one button"), host({ sheet: true }), host({ lang: "ar", sheet: true })],
     ]));
     painters.forEach((paint) => paint());
   }

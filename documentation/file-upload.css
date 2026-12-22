@@ -26,12 +26,10 @@
 [data-page="file-upload"] .upl-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-14) * 8); --size-phone: calc(var(--space-14) * 16); }
 [data-page="file-upload"] .upl-phone-host[data-view="logos"] { --size-phone: calc(var(--space-14) * 11); }
 [data-page="file-upload"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
-[data-page="file-upload"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 
 .studio-screen .studio-body.upl-sheet-body {
   justify-content: flex-end;
   padding: 0;
-  background: var(--overlay-scrim);
 }
 .studio-screen .studio-body.upl-camera-body {
   padding: 0;
@@ -74,6 +72,5 @@
 .upl-shutter { width: var(--space-14); height: var(--space-14); border-radius: var(--radius-pill); background: var(--text-on-inverse); box-shadow: 0 0 0 var(--border-width-emphasis) var(--surface-inverse), 0 0 0 calc(var(--border-width-emphasis) * 2) var(--text-on-inverse); }
 
 @media (max-width: 699px) {
-  [data-page="file-upload"] .upl-phone-host { zoom: 0.8; }
   [data-page="file-upload"] .upl-stats { grid-template-columns: minmax(0, 1fr); }
 }

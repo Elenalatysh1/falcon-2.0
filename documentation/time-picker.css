@@ -13,18 +13,12 @@
 /* A taller phone, so the dial and the sheet fit. */
 [data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-14) * 8); --size-phone: calc(var(--space-14) * 16); }
 [data-page="time-picker"] .studio-stage { --size-phone: calc(var(--space-14) * 16); }
-[data-page="time-picker"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 
 /* A sheet sits on the bottom edge and a dialog in the middle, both over the scrim. */
 .studio-screen .studio-body.tp-wheel-body,
 .studio-screen .studio-body.tp-dial-body {
   padding: 0;
-  background: var(--overlay-scrim);
 }
 
 .studio-screen .studio-body.tp-wheel-body { justify-content: flex-end; }
 .studio-screen .studio-body.tp-dial-body { justify-content: center; align-items: center; padding-inline: var(--space-2); }
-
-@media (max-width: 699px) {
-  [data-page="time-picker"] .tp-phone-host { zoom: 0.8; }
-}

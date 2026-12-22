@@ -266,6 +266,12 @@
 
 /* Web top bar */
 .nv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* Narrow docs page: the app keeps its width and scrolls inside the stage instead of being squeezed. */
+@media (max-width: 599px) {
+  .nv-stage { overflow-x: auto; }
+  .nv-stage > .nv-side { flex: none; }
+  .nv-stage > .nv-main { flex: 1 0 calc(var(--space-14) * 11); }
+}
 .nv-webbar {
   display: flex;
   align-items: center;

@@ -10,7 +10,7 @@
  * levels collapse the middle. Mobile uses a back button instead.
  */
 (function () {
-  const MIRROR = new Set(["chevron-right", "chevron-left", "arrow-left", "corner-down-right"]);
+  const MIRROR = new Set(["chevron-right", "chevron-left", "arrow-left", "line-arrow-left", "corner-down-right"]);
 
   function pascal(kebab) {
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
@@ -281,7 +281,7 @@
           back.type = "button";
           back.dataset.platform = platform;
           back.setAttribute("aria-label", `Back to ${parent}`);
-          const glyph = icon(platform === "ios" ? "chevron-left" : "arrow-left");
+          const glyph = icon(platform === "ios" ? "chevron-left" : "line-arrow-left");
           if (glyph) back.append(glyph);
           if (platform === "ios") back.append(document.createTextNode(parent.length > 12 ? "Back" : parent));
           back.addEventListener("click", () => {

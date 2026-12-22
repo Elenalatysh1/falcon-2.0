@@ -100,13 +100,6 @@
   scrollbar-width: none;
 }
 
-@media (max-width: 699px) {
-  [data-page="filters"] .flt-phone .studio-device,
-  [data-page="filters"] .studio-stage .studio-device {
-    zoom: 0.8;
-  }
-}
-
 /* Only the live bar keeps room for its drawer. */
 [data-page="filters"] .spec-items .flt-stage {
   min-height: 0;

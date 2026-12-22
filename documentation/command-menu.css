@@ -153,11 +153,6 @@
 }
 
 @media (max-width: 699px) {
-  [data-page="command-menu"] .cm-phone .studio-device,
-  [data-page="command-menu"] .studio-stage .studio-device {
-    zoom: 0.8;
-  }
-
   [data-page="command-menu"] .cm-app {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -66,7 +66,7 @@
     row-gap: var(--space-3);
   }
   .spec-matrix {
-    grid-template-columns: max-content repeat(var(--cols), max-content);
+    grid-template-columns: fit-content(calc(var(--space-14) * 2)) repeat(var(--cols), max-content);
     overflow-x: auto;
     justify-items: start;
     padding: var(--space-2);
@@ -74,4 +74,11 @@
   .spec-matrix-head {
     white-space: nowrap;
   }
+}
+
+/* The Riyal sign inside a sentence. */
+.spec-riyal {
+  width: calc(1em * 0.94);
+  height: 1em;
+  vertical-align: -0.12em;
 }

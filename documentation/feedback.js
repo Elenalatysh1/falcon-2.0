@@ -566,7 +566,7 @@
     const card = (options) => createFeedback({ kind: "notification", tone: "warning", title: "Approve 3 transfers", description: money("SAR 48,200 waiting for your approval since 9:12 am."), time: "now", dismissible: true, ...options });
     mount("actions-buttons").append(card({ action: "Review", secondary: "Later" }));
     mount("actions-links").append(
-      card({ actions: "links", action: "Add details", secondary: "Dismiss" }),
+      card({ actions: "links", action: "Review", secondary: "Later" }),
       card({ tone: "info", title: "VAT certificate expiring", description: "Upload the new certificate within 5 days to keep your limits.", time: "12m", actions: "links", action: "Add details", secondary: "Dismiss" }),
     );
   }
@@ -646,7 +646,7 @@
     group("rows-actions", [
       ["Buttons", slot("actions-buttons")],
       ["Links", slot("actions-links")],
-    ], note({ actions: "links", action: "أضف التفاصيل", secondary: "تجاهل" }));
+    ], note({ actions: "links", action: "مراجعة", secondary: "لاحقاً" }));
   }
 
   /* The four snackbar types. */

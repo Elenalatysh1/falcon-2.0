@@ -7,10 +7,10 @@
   const RECEIVED = 2530;
   const IBAN = "SA57 3010 •••• 1951";
   const ACTIVITY = [
-    { amount: 820.5, flow: "out", status: "Pending", statusAr: "معلّق" },
-    { amount: 1240, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
-    { amount: 820.5, flow: "out", status: "Pending", statusAr: "معلّق" },
-    { amount: 820.5, flow: "out", status: "Pending", statusAr: "معلّق" },
+    { initials: "AB", merchant: "Al Baik · Olaya", merchantAr: "البيك · العليا", detail: "12:41 · mada •• 3301", detailAr: "12:41 · مدى •• 3301", amount: 820.5, flow: "out", status: "Pending", statusAr: "معلّق" },
+    { initials: "NT", merchant: "Nour Trading Co", merchantAr: "شركة نور للتجارة", detail: "11:20 · Bank transfer", detailAr: "11:20 · تحويل بنكي", amount: 1240, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
+    { initials: "ST", merchant: "STC Business", merchantAr: "إس تي سي للأعمال", detail: "10:05 · Bill payment", detailAr: "10:05 · سداد فاتورة", amount: 345, flow: "out", status: "Settled", statusAr: "مُسدَّد" },
+    { initials: "JA", merchant: "Jarir Bookstore", merchantAr: "مكتبة جرير", detail: "09:12 · mada •• 3301", detailAr: "09:12 · مدى •• 3301", amount: 219, flow: "out", status: "Pending", statusAr: "معلّق" },
   ];
   const TONE = { Pending: "pending", Settled: "settled" };
   const RECEIPT = {
@@ -20,8 +20,6 @@
   const T = {
     en: {
       recent: "Recent activity",
-      merchant: "Al Baik · Olaya",
-      detail: "12:41 · mada •• 3301",
       print: "Transfer receipt",
       printSub: "Hala Payments · Riyadh, Saudi Arabia",
       printNote: "Generated 19 Oct 2026, 12:42. Keep this receipt for your records. For help, contact Hala support in the app.",
@@ -34,8 +32,6 @@
     },
     ar: {
       recent: "آخر العمليات",
-      merchant: "البيك · العليا",
-      detail: "12:41 · مدى •• 3301",
       print: "إيصال التحويل",
       printSub: "هلا للمدفوعات · الرياض، المملكة العربية السعودية",
       printNote: "أُنشئ في 19 أكتوبر 2026، 12:42. احتفظ بهذا الإيصال لسجلاتك. للمساعدة، تواصل مع دعم هلا في التطبيق.",
@@ -79,9 +75,9 @@
     return createList({
       label: t.recent,
       items: ACTIVITY.map((row) => createTransactionRow({
-        merchant: t.merchant,
-        detail: t.detail,
-        initials: "AS",
+        merchant: lang === "ar" ? row.merchantAr : row.merchant,
+        detail: lang === "ar" ? row.detailAr : row.detail,
+        initials: row.initials,
         tone: 1,
         amount: row.amount,
         flow: row.flow,
@@ -293,12 +289,12 @@
     const tabbar = () => window.createNavPart("tabbar", { locale: "en", state: "default", layout: "docked", type: "standard", platform: "ios", current: "home" });
     const items = [
       make("desktop", "Dashboard · web", () => dashboard("en")),
-      make("tablet", "Home · iPad app", () => {
+      make("tablet", "Home · iPad app · 834", () => {
         const wrap = el("div", "brd-app-frame");
         wrap.append(home("en", { compact: true, hero: "plain", rows: 4, remember: "hala-dna-br-ipad" }), tabbar());
         return wrap;
       }),
-      make("mobile", "Home · phone app", () => {
+      make("mobile", "Home · phone app · 390", () => {
         const wrap = el("div", "brd-app-frame");
         wrap.append(home("en", { remember: "hala-dna-br-phone" }), tabbar());
         return wrap;
@@ -312,7 +308,7 @@
       kind: "segment",
       size: "sm",
       label: "Breakpoint",
-      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Web" }, { value: "tablet", label: "iPad · 834" }, { value: "mobile", label: "Phone · 390" }],
+      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Web" }, { value: "tablet", label: "iPad" }, { value: "mobile", label: "Phone" }],
       value: "all",
       onChange: paint,
     });

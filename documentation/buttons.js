@@ -284,7 +284,9 @@
       const card = el("div", "btn-rule");
       const mark = el("span", "btn-mark", ok ? "✓" : "×");
       mark.dataset.ok = ok ? "true" : "false";
-      card.append(mark, el("span", "", text));
+      const copy = el("span");
+      copy.append(window.halaSpecimens.money(text));
+      card.append(mark, copy);
       root.append(card);
     });
   }

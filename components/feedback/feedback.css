@@ -302,7 +302,7 @@
 
 .feedback[data-kind="banner"][data-style="inverse"] .feedback-pill {
   background: var(--surface-card);
-  border-color: var(--border-button);
+  border-color: var(--border-control);
   color: var(--text-primary);
 }
 

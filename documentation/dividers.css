@@ -763,3 +763,6 @@
   [data-page="dividers"] [data-dividers="labels"],
   [data-page="dividers"] [data-dividers="mobile"] { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Narrow: names wrap, nothing is cut. */
+@media (max-width: 599px) { [data-page="dividers"] :is(.dv-merchant, .dv-sub) { white-space: normal; } }

@@ -137,3 +137,9 @@
 @media (max-width: 900px) {
   [data-page="accordions"] .ac-split { grid-template-columns: 1fr; }
 }
+
+/* Narrow: each state sits under its name at full width. */
+@media (max-width: 799px) {
+  [data-page="accordions"] .spec-matrix { grid-template-columns: minmax(0, 1fr); }
+  [data-page="accordions"] .spec-matrix-head { display: none; }
+}

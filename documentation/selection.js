@@ -89,11 +89,12 @@
         if (!index) row.style.borderTopColor = "transparent";
         const title = el("div", "sel-name", name);
         row.append(title);
-        states.forEach(([, options]) => {
+        states.forEach(([state, options]) => {
           const cell = el("div", "sel-cell");
           cell.append(createChoice({
             kind,
             bare: true,
+            label: `${name}, ${state || "default"}`,
             checked: value === true,
             mixed: value === "mixed",
             ...options,
@@ -322,7 +323,7 @@
 
   function fillSwitchSizes() {
     ["lg", "md", "sm"].forEach((size) => {
-      mount(`switch-${size}`).append(createChoice({ kind: "switch", bare: true, checked: true, size: size === "md" ? "" : size }));
+      mount(`switch-${size}`).append(createChoice({ kind: "switch", bare: true, checked: true, label: `Toggle, ${{ lg: "large", md: "medium", sm: "small" }[size]}`, size: size === "md" ? "" : size }));
     });
   }
 
@@ -733,9 +734,10 @@
   }
 
   function fillSizeRows(root, labels) {
-    labels.forEach((label) => {
+    const prices = ["12.00", "15.00", "18.00"];
+    labels.forEach((label, index) => {
       const row = createChoice({ kind: "radio", label });
-      row.append(money("1,240.00", "span", "choice-extra sel-money"));
+      row.append(money(prices[index], "span", "choice-extra sel-money"));
       root.append(row);
     });
   }

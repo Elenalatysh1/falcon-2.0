@@ -40,5 +40,20 @@
     return wrap;
   }
 
-  window.halaSpecimens = { el, matrix, lines, rtl };
+  /* A sentence that names an amount: U+20C1 becomes the Riyal sign, in the size and colour of the text. */
+  function money(text) {
+    const node = document.createDocumentFragment();
+    text.split("\u20C1").forEach((part, index) => {
+      if (index) {
+        const mark = el("span", "list-sar spec-riyal");
+        mark.setAttribute("role", "img");
+        mark.setAttribute("aria-label", "riyals");
+        node.append(mark);
+      }
+      node.append(part);
+    });
+    return node;
+  }
+
+  window.halaSpecimens = { el, matrix, lines, rtl, money };
 })();

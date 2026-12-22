@@ -165,12 +165,14 @@
 
 .pay-badge {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  top: 50%;
+  /* The card never flips, so the badge centres from the same edge in both directions. */
+  left: 50%;
   display: inline-flex;
   align-items: center;
   gap: calc(var(--card-unit) * 6);
-  padding: calc(var(--card-unit) * 6) calc(var(--card-unit) * 12) calc(var(--card-unit) * 6) calc(var(--card-unit) * 10);
+  padding-block: calc(var(--card-unit) * 6);
+  padding-inline: calc(var(--card-unit) * 10) calc(var(--card-unit) * 12);
   border-radius: var(--radius-pill);
   background: var(--card-on-dark);
   backdrop-filter: blur(var(--card-badge-blur));
@@ -553,7 +555,8 @@ button.pay-option:focus-visible {
 .pay-details {
   position: absolute;
   inset: 0;
-  background: var(--surface-inverse);
+  /* A fixed card colour: the inverse surface turns white in dark mode and would hide the numbers. */
+  background: var(--card-on-light);
   color: var(--card-on-dark);
 }
 

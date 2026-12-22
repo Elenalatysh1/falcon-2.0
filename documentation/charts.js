@@ -31,16 +31,16 @@
   const T = {
     en: {
       scheme: "By card scheme", branches: "Top branches", all: "See all", counterparties: "Top counterparties",
-      category: "Spend by category · October", main: "Main account · today", up: "Up 120,530.20 since 22 Sep",
+      category: "Spend by category · October", main: "Main account · today", up: ["Up", "since 22 Sep"],
       balance: "Total balance", moneyIn: "Money in", moneyOut: "Money out", pending: "Pending approvals", net: "Net",
-      balanceCaption: "vs 30 days ago", monthCaption: "October · vs September", pendingCaption: "Riyals waiting for you",
+      balanceCaption: "vs 30 days ago", monthCaption: "October · vs September", pendingCaption: "Transfers waiting for you",
       six: "6 months", twelve: "12 months", range: ["7 days", "30 days", "12 months"], sales: "Sales", rangeLabel: "Range",
     },
     ar: {
       scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أهم الأطراف",
-      category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: "ارتفع 120,530.20 منذ 22 سبتمبر",
+      category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: ["ارتفع", "منذ 22 سبتمبر"],
       balance: "إجمالي الرصيد", moneyIn: "الأموال الواردة", moneyOut: "الأموال الصادرة", pending: "بانتظار الموافقة", net: "الصافي",
-      balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "ريالات بانتظارك",
+      balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "تحويلات بانتظارك",
       six: "6 أشهر", twelve: "12 شهراً", range: ["7 أيام", "30 يوماً", "12 شهراً"], sales: "المبيعات", rangeLabel: "المدة",
     },
   };
@@ -52,8 +52,8 @@
   ];
   const COUNTERPARTIES = [
     { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "positive" },
-    { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "down" },
-    { label: "Careem Business", labelAr: "كريم للأعمال", amount: 2412.75, trend: "34%", shape: "rising", tone: "negative" },
+    { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
+    { label: "Careem Business", labelAr: "كريم للأعمال", amount: 2412.75, trend: "34%", shape: "rising", tone: "negative", trendTone: "down", trendDirection: "up" },
     { label: "Elm Software", labelAr: "علم", amount: 12000, trend: "0%", shape: "flat", tone: "neutral", trendTone: "flat" },
   ];
   const CATEGORIES = [
@@ -63,6 +63,18 @@
     { label: "Travel", labelAr: "السفر", value: 28300, percent: 5, tone: "4" },
     { label: "Other", labelAr: "أخرى", value: 17500, percent: 3, tone: "muted" },
   ];
+
+  /* Money in and out, month by month, so the bars add up to the totals above them. */
+  const FLOW = {
+    scale: 800000,
+    months: {
+      en: ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"],
+      ar: ["نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"],
+    },
+    in: [412000, 388000, 455000, 430000, 498000, 520000, 476000, 540000, 565000, 512000, 590000, 612000],
+    out: [365000, 402000, 398000, 421000, 450000, 470000, 488000, 455000, 510000, 530000, 520000, 548200],
+  };
+  const flowValues = (count) => FLOW.in.slice(-count).map((value, index) => ({ in: value / FLOW.scale, out: FLOW.out.slice(-count)[index] / FLOW.scale }));
 
   const label = (lang, row) => (lang === "ar" ? row.labelAr : row.label);
 
@@ -95,11 +107,11 @@
     if (spec.count != null) body.append(el("span", "chd-count", String(spec.count)));
     else body.append(createAmount(spec.value, { size: "m" }));
     const row = el("div", "chd-kpi-row");
-    if (spec.trend) row.append(createBadge({ variant: "trend", tone: "up", icon: "arrow-up-right", label: spec.trend }));
+    if (spec.trend) row.append(createBadge({ variant: "trend", tone: spec.bad ? "down" : "up", icon: "arrow-up-right", label: spec.trend }));
     row.append(el("span", "chd-caption", spec.caption));
     body.append(row);
     card.append(body);
-    if (spec.spark) card.append(createSparkline({ shape: spec.spark, tone: "positive" }));
+    if (spec.spark) card.append(createSparkline({ shape: spec.spark, tone: spec.bad ? "negative" : "positive" }));
     return card;
   }
 
@@ -110,19 +122,16 @@
     card.lang = lang;
     const head = el("div", "chd-card-head");
     const sums = el("div", "chd-sums");
-    [[t.moneyIn, 5998000], [t.moneyOut, 5557000]].forEach(([name, value]) => {
+    [[t.moneyIn, 5998000], [t.moneyOut, 5557200]].forEach(([name, value]) => {
       const sum = el("div", "chd-sum");
       sum.append(el("span", "chd-caption", name), createAmount(value, { size: "m" }));
       sums.append(sum);
     });
     const net = el("div", "chd-sum");
-    net.append(el("span", "chd-caption", t.net), createAmount(441000, { size: "m", signed: true }));
+    net.append(el("span", "chd-caption", t.net), createAmount(440800, { size: "m", signed: true }));
     sums.append(net);
-    head.append(sums, window.createButtonGroup({ kind: "segment", size: "sm", label: t.six, options: [{ value: "6", label: t.six }, { value: "12", label: t.twelve }], value: String(count) }));
-    const months = lang === "ar"
-      ? ["يناير", "", "", "أبريل", "", "", "يوليو", "", "", "أكتوبر", "", ""]
-      : ["Jan", "", "", "Apr", "", "", "Jul", "", "", "Oct", "", ""];
-    card.append(head, createBarChart({ count: 12, series: "pair", lang, labels: months, axisAmounts: true }));
+    head.append(sums, window.createButtonGroup({ kind: "segment", size: "md", label: t.six, options: [{ value: "6", label: t.six }, { value: "12", label: t.twelve }], value: String(count) }));
+    card.append(head, createBarChart({ count: 12, series: "pair", lang, labels: FLOW.months[lang], labelEvery: 3, values: flowValues(12), scale: FLOW.scale, axisAmounts: true }));
     return card;
   }
 
@@ -132,7 +141,9 @@
     card.dir = lang === "ar" ? "rtl" : "ltr";
     card.lang = lang;
     const stat = el("div", "chd-kpi-body");
-    stat.append(el("span", "chd-caption", t.main), createAmount(1284530.2, { size: "l" }), el("span", "chd-caption", t.up));
+    const change = el("span", "chd-caption chd-change");
+    change.append(el("span", "", t.up[0]), createAmount(120530.2, { size: "xs" }), el("span", "", t.up[1]));
+    stat.append(el("span", "chd-caption", t.main), createAmount(1284530.2, { size: "l" }), change);
     card.append(stat, createLineChart({ lang }));
     return card;
   }
@@ -165,7 +176,7 @@
     tiles.append(
       kpi(lang, { label: t.balance, value: 1284530.2, trend: "4.2%", caption: t.balanceCaption, spark: "rising" }),
       kpi(lang, { label: t.moneyIn, value: 612000, trend: "3.7%", caption: t.monthCaption, spark: "rising" }),
-      kpi(lang, { label: t.moneyOut, value: 548200, trend: "5.4%", caption: t.monthCaption, spark: "rising" }),
+      kpi(lang, { label: t.moneyOut, value: 548200, trend: "5.4%", bad: true, caption: t.monthCaption, spark: "rising" }),
       kpi(lang, { label: t.pending, count: 6, caption: t.pendingCaption }),
     );
     const split = el("div", "chd-split");
@@ -196,20 +207,19 @@
   function flowBody(lang) {
     const t = T[lang];
     const body = el("div", "chd-screen");
-    const months = lang === "ar" ? ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"] : ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
     const card = el("div", "chd-card");
     const sums = el("div", "chd-sums");
-    [[t.moneyIn, 612000, "3.7%"], [t.moneyOut, 548200, "5.4%"]].forEach(([name, value, change]) => {
+    [[t.moneyIn, 612000, "3.7%", "up"], [t.moneyOut, 548200, "5.4%", "down"]].forEach(([name, value, change, tone]) => {
       const sum = el("div", "chd-sum");
-      sum.append(el("span", "chd-caption", name), createAmount(value, { size: "m" }), createBadge({ variant: "trend", tone: "up", icon: "arrow-up-right", label: change }));
+      sum.append(el("span", "chd-caption", name), createAmount(value, { size: "m" }), createBadge({ variant: "trend", tone, icon: "arrow-up-right", label: change }));
       sums.append(sum);
     });
-    card.append(sums, createBarChart({ count: 6, series: "pair", lang, labels: months }));
+    card.append(sums, createBarChart({ count: 6, series: "pair", lang, labels: FLOW.months[lang].slice(-6), values: flowValues(6), scale: FLOW.scale }));
     const list = el("div", "chd-card");
     list.append(el("h3", "chd-h", t.counterparties));
     [
       { label: "Careem", labelAr: "كريم", amount: 98400, trend: "12.4%", shape: "rising", tone: "positive" },
-      { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 41250, trend: "6.0%", shape: "falling", tone: "positive", trendTone: "down" },
+      { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 41250, trend: "6.0%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
       { label: "STC", labelAr: "إس تي سي", amount: 22900, trend: "0.0%", shape: "flat", tone: "neutral", trendTone: "flat" },
     ].forEach((row) => list.append(createRankedRow({ ...row, lang, style: "stacked", trend: row.trend, trendTone: row.trendTone || "up" })));
     body.append(card, list);
@@ -256,7 +266,7 @@
     const legacy = stack("chd-legacy", createCashFlowChart(), createBalanceLine(), createSparkRows(), createCategoryMeter());
     mount("dash").append(
       dashboard("en"),
-      group("Earlier dashboard charts · not in Figma", legacy),
+      group("Earlier dashboard charts", legacy),
     );
   }
 

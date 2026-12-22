@@ -66,7 +66,7 @@
   const arabic = createBreadcrumbs({ items: [...path("الرئيسية", "البطاقات"), { label: current("بطاقة التسويق", "•• 4417") }], locale: "ar" });
   mount("narrow").append(lines([
     [label("Narrow web", "A chevron and the parent name, not \"Back\"."), createBreadcrumbs({ items: path("Cards", "Marketing card"), back: true }), heading],
-    [label("Arabic · RTL", "الأرقام تبقى من اليسار إلى اليمين داخل المسار."), rtl(arabic)],
+    [label("Arabic", "Numbers stay left to right inside the path."), rtl(arabic)],
   ]));
 
   mount("mobile").append(createMobileBreadcrumbs());

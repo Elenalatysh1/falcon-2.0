@@ -1,10 +1,10 @@
 /* Balance & receipts docs page layout. */
-[data-page="balance-receipts"] .brd-group { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
+[data-page="balance-receipts"] .brd-group { display: flex; flex-direction: column; min-inline-size: 0; max-inline-size: 100%; gap: var(--space-3); margin-top: var(--space-6); }
 [data-page="balance-receipts"] [data-br] > .brd-group:first-child { margin-top: 0; }
 [data-page="balance-receipts"] .brd-group-title { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 [data-br="web"],
 [data-br="states"],
-[data-br="arabic"] { display: grid; gap: var(--space-2); }
+[data-br="arabic"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 [data-br="mobile"] { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
 [data-br="mobile"] > .brd-group { flex: 1 1 min(100%, calc(var(--space-14) * 8)); margin-top: 0; }
 [data-br="arabic"] .brd-phone-host { justify-content: flex-start; }

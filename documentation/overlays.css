@@ -127,10 +127,6 @@
 /* Phones at about the Figma screen size, so sheet heights hold their content. */
 [data-page="overlays"] .ov-phone { display: flex; justify-content: center; }
 [data-page="overlays"] .ov-phone, [data-page="overlays"] .studio-stage { --size-phone: calc(var(--space-14) * 15); }
-/* On a narrow page the whole phone scales down, so sheets keep their content. */
-@media (max-width: 699px) {
-  [data-page="overlays"] .ov-phone .studio-device, [data-page="overlays"] .studio-stage .studio-device { zoom: 0.8; }
-}
 [data-page="overlays"] .ov-handle-demo {
   display: flex;
   justify-content: center;

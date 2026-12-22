@@ -29,7 +29,7 @@
       toValue: "Almarai Supply Co.",
       toHint: "Search by name, IBAN or phone",
       reference: "Reference (optional)",
-      referenceHint: "As written on your CR",
+      referenceHint: "Shown on the receipt",
       draft: "Changes stay a draft until you submit.",
       cancel: "Cancel",
       submit: "Save and submit",
@@ -44,7 +44,7 @@
       toValue: "شركة المراعي للتوريد",
       toHint: "ابحث بالاسم أو الآيبان أو رقم الجوال",
       reference: "المرجع (اختياري)",
-      referenceHint: "كما هو في السجل التجاري",
+      referenceHint: "يظهر في الإيصال",
       draft: "تبقى التغييرات مسودة حتى ترسلها.",
       cancel: "إلغاء",
       submit: "حفظ وإرسال",
@@ -284,8 +284,8 @@
     };
     const entries = [
       ["desktop", "Web · desktop", () => transferForm()],
-      ["tablet", "Send money · iPad app", app],
-      ["mobile", "Send money · phone app", app],
+      ["tablet", "Send money · iPad app · 760", app],
+      ["mobile", "Send money · phone app · 390", app],
     ];
     const groups = entries.map(([width, title, body]) => ({ width, node: group(title, make(width, body())) }));
     function paint(choice) {
@@ -296,7 +296,7 @@
       kind: "segment",
       size: "sm",
       label: "Breakpoint",
-      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Web" }, { value: "tablet", label: "iPad app · 760" }, { value: "mobile", label: "Phone app · 390" }],
+      options: [{ value: "all", label: "All" }, { value: "desktop", label: "Web" }, { value: "tablet", label: "iPad" }, { value: "mobile", label: "Phone" }],
       value: "all",
       onChange: paint,
     });

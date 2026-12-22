@@ -220,12 +220,20 @@
   --metal-deep: #05231c;
   position: relative;
   flex: none;
+  /* A set width, so long content never widens the phone. */
+  width: calc(var(--size-phone) * 9 / 19);
   height: var(--size-phone);
-  aspect-ratio: 9 / 19;
   padding: var(--space-3);
   border-radius: calc(var(--radius-phone) + var(--space-3));
   background: linear-gradient(118deg, var(--metal-deep) 0%, var(--metal-dark) 10%, var(--metal-mid) 24%, var(--metal-light) 30%, var(--metal-dark) 42%, var(--metal-dark) 58%, var(--metal-mid) 74%, var(--metal-light) 80%, var(--metal-dark) 92%, var(--metal-deep) 100%);
   box-shadow: 0 44px 70px -30px rgba(6, 38, 31, 0.6), inset 0 0 0 1.5px var(--metal-light), inset 0 0 0 3px var(--metal-dark), inset 0 0 0 4px rgba(0, 0, 0, 0.25);
+}
+
+/* On a narrow page the large phones scale down whole, so nothing inside is cut. */
+@media (max-width: 699px) {
+  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="charts"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"]) .studio-device {
+    zoom: 0.75;
+  }
 }
 
 .studio-device[data-finish="ink"] {
@@ -339,6 +347,10 @@
   text-align: center;
 }
 
+.studio-device[data-platform="android"] .studio-appbar .button {
+  color: var(--text-primary);
+}
+
 .studio-body {
   display: flex;
   flex: 1;
@@ -434,6 +446,38 @@
   padding: var(--space-3) var(--space-4) var(--space-1);
 }
 
+.studio-foot:empty {
+  display: none;
+}
+
+/* A sheet or dialog: the scrim covers the whole screen, the sheet reaches the bottom edge. */
+.studio-screen:has(> .studio-body[class*="-sheet-body"])::before,
+.studio-screen:has(> .studio-body.dp-phone-body)::before,
+.studio-screen:has(> .studio-body.tp-wheel-body)::before,
+.studio-screen:has(> .studio-body.tp-dial-body)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--overlay-scrim);
+}
+
+.studio-screen > .studio-body[class*="-sheet-body"],
+.studio-screen > .studio-body.dp-phone-body,
+.studio-screen > .studio-body.tp-wheel-body,
+.studio-screen > .studio-body.tp-dial-body {
+  position: relative;
+  z-index: 2;
+}
+
+.studio-screen:has(> .studio-body[class*="-sheet-body"]) > :is(.studio-home, .studio-nav3),
+.studio-screen:has(> .studio-body.dp-phone-body) > :is(.studio-home, .studio-nav3),
+.studio-screen:has(> .studio-body.tp-wheel-body) > :is(.studio-home, .studio-nav3) {
+  position: relative;
+  z-index: 2;
+  background: var(--surface-card);
+}
+
 .studio-foot .studio-hint {
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
@@ -496,7 +540,7 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--surface-subtle);
-  color: var(--text-label);
+  color: var(--text-secondary);
   font-size: var(--type-caption-size);
 }
 
@@ -800,9 +844,11 @@
     padding-inline: 0;
   }
 
-  .studio-stage .studio-device {
-    height: var(--size-modal-s);
-  }
+  /* Rows drawn straight on a narrow page wrap their text instead of cutting it. */
+  .studio-page .list-copy :is(.list-title, .list-subtitle):not(.studio-device *) { white-space: normal; }
+
+  .studio-browser-page { padding: var(--space-3) var(--space-2); }
+  .studio-browser-page .studio-box { padding: var(--space-3) var(--space-2); }
 
   .studio-list > div,
   .studio-log > div {
@@ -929,7 +975,7 @@
 }
 
 .studio-stage-name {
-  color: var(--text-label);
+  color: var(--text-secondary);
   font-size: var(--type-caption-size);
 }
 

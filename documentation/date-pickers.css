@@ -28,16 +28,10 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 0;
-  background: var(--overlay-scrim);
 }
 
-/* Studio: one column, so the range panel has room. */
+/* Studio: one column, so the range panel shows its two months side by side. */
 [data-page="date-pickers"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 [data-page="date-pickers"] .studio-browser:has(.date-range) { width: 100%; }
 
 [data-page="date-pickers"] .dp-matrix { width: fit-content; column-gap: var(--space-10); }
-
-@media (max-width: 699px) {
-  [data-page="date-pickers"] .dp-phone .studio-device,
-  [data-page="date-pickers"] .studio-stage .studio-device { zoom: 0.8; }
-}

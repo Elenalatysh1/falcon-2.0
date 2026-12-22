@@ -28,14 +28,16 @@
     ["Error", { state: "error", title: "This is a .docx file", hint: "Upload a PDF, JPG or PNG." }],
     ["Disabled", { state: "disabled", title: "5 of 5 files added", hint: "Remove one to add another." }],
   ];
-  /* In Figma every Arabic variant carries the default Arabic copy. */
   const STATES = ["default", "drag", "error", "disabled"];
-  /* Error and Disabled say the reason and the next step: a plain translation of the English Figma copy (to confirm). */
+  /* Each state says the reason and the next step: a plain translation of the English Figma copy (to confirm). */
   const AR_FULL = {
+    drag: { title: "أفلت الملف لرفعه" },
     error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG أو PNG." },
     disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." },
   };
   const AR_COMPACT = {
+    default: { title: "أفلت السجل التجاري أو تصفّح", hint: "PDF أو JPG · حتى 10 ميجابايت" },
+    drag: { title: "أفلت السجل التجاري لرفعه", hint: "PDF أو JPG · حتى 10 ميجابايت" },
     error: { title: "هذا ملف .docx", hint: "ارفع ملف PDF أو JPG." },
     disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
   };
@@ -137,7 +139,7 @@
       { status: "approved", title: "السجل التجاري", detail: "قُبل 12 أكتوبر · 2.1 ميجابايت · CR-2346041544.pdf" },
       { status: "review", title: "شهادة ضريبة القيمة المضافة", detail: "عادةً خلال يوم عمل · 0.8 ميجابايت · VAT-310245.pdf" },
       { status: "rejected", title: "العنوان الوطني", detail: "العنوان مقصوص. ارفع الصفحة كاملة." },
-      { status: "uploading", title: "هوية المالك / الإقامة", detail: "PDF أو JPG أو PNG · حتى 10 ميجابايت", progress: 64 },
+      { status: "uploading", title: "خطاب البنك (الآيبان)", detail: "64% · bank-letter.pdf", progress: 64 },
       { status: "required", title: "هوية المالك / الإقامة", detail: "PDF أو JPG أو PNG · حتى 10 ميجابايت" },
     ],
   };
@@ -157,11 +159,11 @@
   function fillImport() {
     const ISSUES = {
       en: [[7, "Fahad Al-Qahtani", "IBAN is 22 characters. Saudi IBANs have 24."], [19, "Sara Al-Otaibi", "Amount is empty."], [33, "Mohammed Ali", "Same national ID as row 12."]],
-      ar: [[7, "فهد القحطاني", "رقم الآيبان 22 خانة، والآيبان السعودي 24 خانة."]],
+      ar: [[7, "فهد القحطاني", "رقم الآيبان 22 خانة، والآيبان السعودي 24 خانة."], [19, "سارة العتيبي", "المبلغ فارغ."], [33, "محمد علي", "رقم الهوية نفسه في الصف 12."]],
     };
     const STATS = {
       en: [["ready", 39, "Ready to pay"], ["fix", 3, "Need fixing"], ["skipped", 0, "Skipped"]],
-      ar: [["ready", 39, "جاهز للدفع"]],
+      ar: [["ready", 39, "جاهز للدفع"], ["fix", 3, "يحتاج إلى تصحيح"], ["skipped", 0, "تم تخطيه"]],
     };
     const check = (lang) => {
       const box = el("div", "upl-stack");

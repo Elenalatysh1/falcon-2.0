@@ -821,8 +821,8 @@
         const merchant = el("div", "flt-merchant");
         merchant.append(el("strong", "", row.merchant), el("span", "", row.when));
         const amount = el("span", "flt-amount");
-        /* A declined row never reads as money in. */
-        amount.append(amountNode(row.amount, row.status === "Declined" ? { signed: true, kind: "muted" } : { signed: true }));
+        /* A declined row never reads as money in: it is struck through. */
+        amount.append(row.status === "Declined" ? amountNode(-Math.abs(row.amount), { signed: true, kind: "declined" }) : amountNode(row.amount, { signed: true }));
         const status = el("span", "flt-status");
         status.append(statusBadge(row.status, TONE[row.status]));
         line.append(merchant, el("span", "flt-quiet", row.branch), el("span", "flt-quiet", row.method), amount, status);

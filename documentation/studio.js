@@ -104,7 +104,7 @@
     status.append(el("span", "", ios ? "9:41" : "12:30"), bars);
     const custom = content && content(state.platform);
     const appbar = el("div", "studio-appbar");
-    const back = window.createButton({ label: "Back", icon: "back", iconOnly: true, variant: ios ? "glass" : "ghost", size: "sm" });
+    const back = window.createButton({ label: "Back", icon: ios ? "previous" : "back", iconOnly: true, variant: ios ? "glass" : "ghost", size: "sm" });
     appbar.append(back, el("strong", "", custom ? custom.title : t.title));
     if (ios) {
       const more = window.createButton({ label: "More", icon: "more", iconOnly: true, variant: "glass", size: "sm" });
@@ -371,16 +371,19 @@
     }
     /* Phones use the Mobile mode of the type and density tokens, which the site only turns on below 600 px. */
     const mobile = [];
+    /* Arabic has its own type sizes. An Arabic phone keeps those and takes the rest of the Mobile mode. */
+    const arabic = new Set();
     [...document.styleSheets].forEach((sheet) => {
       let rules;
       try { rules = sheet.cssRules; } catch (error) { return; }
       [...rules].forEach((rule) => {
+        if (/^:lang\(ar\)/.test(rule.selectorText || "")) [...rule.style].forEach((name) => arabic.add(name));
         if (!rule.media || !/max-width:\s*599px/.test(rule.conditionText || rule.media.mediaText)) return;
         [...rule.cssRules].forEach((inner) => {
           if (inner.selectorText !== ":root") return;
           for (let i = 0; i < inner.style.length; i += 1) {
             const name = inner.style[i];
-            if (name.startsWith("--")) mobile.push(`${name}:${inner.style.getPropertyValue(name).trim()};`);
+            if (name.startsWith("--")) mobile.push([name, `${name}:${inner.style.getPropertyValue(name).trim()};`]);
           }
         });
       });
@@ -388,7 +391,8 @@
     const style = el("style");
     style.id = "studio-light-reset";
     style.textContent = `.studio-screen[data-theme="light"], .studio-browser-page[data-theme="light"] {${lines.join("")}}`
-      + (mobile.length ? `.studio-screen:not(:lang(ar)) {${mobile.join("")}}` : "");
+      + (mobile.length ? `.studio-screen:not(:lang(ar)) {${mobile.map((entry) => entry[1]).join("")}}`
+        + `.studio-screen:lang(ar) {${mobile.filter((entry) => !arabic.has(entry[0])).map((entry) => entry[1]).join("")}}` : "");
     document.head.append(style);
   }
 
@@ -1489,7 +1493,7 @@
     ["Keep labels short and visible. The floating label replaces a separate placeholder.", "Disable a field without a helper line explaining why."],
     ["Validate on blur or submit, not on every keystroke. Clear the error as soon as the value is valid.", "Split IBAN or phone into several fields. Format one field as the user types."],
     ["Write error text that says how to fix it: “Enter 9 digits starting with 5”.", "Show the helper line and the error message together."],
-    ["Use the right keyboard on mobile: numeric for OTP, phone and amount.", "Type a currency code or ر.س before amounts. Use the Riyal sign before the number."],
+    ["Use the right keyboard on mobile: numeric for OTP, phone and amount.", "Type the currency as letters before amounts. Use the Riyal sign before the number."],
   ];
 
   build({
@@ -4082,7 +4086,7 @@
           ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-brand")],
           ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-s, --space-3, --space-2")],
           ["Page banner", "radius/12, padding 12 and 20", code("--radius-m, --space-3, --space-5")],
-          ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--surface-inverse, --surface-card, --border-button")],
+          ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--surface-inverse, --surface-card, --border-control")],
           ["Notification", "radius/16, padding 16, Shadow/Floating", code("--radius-l, --space-4, --shadow-2")],
           ["Notification icon tile", "40, radius/12, icon 22", code("--icon-tile-nav, --icon-tile-radius-nav, --icon-nav")],
           ["Notification avatar", "38, avatar/tint-2", code("--size-avatar-sm, --avatar-tint-2")],
@@ -8062,7 +8066,7 @@
   const STATES = ["active", "frozen", "inactive", "expired", "placeholder", "locked", "shipped", "cancelled", "replaced"];
   const STATE_LABEL = { inactive: "Not activated" };
   const PARTS = [["card", "Payment card"], ["mini", "Card mini"], ["carousel", "Card carousel"], ["option", "Design option"], ["offer", "Card offer summary"]];
-  const WALLET = [{ product: "purchase", last4: "3399", state: "active" }, { product: "expense", last4: "7710", state: "frozen" }, { product: "hurr-sadu", last4: "7710", state: "active" }];
+  const WALLET = [{ product: "purchase", last4: "3399", state: "active" }, { product: "expense", last4: "7710", state: "frozen" }, { product: "hurr-sadu", last4: "5842", state: "active" }];
   const OFFER = { product: "platinum", name: "Platinum Purchase Card", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], reference: "042917001824", fees: [{ label: "Issuance fee", amount: 100 }, { label: "VAT (15%)", amount: 15 }, { label: "Launch offer", amount: -115, tone: "success" }] };
   const cap = (value) => (STATE_LABEL[value] || value[0].toUpperCase() + value.slice(1));
 

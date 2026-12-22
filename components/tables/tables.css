@@ -103,6 +103,8 @@
   margin-inline-start: auto;
 }
 
+@media (max-width: 599px) { .tbl-tools { flex-wrap: wrap; margin-inline-start: 0; } }
+
 .tbl-bulk {
   display: flex;
   align-items: center;

@@ -51,7 +51,7 @@
       emptyTitle: "No transactions match these filters", emptyBody: "Try another date range or clear the filters.", emptyAction: "Clear filters",
       errorTitle: "Couldn’t load transactions", errorBody: "Check your connection and try again.", errorAction: "Try again",
       loading: "Loading transactions",
-      pageSelected: (count) => `All ${count} transactions on this page are selected.`, selectResults: (total) => `Select all ${total} results`, clearSelection: "Clear selection",
+      pageSelected: (count) => `All ${count} transactions on this page are selected.`, allSelected: (total) => `All ${total} results are selected.`, selectResults: (total) => `Select all ${total} results`, clearSelection: "Clear selection",
       methods: { mada: "mada", visa: "Visa", bank: "Bank transfer", sadad: "SADAD" },
       statuses: { Settled: "Settled", Pending: "Pending", Processing: "Processing", Scheduled: "Scheduled", Declined: "Declined", Refunded: "Refunded" },
     },
@@ -67,7 +67,7 @@
       emptyTitle: "لا توجد عمليات تطابق هذه الفلاتر", emptyBody: "جرّب فترة أخرى أو امسح الفلاتر.", emptyAction: "مسح الفلاتر",
       errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال وحاول مرة أخرى.", errorAction: "حاول مجدداً",
       loading: "جارٍ تحميل العمليات",
-      pageSelected: (count) => `كل المعاملات الـ${count} في هذه الصفحة محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
+      pageSelected: (count) => `كل المعاملات الـ${count} في هذه الصفحة محددة.`, allSelected: (total) => `كل النتائج الـ${total} محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
       methods: { mada: "مدى", visa: "فيزا", bank: "تحويل بنكي", sadad: "سداد" },
       statuses: { Settled: "مُسدَّد", Pending: "معلّق", Processing: "قيد المعالجة", Scheduled: "مجدولة", Declined: "مرفوضة", Refunded: "مُسترد" },
     },
@@ -296,7 +296,7 @@
       link.dataset.key = "bulk-all";
       const act = scope === "page" ? onSelectAll : onClear;
       if (act) link.addEventListener("click", act);
-      info.append(el("span", "", copy.pageSelected(pageCount)), link);
+      info.append(el("span", "", scope === "all" ? copy.allSelected(total) : copy.pageSelected(pageCount)), link);
       wrap.append(info);
     }
     return wrap;

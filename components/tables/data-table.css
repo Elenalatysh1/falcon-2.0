@@ -317,7 +317,7 @@ span.dt-icon-btn { cursor: default; }
   /* Responsive row, Layout = Wrap: nothing is cut on small screens. */
   .dt-preset .dt-meta .dt-mono,
   .dt-preset .dt-name,
-  .dt-preset .dt-sub { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  .dt-preset .dt-sub { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: break-word; }
   .dt-preset .dt-meta .dt-mono { white-space: nowrap; }
   .dt-preset .dt-cell-amount { flex-direction: column; align-items: flex-end; gap: var(--space-1); }
   .dt-preset .dt-cell-amount .badge { display: inline-flex; }
@@ -353,7 +353,15 @@ span.dt-icon-btn { cursor: default; }
   .dt-columns .dt-identity { gap: var(--space-2); }
   .dt-columns [data-priority] { display: none; }
   .dt-columns .dt-name,
-  .dt-columns .dt-sub { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  .dt-columns .dt-sub { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: break-word; }
+}
+
+/* Very narrow (a table inside a preview): the padding tightens, so names keep their words whole. */
+@container dt (max-width: 319px) {
+  .dt-preset .dt-card { --dt-pad: var(--space-1); }
+  .dt-preset .dt-meta { flex-direction: column; align-items: flex-start; }
+  .dt-preset .dt-meta .dt-dot { display: none; }
+  .dt-preset .dt-cell-amount .list-amount { font-size: var(--type-mono-caption-size); --amount-sign: var(--type-body-s-size); }
 }
 
 :lang(ar) .dt,

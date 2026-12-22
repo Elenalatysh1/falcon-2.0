@@ -284,14 +284,15 @@
   gap: var(--space-1);
 }
 
-.es-kpi-row span,
+.es-kpi-row > span,
+.es-kpi-row > div > span,
 .es-panel-label,
 .es-axis {
   color: var(--text-tertiary);
   font-size: var(--type-compact-size);
 }
 
-.es-kpi-row .es-kpi {
+.es-kpi-row > div > .es-kpi {
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-amount-drawer);
@@ -897,4 +898,15 @@
   .es-kind-head { display: none; }
   .es-kind { grid-template-columns: minmax(0, 1fr) var(--space-14); }
   .es-kind > :nth-child(n + 3) { grid-column: 1 / -1; }
+}
+
+/* Narrow: a table row becomes two lines, and the state switch scrolls inside its own bar. */
+@media (max-width: 599px) {
+  .es-toolbar { justify-content: flex-start; }
+  .es-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .es-tab { flex: none; }
+  .es-thead { display: none; }
+  .es-trow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); }
+  .es-trow > :nth-child(3) { grid-area: 1 / 2; }
+  .es-status { justify-self: end; }
 }
