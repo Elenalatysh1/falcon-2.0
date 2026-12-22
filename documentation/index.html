@@ -6,7 +6,7 @@
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
   <link rel="stylesheet" href="../styles/foundations.css?v=nm-1223c">
-  <link rel="stylesheet" href="page.css?v=nm-1223c">
+  <link rel="stylesheet" href="page.css?v=sp-1223">
   <link rel="stylesheet" href="icons.css?v=nm-1223c">
   <link rel="stylesheet" href="logo.css?v=nm-1223c">
   <link rel="stylesheet" href="illustrations.css?v=nm-1223c">
@@ -86,6 +86,7 @@
   <link rel="stylesheet" href="card.css?v=nm-1223c">
   <link rel="stylesheet" href="colors.css?v=nm-1223c">
   <link rel="stylesheet" href="typography.css?v=nm-1223c">
+  <link rel="stylesheet" href="space.css?v=sp-1223">
   <link rel="stylesheet" href="dash.css?v=nm-1223c">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="page-backgrounds.css?v=nm-1223c">
@@ -251,96 +252,7 @@
     <p class="lede type-body-large">The measurements behind every Hala screen: spacing, radius, stroke and size. Figma names carry the value (space/16, radius/8), and each one maps to a CSS variable (--space-16).</p>
   </header>
 
-  <main>
-    <section id="space-spacing" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Spacing</h2>
-        <p class="sub type-body-regular">A 4 px base. Small steps inside components, large steps between them. On mobile, the screen margin is 16 pt.</p>
-      </div>
-      <div class="space-layout">
-        <div class="table-card" data-space></div>
-        <div class="side">
-          <div class="card">
-            <span class="kicker quiet">Component padding</span>
-            <div data-pads></div>
-          </div>
-          <div class="card">
-            <span class="kicker quiet">Control heights</span>
-            <div class="heights" data-heights></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="space-radius" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Radius</h2>
-        <p class="sub type-body-regular">Soft, generous corners. Buttons and chips are always pills. A container’s radius is its child’s radius plus the padding between them.</p>
-      </div>
-      <div class="radius-grid" data-radius></div>
-    </section>
-
-    <section id="space-layout" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Icons, layout and breakpoints</h2>
-      </div>
-      <div class="icon-layout">
-        <div class="card">
-          <span class="kicker quiet">Icons · 1.7 stroke, round</span>
-          <div class="icons" data-icons></div>
-          <span class="use">Outline icons on a 24 grid, currentColor. Filled only for active tab bar items.</span>
-        </div>
-        <div class="card">
-          <span class="kicker quiet">Breakpoints</span>
-          <div data-bps></div>
-        </div>
-        <div class="card">
-          <span class="kicker quiet">Layout</span>
-          <div data-layout></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="space-steps" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Component space steps</h2>
-        <p class="sub type-body-regular">Off-scale steps that exist for one component. Use them only there.</p>
-      </div>
-      <div class="table-card" data-steps></div>
-    </section>
-
-    <section id="space-stroke" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Stroke</h2>
-        <p class="sub type-body-regular">Line weights for borders, rings and icons. Older components may use the aliases stroke/default (stroke/1) and stroke/focus (stroke/2).</p>
-      </div>
-      <div class="stroke-grid" data-stroke></div>
-    </section>
-
-    <section id="space-sizes" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Sizes</h2>
-        <p class="sub type-body-regular">Fixed heights and widths. --size-control switches from 44 on web to 52 on mobile, so use it on buttons and controls.</p>
-      </div>
-      <div class="table-card" data-sizes></div>
-    </section>
-
-    <section id="space-platform" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Platform</h2>
-        <p class="sub type-body-regular">Native sizes that differ between iOS (pt) and Android (dp). Same names on both platforms.</p>
-      </div>
-      <div class="table-card" data-platform></div>
-    </section>
-
-    <section id="space-rules" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Use / Don’t</h2>
-        <p class="sub type-body-regular">Three habits that keep spacing, height and corners in step with the code.</p>
-      </div>
-      <div class="dd-list" data-rules="space"></div>
-    </section>
-  </main>
+  <main></main>
         </article>
         <article class="doc-page" data-page="shadows" hidden>
   <header class="wrap head">
@@ -3700,7 +3612,7 @@
     </div>
   </div>
   <script src="../vendor/hala-icons.js?v=ca-1222b"></script>
-  <script src="foundations.js?v=nm-1223b"></script>
+  <script src="foundations.js?v=sp-1223"></script>
   <script src="icons.js?v=nm-1223c"></script>
   <script src="logo.js?v=nm-1223b"></script>
   <script src="../components/button/button.js?v=nm-1223b"></script>
@@ -3774,7 +3686,7 @@
   <script src="tabs.js?v=tb-6"></script>
   <script src="lists.js?v=rv-1222q"></script>
   <script src="workflows.js?v=nm-1223b"></script>
-  <script src="fintech.js?v=nm-1223b"></script>
+  <script src="fintech.js?v=sp-1223"></script>
   <script src="banking.js?v=nm-1223c"></script>
   <script src="card.js?v=bc-1222"></script>
   <script src="dash.js?v=me-5r"></script>
@@ -3782,9 +3694,11 @@
   <script src="page-backgrounds.js?v=nm-1223b"></script>
   <script src="introduction.js?v=nm-1223c"></script>
   <script src="how-to-use.js?v=nm-1223c"></script>
-  <script src="studio.js?v=nm-1223c"></script>
-  <script src="colors.js?v=nm-1223c"></script>
-  <script src="typography.js?v=nm-1223b"></script>
+  <script src="studio.js?v=sp-1223"></script>
+  <script src="renames.js?v=sp-1223"></script>
+  <script src="colors.js?v=sp-1223"></script>
+  <script src="typography.js?v=sp-1223"></script>
+  <script src="space.js?v=sp-1223"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>

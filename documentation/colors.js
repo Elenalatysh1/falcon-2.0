@@ -761,10 +761,12 @@ fun Sample() {
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-22", "Code", "Colour variables now have the same names as in Figma. The old names are in the table below."],
         ["2026-12-22", "Code", "Labels, times and the average line are darker in Light. The red count is the same in both themes. Icons on ink surfaces are darker in Dark, and the green gradients end darker."],
         ["2026-12-22", "Code", "The destructive button uses error/soft, which is lighter than the badge background in Dark. Chart bars in Dark and the selected tab on glass match Figma."],
         ["2026-12-22", "Docs", "Page rebuilt: every Figma colour with its CSS name, a search, card art for all products, live contrast checks, and iOS and Android code."],
       ]));
+      if (window.halaRenames) panes.changelog.append(window.halaRenames("colour"));
 
       document.addEventListener("docs:modes", (event) => {
         state.platform = event.detail.platform;

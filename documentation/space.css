@@ -1,0 +1,71 @@
+/* Space, radius, size and stroke docs page. The stage card, facts and table names come from typography.css. */
+.sp-stage { justify-items: center; gap: var(--space-24); overflow: hidden; }
+.sp-part { display: grid; justify-items: center; gap: var(--space-12); max-inline-size: 100%; }
+.sp-part small { color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
+.sp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sp-facts dd code { display: block; font-family: var(--font-mono); font-size: var(--type-mono-caption-size); font-weight: var(--font-weight-regular); overflow-wrap: anywhere; }
+
+/* The measured token is always the green part. */
+.sp-mark { display: block; flex: none; block-size: var(--space-16); background: var(--action-primary); }
+.sp-gap { display: flex; align-items: center; }
+.sp-gap .sp-mark { block-size: var(--space-56); }
+.sp-block { display: block; inline-size: var(--space-56); block-size: var(--space-56); background: var(--action-soft); }
+.sp-corner { display: block; inline-size: 112px; block-size: 112px; border: var(--stroke-1-5) solid var(--action-primary); background: var(--action-soft); }
+.sp-corner[data-pill="true"] { inline-size: 160px; block-size: var(--space-56); }
+.sp-corner-zoom { display: block; inline-size: 112px; block-size: 80px; border: solid var(--action-primary); border-width: var(--stroke-focus) 0 0 var(--stroke-focus); background: var(--action-soft); }
+.sp-frame { display: block; inline-size: 200px; block-size: var(--space-56); border: solid var(--action-primary); border-radius: var(--radius-12); }
+.sp-line { display: block; inline-size: 200px; max-inline-size: 100%; background: var(--action-primary); }
+.sp-box { display: block; flex: none; border: var(--stroke-default) solid var(--action-primary); border-radius: var(--radius-8); background: var(--action-soft); box-sizing: border-box; }
+.sp-box[data-round="true"] { border-radius: var(--radius-pill) !important; }
+.sp-size { display: flex; align-items: center; gap: var(--space-12); }
+.sp-size[data-stack="true"] { flex-direction: column; }
+
+/* A measure line with a tick at each end. */
+.sp-measure { position: relative; display: grid; justify-items: center; min-inline-size: max-content; padding-block-start: var(--space-8); border-block-start: var(--stroke-default) solid var(--border-strong); }
+.sp-measure::before,
+.sp-measure::after { content: ""; position: absolute; inset-block-start: calc(var(--space-4) * -1); inline-size: var(--stroke-default); block-size: var(--space-8); background: var(--border-strong); }
+.sp-measure::before { inset-inline-start: 0; }
+.sp-measure::after { inset-inline-end: 0; }
+.sp-measure b { font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.sp-measure[data-vertical="true"] { align-self: stretch; align-content: center; padding: 0 0 0 var(--space-8); border-block-start: 0; border-inline-start: var(--stroke-default) solid var(--border-strong); }
+.sp-measure[data-vertical="true"]::before,
+.sp-measure[data-vertical="true"]::after { inset-inline: calc(var(--space-4) * -1) auto; inline-size: var(--space-8); block-size: var(--stroke-default); }
+.sp-measure[data-vertical="true"]::before { inset-block: 0 auto; }
+.sp-measure[data-vertical="true"]::after { inset-block: auto 0; }
+
+.sp-columns { display: grid; grid-template-columns: repeat(12, var(--space-12)); gap: var(--space-8); }
+.sp-columns i { block-size: 120px; border-radius: var(--radius-2); background: var(--action-soft); box-shadow: inset 0 0 0 var(--stroke-default) var(--action-primary); }
+
+.sp-head { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.sp-head h3 { margin: 0; font-size: var(--type-body-regular-size); font-weight: var(--font-weight-semibold); line-height: var(--type-body-regular-line); }
+.sp-head p { margin: 0; color: var(--text-secondary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+
+.sp-list { display: grid; grid-template-rows: repeat(10, auto); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; column-gap: var(--space-56); }
+.sp-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: var(--space-24); padding-block: var(--space-12); border-block-start: var(--stroke-default) solid var(--border-quiet); }
+
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-32) var(--space-24); }
+.sp-card { display: grid; align-content: start; justify-items: start; gap: var(--space-16); min-width: 0; }
+.sp-line-box { display: flex; align-items: center; inline-size: 100%; block-size: var(--space-32); }
+.sp-line-box .sp-line { inline-size: 100%; }
+
+.sp-heights { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--space-24) var(--space-16); }
+.sp-height { display: grid; grid-template-rows: var(--size-input) auto auto; align-items: end; justify-items: start; gap: var(--space-4); min-width: 0; }
+.sp-height .sp-box { inline-size: 100%; max-inline-size: 120px; border-radius: var(--radius-pill); }
+.sp-height b { padding-block-start: var(--space-8); font-size: var(--type-body-regular-size); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.sp-height > span:last-child { align-self: start; color: var(--text-secondary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+
+.sp-card .sp-corner[data-pill="true"] { margin-block: var(--space-28); }
+
+@media (max-width: 800px) {
+  .sp-list { display: block; }
+}
+
+@media (max-width: 599px) {
+  .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24) var(--space-16); }
+  .sp-heights { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+}
+
+/* On a phone the wide tables scroll, so the text columns keep a readable width. */
+@media (max-width: 800px) {
+  [data-page="space"] .studio-table { min-inline-size: 600px; }
+}

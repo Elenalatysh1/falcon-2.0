@@ -173,9 +173,9 @@
     arabic.replaceChildren();
     [
       ["Hero", "--type-number-transfer-size", "ft-hero", 175000, "Account balance on Home and account pages. One per screen."],
-      ["Large", "--type-amount-xl", "ft-large", 25000, "Review totals, success screens, card spend."],
+      ["Large", "--type-number-large", "ft-large", 25000, "Review totals, success screens, card spend."],
       ["Medium", "--type-number-drawer-size", "ft-medium", 1249, "KPI cards, list totals, chart tooltips."],
-      ["Row", "--type-amount-m", "type-number-medium", 86.25, "Transaction rows and table cells. Currency often sits in the column header instead."],
+      ["Row", "--type-number-medium", "type-number-medium", 86.25, "Transaction rows and table cells. Currency often sits in the column header instead."],
       ["Inline", "--type-body-small-size", "ft-inline", 38.5, "Inside a sentence: “You sent SAR 38.50 to Careem.”"],
     ].forEach(([name, token, size, value, use]) => {
       const row = el("div", "ft-size-row");

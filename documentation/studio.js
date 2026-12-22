@@ -152,7 +152,7 @@
 
   function highlight(text) {
     return text.split("\n").map((line) => {
-      const at = line.indexOf("//");
+      const at = /^\s*\/\*/.test(line) ? 0 : line.indexOf("//");
       const code = at < 0 ? line : line.slice(0, at);
       const comment = at < 0 ? "" : `<span class="tk-c">${escapeHtml(line.slice(at))}</span>`;
       return escapeHtml(code)
@@ -346,9 +346,10 @@
       requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
     }
     window.addEventListener("hashchange", selectFromHash);
-    selectFromHash();
 
     config.fill(panes, { select: (key) => tabs.select(key), props, stage: stageCard });
+    /* After the fill, so a link to a section inside another tab finds it. */
+    selectFromHash();
   }
 
   /* A light device inside a dark page: the light tokens only live on :root, so copy the

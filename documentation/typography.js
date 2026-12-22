@@ -529,10 +529,12 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-22", "Code", "Type variables and ready classes now have the same names as in Figma. The old names are in the table below."],
         ["2026-12-22", "Code", "Arabic titles and large amounts no longer carry letter spacing, as in Figma."],
         ["2026-12-22", "Docs", "Page rebuilt: all 27 styles with English and Arabic samples, the four modes with their CSS names, and iOS and Android code."],
         ["2026-12-22", "Docs", "Label/Small Strong is listed as 15/24 in Arabic, the value its Figma variables give."],
       ]));
+      if (window.halaRenames) panes.changelog.append(window.halaRenames("type"));
 
       document.addEventListener("docs:modes", (event) => {
         state.platform = event.detail.platform;
