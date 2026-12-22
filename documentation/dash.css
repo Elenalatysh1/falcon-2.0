@@ -72,7 +72,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  color: var(--status-danger);
+  color: var(--danger);
   font-size: var(--docs-type-body-s-size);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .dd-spark[data-tone="down"] path {
-  stroke: var(--status-danger);
+  stroke: var(--danger);
 }
 
 .dd-spark[data-tone="flat"] path {
@@ -174,7 +174,7 @@
 }
 
 .dd-spark[data-tone="down"] .dd-area {
-  fill: var(--status-danger);
+  fill: var(--danger);
 }
 
 .dd-spark[data-tone="flat"] .dd-area {
@@ -227,7 +227,7 @@
 }
 
 .dd-swatch[data-tone="out"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
 }
 
 .dd-swatch[data-tone="net"] {
@@ -235,11 +235,11 @@
 }
 
 .dd-sum[data-tone="up"] .dd-amount {
-  color: var(--status-success);
+  color: var(--success);
 }
 
 .dd-sum[data-tone="down"] .dd-amount {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .dd-plot {
@@ -280,7 +280,7 @@
 
 .dd-grid span:last-child {
   border-top-style: solid;
-  border-top-color: var(--border-subtle);
+  border-top-color: var(--border-quiet);
 }
 
 .dd-cols {
@@ -310,7 +310,7 @@
 }
 
 .dd-col[data-on="true"] {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   color: var(--text-primary);
 }
 
@@ -343,7 +343,7 @@
 }
 
 .dd-bar[data-series="out"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
 }
 
 .dd-col[data-dim="true"] .dd-bar {
@@ -357,7 +357,7 @@
   min-width: var(--size-card-stack);
   padding: var(--space-12);
   border-radius: var(--radius-control);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   box-shadow: var(--shadow-4);
   display: flex;
@@ -449,7 +449,7 @@
   inset-inline-end: 0;
   transform: translateY(-120%);
   padding-inline: var(--space-4);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--status-warning-text);
   font-family: var(--font-mono);
   font-size: var(--docs-type-caption-size);
@@ -470,7 +470,7 @@
   height: var(--space-12);
   margin: calc(var(--space-12) / -2) 0 0 calc(var(--space-12) / -2);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   border: var(--stroke-focus) solid var(--chart-1);
   pointer-events: none;
 }
@@ -506,11 +506,11 @@
 }
 
 .dd-delta[data-tone="up"] {
-  color: var(--status-success);
+  color: var(--success);
 }
 
 .dd-delta[data-tone="down"] {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .dd-spark-row {
@@ -519,7 +519,7 @@
   gap: var(--space-16);
   align-items: center;
   min-height: var(--size-input);
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 .dd-spark-row:first-child {
@@ -539,11 +539,11 @@
 }
 
 .dd-change[data-tone="up"] {
-  color: var(--status-success);
+  color: var(--success);
 }
 
 .dd-change[data-tone="down"] {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .dd-change[data-tone="flat"] {
@@ -601,7 +601,7 @@
 .dd-account {
   background:
     radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--brand-300) 28%, transparent), transparent 60%),
-    var(--surface-inverse);
+    var(--background-inverse);
   color: var(--text-on-inverse);
 }
 
@@ -689,7 +689,7 @@
 }
 
 .dd-account-row:hover {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .dd-avatar {
@@ -703,7 +703,7 @@
 
 .dd-avatar[data-tone="success"] {
   background: var(--status-success-tint);
-  color: var(--status-success);
+  color: var(--success);
 }
 
 .dd-avatar[data-tone="info"] {
@@ -719,7 +719,7 @@
 .dd-phone {
   height: var(--size-phone);
   border-radius: var(--radius-28);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   padding: var(--space-20) var(--space-16);
   display: flex;
   flex-direction: column;
@@ -729,7 +729,7 @@
 
 .dd-phone-card {
   border-radius: var(--radius-20);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   padding: var(--space-16);
   display: flex;
@@ -799,12 +799,12 @@
 
 .dd-do-mark[data-ok="true"] {
   background: var(--status-success-tint);
-  color: var(--status-success);
+  color: var(--success);
 }
 
 .dd-do-mark[data-ok="false"] {
   background: var(--status-error-tint);
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .dd-which {
@@ -812,7 +812,7 @@
   justify-content: space-between;
   gap: var(--space-12);
   padding-block: var(--space-8);
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
   font-size: var(--type-hint-size);
 }
 
@@ -821,7 +821,7 @@
 }
 
 .dd-which strong {
-  color: var(--status-success);
+  color: var(--success);
   white-space: nowrap;
 }
 

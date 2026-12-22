@@ -122,7 +122,7 @@
       info: ["--status-info-solid", "--status-info-tint", "--status-info-border", "--status-info-text"],
       warning: ["--status-warning-strong", "--status-warning-tint", "--status-warning-border", "--status-warning-text"],
       error: ["--status-error-solid", "--status-error-tint", "--status-error-border", "--status-error-text"],
-      neutral: ["--surface-inverse", "--surface-sunken", "--border-default", "--text-primary"],
+      neutral: ["--background-inverse", "--background-sunken", "--border-default", "--text-primary"],
     };
     tones.forEach((tone) => {
       const card = el("div", "fb-tone");
@@ -384,10 +384,10 @@
   function fillToastButtons() {
     const root = mount("toast-buttons");
     [
-      ["Success", "--status-success", () => fireToast("success", "Beneficiary added", "Khalid Al-Harbi · Al Rajhi Bank")],
-      ["With action", "--status-success", () => fireToast("success", "Invoice sent", "INV-2041 to Nour Trading", "Copy link")],
-      ["Info", "--status-info", () => fireToast("info", "Export started", "We'll email the CSV when it's ready.")],
-      ["Error", "--status-error", () => fireToast("error", "Couldn't freeze card", "Check your connection and try again.", "Retry")],
+      ["Success", "--success", () => fireToast("success", "Beneficiary added", "Khalid Al-Harbi · Al Rajhi Bank")],
+      ["With action", "--success", () => fireToast("success", "Invoice sent", "INV-2041 to Nour Trading", "Copy link")],
+      ["Info", "--info", () => fireToast("info", "Export started", "We'll email the CSV when it's ready.")],
+      ["Error", "--error", () => fireToast("error", "Couldn't freeze card", "Check your connection and try again.", "Retry")],
       ["Loading → success", "--text-disabled", () => {
         const id = fireToast("neutral", "Sending SAR 25,000…", "To Nour Trading · SNB", "", { loading: true, dur: 0 });
         setTimeout(() => {

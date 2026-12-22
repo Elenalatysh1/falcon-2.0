@@ -14,7 +14,7 @@
   min-inline-size: 0;
   padding: var(--space-24);
   border-radius: var(--radius-16);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
   color: var(--text-primary);
 }
 

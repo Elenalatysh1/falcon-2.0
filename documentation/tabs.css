@@ -1,7 +1,7 @@
 /* Tabs page. Rows come from specimens.css; the control from components/tabs. */
 
 [data-page="tabs"] .tbs-sheet {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
 }
@@ -71,7 +71,7 @@
   padding: var(--space-20) var(--space-16) var(--space-16);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-28);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="tabs"] .tbs-phone-title {
@@ -95,7 +95,7 @@
   justify-content: space-between;
   gap: var(--space-16);
   padding: var(--pad-row-y) 0;
-  border-bottom: var(--stroke-default) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-quiet);
   font-size: var(--type-menu-size);
 }
 
@@ -156,12 +156,12 @@
 }
 
 [data-page="tabs"] .tbs-dd-mark {
-  color: var(--status-success);
+  color: var(--success);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="tabs"] .tbs-dd-mark[data-ok="false"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 [data-page="tabs"] .tbs-screen {

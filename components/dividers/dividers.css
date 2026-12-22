@@ -22,7 +22,7 @@
 .divider[data-variant="line"] {
   width: 100%;
   height: 0;
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 .divider[data-variant="vertical"] {
@@ -93,7 +93,7 @@
 
 .divider[data-tone="subtle"],
 .divider[data-tone="subtle"] .divider-rule {
-  border-color: var(--border-subtle);
+  border-color: var(--border-quiet);
 }
 
 .divider[data-tone="default"],
@@ -113,7 +113,7 @@
 
 .divider[data-tone="control"],
 .divider[data-tone="control"] .divider-rule {
-  border-color: var(--border-control);
+  border-color: var(--border-button);
 }
 
 .divider[data-tone="inverse"],

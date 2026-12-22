@@ -26,7 +26,7 @@
   width: max-content;
   padding: var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
 }
 
 .button-group[data-kind="segment"][data-size="sm"] {
@@ -66,7 +66,7 @@
   inset-inline-start: var(--space-4);
   width: var(--segment-width);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-1);
   pointer-events: none;
   transform: translateX(calc(var(--segment-width) * var(--segment-index)));
@@ -113,13 +113,13 @@
 
 .button-group-segment:hover:not([aria-selected="true"]),
 .button-group[data-state="hover"] .button-group-segment[data-preview="true"] {
-  background: color-mix(in srgb, var(--surface-card) 55%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 55%, transparent);
   color: var(--text-primary);
 }
 
 .button-group-segment:active:not([aria-selected="true"]),
 .button-group[data-state="pressed"] .button-group-segment[data-preview="true"] {
-  background: color-mix(in srgb, var(--surface-card) 80%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 80%, transparent);
   color: var(--text-primary);
 }
 
@@ -130,7 +130,7 @@
   outline: var(--focus-ring);
   outline-offset: var(--space-4);
   /* Figma Focus/Ring: a surface gap, then the ring. */
-  box-shadow: 0 0 0 var(--space-4) var(--surface-card);
+  box-shadow: 0 0 0 var(--space-4) var(--background-primary);
 }
 
 /* Joined buttons: the focused one sits above its neighbours so the ring is whole. */
@@ -165,9 +165,9 @@
   height: var(--size-md);
   margin: 0;
   padding: 0 var(--space-16);
-  border: var(--stroke-1-5) solid var(--border-control);
+  border: var(--stroke-1-5) solid var(--border-button);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-body-small-size);
@@ -187,19 +187,19 @@
 }
 
 .button-group-choice:active:not([aria-checked="true"]) {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   border-color: var(--text-primary);
 }
 
 .button-group-choice[aria-checked="true"] {
-  background: var(--surface-inverse);
-  border-color: var(--surface-inverse);
+  background: var(--background-inverse);
+  border-color: var(--background-inverse);
   color: var(--text-on-inverse);
 }
 
 .button-group-choice[aria-checked="true"]:active {
-  background: var(--surface-inverse-hover);
-  border-color: var(--surface-inverse-hover);
+  background: var(--background-inverse-hover);
+  border-color: var(--background-inverse-hover);
 }
 
 .button-group-choice:focus-visible {
@@ -217,7 +217,7 @@
 .button-group[data-kind="filter"] > .button[data-selected="true"],
 .button-group[data-kind="filter"] > .button[data-selected="true"]:hover,
 .button-group[data-kind="filter"] > .button[data-selected="true"]:active {
-  background: var(--surface-selected);
+  background: var(--background-selected);
   border-color: var(--action-primary);
   color: var(--text-selected);
 }
@@ -229,7 +229,7 @@
   gap: var(--gap-input-label);
   padding: var(--space-4);
   border-radius: var(--radius-12);
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
 }
 
 .button-group[data-kind="icon"] > .button[data-role="segment"] {
@@ -243,7 +243,7 @@
 
 .button-group[data-kind="icon"] > .button[data-role="segment"]:hover:not([data-selected="true"]),
 .button-group[data-kind="icon"] > .button[data-role="segment"]:active:not([data-selected="true"]) {
-  background: var(--surface-hover);
+  background: var(--background-hover);
   color: var(--text-primary);
   transform: none;
 }
@@ -251,7 +251,7 @@
 .button-group[data-kind="icon"] > .button[data-role="segment"][data-selected="true"],
 .button-group[data-kind="icon"] > .button[data-role="segment"][data-selected="true"]:hover,
 .button-group[data-kind="icon"] > .button[data-role="segment"][data-selected="true"]:active {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   box-shadow: var(--shadow-1);
   transform: none;
@@ -261,9 +261,9 @@
   display: inline-flex;
   align-self: flex-start;
   align-items: stretch;
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .button-group[data-kind="attached"][data-shape="tile"] {
@@ -273,13 +273,13 @@
 .button-group[data-kind="attached"] > .button {
   border: 0;
   border-radius: 0;
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-semibold);
 }
 
 .button-group[data-kind="attached"] > :not(:last-child) {
-  border-inline-end: var(--stroke-default) solid var(--border-control);
+  border-inline-end: var(--stroke-default) solid var(--border-button);
 }
 
 .button-group[data-kind="attached"] > :first-child {
@@ -303,22 +303,22 @@
 }
 
 .button-group[data-kind="attached"] > .button:hover {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .button-group[data-kind="attached"] > .button:active {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   transform: none;
 }
 
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"] {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"]:hover,
 .button-group[data-kind="attached"] > .button[data-group-tone="danger"]:active {
   background: var(--status-error-tint);
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 .button-group-readout {
@@ -367,8 +367,8 @@
 }
 
 .button-group[data-variant="secondary"] .button-group-bar {
-  background: var(--surface-card);
-  border: var(--stroke-default) solid var(--border-control);
+  background: var(--background-primary);
+  border: var(--stroke-default) solid var(--border-button);
 }
 
 .button-group[data-kind="split"] .button-group-bar > .button {
@@ -391,13 +391,13 @@
 .button-group[data-variant="primary"] .button-group-bar > .button,
 .button-group[data-variant="primary"] .button-group-bar > .button:hover,
 .button-group[data-variant="primary"] .button-group-bar > .button:active {
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
   box-shadow: var(--shadow-0);
   transform: none;
 }
 
 .button-group[data-variant="primary"] .button-group-bar > .button:hover {
-  background: color-mix(in srgb, var(--surface-card) 18%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 18%, transparent);
 }
 
 .button-group[data-variant="primary"] .button-group-bar > .button:active {
@@ -414,7 +414,7 @@
 
 .button-group[data-variant="secondary"] .button-group-bar > .button:hover,
 .button-group[data-variant="secondary"] .button-group-bar > .button:active {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .button-group-bar > .button:first-child {
@@ -444,17 +444,17 @@
 }
 
 .button-group[data-variant="secondary"][data-open="true"] .button-group-bar > .button-group-chevron {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .button-group-divider {
   width: var(--stroke-default);
   align-self: stretch;
-  background: var(--border-control);
+  background: var(--border-button);
 }
 
 .button-group[data-variant="primary"] .button-group-divider {
-  background: color-mix(in srgb, var(--text-on-brand) 35%, transparent);
+  background: color-mix(in srgb, var(--text-on-action) 35%, transparent);
 }
 
 .button-group-chevron .hala-icon {
@@ -484,7 +484,7 @@
   padding: var(--icon-gap-inline);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-12);
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-2);
 }
 
@@ -508,11 +508,11 @@
 }
 
 .button-group-option[data-selected="true"] {
-  background: var(--surface-selected);
+  background: var(--background-selected);
 }
 
 .button-group-option:hover {
-  background: var(--surface-hover);
+  background: var(--background-hover);
 }
 
 .button-group-option:focus-visible {
@@ -564,7 +564,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--overlay-scrim);
+  background: var(--overlay-scrim-sheet);
   cursor: pointer;
 }
 
@@ -582,7 +582,7 @@
 .button-group-sheet-group {
   overflow: hidden;
   border-radius: var(--radius-20);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .button-group-sheet .button-group-option {
@@ -619,7 +619,7 @@
 
 .button-group[data-kind="pair"][data-layout="stack"] > .button[data-variant="ghost"]:hover,
 .button-group[data-kind="pair"][data-layout="stack"] > .button[data-variant="ghost"]:active {
-  background: var(--surface-hover);
+  background: var(--background-hover);
   color: var(--text-primary);
 }
 

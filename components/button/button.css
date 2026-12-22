@@ -20,7 +20,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--gradient-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
   box-shadow: var(--shadow-0);
   font-family: var(--font-sans);
   font-size: var(--button-font);
@@ -94,7 +94,7 @@
 
 .button[data-variant="primary"] {
   background: var(--gradient-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 .button[data-variant="primary"]:hover,
@@ -116,7 +116,7 @@
 }
 
 .button[data-variant="ink"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   box-shadow: var(--shadow-0);
 }
@@ -125,25 +125,25 @@
 .button[data-variant="ink"][data-state="hover"],
 .button[data-variant="ink"]:active,
 .button[data-variant="ink"][data-state="pressed"] {
-  background: var(--surface-inverse-hover);
+  background: var(--background-inverse-hover);
 }
 
 .button[data-variant="secondary"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
 }
 
 .button[data-variant="secondary"]:hover,
 .button[data-variant="secondary"][data-state="hover"] {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   border-color: var(--border-control-hover);
 }
 
 .button[data-variant="secondary"]:active,
 .button[data-variant="secondary"][data-state="pressed"] {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   border-color: var(--border-control-hover);
 }
 
@@ -162,7 +162,7 @@
 }
 
 .button[data-quiet="true"] {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
   border-color: transparent;
   box-shadow: var(--shadow-0);
@@ -172,7 +172,7 @@
 .button[data-quiet="true"][data-state="hover"],
 .button[data-quiet="true"]:active,
 .button[data-quiet="true"][data-state="pressed"] {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   border-color: transparent;
 }
 
@@ -184,12 +184,12 @@
 
 .button[data-variant="tonal"]:hover,
 .button[data-variant="tonal"][data-state="hover"] {
-  background: var(--brand-100-hover);
+  background: var(--action-soft-hover);
 }
 
 .button[data-variant="tonal"]:active,
 .button[data-variant="tonal"][data-state="pressed"] {
-  background: var(--brand-100-pressed);
+  background: var(--action-soft-pressed);
 }
 
 .button[data-variant="ghost"] {
@@ -200,28 +200,28 @@
 
 .button[data-variant="ghost"]:hover,
 .button[data-variant="ghost"][data-state="hover"] {
-  background: var(--surface-hover);
+  background: var(--background-hover);
 }
 
 .button[data-variant="ghost"]:active,
 .button[data-variant="ghost"][data-state="pressed"] {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
 }
 
 .button[data-variant="destructive"] {
   background: var(--error-soft);
-  color: var(--status-danger);
+  color: var(--danger);
   box-shadow: var(--shadow-0);
 }
 
 .button[data-variant="destructive"]:hover,
 .button[data-variant="destructive"][data-state="hover"] {
-  background: var(--status-error-tint-hover);
+  background: var(--error-soft-hover);
 }
 
 .button[data-variant="destructive"]:active,
 .button[data-variant="destructive"][data-state="pressed"] {
-  background: var(--status-error-tint-pressed);
+  background: var(--error-soft-pressed);
 }
 
 .button[data-variant="glass"],
@@ -318,20 +318,20 @@
 }
 
 .button[data-shape="tile"][data-variant="secondary"] {
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   background: transparent;
   color: var(--text-secondary);
 }
 
 .button[data-shape="tile"][data-quiet="true"] {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   border-color: transparent;
   color: var(--text-secondary);
 }
 
 .button[data-shape="tile"]:hover,
 .button[data-shape="tile"][data-state="hover"] {
-  background: var(--surface-hover);
+  background: var(--background-hover);
   color: var(--text-primary);
 }
 
@@ -340,7 +340,7 @@
   --button-icon: var(--size-icon-default);
   width: var(--button-height);
   padding: 0;
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
   box-shadow: var(--shadow-0);
 }
@@ -349,7 +349,7 @@
 .button[data-shape="round"][data-state="hover"],
 .button[data-shape="round"]:active,
 .button[data-shape="round"][data-state="pressed"] {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   transform: none;
 }
 
@@ -387,13 +387,13 @@
 .button[data-shape="square"] .button-disc { border-radius: var(--radius-16); }
 
 .button[data-stack="true"]:hover .button-disc,
-.button[data-stack="true"][data-state="hover"] .button-disc { background: var(--brand-100-hover); }
+.button[data-stack="true"][data-state="hover"] .button-disc { background: var(--action-soft-hover); }
 .button[data-stack="true"]:active .button-disc,
-.button[data-stack="true"][data-state="pressed"] .button-disc { background: var(--brand-100-pressed); }
+.button[data-stack="true"][data-state="pressed"] .button-disc { background: var(--action-soft-pressed); }
 
 .button[data-stack="true"][data-variant="primary"] .button-disc {
   background: var(--gradient-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 .button[data-stack="true"][data-variant="primary"]:hover .button-disc,
 .button[data-stack="true"][data-variant="primary"][data-state="hover"] .button-disc {
@@ -407,36 +407,36 @@
 }
 
 .button[data-stack="true"][data-variant="ink"] .button-disc {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
 }
 .button[data-stack="true"][data-variant="ink"]:hover .button-disc,
 .button[data-stack="true"][data-variant="ink"][data-state="hover"] .button-disc,
 .button[data-stack="true"][data-variant="ink"]:active .button-disc,
 .button[data-stack="true"][data-variant="ink"][data-state="pressed"] .button-disc {
-  background: var(--surface-inverse-hover);
+  background: var(--background-inverse-hover);
 }
 
 .button[data-stack="true"][data-variant="outline"] .button-disc {
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: inset 0 0 0 var(--stroke-default) var(--border-default);
 }
 .button[data-stack="true"][data-variant="outline"]:hover .button-disc,
-.button[data-stack="true"][data-variant="outline"][data-state="hover"] .button-disc { background: var(--surface-hover); }
+.button[data-stack="true"][data-variant="outline"][data-state="hover"] .button-disc { background: var(--background-hover); }
 .button[data-stack="true"][data-variant="outline"]:active .button-disc,
-.button[data-stack="true"][data-variant="outline"][data-state="pressed"] .button-disc { background: var(--surface-pressed); }
+.button[data-stack="true"][data-variant="outline"][data-state="pressed"] .button-disc { background: var(--background-pressed); }
 
 /* Toggled: Tonal turns action/primary, Outline turns background/inverse. */
 .button[data-stack="true"][data-selected="true"] .button-disc,
 .button[data-stack="true"][data-selected="true"]:hover .button-disc {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   box-shadow: var(--shadow-0);
 }
 .button[data-stack="true"][data-variant="tonal"][data-selected="true"] .button-disc,
 .button[data-stack="true"][data-variant="tonal"][data-selected="true"]:hover .button-disc {
   background: var(--action-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 .button[data-stack="true"]:focus-visible .button-disc,
@@ -452,7 +452,7 @@
 .button[data-stack="true"][aria-disabled="true"] { color: var(--text-disabled); }
 .button[data-stack="true"]:disabled .button-disc,
 .button[data-stack="true"][aria-disabled="true"] .button-disc {
-  background: var(--surface-disabled);
+  background: var(--background-disabled);
   color: var(--text-disabled);
   box-shadow: var(--shadow-0);
 }
@@ -467,7 +467,7 @@
   height: var(--type-title-small-size);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-semibold);
@@ -483,8 +483,8 @@
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-pill);
-  background: var(--status-count);
-  box-shadow: 0 0 0 var(--stroke-default) var(--surface-sunken);
+  background: var(--count);
+  box-shadow: 0 0 0 var(--stroke-default) var(--background-sunken);
 }
 
 .button[data-role="segment"][data-size="lg"],
@@ -513,7 +513,7 @@
 .button[data-role="segment"][data-selected="true"],
 .button[data-role="segment"][data-selected="true"]:hover,
 .button[data-role="segment"][data-selected="true"]:active {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   box-shadow: var(--shadow-1);
   font-weight: var(--font-weight-semibold);
@@ -526,9 +526,9 @@
   --button-gap: var(--icon-gap-inline);
   --button-font: var(--type-body-small-size);
   --button-icon: var(--size-icon-inline);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
 }
@@ -536,16 +536,16 @@
 .button[data-role="chip"][data-selected="true"],
 .button[data-role="chip"][data-selected="true"]:hover,
 .button[data-role="chip"][data-selected="true"]:active {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
-  border-color: var(--surface-inverse);
+  border-color: var(--background-inverse);
   transform: none;
 }
 
 .button[data-role="amount"] {
   font-family: var(--font-mono);
   font-weight: var(--font-weight-medium);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
   box-shadow: var(--shadow-0);
 }
@@ -571,9 +571,9 @@
 }
 
 .button[data-role="filter"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   box-shadow: var(--shadow-0);
   font-weight: var(--font-weight-medium);
 }

@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: var(--space-28);
   align-items: center;
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
 }
@@ -33,7 +33,7 @@
   height: var(--size-badge-feature);
   margin-top: var(--gap-input-label);
   border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   font-family: var(--font-mono);
   font-size: var(--type-overline-size);
@@ -75,7 +75,7 @@
   inline-size: calc(var(--space-56) * 6);
   max-inline-size: 100%;
   border-radius: var(--radius-28);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   padding: var(--space-16);
   display: flex;
   flex-direction: column;
@@ -111,7 +111,7 @@
   width: var(--size-control-mobile);
   height: var(--size-control-mobile);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +132,7 @@
 /* Studio screen. */
 .ac-screen { display: flex; flex-direction: column; gap: var(--space-8); }
 .ac-screen > .accordion[data-variant="divided"],
-.ac-screen > .accordion[data-variant="compact"] { padding: var(--space-8) var(--space-12); border-radius: var(--radius-16); background: var(--surface-card); }
+.ac-screen > .accordion[data-variant="compact"] { padding: var(--space-8) var(--space-12); border-radius: var(--radius-16); background: var(--background-primary); }
 
 @media (max-width: 760px) {
   [data-page="accordions"] .ac-split { grid-template-columns: 1fr; }

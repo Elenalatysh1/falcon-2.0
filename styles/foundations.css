@@ -17,8 +17,8 @@
   --brand-800: #0E7C62;
   --brand-300: #9DD3C2;
   --brand-100: #E3F6EF;
-  --brand-100-hover: #D3F0E5;
-  --brand-100-pressed: #C2E8DA;
+  --action-soft-hover: #D3F0E5;
+  --action-soft-pressed: #C2E8DA;
   --brand-50: #F3FBF8;
 
   /* Action — brand roles that change in Dark */
@@ -35,18 +35,18 @@
   --text-disabled: #9AACA6;
   --text-placeholder: #6B6B6B;
   --text-hint: #5C5C5C;
-  --text-on-brand: #FFFFFF;
+  --text-on-action: #FFFFFF;
   --text-on-inverse: #FFFFFF;
 
   /* Surfaces */
-  --surface-canvas: #EEF3F1;
-  --surface-card: #FFFFFF;
-  --surface-subtle: #F4F7F6;
+  --background-canvas: #EEF3F1;
+  --background-primary: #FFFFFF;
+  --background-subtle: #F4F7F6;
   --surface-sticky: rgba(244, 247, 246, 0.92);
-  --surface-sunken: #F7FAF9;
-  --surface-hover: #F7FAF9;
-  --surface-inverse: #0C1F1A;
-  --surface-inverse-hover: #1D332D;
+  --background-sunken: #F7FAF9;
+  --background-hover: #F7FAF9;
+  --background-inverse: #0C1F1A;
+  --background-inverse-hover: #1D332D;
   --surface-inverse-raised: #0F2620;
   --surface-inverse-glass: rgba(255, 255, 255, 0.07);
 
@@ -67,7 +67,7 @@
   --glass-selected-pill: #E3F6EF;
   --glass-selected-pill-pressed: #C2E8DA;
   --glass-art-objects: rgba(15, 252, 200, 0.29);
-  --glass-scroll-edge: rgba(238, 243, 241, 0.9);
+  --glass-scroll-edge-start: rgba(238, 243, 241, 0.9);
   --glass-scroll-edge-end: rgba(238, 243, 241, 0);
   /* Liquid Glass (iOS 26) — floating bar controls. */
   --shadow-glass-control: inset 0 1px 0 var(--glass-highlight), 0 4px 16px rgba(12, 31, 26, 0.1);
@@ -80,14 +80,14 @@
   --text-inverse-tertiary: #A9B8B3;
   --text-inverse-mint: #A9E8D3;
   --text-code: #CFEDE3;
-  --surface-pressed: #E9EFEC;
-  --surface-input-disabled: #F4F6F5;
-  --surface-input-readonly: #FAFCFB;
-  --surface-input-error: #FFFBFB;
-  --surface-input-success: #F0FAF6;
-  --surface-selected: #F3FBF8;
-  --surface-disabled: #EEF2F0;
-  --overlay-scrim: rgba(12, 31, 26, 0.42);
+  --background-pressed: #E9EFEC;
+  --input-bg-disabled: #F4F6F5;
+  --input-bg-readonly: #FAFCFB;
+  --input-bg-error: #FFFBFB;
+  --input-bg-success: #F0FAF6;
+  --background-selected: #F3FBF8;
+  --background-disabled: #EEF2F0;
+  --overlay-scrim-sheet: rgba(12, 31, 26, 0.42);
 
   /* Borders — 1px on web, 0.5px hairline on mobile */
   --stroke-default: 1px;
@@ -100,28 +100,28 @@
   --control-track-pressed: #BFC9C5;
   --control-track-hover: #C9D4D0;
   --control-knob: #FFFFFF;
-  --border-subtle: #EEF2F0;
+  --border-quiet: #EEF2F0;
   --border-default: #E1E8E5;
-  --border-control: #D7E0DC;
+  --border-button: #D7E0DC;
   --border-control-hover: #C3D0CB;
   --border-input: #D9D9D9;
-  --border-input-hover: #A9B5B0;
-  --border-input-muted: #E6ECE9;
-  --border-input-quiet: #B9C8C2;
-  --border-input-divider: #E6E6E6;
+  --input-border-hover: #A9B5B0;
+  --input-border-muted: #E6ECE9;
+  --input-border-quiet: #B9C8C2;
+  --input-divider: #E6E6E6;
   --border-strong: #C9D4D0;
   --border-tint: #DDE6E2;
   --border-on-inverse: rgba(255, 255, 255, 0.12);
   --border-danger: #F3C6C7;
 
   /* Status — strong color, tint, and text. Status only. */
-  --status-success: #0B8F6E;
+  --success: #0B8F6E;
   --tile-neutral: #F7FAF9;
   --status-success-tint: #E3F6EF;
   --status-success-text: #0B4F3E;
   --status-success-border: #BFE6D6;
   --status-success-on-inverse: #5EE0B5;
-  --status-warning: #B45309;
+  --warning: #B45309;
   --status-warning-solid: #B45309;
   --status-warning-tint: #FFF4E0;
   --status-warning-text: #7A4508;
@@ -136,26 +136,27 @@
   --ref-warning-350: #F5B94A;
   /* Figma skeleton/base. */
   --skeleton-base: #E1E8E5;
-  --status-error: #E02424;
+  --error: #E02424;
   /* Figma status/error/solid: the same red in Light and Dark, for fills under white glyphs. */
   --status-error-solid: #E02424;
-  --status-error-track: #F3C4C4;
+  --error-track: #F3C4C4;
   --status-error-tint: #FDECEC;
   --error-soft: #FDECEC;
-  --status-error-tint-hover: #FBDCDC;
-  --status-error-tint-pressed: #F8CACA;
+  --error-soft-hover: #FBDCDC;
+  --error-soft-pressed: #F8CACA;
   --status-error-text: #8A1414;
   --status-error-border: #F3C4C4;
-  --status-danger: #C81E1E;
-  --status-info: #2F5BD3;
+  --danger: #C81E1E;
+  --info: #2F5BD3;
   --status-info-tint: #E8F0FF;
   --status-info-text: #1E3A8A;
   --status-info-border: #C9D7FB;
-  --status-scheduled: #6D4CD3;
+  --scheduled: #6D4CD3;
   --status-scheduled-tint: #F0ECFF;
   --status-scheduled-text: #3F2A8C;
   --status-scheduled-border: #D8CEFA;
-  --status-processing: #0E7C62;
+  --status-processing-fg: #0E7C62;
+  --status-processing-text: #0E7C62;
   --status-processing-solid: #0E7C62;
   --status-processing-tint: #E6F4F1;
   --status-processing-border: #BFE0D8;
@@ -170,13 +171,13 @@
   /* The Light value in both themes: a light card stays light in dark mode. */
   --status-frozen-text-light: #1E3A8A;
   --status-frozen-border: var(--status-info-border);
-  --status-expired: #9A6A6A;
+  --status-expired-fg: #9A6A6A;
   --status-expired-solid: #8A5A5A;
   --status-expired-tint: #F7EFEF;
   --status-expired-text: #6B3A3A;
   --status-expired-border: #E8D5D5;
   --status-online: #0FA37F;
-  --status-count: #E02424;
+  --count: #E02424;
 
   /* Avatars — decorative initials, not status */
   --avatar-tint-1: var(--status-warning-tint);
@@ -436,18 +437,18 @@
   --card-mini-l: 120px;
   --card-on-dark: #FFFFFF;
   --card-on-light: #0C1F1A;
-  --card-text-purchase: #FFFFFF;
-  --card-text-expense: #0C1F1A;
-  --card-text-corporate: #FFFFFF;
+  --card-purchase-text: #FFFFFF;
+  --card-expense-text: #0C1F1A;
+  --card-corporate-text: #FFFFFF;
   --card-text-corporate-platinum: #A3A3A3;
   --card-text-corporate-mada: #0C1F1A;
-  --card-text-cash: #0C1F1A;
-  --card-text-platinum: #0C1F1A;
-  --card-text-sdb: #FFFFFF;
-  --card-text-hurr-sadu: #EFE3CB;
-  --card-text-hurr-najdi: #F6E4D2;
-  --card-text-hurr-nafud: #3A2B18;
-  --card-text-hurr-asiri: #241B12;
+  --card-cash-text: #0C1F1A;
+  --card-platinum-text: #0C1F1A;
+  --card-sdb-text: #FFFFFF;
+  --card-hurr-sadu-text: #EFE3CB;
+  --card-hurr-najdi-text: #F6E4D2;
+  --card-hurr-nafud-text: #3A2B18;
+  --card-hurr-asiri-text: #241B12;
   --card-tint-frozen: rgb(255 255 255 / 0.38);
   --card-tint-inactive: color-mix(in srgb, var(--card-on-light) 45%, transparent);
   --card-tint-expired: rgb(255 255 255 / 0.55);
@@ -529,7 +530,7 @@
   --qr-eye-inner: 0.9;
   --qr-quiet: 9;
   /* Charts: past bars are mint, the latest or tapped bar is chart/1, muted is the grid. */
-  --chart-bar: #9DD3C2;
+  --chart-bar-default: #9DD3C2;
   --chart-bar-muted: var(--border-default);
   --chart-average: #5C736C;
   --chart-plot: 160px;
@@ -826,8 +827,8 @@
   --text-selected: #9DD3C2;
   --text-on-inverse: #171717;
 
-  --surface-canvas: #000000;
-  --surface-card: #171717;
+  --background-canvas: #000000;
+  --background-primary: #171717;
   --qr-surface: #0C1F1A;
   --qr-module: #FFFFFF;
   --qr-eye: #40B39A;
@@ -841,7 +842,7 @@
   --glass-selected-pill: #1A3A30;
   --glass-selected-pill-pressed: #2A5848;
   --glass-art-objects: rgba(3, 160, 125, 0.29);
-  --glass-scroll-edge: rgba(0, 0, 0, 0.9);
+  --glass-scroll-edge-start: rgba(0, 0, 0, 0.9);
   --glass-scroll-edge-end: rgba(0, 0, 0, 0);
   --shadow-glass-control: inset 0 1px 0 var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.4);
   --glass-edge-tint: rgba(0, 0, 0, 0.5);
@@ -850,20 +851,20 @@
   --text-nav-active: #9DD3C2;
   --gradient-avatar: linear-gradient(135deg, #2A3558, #1E2A4A);
   --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.16), transparent 70%), #000000;
-  --surface-subtle: #262626;
+  --background-subtle: #262626;
   --surface-sticky: rgba(38, 38, 38, 0.92);
-  --surface-sunken: #232323;
-  --surface-hover: #262626;
-  --surface-pressed: #333333;
-  --surface-selected: #1A3A30;
-  --surface-disabled: #2A2A2A;
-  --surface-inverse: #F5F5F5;
-  --surface-inverse-hover: #E5E5E5;
-  --surface-input-disabled: #222624;
-  --surface-input-readonly: #1C1F1E;
-  --surface-input-error: #2A1A1C;
-  --surface-input-success: #12261F;
-  --overlay-scrim: rgba(0, 0, 0, 0.55);
+  --background-sunken: #232323;
+  --background-hover: #262626;
+  --background-pressed: #333333;
+  --background-selected: #1A3A30;
+  --background-disabled: #2A2A2A;
+  --background-inverse: #F5F5F5;
+  --background-inverse-hover: #E5E5E5;
+  --input-bg-disabled: #222624;
+  --input-bg-readonly: #1C1F1E;
+  --input-bg-error: #2A1A1C;
+  --input-bg-success: #12261F;
+  --overlay-scrim-sheet: rgba(0, 0, 0, 0.55);
   --overlay-scrim-modal: rgba(0, 0, 0, 0.6);
   --overlay-scrim-drawer: rgba(0, 0, 0, 0.4);
   --overlay-scrim-menu: rgba(0, 0, 0, 0.5);
@@ -878,49 +879,50 @@
   --action-soft: #1A3A30;
   --action-ghost-text: #9DD3C2;
   --brand-action: #9DD3C2;
-  --brand-100-hover: #22493C;
-  --brand-100-pressed: #2A5848;
-  --border-subtle: #262626;
+  --action-soft-hover: #22493C;
+  --action-soft-pressed: #2A5848;
+  --border-quiet: #262626;
   --border-default: #737373;
-  --border-control: #737373;
+  --border-button: #737373;
   --border-control-hover: #A3A3A3;
   --border-input: #737373;
-  --border-input-hover: #6E7A76;
-  --border-input-muted: #2E3331;
-  --border-input-quiet: #5A6662;
-  --border-input-divider: #333333;
+  --input-border-hover: #6E7A76;
+  --input-border-muted: #2E3331;
+  --input-border-quiet: #5A6662;
+  --input-divider: #333333;
   --border-strong: #FFFFFF;
   --border-tint: #171717;
   --border-on-inverse: rgba(12, 31, 26, 0.12);
   --border-danger: #5A2A2E;
 
-  --status-success: #4ADE80;
+  --success: #4ADE80;
   --tile-neutral: #262626;
   --status-success-tint: #10302A;
   --status-success-text: #7FE0C0;
   --status-success-border: #1F4A3F;
-  --status-warning: #FBBF24;
+  --warning: #FBBF24;
   --status-warning-solid: #A84D08;
   --status-warning-tint: #3A2A12;
   --status-warning-text: #F5C46B;
   --status-warning-border: #5A4220;
-  --status-error: #FF7171;
-  --status-error-track: #5A2A2E;
+  --error: #FF7171;
+  --error-track: #5A2A2E;
   --status-error-tint: #3A1A1D;
   --error-soft: #4A1A1F;
-  --status-error-tint-hover: #5A1F25;
-  --status-error-tint-pressed: #6B242B;
+  --error-soft-hover: #5A1F25;
+  --error-soft-pressed: #6B242B;
   --status-error-text: #F7A1A1;
   --status-error-border: #5A2A2E;
-  --status-danger: #FF7171;
-  --status-info: #60A5FA;
+  --danger: #FF7171;
+  --info: #60A5FA;
   --status-info-tint: #18233F;
   --status-info-text: #A9C1FF;
   --status-info-border: #2C3A66;
   --status-scheduled-tint: #26203F;
   --status-scheduled-text: #C4B5FD;
   --status-scheduled-border: #3E3366;
-  --status-processing: #5EC9A6;
+  --status-processing-fg: #5EC9A6;
+  --status-processing-text: #5EC9A6;
   --status-processing-tint: #12302B;
   --status-processing-border: #1F4A42;
   --status-neutral-solid: #4A5250;
@@ -929,12 +931,12 @@
   --status-draft-solid: #56625E;
   --status-error-strong: #C81E1E;
   --status-info-strong: #2F5BD3;
-  --status-expired: #C79A9A;
+  --status-expired-fg: #C79A9A;
   --status-expired-tint: #33262A;
   --status-expired-text: #E3C1C1;
   --status-expired-border: #4A3639;
   --status-online: #2BC59B;
-  --status-count: #E02424;
+  --count: #E02424;
   --status-success-on-inverse: #0A7559;
   --status-warning-on-inverse: #B45309;
   --status-frozen-tint: var(--status-info-tint);
@@ -953,7 +955,7 @@
 
   --chart-1: #40B39A;
   --chart-grid: #262626;
-  --chart-bar: #0E7C62;
+  --chart-bar-default: #0E7C62;
   --chart-bar-muted: #262626;
   --chart-average: #A9B8B3;
 
@@ -968,7 +970,7 @@
   --shadow-selected: inset 0 0 0 var(--stroke-default) var(--action-primary);
 
   --docs-text-tertiary: var(--text-tertiary);
-  --docs-surface-selected: var(--surface-selected);
+  --docs-surface-selected: var(--background-selected);
   --docs-status-warning-solid: var(--status-warning-solid);
 }
 
@@ -1041,7 +1043,7 @@
 
 body {
   margin: 0;
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
   color: var(--text-primary);
   font-family: var(--type-body-regular-family);
   font-size: var(--type-body-regular-size);

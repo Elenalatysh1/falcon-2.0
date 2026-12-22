@@ -55,9 +55,9 @@
 }
 
 .feedback[data-tone="neutral"] {
-  --feedback-solid: var(--surface-inverse);
-  --feedback-strong: var(--surface-inverse);
-  --feedback-tint: var(--surface-sunken);
+  --feedback-solid: var(--background-inverse);
+  --feedback-strong: var(--background-inverse);
+  --feedback-tint: var(--background-sunken);
   --feedback-fg: var(--text-primary);
   --feedback-text: var(--text-primary);
   --feedback-border: var(--border-default);
@@ -178,7 +178,7 @@
 }
 
 .feedback[data-kind="alert"][data-style="outline"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-color: var(--feedback-border);
 }
 
@@ -193,7 +193,7 @@
 .feedback[data-kind="alert"][data-style="filled"] {
   background: var(--feedback-strong);
   border-color: var(--feedback-strong);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 /* Neutral filled is the inverse surface, so its text flips with the theme. */
@@ -205,11 +205,11 @@
 .feedback[data-kind="alert"][data-style="filled"] .feedback-icon,
 .feedback[data-kind="alert"][data-style="filled"] .feedback-link,
 .feedback[data-kind="alert"][data-style="filled"] .feedback-close {
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 .feedback[data-kind="alert"][data-style="filled"] .feedback-close:hover {
-  background: color-mix(in srgb, var(--text-on-brand) 16%, transparent);
+  background: color-mix(in srgb, var(--text-on-action) 16%, transparent);
 }
 
 .feedback[data-kind="tone"] {
@@ -277,7 +277,7 @@
 }
 
 .feedback[data-kind="banner"][data-style="inverse"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   border-color: transparent;
   color: var(--text-on-inverse);
 }
@@ -295,7 +295,7 @@
   padding: 0 var(--pad-row-y);
   border: var(--stroke-default) solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   font: inherit;
   font-size: var(--type-body-small-size);
@@ -305,15 +305,15 @@
 }
 
 .feedback[data-kind="banner"][data-style="inverse"] .feedback-pill {
-  background: var(--surface-card);
-  border-color: var(--border-control);
+  background: var(--background-primary);
+  border-color: var(--border-button);
   color: var(--text-primary);
 }
 
 .feedback[data-kind="notification"],
 .feedback[data-kind="toast"],
 .feedback[data-kind="push"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   border-radius: var(--radius-16);
   padding: var(--space-16);
@@ -410,7 +410,7 @@
   margin-top: var(--stroke-default);
   border-radius: var(--radius-pill);
   background: var(--feedback-solid);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 .feedback-mark .hala-icon {
@@ -464,7 +464,7 @@
   gap: var(--icon-gap-default);
   padding-block: var(--space-12);
   padding-inline: var(--space-16) var(--space-8);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   font-size: var(--type-body-regular-size);
   box-shadow: var(--shadow-3);
@@ -502,14 +502,14 @@
   border: 0;
   border-radius: var(--radius-16);
   padding: var(--space-12);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   cursor: pointer;
   box-shadow: var(--shadow-0);
 }
 
 .feedback[data-kind="inbox"][data-unread="true"] {
-  background: var(--surface-selected);
+  background: var(--background-selected);
 }
 
 .feedback[data-paused="true"] .feedback-progress {
@@ -557,7 +557,7 @@
 }
 
 .feedback[data-kind="push"] {
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   box-shadow: var(--shadow-2);
   cursor: default;
 }
@@ -565,7 +565,7 @@
 .feedback[data-kind="push"] .feedback-avatar {
   border-radius: var(--radius-12);
   background: var(--gradient-card);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
   font-weight: var(--font-weight-bold);
 }
 

@@ -17,6 +17,6 @@ alwaysApply: false
 .button:hover { background: #123; }
 
 /* ✅ GOOD */
-.button:hover { background: var(--surface-hover); }
+.button:hover { background: var(--background-hover); }
 .button:focus-visible { outline: var(--focus-ring); }
 ```

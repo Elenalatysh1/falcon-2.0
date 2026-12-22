@@ -1,7 +1,7 @@
 /* Badges. Every value comes from styles/foundations.css. */
 
 .badge {
-  --badge-fg: var(--status-success);
+  --badge-fg: var(--success);
   --badge-tint: var(--status-success-tint);
   --badge-text: var(--status-success-text);
   --badge-border: var(--status-success-border);
@@ -73,7 +73,7 @@
 
 .badge[data-tone="pending"],
 .badge[data-tone="warning"] {
-  --badge-fg: var(--status-warning);
+  --badge-fg: var(--warning);
   --badge-tint: var(--status-warning-tint);
   --badge-text: var(--status-warning-text);
   --badge-border: var(--status-warning-border);
@@ -81,25 +81,25 @@
 }
 
 .badge[data-tone="processing"] {
-  --badge-fg: var(--status-success);
+  --badge-fg: var(--success);
   --badge-tint: var(--status-processing-tint);
-  --badge-text: var(--status-processing);
+  --badge-text: var(--status-processing-fg);
   --badge-border: var(--status-processing-border);
   --badge-solid: var(--status-processing-solid);
 }
 
 .badge[data-tone="scheduled"] {
-  --badge-fg: var(--status-scheduled);
+  --badge-fg: var(--scheduled);
   --badge-tint: var(--status-scheduled-tint);
   --badge-text: var(--status-scheduled-text);
   --badge-border: var(--status-scheduled-border);
-  --badge-solid: var(--status-scheduled);
+  --badge-solid: var(--scheduled);
 }
 
 .badge[data-tone="declined"],
 .badge[data-tone="error"],
 .badge[data-tone="down"] {
-  --badge-fg: var(--status-danger);
+  --badge-fg: var(--danger);
   --badge-tint: var(--status-error-tint);
   --badge-text: var(--status-error-text);
   --badge-border: var(--status-error-border);
@@ -107,14 +107,14 @@
 }
 
 .badge[data-tone="down"] {
-  --badge-text: var(--status-danger);
+  --badge-text: var(--danger);
 }
 
 .badge[data-tone="refunded"],
 .badge[data-tone="neutral"],
 .badge[data-tone="flat"] {
   --badge-fg: var(--text-secondary);
-  --badge-tint: var(--surface-sunken);
+  --badge-tint: var(--background-sunken);
   --badge-text: var(--status-neutral-text);
   --badge-border: var(--status-neutral-border);
   --badge-solid: var(--status-neutral-solid);
@@ -127,7 +127,7 @@
 
 .badge[data-tone="frozen"],
 .badge[data-tone="info"] {
-  --badge-fg: var(--status-info);
+  --badge-fg: var(--info);
   --badge-tint: var(--status-info-tint);
   --badge-text: var(--status-info-text);
   --badge-border: var(--status-info-border);
@@ -137,14 +137,14 @@
 .badge[data-tone="draft"],
 .badge[data-tone="cancelled"] {
   --badge-fg: var(--control-border);
-  --badge-tint: var(--surface-subtle);
+  --badge-tint: var(--background-subtle);
   --badge-text: var(--text-secondary);
   --badge-border: var(--border-default);
   --badge-solid: var(--status-draft-solid);
 }
 
 .badge[data-tone="expired"] {
-  --badge-fg: var(--status-expired);
+  --badge-fg: var(--status-expired-fg);
   --badge-tint: var(--status-expired-tint);
   --badge-text: var(--status-expired-text);
   --badge-border: var(--status-expired-border);
@@ -155,7 +155,7 @@
 .badge[data-tone="up"],
 .badge[data-tone="active"],
 .badge[data-tone="settled"] {
-  --badge-fg: var(--status-success);
+  --badge-fg: var(--success);
   --badge-tint: var(--status-success-tint);
   --badge-text: var(--status-success-text);
   --badge-border: var(--status-success-border);
@@ -170,27 +170,27 @@
 
 .badge[data-tone="ink"] {
   --badge-fg: var(--text-on-inverse);
-  --badge-tint: var(--surface-inverse);
+  --badge-tint: var(--background-inverse);
   --badge-text: var(--text-on-inverse);
-  --badge-border: var(--surface-inverse);
-  --badge-solid: var(--surface-inverse);
+  --badge-border: var(--background-inverse);
+  --badge-solid: var(--background-inverse);
 }
 
 .badge[data-tone="gradient"] {
-  --badge-fg: var(--text-on-brand);
+  --badge-fg: var(--text-on-action);
   --badge-tint: var(--gradient-primary);
-  --badge-text: var(--text-on-brand);
+  --badge-text: var(--text-on-action);
   --badge-border: transparent;
   --badge-solid: var(--gradient-primary);
 }
 
 .badge[data-tone="count"],
 .badge[data-tone="dot"] {
-  --badge-fg: var(--status-count);
-  --badge-tint: var(--status-count);
-  --badge-text: var(--text-on-brand);
-  --badge-border: var(--status-count);
-  --badge-solid: var(--status-count);
+  --badge-fg: var(--count);
+  --badge-tint: var(--count);
+  --badge-text: var(--text-on-action);
+  --badge-border: var(--count);
+  --badge-solid: var(--count);
 }
 
 .badge[data-tone="online"] {
@@ -208,7 +208,7 @@
 }
 
 .badge[data-variant="outline"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-color: var(--badge-border);
 }
 
@@ -216,7 +216,7 @@
 .badge[data-tone="ink"][data-variant="subtle"],
 .badge[data-tone="gradient"][data-variant="subtle"] {
   background: var(--badge-solid);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 /* Ink turns light in Dark, so its text follows the inverse surface. */
@@ -240,7 +240,7 @@
 }
 
 .badge[data-variant="dot"][data-tone="processing"] {
-  --badge-fg: var(--status-processing);
+  --badge-fg: var(--status-processing-fg);
 }
 
 .badge[data-variant="dot"]::before {
@@ -304,12 +304,12 @@
 }
 
 .badge[data-variant="count"][data-tone="inverse"] {
-  background: color-mix(in srgb, var(--surface-card) 18%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 18%, transparent);
   color: var(--text-on-inverse);
 }
 
 .badge[data-ring="true"] {
-  border: var(--stroke-focus) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--background-primary);
 }
 
 .badge[data-variant="count"][data-tone="dot"] {
@@ -321,14 +321,14 @@
 }
 
 .badge[data-variant="count"][data-tone="dot"][data-ring="true"] {
-  box-shadow: 0 0 0 var(--stroke-focus) var(--surface-card);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--background-primary);
 }
 
 .badge[data-variant="presence"] {
   width: var(--size-presence);
   height: var(--size-presence);
   padding: 0;
-  border: var(--stroke-focus) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--background-primary);
   background: var(--badge-solid);
 }
 
@@ -346,8 +346,8 @@
 .badge[data-variant="presence"][data-tone="verified"] {
   width: var(--size-check);
   height: var(--size-check);
-  background: var(--status-success);
-  color: var(--text-on-brand);
+  background: var(--success);
+  color: var(--text-on-action);
 }
 
 .badge[data-variant="presence"][data-tone="verified"] .hala-icon {
@@ -359,7 +359,7 @@
 .badge[data-variant="tag"] {
   height: var(--size-sm);
   padding: 0 var(--space-12);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   border-color: var(--border-default);
   color: var(--text-primary);
   font-size: var(--type-body-small-size);
@@ -402,20 +402,20 @@
 }
 
 .badge-remove:hover {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
   color: var(--text-primary);
 }
 
 .badge[data-variant="frosted"] {
   padding: 0 var(--space-8);
-  background: color-mix(in srgb, var(--text-on-brand) 18%, transparent);
-  border-color: color-mix(in srgb, var(--text-on-brand) 25%, transparent);
-  color: var(--text-on-brand);
+  background: color-mix(in srgb, var(--text-on-action) 18%, transparent);
+  border-color: color-mix(in srgb, var(--text-on-action) 25%, transparent);
+  color: var(--text-on-action);
 }
 
 .badge[data-variant="frosted"][data-surface="light"] {
-  background: color-mix(in srgb, var(--text-on-brand) 60%, transparent);
-  border-color: color-mix(in srgb, var(--text-on-brand) 70%, transparent);
+  background: color-mix(in srgb, var(--text-on-action) 60%, transparent);
+  border-color: color-mix(in srgb, var(--text-on-action) 70%, transparent);
   color: var(--status-frozen-text-light);
 }
 

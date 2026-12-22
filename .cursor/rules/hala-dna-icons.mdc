@@ -18,7 +18,7 @@ tile.append(icon("cards", { tone: "default" }));
 ## Drawing
 
 - Hala icons are filled shapes on a 16 grid in two tones: icon/primary and icon/secondary. No strokes.
-- Color is `currentColor`. Set it with a text or status token (`--text-primary`, `--text-tertiary`, `--brand-600`, `--status-danger`). No gradient or one-off color.
+- Color is `currentColor`. Set it with a text or status token (`--text-primary`, `--text-tertiary`, `--brand-600`, `--danger`). No gradient or one-off color.
 - Both tones use `currentColor` unless you pass `tone: "default"` (text/primary + text/tertiary) or `tone: "secondary"` (text/secondary + text/tertiary). The secondary tone reads `--icon-secondary`.
 - Sizes are `inline` 16, `default` 20, `nav` 22, and `feature` 28. One size per row.
 - Names come from the HALA DNA catalog in `icons/api.js`: `transfers`, `search`, `cards`. The same name is used on Web, Android, and iOS.

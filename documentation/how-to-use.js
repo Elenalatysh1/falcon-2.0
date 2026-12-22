@@ -10,9 +10,9 @@
   --gradient-primary: linear-gradient(90deg,#0A7559,#1F8066);
   --text-primary: #0C1F1A;  --text-secondary: #4A615A;
   --text-tertiary: #5E7770; --text-disabled: #9AACA6;
-  --surface-canvas: #EEF3F1; --surface-card: #FFFFFF;
-  --surface-subtle: #F4F7F6; --surface-inverse: #0C1F1A;
-  --border-subtle: #EEF2F0;  --border-control: #D7E0DC;
+  --background-canvas: #EEF3F1; --background-primary: #FFFFFF;
+  --background-subtle: #F4F7F6; --background-inverse: #0C1F1A;
+  --border-quiet: #EEF2F0;  --border-button: #D7E0DC;
   --radius-8: 8px; --radius-12: 12px; --radius-20: 20px;
   --radius-24: 24px; --radius-pill: 999px;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
@@ -52,7 +52,7 @@ Follow HALA DNA exactly. If unsure, ask instead of inventing.
 
 ## Tokens
 - Use CSS variables from styles/foundations.css. Never hard-code hex, px radius or shadows.
-- Canvas var(--surface-canvas), cards var(--surface-card), radius var(--radius-20) for cards.
+- Canvas var(--background-canvas), cards var(--background-primary), radius var(--radius-20) for cards.
 - Primary action = var(--gradient-primary), pill radius, var(--shadow-brand). ONE per screen.
 
 ## Type

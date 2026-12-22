@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   gap: var(--icon-gap-default);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   box-shadow: var(--shadow-0);
   transition:
@@ -54,14 +54,14 @@ button.input-box {
 .input[data-size="md"] .input-box {
   height: var(--size-md);
   min-height: var(--size-md);
-  border-color: var(--border-control);
+  border-color: var(--border-button);
 }
 
 .input[data-size="sm"] .input-box {
   height: var(--size-field-small);
   min-height: var(--size-field-small);
   border-radius: var(--radius-8);
-  border-color: var(--border-control);
+  border-color: var(--border-button);
   padding: 0 var(--pad-chip-x);
   font-size: var(--type-body-small-size);
   gap: var(--space-8);
@@ -72,7 +72,7 @@ button.input-box {
 }
 
 .input[data-size="sm"][data-error="true"] .input-value {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .input[data-shape="pill"] .input-box {
@@ -90,11 +90,11 @@ button.input-box {
 }
 
 .input:not([data-error="true"]):not([data-disabled="true"]):not([data-readonly="true"]):not([data-locked="true"]) .input-box:hover {
-  border-color: var(--border-input-hover);
+  border-color: var(--input-border-hover);
 }
 
 .input[data-state="hover"] .input-box {
-  border-color: var(--border-input-hover);
+  border-color: var(--input-border-hover);
   cursor: text;
 }
 
@@ -108,28 +108,28 @@ button.input-box {
 
 .input[data-error="true"] .input-box,
 .input[data-state="error"] .input-box {
-  border-color: var(--status-error);
+  border-color: var(--error);
 }
 
 .input[data-error="true"]:not([data-locked="true"]) .input-box:focus-within {
-  border-color: var(--status-error);
+  border-color: var(--error);
   box-shadow: var(--shadow-input-error);
 }
 
 .input[data-fill="error"] .input-box {
-  background: var(--surface-input-error);
+  background: var(--input-bg-error);
 }
 
 .input[data-disabled="true"] .input-box {
-  background: var(--surface-input-disabled);
-  border-color: var(--border-input-muted);
+  background: var(--input-bg-disabled);
+  border-color: var(--input-border-muted);
   box-shadow: var(--shadow-0);
   cursor: not-allowed;
 }
 
 .input[data-readonly="true"] .input-box {
-  background: var(--surface-input-readonly);
-  border-color: var(--border-input-muted);
+  background: var(--input-bg-readonly);
+  border-color: var(--input-border-muted);
   box-shadow: var(--shadow-0);
 }
 
@@ -171,7 +171,7 @@ button.input-box {
 }
 
 .input[data-error="true"] .input-label {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .input[data-disabled="true"] .input-label,
@@ -342,7 +342,7 @@ button.input-box {
   align-items: center;
   gap: var(--icon-gap-inline);
   padding-inline-end: var(--space-12);
-  border-inline-end: var(--stroke-default) solid var(--border-input-divider);
+  border-inline-end: var(--stroke-default) solid var(--input-divider);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-number-medium-size);
@@ -404,7 +404,7 @@ button.input-box {
   order: 1;
   padding-inline: var(--space-12) 0;
   border-inline-end: 0;
-  border-inline-start: var(--stroke-default) solid var(--border-input-divider);
+  border-inline-start: var(--stroke-default) solid var(--input-divider);
 }
 
 [dir="rtl"] .input[data-format="link"] :is(.input-status, .input-trail) {
@@ -439,7 +439,7 @@ button.input-box {
 .input-bank {
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-6);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
@@ -448,7 +448,7 @@ button.input-box {
 
 .input-kbd {
   padding: var(--gap-input-label) var(--icon-gap-inline);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   border-radius: var(--radius-5);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
@@ -496,16 +496,16 @@ button.input-box {
   width: var(--size-icon-tile-inline);
   height: var(--size-icon-tile-inline);
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .input-action:hover,
 .input-clear:hover {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .input-clear:hover::before {
-  background: var(--surface-pressed);
+  background: var(--background-pressed);
 }
 
 .input-action:focus-visible,
@@ -529,12 +529,12 @@ button.input-box {
   width: var(--size-badge-feature);
   height: var(--size-badge-feature);
   border-radius: var(--radius-pill);
-  background: var(--status-success);
-  color: var(--text-on-brand);
+  background: var(--success);
+  color: var(--text-on-action);
 }
 
 .input-status[data-status="error"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .input-status[data-status="lock"] {
@@ -551,7 +551,7 @@ button.input-box {
 }
 
 .input[data-error="true"] .input-hint {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .input[data-success="true"] .input-hint {
@@ -595,11 +595,11 @@ button.input-box {
 .input-bar {
   height: var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--border-input-muted);
+  background: var(--input-border-muted);
 }
 
 .input-bar[data-level="weak"] {
-  background: var(--status-error);
+  background: var(--error);
 }
 
 .input-bar[data-level="fair"] {
@@ -608,7 +608,7 @@ button.input-box {
 
 .input-bar[data-level="good"],
 .input-bar[data-level="strong"] {
-  background: var(--status-success);
+  background: var(--success);
 }
 
 .input-strength {
@@ -620,7 +620,7 @@ button.input-box {
 }
 
 .input-strength[data-level="weak"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .input-strength[data-level="fair"] {
@@ -654,10 +654,10 @@ button.input-box {
 .input-tick {
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
-  border: var(--stroke-1-5) solid var(--border-input-quiet);
+  border: var(--stroke-1-5) solid var(--input-border-quiet);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  color: var(--text-on-brand);
+  background: var(--background-primary);
+  color: var(--text-on-action);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -665,8 +665,8 @@ button.input-box {
 }
 
 .input-rule[data-ok="true"] .input-tick {
-  border-color: var(--status-success);
-  background: var(--status-success);
+  border-color: var(--success);
+  background: var(--success);
 }
 
 .input-rule:not([data-ok="true"]) .input-tick .hala-icon {
@@ -686,13 +686,13 @@ button.input-box {
 }
 
 .input-menu {
-  border: var(--stroke-default) solid var(--border-input-muted);
+  border: var(--stroke-default) solid var(--input-border-muted);
   border-radius: var(--radius-12);
   padding: var(--icon-gap-inline);
   display: flex;
   flex-direction: column;
   gap: var(--gap-input-label);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .input[data-kind="select"] .input-menu,
@@ -782,11 +782,11 @@ button.input-box {
 
 .input-option:hover,
 .input-option[data-active="true"] {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .input-option[aria-selected="true"] {
-  background: var(--surface-selected);
+  background: var(--background-selected);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -844,7 +844,7 @@ button.input-box {
   width: var(--size-sm);
   height: var(--size-sm);
   border-radius: var(--radius-8);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-bold);
   display: inline-flex;
@@ -879,8 +879,8 @@ button.input-box {
   height: var(--size-check);
   border: var(--stroke-1-5) solid var(--control-border);
   border-radius: var(--radius-4);
-  background: var(--surface-card);
-  color: var(--text-on-brand);
+  background: var(--background-primary);
+  color: var(--text-on-action);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -961,7 +961,7 @@ button.input-box {
 }
 
 .input-tag-remove:hover {
-  background: var(--brand-100-pressed);
+  background: var(--action-soft-pressed);
 }
 
 .input-footer {
@@ -969,7 +969,7 @@ button.input-box {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-12);
-  border-top: var(--stroke-default) solid var(--border-input-muted);
+  border-top: var(--stroke-default) solid var(--input-border-muted);
   padding: var(--space-8) var(--space-12) 0;
 }
 
@@ -1033,7 +1033,7 @@ button.input-box {
   margin: 0;
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-12);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-number-large-size);
@@ -1044,7 +1044,7 @@ button.input-box {
 }
 
 .otp-box[data-filled="true"] {
-  border-color: var(--border-input-hover);
+  border-color: var(--input-border-hover);
 }
 
 .otp-box:focus,
@@ -1054,20 +1054,20 @@ button.input-box {
 }
 
 .otp[data-status="error"] .otp-box {
-  border-color: var(--status-error);
-  background: var(--surface-input-error);
+  border-color: var(--error);
+  background: var(--input-bg-error);
   box-shadow: var(--shadow-0);
 }
 
 .otp[data-status="success"] .otp-box {
-  border-color: var(--status-success);
-  background: var(--surface-input-success);
+  border-color: var(--success);
+  background: var(--input-bg-success);
   box-shadow: var(--shadow-0);
 }
 
 .otp[data-status="disabled"] .otp-box {
-  border-color: var(--border-input-muted);
-  background: var(--surface-input-disabled);
+  border-color: var(--input-border-muted);
+  background: var(--input-bg-disabled);
   color: var(--text-disabled);
   box-shadow: var(--shadow-0);
 }
@@ -1118,7 +1118,7 @@ button.input-box {
 }
 
 .otp-msg[data-tone="error"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .otp-resend {
@@ -1176,9 +1176,9 @@ button.input-box {
 }
 
 .file-upload-drop {
-  border: var(--stroke-1-5) dashed var(--border-input-quiet);
+  border: var(--stroke-1-5) dashed var(--input-border-quiet);
   padding: var(--pad-row-y);
-  background: var(--surface-input-readonly);
+  background: var(--input-bg-readonly);
 }
 
 .file-upload-row {
@@ -1249,7 +1249,7 @@ button.input-box {
 .file-upload-track {
   height: var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--border-input-muted);
+  background: var(--input-border-muted);
   overflow: hidden;
   display: flex;
 }
@@ -1268,7 +1268,7 @@ button.input-box {
 }
 
 .file-upload-remove {
-  color: var(--status-danger);
+  color: var(--danger);
   font-size: var(--type-hint-size);
   font-weight: var(--font-weight-semibold);
   line-height: var(--type-hint-line);

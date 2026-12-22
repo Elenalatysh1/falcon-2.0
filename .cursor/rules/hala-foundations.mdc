@@ -28,7 +28,7 @@ A missing value is added to `styles/foundations.css` first. The component then r
 
 /* ✅ GOOD */
 .card {
-  background: var(--surface-card);
+  background: var(--background-primary);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   border-radius: var(--radius-20);
   box-shadow: var(--shadow-1);
@@ -48,7 +48,7 @@ A missing value is added to `styles/foundations.css` first. The component then r
 
 - Brand green is for the logo, primary actions, links, focus, and selection. Primary buttons use `var(--gradient-primary)` and `var(--shadow-brand)`.
 - Text uses `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-label`, or `--text-disabled`.
-- Status colors are for status only. Pair `--status-success` with `--status-success-tint` and `--status-success-text` (same for warning, error, info, scheduled).
+- Status colors are for status only. Pair `--success` with `--status-success-tint` and `--status-success-text` (same for warning, error, info, scheduled).
 - Amounts, IBANs, dates, and codes use `--font-mono`.
 - Arabic uses `--font-arabic`. Do not add letter-spacing to Arabic text.
 - Web uses the CSS variables. Android (dp) and iOS (pt) use the same numbers and the same names.

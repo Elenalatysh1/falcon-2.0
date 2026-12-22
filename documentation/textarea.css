@@ -86,12 +86,12 @@
 }
 
 [data-page="textarea"] .ta-dd-mark {
-  color: var(--status-success);
+  color: var(--success);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="textarea"] .ta-dd-mark[data-ok="false"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 @media (max-width: 760px) {

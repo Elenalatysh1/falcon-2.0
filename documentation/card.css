@@ -26,7 +26,7 @@
 [data-page="card"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 .studio-screen .studio-body.bcard-body { justify-content: flex-start; align-items: stretch; padding: var(--space-8) var(--space-16) var(--space-16); overflow: auto; }
 /* No white cards on these screens, so the page is Primary (Hala background rule). */
-.studio-screen:has(> .bcard-body) { background: var(--surface-card); }
+.studio-screen:has(> .bcard-body) { background: var(--background-primary); }
 .bcard-screen { display: flex; flex-direction: column; gap: var(--space-24); inline-size: 100%; }
 .bcard-screen > .pay-secure { align-self: center; }
 .bcard-screen:lang(ar),
@@ -44,17 +44,17 @@
   justify-content: center;
   min-height: var(--size-control-fixed);
   padding-inline: var(--space-12);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-8);
   direction: ltr;
 }
 .bcard-mark[data-small="true"] { --mark-height: calc(var(--size-network-mark) * 0.6); }
 
 /* Cards in a list */
-.bcard-panel { min-inline-size: 0; padding: var(--space-8) var(--space-16) var(--space-16); border-radius: var(--radius-20); background: var(--surface-sunken); }
+.bcard-panel { min-inline-size: 0; padding: var(--space-8) var(--space-16) var(--space-16); border-radius: var(--radius-20); background: var(--background-sunken); }
 .bcard-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .bcard-list-item { margin: 0; padding-block: var(--space-8); }
-.bcard-list-item + .bcard-list-item { border-top: var(--stroke-default) solid var(--border-subtle); }
+.bcard-list-item + .bcard-list-item { border-top: var(--stroke-default) solid var(--border-quiet); }
 .bcard-list .list-item { padding-inline: 0; }
 /* A long name gives way, the last 4 digits never do. */
 .bcard-list .list-subtitle { display: flex; white-space: pre; }
@@ -70,7 +70,7 @@
 
 /* Wallet file and in-app card */
 .bcard-two:has(.bcard-preview) + * { margin-top: var(--space-16); }
-.bcard-preview { display: grid; place-items: center; padding: var(--space-24); border-radius: var(--radius-16); background: var(--surface-sunken); }
+.bcard-preview { display: grid; place-items: center; padding: var(--space-24); border-radius: var(--radius-16); background: var(--background-sunken); }
 /* The wallet file is square: the art is scaled past its own rounded corners and the dashed outline is the file edge. */
 .bcard-preview[data-flat="true"] .pay-card { border-radius: 0; outline: var(--stroke-default) dashed var(--border-strong); outline-offset: var(--space-4); }
 .bcard-preview[data-flat="true"] .pay-face { border-radius: 0; box-shadow: none; }
@@ -93,7 +93,7 @@
   place-items: center;
   min-height: calc(var(--size-network-mark-lg) * 3.5);
   padding: var(--space-16);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
   background: var(--card-on-dark);
 }
@@ -108,16 +108,16 @@
 .bcard-brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7)), 1fr)); gap: var(--space-32) var(--space-40); align-items: start; }
 .bcard-brand-group h4 { margin: 0 0 var(--space-8); font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 .bcard-brand-group dl { display: grid; grid-template-columns: calc(var(--space-56) * 2) minmax(0, 1fr); margin: 0; }
-.bcard-brand-group :is(dt, dd) { margin: 0; padding-block: var(--space-12); border-top: var(--stroke-default) solid var(--border-subtle); }
+.bcard-brand-group :is(dt, dd) { margin: 0; padding-block: var(--space-12); border-top: var(--stroke-default) solid var(--border-quiet); }
 .bcard-brand-group dt { font-weight: var(--font-weight-semibold); }
 .bcard-brand-group dd { color: var(--text-secondary); }
 
 /* Overview: anatomy. Pins sit in card units: --x and --y are Figma pixels of the 336 × 212 Full card. */
 .bcard-anatomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 6)), 1fr)); gap: var(--space-24); align-items: start; }
-.bcard-stage { display: grid; place-items: center; padding: var(--space-40) var(--space-24); border-radius: var(--radius-16); background: var(--surface-sunken); }
+.bcard-stage { display: grid; place-items: center; padding: var(--space-40) var(--space-24); border-radius: var(--radius-16); background: var(--background-sunken); }
 .bcard-anatomy { container-type: inline-size; position: relative; inline-size: 100%; max-inline-size: var(--card-width-full); }
 .bcard-parts { counter-reset: part; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
-.bcard-parts li { counter-increment: part; display: grid; grid-template-columns: var(--size-badge) minmax(0, 1fr); column-gap: var(--space-12); margin: 0; padding-block: var(--space-12); border-top: var(--stroke-default) solid var(--border-subtle); }
+.bcard-parts li { counter-increment: part; display: grid; grid-template-columns: var(--size-badge) minmax(0, 1fr); column-gap: var(--space-12); margin: 0; padding-block: var(--space-12); border-top: var(--stroke-default) solid var(--border-quiet); }
 .bcard-parts li:first-child { border-top-color: transparent; }
 .bcard-parts li::before { content: counter(part); grid-row: 1 / span 2; }
 .bcard-parts li > span { grid-column: 2; color: var(--text-secondary); }
@@ -129,7 +129,7 @@
   inline-size: var(--size-badge);
   block-size: var(--size-badge);
   border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   font-family: var(--font-mono);
   font-size: var(--type-mono-caption-size);
@@ -157,7 +157,7 @@
 .bcard-confirm li { margin: 0; }
 
 /* Specs figures */
-.bcard-iso { display: grid; grid-template-columns: minmax(0, var(--card-width-full)) auto; gap: var(--space-12); justify-content: center; padding: var(--space-32) var(--space-24); border-radius: var(--radius-16); background: var(--surface-sunken); }
+.bcard-iso { display: grid; grid-template-columns: minmax(0, var(--card-width-full)) auto; gap: var(--space-12); justify-content: center; padding: var(--space-32) var(--space-24); border-radius: var(--radius-16); background: var(--background-sunken); }
 .bcard-iso-card { position: relative; grid-row: 2; }
 .bcard-corner { position: absolute; top: 0; left: 0; box-sizing: border-box; inline-size: calc(var(--card-corner-x) * 2); block-size: calc(var(--card-corner-y) * 2); border: var(--border-width-step) dashed var(--card-on-dark); border-radius: var(--radius-pill); pointer-events: none; }
 .bcard-dim { display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-mono-caption-size); }

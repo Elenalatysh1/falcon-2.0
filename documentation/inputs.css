@@ -117,12 +117,12 @@
 }
 
 [data-page="inputs"] .in-rule-mark {
-  color: var(--status-success);
+  color: var(--success);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="inputs"] .in-rule-mark[data-ok="false"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 @media (max-width: 760px) {

@@ -144,7 +144,7 @@
     titles.append(el("strong", "", t.print), el("p", "", t.printSub));
     head.append(mark, titles);
     const card = receipt("success", lang, { showActions: false });
-    card.style.setProperty("--br-notch", "var(--surface-card)");
+    card.style.setProperty("--br-notch", "var(--background-primary)");
     sheet.append(head, card, el("p", "brd-print-note", t.printNote));
     return sheet;
   }

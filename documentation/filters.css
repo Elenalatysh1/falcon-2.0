@@ -5,9 +5,9 @@
   width: 100%;
   min-width: 0;
   padding: var(--space-16);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="filters"] .flt-mid {
@@ -26,7 +26,7 @@
 }
 
 [data-page="filters"] .flt-sheet-card .flt-sheet {
-  box-shadow: 0 0 0 var(--stroke-default) var(--border-subtle);
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-quiet);
   border-radius: var(--radius-28);
 }
 
@@ -58,7 +58,7 @@
 }
 
 [data-page="filters"] .flt-drawer-sample .flt-drawer {
-  box-shadow: 0 0 0 var(--stroke-default) var(--border-subtle);
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-quiet);
 }
 
 [data-page="filters"] .flt-area-row {
@@ -71,7 +71,7 @@
   height: var(--size-badge);
   padding: 0 var(--space-8);
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-secondary);
   font-size: var(--docs-type-caption-size);
   font-weight: var(--font-weight-medium);

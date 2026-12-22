@@ -114,7 +114,7 @@
 .me-keypad[data-style="keys"] {
   gap: var(--space-8) var(--gap-keys);
   padding: var(--space-8) var(--gap-keys);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .me-key {
@@ -143,7 +143,7 @@
 }
 
 .me-key[data-style="keys"]:is([data-kind="digit"], [data-kind="decimal"]) {
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-key);
 }
 
@@ -176,18 +176,18 @@
 }
 
 @media (hover: hover) {
-  button.me-key:hover:not(:disabled) { background: var(--surface-hover); }
+  button.me-key:hover:not(:disabled) { background: var(--background-hover); }
 }
 
 button.me-key:active:not(:disabled),
 .me-key[data-state="pressed"] {
-  background: var(--surface-hover);
+  background: var(--background-hover);
   transform: scale(var(--motion-press-scale));
 }
 
 .me-key[data-style="keys"][data-state="pressed"],
 .me-key[data-style="keys"]:active:not(:disabled) {
-  background: var(--surface-hover);
+  background: var(--background-hover);
 }
 
 .me-key:disabled,
@@ -276,10 +276,10 @@ button.me-key:active:not(:disabled),
 .me-recipient[data-state] { pointer-events: none; }
 
 .me-recipient:hover .me-ring,
-.me-recipient[data-state="hover"] .me-ring { background: var(--surface-hover); }
+.me-recipient[data-state="hover"] .me-ring { background: var(--background-hover); }
 
 .me-recipient:active .me-ring,
-.me-recipient[data-state="pressed"] .me-ring { background: var(--surface-pressed); }
+.me-recipient[data-state="pressed"] .me-ring { background: var(--background-pressed); }
 
 .me-recipient:focus-visible .me-ring,
 .me-recipient[data-state="focus"] .me-ring { border-color: var(--text-primary); }
@@ -337,10 +337,10 @@ button.me-key:active:not(:disabled),
   inline-size: var(--size-recipient-check);
   block-size: var(--size-recipient-check);
   box-sizing: border-box;
-  border: var(--stroke-focus) solid var(--surface-card);
+  border: var(--stroke-focus) solid var(--background-primary);
   border-radius: var(--radius-pill);
   background: var(--text-selected);
-  color: var(--surface-card);
+  color: var(--background-primary);
 }
 
 .me-check .hala-icon {

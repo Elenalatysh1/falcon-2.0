@@ -10,7 +10,7 @@
   position: relative;
   height: var(--size-command-stage);
   border-radius: var(--radius-24);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
   overflow: hidden;
 }
 
@@ -25,7 +25,7 @@
 
 [data-page="command-menu"] .cm-side,
 [data-page="command-menu"] .cm-block {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-12);
 }
 
@@ -38,7 +38,7 @@
 
 [data-page="command-menu"] .cm-app .search-entry {
   max-width: calc(var(--space-48) * 7 + var(--space-24));
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="command-menu"] .cm-cards {
@@ -94,9 +94,9 @@
   width: var(--size-command);
   max-width: 100%;
   padding: var(--space-8);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="command-menu"] .cm-entry {
@@ -164,7 +164,7 @@
 
 /* Figma's search screen is one surface, up to the status bar. */
 [data-page="command-menu"] .studio-screen:has(.cm-full) {
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 /* The docs search borrows the menu rows. Token names stay in one piece. */

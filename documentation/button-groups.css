@@ -2,7 +2,7 @@
 
 [data-page="button-groups"] .grp-panel,
 [data-page="button-groups"] .grp-guide-card {
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="button-groups"] .grp-panel {
@@ -71,7 +71,7 @@
   max-width: calc(var(--space-56) * 7);
   padding: var(--space-20) var(--space-16);
   border-radius: var(--radius-28);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="button-groups"] .grp-phone[data-frame="sheet"] {
@@ -119,7 +119,7 @@
   display: flex;
   justify-content: flex-end;
   padding-top: var(--space-16);
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 [data-page="button-groups"] .grp-rules {
@@ -156,7 +156,7 @@
 
 [data-page="button-groups"] .grp-mark[data-ok="false"] {
   background: var(--status-error-tint);
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 /* Code and Figma property controls in the hero */

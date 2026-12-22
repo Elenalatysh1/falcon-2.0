@@ -28,7 +28,7 @@
 
 /* The studio device */
 .pgd-screen { display: flex; flex-direction: column; gap: var(--space-12); }
-.pgd-screen-card { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16); border-radius: var(--radius-12); background: var(--surface-card); }
+.pgd-screen-card { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16); border-radius: var(--radius-12); background: var(--background-primary); }
 .pgd-goal { display: flex; align-items: center; gap: var(--space-12); }
 .pgd-goal b { display: block; color: var(--text-primary); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line); }
 .pgd-goal small { display: block; color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }

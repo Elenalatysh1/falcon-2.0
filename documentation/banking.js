@@ -381,7 +381,7 @@
     const pct = Math.round((have / 340000) * 100);
     const ring = mount("ring");
     ring.style.setProperty("--pct", `${pct}%`);
-    ring.style.setProperty("--tone", store.funded ? "var(--status-success)" : "var(--status-warning-solid)");
+    ring.style.setProperty("--tone", store.funded ? "var(--success)" : "var(--status-warning-solid)");
     ring.querySelector("span").textContent = `${pct}%`;
     mount("payroll-title").textContent = store.funded ? "Payroll fully funded" : "Payroll not fully funded";
     mount("payroll-have").textContent = `${money(have)} of 340,000.00`;

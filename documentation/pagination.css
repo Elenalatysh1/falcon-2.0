@@ -13,7 +13,7 @@
   max-width: 100%;
   padding: var(--space-16);
   border-radius: var(--radius-16);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 [data-page="pagination"] .pgz-phone-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); }
 [data-page="pagination"] .studio-box > h4 { display: none; }

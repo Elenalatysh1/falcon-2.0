@@ -11,7 +11,7 @@
 [data-page="dividers"] .dv-card,
 [data-page="dividers"] .dv-rule,
 [data-page="dividers"] .dv-sheet {
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="dividers"] .dv-card {
@@ -32,15 +32,15 @@
 }
 
 [data-page="dividers"] .dv-sketch[data-bg="subtle"] {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="dividers"] .dv-sketch[data-bg="canvas"] {
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
 }
 
 [data-page="dividers"] .dv-sketch[data-bg="card"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="dividers"] .dv-sketch[data-gap="loose"] {
@@ -88,11 +88,11 @@
 }
 
 [data-page="dividers"] .dv-bar[data-bg="card"] {
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="dividers"] .dv-bar[data-bg="subtle"] {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="dividers"] .dv-bar[data-bg="brand"] {
@@ -147,7 +147,7 @@
 }
 
 [data-page="dividers"] .dv-line + .dv-line {
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 [data-page="dividers"] .dv-line .dv-spec,
@@ -168,18 +168,18 @@
 [data-page="dividers"] .dv-well {
   height: var(--space-56);
   border-radius: var(--radius-12);
-  background: var(--surface-card);
+  background: var(--background-primary);
   display: flex;
   align-items: center;
   padding: 0 var(--space-16);
 }
 
 [data-page="dividers"] .dv-well[data-surface="subtle"] {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="dividers"] .dv-well[data-surface="inverse"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
 }
 
 [data-page="dividers"] .dv-well .divider {
@@ -188,7 +188,7 @@
 }
 
 [data-page="dividers"] .dv-panel {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--space-20);
   display: flex;
@@ -215,7 +215,7 @@
 
 [data-page="dividers"] .dv-list,
 [data-page="dividers"] .dv-bleed {
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
 }
 
@@ -240,7 +240,7 @@
 [data-page="dividers"] .dv-avatar,
 [data-page="dividers"] .dv-avatar-sm {
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,13 +384,13 @@
 }
 
 [data-page="dividers"] .dv-note[data-tone="danger"] {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 [data-page="dividers"] .dv-misuse {
   border: var(--stroke-default) solid var(--border-strong);
   border-radius: var(--radius-16);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   padding: var(--icon-gap-inline);
   display: flex;
   flex-direction: column;
@@ -402,7 +402,7 @@
   border-bottom-width: var(--stroke-focus);
   border-bottom-color: var(--text-disabled);
   border-radius: var(--radius-compact);
-  background: var(--surface-card);
+  background: var(--background-primary);
   padding: var(--icon-gap-default) var(--pad-chip-x);
   display: flex;
   justify-content: space-between;
@@ -466,7 +466,7 @@
 [data-page="dividers"] .dv-chip,
 [data-page="dividers"] .dv-icon-btn {
   height: var(--size-field-small);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   border-radius: var(--radius-pill);
   font-size: var(--type-hint-size);
   display: flex;
@@ -485,7 +485,7 @@
 
 [data-page="dividers"] .dv-phone {
   border-radius: var(--radius-28);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   padding: var(--space-16);
   display: flex;
   flex-direction: column;
@@ -509,7 +509,7 @@
 
 [data-page="dividers"] .dv-group {
   border-radius: var(--radius-group);
-  background: var(--surface-card);
+  background: var(--background-primary);
   padding-inline-start: var(--space-16);
 }
 
@@ -570,7 +570,7 @@
 
 [data-page="dividers"] .dv-activity {
   border-radius: var(--radius-group);
-  background: var(--surface-card);
+  background: var(--background-primary);
   padding: 0 var(--space-16);
 }
 
@@ -587,7 +587,7 @@
   position: relative;
   height: calc(var(--space-56) * 5 + var(--space-20));
   border-radius: var(--radius-28);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   overflow: hidden;
 }
 
@@ -626,7 +626,7 @@
   flex: none;
   height: var(--size-control-mobile);
   border-radius: var(--radius-control);
-  background: var(--surface-card);
+  background: var(--background-primary);
   padding: 0 var(--pad-input-x);
   display: flex;
   align-items: center;
@@ -654,7 +654,7 @@
 }
 
 [data-page="dividers"] .dv-space + .dv-space {
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 [data-page="dividers"] .dv-space:not(.dv-space-head) b {
@@ -700,7 +700,7 @@
 
 [data-page="dividers"] .dv-mark[data-ok="false"] {
   background: var(--status-error-tint);
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 [data-page="dividers"] .dv-mark .hala-icon {
@@ -736,13 +736,13 @@
 
 [data-page="dividers"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); }
 [data-page="dividers"] .bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
-[data-page="dividers"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
-[data-page="dividers"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+[data-page="dividers"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
+[data-page="dividers"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
 [data-page="dividers"] .dv-screen { display: flex; flex-direction: column; gap: var(--space-16); padding-bottom: var(--space-16); }
-[data-page="dividers"] .dv-screen-box { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-12); background: var(--surface-card); }
-[data-page="dividers"] .dv-screen-box[data-surface="inverse"] { background: var(--surface-inverse); color: var(--text-on-brand); }
-[data-page="dividers"] .dv-screen-box[data-surface="subtle"] { background: var(--surface-subtle); }
+[data-page="dividers"] .dv-screen-box { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-12); background: var(--background-primary); }
+[data-page="dividers"] .dv-screen-box[data-surface="inverse"] { background: var(--background-inverse); color: var(--text-on-action); }
+[data-page="dividers"] .dv-screen-box[data-surface="subtle"] { background: var(--background-subtle); }
 [data-page="dividers"] .dv-screen-row { display: flex; justify-content: space-between; gap: var(--space-12); }
 [data-page="dividers"] .dv-screen-meta { display: flex; align-items: center; justify-content: center; gap: var(--icon-gap-inline); font-size: var(--type-caption-size); }
 

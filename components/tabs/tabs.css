@@ -5,7 +5,7 @@
   align-items: flex-end;
   gap: var(--gap-tabs);
   min-width: 0;
-  border-bottom: var(--stroke-default) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-quiet);
   font-family: var(--font-sans);
 }
 
@@ -74,7 +74,7 @@
   height: var(--size-tab-counter);
   padding: 0 var(--pad-tab-counter-x);
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);

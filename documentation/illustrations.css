@@ -8,7 +8,7 @@
 
 [data-page="illustrations"] .il-card {
   margin: 0;
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   display: flex;
@@ -71,7 +71,7 @@
 }
 
 [data-page="illustrations"] .il-mode {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--space-16) var(--layout-card-padding-x) var(--layout-card-padding-x);
   display: flex;
@@ -116,7 +116,7 @@
 }
 
 [data-page="illustrations"] .il-pair-card {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-20);
   padding: var(--space-16) var(--space-20);
   display: flex;
@@ -139,11 +139,11 @@
 }
 
 [data-page="illustrations"] .il-pair-card[data-kind="dont"] .il-pair-label {
-  color: var(--status-danger);
+  color: var(--danger);
 }
 
 [data-page="illustrations"] .il-files {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--space-8) var(--layout-card-padding-x);
   overflow-x: auto;
@@ -156,7 +156,7 @@
   padding: var(--space-12) 0;
   align-items: center;
   font-size: var(--docs-type-body-s-size);
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
 [data-page="illustrations"] .il-file span:not(:first-child) {

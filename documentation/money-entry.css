@@ -20,7 +20,7 @@
   gap: var(--space-16);
   padding: var(--space-20);
   border-radius: var(--radius-16);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .med-web:lang(ar),
@@ -35,9 +35,9 @@
   flex-direction: column;
   gap: var(--space-16);
   padding: var(--space-20);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-20);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .med-bar {
@@ -47,7 +47,7 @@
   justify-content: space-between;
   gap: var(--space-12);
   padding-block-start: var(--space-16);
-  border-block-start: var(--stroke-default) solid var(--border-subtle);
+  border-block-start: var(--stroke-default) solid var(--border-quiet);
 }
 
 .med-note,
@@ -60,7 +60,7 @@
   gap: var(--space-8);
   padding: var(--space-16);
   border-radius: var(--radius-16);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
 }
 
 .med-combo-title { font-size: var(--type-body-small-size); }
@@ -73,7 +73,7 @@
 [data-page="money-entry"] .med-screen { display: flex; flex-direction: column; width: 100%; }
 [data-page="money-entry"] .med-screen .me-amount { padding-block: var(--space-16); }
 [data-page="money-entry"] .studio-foot { padding: 0; gap: 0; }
-[data-page="money-entry"] .med-foot { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-12) var(--space-16); border-block-start: var(--stroke-default) solid var(--border-subtle); }
+[data-page="money-entry"] .med-foot { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-12) var(--space-16); border-block-start: var(--stroke-default) solid var(--border-quiet); }
 [data-page="money-entry"] .med-foot .med-wide { margin-inline: var(--space-16); }
 [data-page="money-entry"] .med-pin-top { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-16); }
 [data-page="money-entry"] .med-resend { margin: 0; color: var(--text-secondary); font-size: var(--type-caption-size); }
@@ -91,7 +91,7 @@
 [data-page="money-entry"] .med-pad .me-keypad[data-style="plain"] { padding-inline: 0; }
 
 /* Responsive: the same screens at three widths. */
-[data-page="money-entry"] .med-frame { box-sizing: border-box; width: 100%; border-radius: var(--radius-12); background: var(--surface-card); overflow: hidden; }
+[data-page="money-entry"] .med-frame { box-sizing: border-box; width: 100%; border-radius: var(--radius-12); background: var(--background-primary); overflow: hidden; }
 [data-page="money-entry"] .med-frame[data-width="desktop"] { background: none; }
 [data-page="money-entry"] .med-frame[data-width="tablet"] { max-width: calc(var(--space-56) * 13.5); }
 [data-page="money-entry"] .med-frame[data-width="mobile"] { max-width: calc(var(--space-56) * 7); }

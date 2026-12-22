@@ -4,7 +4,7 @@
 [data-page="overlays"] .ov-inline { width: 100%; min-width: 0; }
 /* Arabic panels start in the component column, like the English ones. */
 [data-page="overlays"] .ov-inline .overlay { width: fit-content; max-width: 100%; }
-[data-page="overlays"] .ov-inline .overlay-panel { border: var(--stroke-default) solid var(--border-subtle); }
+[data-page="overlays"] .ov-inline .overlay-panel { border: var(--stroke-default) solid var(--border-quiet); }
 [data-page="overlays"] .ov-stack { display: flex; flex-direction: column; gap: var(--space-24); width: 100%; min-width: 0; }
 
 [data-page="overlays"] .ov-stage {
@@ -13,7 +13,7 @@
   min-width: 0;
   height: calc(var(--space-56) * 10);
   border-radius: var(--radius-group);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
   overflow: hidden;
   contain: layout;
 }
@@ -37,13 +37,13 @@
 [data-page="overlays"] .ov-tile {
   height: var(--space-40);
   border-radius: var(--radius-12);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="overlays"] .ov-list {
   position: absolute;
   inset: var(--space-16);
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-16);
   padding: var(--space-8) var(--space-16);
 }
@@ -54,7 +54,7 @@
   margin: 0;
   padding: var(--space-12) var(--space-8);
   border: 0;
-  border-bottom: var(--stroke-default) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-quiet);
   background: transparent;
   display: flex;
   justify-content: space-between;
@@ -66,8 +66,8 @@
   text-align: start;
 }
 
-[data-page="overlays"] .ov-tx:hover { background: var(--surface-subtle); }
-[data-page="overlays"] .ov-tx[aria-current="true"] { background: var(--surface-selected); }
+[data-page="overlays"] .ov-tx:hover { background: var(--background-subtle); }
+[data-page="overlays"] .ov-tx[aria-current="true"] { background: var(--background-selected); }
 [data-page="overlays"] .ov-tx:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
 
 [data-page="overlays"] .ov-row {
@@ -80,7 +80,7 @@
   max-width: 100%;
   padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
   border-radius: var(--radius-12);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -104,8 +104,8 @@
   width: 100%;
   padding: var(--space-12);
   border-radius: var(--radius-16);
-  border: var(--stroke-default) solid var(--border-subtle);
-  background: var(--surface-card);
+  border: var(--stroke-default) solid var(--border-quiet);
+  background: var(--background-primary);
   box-shadow: var(--shadow-menu);
 }
 
@@ -121,7 +121,7 @@
   font-size: var(--type-caption-size);
 }
 
-[data-page="overlays"] .ov-day[data-edge="true"] { background: var(--surface-inverse); color: var(--text-on-inverse); }
+[data-page="overlays"] .ov-day[data-edge="true"] { background: var(--background-inverse); color: var(--text-on-inverse); }
 [data-page="overlays"] .ov-day[data-in="true"] { background: var(--action-soft); }
 
 /* Phones at about the Figma screen size, so sheet heights hold their content. */
@@ -133,7 +133,7 @@
   width: calc(var(--space-56) * 4);
   padding-block: var(--space-12);
   border-radius: var(--radius-12);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 [data-page="overlays"] .ov-handle-demo .overlay-handle { padding: 0; cursor: default; }
 
@@ -143,7 +143,7 @@
 [data-page="overlays"] .studio-box > h4 { display: none; }
 [data-page="overlays"] .studio-browser .ov-web { position: relative; min-height: calc(var(--space-56) * 9); contain: layout; }
 [data-page="overlays"] .ov-web { display: flex; flex-direction: column; gap: var(--space-8); }
-[data-page="overlays"] .ov-web-row { padding: var(--space-12) var(--space-16); border-radius: var(--radius-12); background: var(--surface-subtle); font-size: var(--type-body-small-size); }
+[data-page="overlays"] .ov-web-row { padding: var(--space-12) var(--space-16); border-radius: var(--radius-12); background: var(--background-subtle); font-size: var(--type-body-small-size); }
 [data-page="overlays"] .ov-web-row:has(button) { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-4); }
 /* The menu opens over the rows, under the button it belongs to. */
 [data-page="overlays"] .ov-web-menu { position: absolute; inset-block-start: calc(var(--space-56) + var(--space-8)); inset-inline-end: var(--space-24); }

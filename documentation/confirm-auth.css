@@ -13,9 +13,9 @@
   box-sizing: border-box;
   min-block-size: calc(var(--space-56) * 15);
   overflow: hidden;
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
   color: var(--text-primary);
 }
 
@@ -32,7 +32,7 @@
 .cad-page-title { margin: 0; font-size: var(--type-title-large-size); line-height: var(--type-title-large-line); font-weight: var(--type-title-large-weight); }
 .cad-page-sub { margin: 0; color: var(--text-secondary); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
 .cad-page-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.cad-list { padding: var(--space-8) var(--space-16); border-radius: var(--radius-20); background: var(--surface-card); }
+.cad-list { padding: var(--space-8) var(--space-16); border-radius: var(--radius-20); background: var(--background-primary); }
 
 /* Phones from the studio device */
 .cad-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7.2)), 1fr)); gap: var(--space-32) var(--space-20); }
@@ -40,7 +40,7 @@
 [data-page="confirm-auth"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 .studio-screen .studio-body.cad-body { justify-content: flex-start; align-items: stretch; padding: var(--space-8) var(--space-16) var(--space-16); overflow: auto; }
 .cad-review { display: flex; flex-direction: column; gap: var(--space-16); }
-.cad-review .br-receipt { --br-notch: var(--surface-canvas); }
+.cad-review .br-receipt { --br-notch: var(--background-canvas); }
 .cad-review:lang(ar),
 .cad-card:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 .cad-card { display: flex; flex-direction: column; gap: var(--space-24); }
@@ -50,9 +50,9 @@
   box-sizing: border-box;
   max-inline-size: calc(var(--space-56) * 14.9);
   padding-block-end: var(--space-40);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
 }
 
 .cad-ipad-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: var(--space-12) var(--space-16); text-align: center; }
@@ -60,7 +60,7 @@
 
 /* Parts */
 .cad-dialogs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 8)), 1fr)); gap: var(--space-20); }
-.cad-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--surface-canvas); }
+.cad-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--background-canvas); }
 /* The dialog sizes the stage, so no example scrolls inside itself. */
 .cad-stage > .ca-overlay[data-contained="true"] { position: relative; min-block-size: 0; padding: var(--space-24) var(--space-16); }
 .cad-stage > .ca-overlay .overlay-panel { position: relative; inset: auto; max-block-size: none; max-inline-size: 100%; margin-inline: auto; transform: none; }

@@ -687,7 +687,7 @@
           [busy, "While loading", "aria-busy=\"true\""]]);
       const rootStyle = getComputedStyle(document.documentElement);
       const gradient = rootStyle.getPropertyValue("--gradient-primary");
-      const labelColor = rootStyle.getPropertyValue("--text-on-brand").trim();
+      const labelColor = rootStyle.getPropertyValue("--text-on-action").trim();
       const stops = gradient.match(/#[0-9a-fA-F]{6}/g) || [];
       card("Contrast", "White label on both ends of the primary gradient, measured from the token. Button labels are 16 px or smaller, so they need 4.5 : 1.",
         stops.map((hex, index) => {
@@ -1162,15 +1162,15 @@
       sizes.append(table(
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
-          ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-4, --radius-pill, --surface-pressed")],
+          ["Segmented track", "padding 4, radius/pill, background/pressed", code("--space-4, --radius-pill, --background-pressed")],
           ["Segment S", "72 \u00d7 32, Label/XSmall 13 SemiBold. Chart headers, inside cards and tables.", code("--size-segment-small, --size-sm")],
           ["Segment M", "104 \u00d7 40, Label/Small 14 Medium. Default: page sections and drawers.", code("--size-segment-medium, --size-md")],
           ["Segment L", "130 \u00d7 48, Label/Medium 15 SemiBold. Mobile and key choices, e.g. transfer type.", code("--size-segment-large, --space-48")],
           ["Segment full width", "44 high, equal widths, Label/Medium 15 SemiBold", code("--target-web")],
           ["Choice chip", "40 high, padding 16, border/button 1.5, gap 8", code("--size-md, --space-16, --stroke-1-5, --space-8")],
-          ["Filter chip", "36 high, padding 14, selected fill and Action/Primary border", code("--size-icon-tile-default, --surface-selected")],
+          ["Filter chip", "36 high, padding 14, selected fill and Action/Primary border", code("--size-icon-tile-default, --background-selected")],
           ["Icon toggle", "tile 40 \u00d7 36, radius 8; group padding 4, gap 2, radius 12", code("--size-md, --radius-8, --radius-12")],
-          ["Attached", "46 high, radius/pill (Tile 12), border/button 1, items 44", code("--border-control, --radius-pill, --radius-12")],
+          ["Attached", "46 high, radius/pill (Tile 12), border/button 1, items 44", code("--border-button, --radius-pill, --radius-12")],
           ["Split", "M 44 (padding 20, chevron 44), L 52 (padding 28, chevron 56)", code("--button-height, --space-56")],
           ["Split menu", "240 wide, padding 6, radius 12, Shadow/Floating", code("--icon-gap-inline, --radius-12, --shadow-2")],
           ["Action sheet", "options radius 20, rows 52, gap 8", code("--radius-20, --size-control-mobile, --space-8")],
@@ -1183,9 +1183,9 @@
         ["State", "Fill", "Text", "Code"],
         [
           ["Default", "none", "text/tertiary", code("--text-tertiary")],
-          ["Selected", "background/primary + Shadow/Raised", "text/primary", code("--surface-card, --shadow-1, --text-primary")],
-          ["Hover (web)", "background/primary at 55%", "text/primary", code("color-mix of --surface-card 55%")],
-          ["Pressed", "background/primary at 80%", "text/primary", code("color-mix of --surface-card 80%")],
+          ["Selected", "background/primary + Shadow/Raised", "text/primary", code("--background-primary, --shadow-1, --text-primary")],
+          ["Hover (web)", "background/primary at 55%", "text/primary", code("color-mix of --background-primary 55%")],
+          ["Pressed", "background/primary at 80%", "text/primary", code("color-mix of --background-primary 80%")],
           ["Focus", "Focus/Ring", "text/primary", code("--focus-ring, offset --space-4")],
           ["Disabled (whole group)", "opacity/45", "unchanged", code("--opacity-45")],
         ]
@@ -1636,23 +1636,23 @@
           ["Label (floating)", "Caption/Regular 13, text/primary", code("--type-caption-size, --text-primary")],
           ["Value", "Body/Regular; numbers Number/Medium (Hala Mono)", code("--type-body-regular-size, --type-number-medium-size")],
           ["Helper", "Caption/Regular, text/hint, 6 below the box", code("--type-caption-size, --text-hint, --icon-gap-inline")],
-          ["Success mark", "22 round, success fill", code("--size-badge-feature, --status-success")],
-          ["Strength", "4 bars 4 high, gap 4; level in Label/XSmall", code("--space-4, --status-success")],
+          ["Success mark", "22 round, success fill", code("--size-badge-feature, --success")],
+          ["Strength", "4 bars 4 high, gap 4; level in Label/XSmall", code("--space-4, --success")],
           ["OTP box", "70 × 80, radius 12, gap 10, Number/Large", code("--size-otp-box, --size-otp, --radius-12, --type-number-large-size")],
-          ["Compact field", "36 high, padding 12, gap 8, radius pill or 8, border/button", code("--size-field-small, --pad-chip-x, --space-8, --radius-8, --border-control")],
+          ["Compact field", "36 high, padding 12, gap 8, radius pill or 8, border/button", code("--size-field-small, --pad-chip-x, --space-8, --radius-8, --border-button")],
         ]
       ));
       const states = section("Field states", "What changes on each state of the box.");
       states.append(table(
         ["State", "Fill", "Border", "Code"],
         [
-          ["Empty, Filled", "background/primary", "border/input 1", code("--surface-card, --border-input")],
-          ["Hover (web)", "background/primary", "input/border-hover 1", code("--border-input-hover")],
+          ["Empty, Filled", "background/primary", "border/input 1", code("--background-primary, --border-input")],
+          ["Hover (web)", "background/primary", "input/border-hover 1", code("--input-border-hover")],
           ["Focus", "background/primary", "text/primary 1.5 + Focus/Input", code("--text-primary, --shadow-input")],
-          ["Error", "input/bg-error", "error 1", code("--surface-input-error, --status-error")],
-          ["Success", "background/primary", "border/input 1, success mark", code("--status-success")],
-          ["Disabled", "input/bg-disabled", "input/border-muted 1", code("--surface-input-disabled, --border-input-muted")],
-          ["Read-only", "input/bg-readonly", "input/border-muted 1", code("--surface-input-readonly, --border-input-muted")],
+          ["Error", "input/bg-error", "error 1", code("--input-bg-error, --error")],
+          ["Success", "background/primary", "border/input 1, success mark", code("--success")],
+          ["Disabled", "input/bg-disabled", "input/border-muted 1", code("--input-bg-disabled, --input-border-muted")],
+          ["Read-only", "input/bg-readonly", "input/border-muted 1", code("--input-bg-readonly, --input-border-muted")],
         ]
       ));
       panes.specs.append(specs, states);
@@ -1932,11 +1932,11 @@
       states.append(table(
         ["State", "Fill", "Border", "Counter and helper", "Code"],
         [
-          ["Empty, Filled", "background/primary", "border/input 1", "control/border, text/hint", code("--surface-card, --border-input")],
+          ["Empty, Filled", "background/primary", "border/input 1", "control/border, text/hint", code("--background-primary, --border-input")],
           ["Focus", "background/primary", "text/primary 1.5 + Focus/Input", "no change", code("--text-primary, --shadow-input")],
           ["Near limit", "background/primary", "border/input 1", "status/warning/solid", code("--status-warning-solid")],
-          ["Error", "input/bg-error", "error 1", "error", code("--surface-input-error, --status-error")],
-          ["Disabled", "input/bg-disabled", "input/border-muted 1", "control/border", code("--surface-input-disabled, --border-input-muted, --text-disabled")],
+          ["Error", "input/bg-error", "error 1", "error", code("--input-bg-error, --error")],
+          ["Disabled", "input/bg-disabled", "input/border-muted 1", "control/border", code("--input-bg-disabled, --input-border-muted, --text-disabled")],
         ]
       ));
       panes.specs.append(specs, states);
@@ -2301,9 +2301,9 @@
           ["Hover (web)", "Off: border text/secondary. On: control/on-pressed", "Off: control/track-hover. On: control/on-pressed", code("--text-secondary, --control-on-pressed, --control-track-hover")],
           ["Pressed", "Focus/Control halo; on fill control/on-pressed", "Off: control/track-pressed", code("--shadow-control, --control-track-pressed")],
           ["Focus", "Focus/Ring", "Focus/Ring", code("--focus-ring")],
-          ["Disabled", "background/subtle, border/button", "background/pressed; on: border/control-hover", code("--surface-subtle, --surface-pressed, --border-control-hover")],
-          ["Error", "error/soft, error border", "error/track; on: error", code("--status-error-tint, --status-error-track, --status-error")],
-          ["Selected card", "background/selected, 2 action/primary", "", code("--surface-selected, --action-primary")],
+          ["Disabled", "background/subtle, border/button", "background/pressed; on: border/control-hover", code("--background-subtle, --background-pressed, --border-control-hover")],
+          ["Error", "error/soft, error border", "error/track; on: error", code("--status-error-tint, --error-track, --error")],
+          ["Selected card", "background/selected, 2 action/primary", "", code("--background-selected, --action-primary")],
         ]
       ));
       panes.specs.append(specs, states);
@@ -2557,14 +2557,14 @@
         [
           ["Field", "height 60, radius 8, padding 14, border/input; label Caption/Regular", code("--size-input, --radius-8, --border-input, --type-caption-size")],
           ["Field, open", "border 1.5 text/primary, Focus/Input; chevron up", code("--stroke-1-5, --text-primary, --shadow-input")],
-          ["Field, error", "error border, input/bg-error; helper in error", code("--status-error, --surface-input-error")],
-          ["Field, disabled", "input/border-muted, input/bg-disabled", code("--border-input-muted, --surface-input-disabled")],
+          ["Field, error", "error border, input/bg-error; helper in error", code("--error, --input-bg-error")],
+          ["Field, disabled", "input/border-muted, input/bg-disabled", code("--input-border-muted, --input-bg-disabled")],
           ["Menu", "radius 12, padding 6, gap 2, input/border-muted, Shadow/Menu", code("--radius-12, --icon-gap-inline, --gap-input-label, --shadow-menu")],
           ["Option", "height 44 (Bank 48), radius 8, padding 12, gap 12", code("--size-control-fixed, --target-android, --radius-8, --pad-chip-x")],
-          ["Option, hover and selected", "background/sunken; background/selected", code("--surface-sunken, --surface-selected")],
+          ["Option, hover and selected", "background/sunken; background/selected", code("--background-sunken, --background-selected")],
           ["Mark", "32 circle, avatar tint 1, Label/XSmall", code("--size-avatar-s, --avatar-tint-1, --avatar-text-1")],
           ["Tag", "height 28, pill, status/success tint and text", code("--size-badge-lg, --status-success-tint, --status-success-text")],
-          ["Footer", "top border, Clear Label/Small, count Body/Small", code("--border-input-muted, --action-ghost-text, --text-tertiary")],
+          ["Footer", "top border, Clear Label/Small, count Body/Small", code("--input-border-muted, --action-ghost-text, --text-tertiary")],
         ]
       ));
       panes.specs.append(specs);
@@ -2816,9 +2816,9 @@
           ["Label", "Label/Small; active and pressed Label/Small Strong", code("--type-body-small-size, --font-weight-semibold")],
           ["Label colour", "tertiary; hover secondary; active and focus primary; disabled", code("--text-tertiary, --text-secondary, --text-primary, --text-disabled")],
           ["Line", "2, text/primary; pressed border/strong", code("--size-tab-underline, --text-primary, --border-strong")],
-          ["Counter", "20 high pill, gap 6, background/sunken, Label/XSmall", code("--size-tab-counter, --gap-tab-counter, --surface-sunken")],
+          ["Counter", "20 high pill, gap 6, background/sunken, Label/XSmall", code("--size-tab-counter, --gap-tab-counter, --background-sunken")],
           ["Focus", "2 ring, radius 8, text/primary", code("--stroke-focus, --radius-8, --text-primary")],
-          ["Row", "Hug gap 18, Fill gap 0, 1 line border/quiet", code("--gap-tabs, --stroke-default, --border-subtle")],
+          ["Row", "Hug gap 18, Fill gap 0, 1 line border/quiet", code("--gap-tabs, --stroke-default, --border-quiet")],
         ]
       ));
       panes.specs.append(specs);
@@ -3096,7 +3096,7 @@
           ["Feature label", "radius 8, Overline/Regular", code("--radius-8, --type-overline-size")],
           ["Trend", "24 high, sides 8, gap 2, arrow 12, Number/Medium", code("--size-badge, --space-8, --gap-input-label, --size-icon-trend, --type-number-medium-size")],
           ["Tag", "32 high, start 12, end 4, gap 4, remove 28, icon 16", code("--size-sm, --space-12, --space-4, --space-28, --size-icon-inline")],
-          ["Frosted badge", "24 high, sides 8, white 18% and 25% on dark, 60% and 70% on light, pip 6", code("--size-badge, --space-8, --text-on-brand, --size-badge-dot")],
+          ["Frosted badge", "24 high, sides 8, white 18% and 25% on dark, 60% and 70% on light, pip 6", code("--size-badge, --space-8, --text-on-action, --size-badge-dot")],
         ]
       ));
       panes.specs.append(specs);
@@ -3358,10 +3358,10 @@
           ["Avatar L", "56, Title/Small, icon 24", code("--size-avatar-l, --type-title-small-size, --space-24")],
           ["Avatar XL", "64, Title/Medium, icon 28", code("--size-avatar-xl, --type-title-medium-size, --size-icon-feature")],
           ["Tints", "avatar/tint and avatar/text 1 to 5", code("--avatar-tint-1…5, --avatar-text-1…5")],
-          ["Logo", "white, 1 border, primary icon", code("--surface-card, --border-default, --text-primary")],
+          ["Logo", "white, 1 border, primary icon", code("--background-primary, --border-default, --text-primary")],
           ["Selected badge", "18, green, 2 white ring, check 12", code("--size-check, --text-selected, --stroke-focus")],
           ["Recipient item", "76 wide, ring 64, avatar 56, gap 6, Label/XSmall", code("--width-recipient, --size-recipient-ring, --size-recipient, --icon-gap-inline")],
-          ["Recipient states", "Hover and Pressed fill the ring; Selected ring 2 green; Focus ring 2 ink", code("--surface-hover, --surface-pressed, --text-selected, --text-primary")],
+          ["Recipient states", "Hover and Pressed fill the ring; Selected ring 2 green; Focus ring 2 ink", code("--background-hover, --background-pressed, --text-selected, --text-primary")],
           ["New", "dashed 1.5 border, plus 22", code("--border-width-step, --border-strong, --size-icon-nav")],
           ["Disabled", "avatar faded, name disabled", code("--opacity-45, --text-disabled")],
         ]
@@ -3592,7 +3592,7 @@
           ["Warning", "status/warning/tint and text", code("--status-warning-tint, --status-warning-text")],
           ["Error", "status/error/tint and text", code("--status-error-tint, --status-error-text")],
           ["Neutral", "tile/neutral, text/secondary", code("--tile-neutral, --text-secondary")],
-          ["On grey", "background/primary, text/secondary", code("--surface-card, --text-secondary")],
+          ["On grey", "background/primary, text/secondary", code("--background-primary, --text-secondary")],
         ]
       ));
       panes.specs.append(specs);
@@ -3838,7 +3838,7 @@
         [
           ["Line", "1", code("--stroke-default")],
           ["Hairline", "0.5", code("--stroke-0-5")],
-          ["Subtle", "border/quiet", code("--border-subtle")],
+          ["Subtle", "border/quiet", code("--border-quiet")],
           ["Default", "border/default", code("--border-default")],
           ["Strong", "border/strong", code("--border-strong")],
           ["On tint", "border/tint", code("--border-tint")],
@@ -4106,19 +4106,19 @@
           ["Inline alert", "radius/12, padding 12 and 16, gap 12", code("--radius-12, --space-12, --space-16")],
           ["Alert title", "Label/Medium, status text", code("--type-label-medium-size")],
           ["Alert action", "Label/Small, status solid; Warning uses strong", code("--status-*-solid, --status-warning-strong")],
-          ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-brand")],
+          ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-action")],
           ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-8, --space-12, --space-8")],
           ["Page banner", "radius/12, padding 12 and 20", code("--radius-12, --space-12, --space-20")],
-          ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--surface-inverse, --surface-card, --border-control")],
+          ["Banner button", "36 pill, background/inverse; Inverse style: background/primary with border/button", code("--background-inverse, --background-primary, --border-button")],
           ["Notification", "radius/16, padding 16, Shadow/Floating", code("--radius-16, --space-16, --shadow-2")],
           ["Notification icon tile", "40, radius/12, icon 22", code("--size-icon-tile-nav, --icon-tile-radius-nav, --size-icon-nav")],
           ["Notification avatar", "38, avatar/tint-2", code("--size-avatar-small, --avatar-tint-2")],
           ["Inbox row", "radius/12, padding 12, tile 36", code("--radius-12, --space-12, --size-icon-tile-default")],
           ["Toast", "radius/12, padding 12, gap 10, mark 22, line 2", code("--radius-12, --space-12, --icon-gap-default, --size-icon-nav, --space-2")],
           ["Toast time", "4 s, 6 s with an action; errors stay", code("dur (docs demo)")],
-          ["Snackbar", "52 min, radius/12, background/inverse, Shadow/Overlay", code("--size-control-mobile, --radius-12, --surface-inverse, --shadow-3")],
+          ["Snackbar", "52 min, radius/12, background/inverse, Shadow/Overlay", code("--size-control-mobile, --radius-12, --background-inverse, --shadow-3")],
           ["Snackbar error icon", "error/450", code("--ref-error-450")],
-          ["In-app banner", "radius/16, border/quiet, Shadow/Floating", code("--radius-16, --border-subtle, --shadow-2")],
+          ["In-app banner", "radius/16, border/quiet, Shadow/Floating", code("--radius-16, --border-quiet, --shadow-2")],
         ]
       ));
       panes.specs.append(specs);
@@ -4353,7 +4353,7 @@
           ["Circle", "38, size/avatar-small", code("--size-avatar-small")],
           ["Block", "radius/12", code("--radius-12")],
           ["List row", "padding 12 and 16, gap 12", code("--space-12, --space-16")],
-          ["Table row", "52 high, padding 16, gap 24, border/quiet", code("--space-16, --space-24, --border-subtle")],
+          ["Table row", "52 high, padding 16, gap 24, border/quiet", code("--space-16, --space-24, --border-quiet")],
           ["Spinner sizes", "S 16, M 20, L 24", code("--size-icon-inline, --size-icon-default, --space-24")],
           ["Spinner colour", "Track icon/secondary at 25%, arc icon/primary", code("--text-tertiary, --text-primary")],
           ["Spinner turn", "1 s, linear", code("--motion-spin")],
@@ -4615,7 +4615,7 @@
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
           ["Bar heights", "S 4, M 8, L 12, pill", code("--progress-height-s / m / l, --radius-pill")],
-          ["Bar track", "background/sunken", code("--surface-sunken")],
+          ["Bar track", "background/sunken", code("--background-sunken")],
           ["Bar tones", "green/550, status warning, error and neutral solid", code("--action-primary, --status-*-solid")],
           ["Ring", "32, 56, 80; stroke 4, 6, 8; track chart/grid", code("--size-sm, --space-56, --chart-grid")],
           ["Ring value", "Mono/Caption (M), Mono/Body (L)", code("--type-mono-caption-size, --type-body-regular-size")],
@@ -5313,7 +5313,7 @@
           ["Leading", "Icon tile 36, avatar 32 to 38", code("--size-list-tile, --size-avatar-m")],
           ["Title, subtitle", "Body/Medium, Body/Small", code("--type-body-medium-size, --type-body-small-size")],
           ["Day header", "Overline, padding 16 / 16 / 8", code("--type-overline-size")],
-          ["Detail row", "padding 12, quiet line", code("--space-12, --border-subtle")],
+          ["Detail row", "padding 12, quiet line", code("--space-12, --border-quiet")],
           ["Product image", "48 row, 128 card", code("--space-48")],
           ["Quantity stepper", "36 buttons", code("--size-list-tile")],
         ]
@@ -7615,13 +7615,13 @@
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Bar chart", "Plot 160 high, grid line at the top and the middle, baseline at the bottom", "--chart-plot, --chart-grid, --border-default"],
-        ["Bar", "Single: online on top, POS under. Pair: money in and money out side by side", "--chart-1, --chart-2, --surface-inverse, --chart-bar-muted"],
+        ["Bar", "Single: online on top, POS under. Pair: money in and money out side by side", "--chart-1, --chart-2, --background-inverse, --chart-bar-muted"],
         ["Chart card, web", "Padding 24, gap 24, radius 16", "--space-24, --radius-16, --border-default"],
         ["Chart card, app", "Padding 20, gap 16, radius 20, no border", "--space-20, --space-16, --radius-20"],
         ["Share bar", "Segments 10 high with a 3 gap, radius 5", "--chart-share-height, --chart-share-gap, --chart-share-radius"],
         ["Legend swatch", "8 dot", "--chart-swatch"],
         ["Ranked row", "Label, amount, then the bar or sparkline and trend", "--space-8, --size-input"],
-        ["Sparkline", "Area at 18% under a 2 line", "--chart-1, --status-error, --text-tertiary"],
+        ["Sparkline", "Area at 18% under a 2 line", "--chart-1, --error, --text-tertiary"],
         ["Line chart", "Plot 160 high, dashed threshold with a label at the end", "--status-warning-solid, --chart-1"],
       ]));
       panes.specs.append(specs);
@@ -8049,11 +8049,11 @@
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Amount entry", "Amount text XL (232 × 52 for 1,250.00), gap 12, padding 16 top and bottom", "--type-display-size, --type-number-transfer-size, --space-12, --space-16"],
         ["Caption", "Body/Small, with the balance as Amount text XS", "--type-body-small-size, --type-mono-caption-size"],
-        ["Quick amount chip", "36 high, padding 14, gap 8, pill, Amount text S", "--type-number-medium-size, --space-8, --surface-sunken"],
+        ["Quick amount chip", "36 high, padding 14, gap 8, pill, Amount text S", "--type-number-medium-size, --space-8, --background-sunken"],
         ["Error and Warning", "Amount and caption in the status text colour", "--status-error-text, --status-warning-text"],
         ["Keypad Plain", "Keys 56 high in three columns, rows 4 apart, padding 16 on the sides", "--size-key, --space-4, --space-16"],
-        ["Keypad Keys", "Keys 48 high, radius 8, gap 6 and 8, on a sunken tray", "--size-key-compact, --gap-keys, --surface-sunken"],
-        ["Key", "Digit Number/Keypad 26, letters 11 with 1.5 tracking, Pressed fills hover, Disabled uses the disabled text", "--type-number-keypad-size, --surface-hover, --text-disabled"],
+        ["Keypad Keys", "Keys 48 high, radius 8, gap 6 and 8, on a sunken tray", "--size-key-compact, --gap-keys, --background-sunken"],
+        ["Key", "Digit Number/Keypad 26, letters 11 with 1.5 tracking, Pressed fills hover, Disabled uses the disabled text", "--type-number-keypad-size, --background-hover, --text-disabled"],
         ["Recipient strip", "Item 76 wide, ring 64, gap 12, label Overline, name Label/XSmall, account Mono/Caption, strip gap 10", "--width-recipient, --size-recipient-ring, --space-10, --space-12"],
       ]));
       panes.specs.append(specs);
@@ -8276,7 +8276,7 @@
       specs.append(table(["Part", "Size", "Tokens"], [
         ["Payment card", "Full 336 × 212, Medium 264 wide, aspect 1.586, corner 16 on Full and in scale on Medium, network mark 24 high, 21 from the edges", "--card-width-full, --card-width-medium, --card-aspect, --radius-card, --card-unit"],
         ["State veil and badge", "Frozen 38%, Not activated 45%, Expired 55%, Locked 22%, Shipped 18%, Cancelled 42%, Replaced 55%; badge pill, blur 6", "--card-tint-frozen, --card-tint-inactive, --card-tint-expired, --card-on-dark, --card-on-light, --card-badge-blur"],
-        ["Show details", "Glass on media button over the art; the Details side is a dark veil with number, expiry, CVV, name and a copy button per field", "--glass-media-fill, --surface-inverse"],
+        ["Show details", "Glass on media button over the art; the Details side is a dark veil with number, expiry, CVV, name and a copy button per field", "--glass-media-fill, --background-inverse"],
         ["Card mini", "S, M and L artwork only, same 1.586 ratio", "--radius-card"],
         ["Card carousel", "One card with neighbours peeking, dots 6 and 18 wide, fan step 14", "--card-peek, --card-dot, --card-dot-active, --card-fan-step"],
       ]));
@@ -8481,7 +8481,7 @@
         ["Balance hero · Plain", "Label 14, amount 48 sign and 38 digits, eye 36", "--type-body-small-size, --text-secondary"],
         ["Account header", "Greeting 66 high, Compact 52 high, icon buttons 36, switcher 28", "--space-8, --space-12"],
         ["Balance header", "Inline gap 24, Stacked gap 16, actions 44 high", "--space-16, --space-24"],
-        ["Receipt card", "Radius 24, notch cut at the divider, rows in the same order in every state", "--radius-20, --size-notch, --surface-card"],
+        ["Receipt card", "Radius 24, notch cut at the divider, rows in the same order in every state", "--radius-20, --size-notch, --background-primary"],
       ]));
       panes.specs.append(specs);
 
@@ -9555,7 +9555,7 @@
 
       const specs = section("Specs", "Sizes and tokens by part.");
       specs.append(table(["Part", "Size", "Tokens"], [
-        ["Confirm dialog", "480 wide, radius 20", code("--radius-20, --surface-card, --shadow-modal")],
+        ["Confirm dialog", "480 wide, radius 20", code("--radius-20, --background-primary, --shadow-modal")],
         ["Confirm dialog · header", "Padding 20, 12 under it, gap 12. Close button Secondary S", code("--space-20, --space-12, --type-title-medium-size")],
         ["Confirm dialog · progress", "Progress bar S at 50% and 100%, padding 20 at the sides, 12 under it", code("--space-20, --space-12")],
         ["Confirm dialog · body", "Padding 4 / 20 / 8, gap 12", code("--space-4, --space-20, --space-8, --space-12")],
@@ -9563,7 +9563,7 @@
         ["Code boxes", "6 boxes, 80 high, gap 10, radius 12. They share the width: 65 each in the dialog", code("--size-otp, --radius-12, --type-number-large-size")],
         ["Biometric confirm", "Button Ink L, 52 high, full width in the app", code("createButton({ variant: \"ink\", size: \"lg\" })")],
         ["Wallet badge", "52 high, the width of the card", code("createButton({ variant: \"ink\", size: \"lg\" })")],
-        ["Result hero", "Ring 96, disc 64, icon 28, padding 24 above and below, gap 16", code("--status-info-tint, --status-info-text, --surface-card")],
+        ["Result hero", "Ring 96, disc 64, icon 28, padding 24 above and below, gap 16", code("--status-info-tint, --status-info-text, --background-primary")],
         ["Waiting for approval", "Gap 24 between the hero, the checklist and the button", code("--space-24")],
       ]));
       panes.specs.append(specs);

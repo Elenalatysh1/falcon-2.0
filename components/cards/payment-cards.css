@@ -40,18 +40,18 @@
   user-select: none;
 }
 
-.pay-card[data-product="purchase"] { --pay-text: var(--card-text-purchase); }
-.pay-card[data-product="expense"] { --pay-text: var(--card-text-expense); }
-.pay-card[data-product="corporate"] { --pay-text: var(--card-text-corporate); }
+.pay-card[data-product="purchase"] { --pay-text: var(--card-purchase-text); }
+.pay-card[data-product="expense"] { --pay-text: var(--card-expense-text); }
+.pay-card[data-product="corporate"] { --pay-text: var(--card-corporate-text); }
 .pay-card[data-product="corporate-platinum"] { --pay-text: var(--card-text-corporate-platinum); }
 .pay-card[data-product="corporate-mada"] { --pay-text: var(--card-text-corporate-mada); }
-.pay-card[data-product="cash"] { --pay-text: var(--card-text-cash); }
-.pay-card[data-product="platinum"] { --pay-text: var(--card-text-platinum); }
-.pay-card[data-product="sdb"] { --pay-text: var(--card-text-sdb); }
-.pay-card[data-product="hurr-sadu"] { --pay-text: var(--card-text-hurr-sadu); }
-.pay-card[data-product="hurr-najdi"] { --pay-text: var(--card-text-hurr-najdi); }
-.pay-card[data-product="hurr-nafud"] { --pay-text: var(--card-text-hurr-nafud); }
-.pay-card[data-product="hurr-asiri"] { --pay-text: var(--card-text-hurr-asiri); }
+.pay-card[data-product="cash"] { --pay-text: var(--card-cash-text); }
+.pay-card[data-product="platinum"] { --pay-text: var(--card-platinum-text); }
+.pay-card[data-product="sdb"] { --pay-text: var(--card-sdb-text); }
+.pay-card[data-product="hurr-sadu"] { --pay-text: var(--card-hurr-sadu-text); }
+.pay-card[data-product="hurr-najdi"] { --pay-text: var(--card-hurr-najdi-text); }
+.pay-card[data-product="hurr-nafud"] { --pay-text: var(--card-hurr-nafud-text); }
+.pay-card[data-product="hurr-asiri"] { --pay-text: var(--card-hurr-asiri-text); }
 .pay-label,
 .pay-number,
 .pay-scheme,
@@ -225,7 +225,7 @@
   justify-items: center;
   gap: var(--space-8);
   border: var(--border-width-step) dashed var(--border-strong);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   box-shadow: none;
   color: var(--text-secondary);
   font-size: var(--type-body-small-size);
@@ -239,7 +239,7 @@
 }
 
 .pay-card[data-state="placeholder"]:hover .pay-empty {
-  background: var(--surface-hover);
+  background: var(--background-hover);
 }
 
 /* Card mini: artwork only, for rows, pickers and anything under 120 wide. */
@@ -387,7 +387,7 @@
   padding: var(--space-12);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-16);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   font: inherit;
   text-align: start;
@@ -399,7 +399,7 @@ button.pay-option {
 }
 
 button.pay-option:hover {
-  background: var(--surface-hover);
+  background: var(--background-hover);
 }
 
 button.pay-option:active {
@@ -413,7 +413,7 @@ button.pay-option:focus-visible {
 
 .pay-option[data-state="selected"] {
   border: var(--border-width-step) solid var(--border-strong);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .pay-option .pay-mini {
@@ -457,7 +457,7 @@ button.pay-option:focus-visible {
   padding: var(--space-20);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-20);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
 }
 
@@ -475,7 +475,7 @@ button.pay-option:focus-visible {
   inline-size: 100%;
   margin: 0;
   border: 0;
-  border-block-start: var(--stroke-default) solid var(--border-subtle);
+  border-block-start: var(--stroke-default) solid var(--border-quiet);
 }
 
 .pay-offer-facts,

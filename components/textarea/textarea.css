@@ -19,7 +19,7 @@
   padding: var(--pad-badge-x) var(--pad-input-x);
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-8);
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-0);
   cursor: text;
   transition:
@@ -29,11 +29,11 @@
 }
 
 .ta-field:not([data-error="true"]):not([data-state="disabled"]):not([data-state="readonly"]):not([data-state="focus"]) .ta-box:hover {
-  border-color: var(--border-input-hover);
+  border-color: var(--input-border-hover);
 }
 
 .ta-field[data-state="hover"] .ta-box {
-  border-color: var(--border-input-hover);
+  border-color: var(--input-border-hover);
 }
 
 .ta-box:focus-within,
@@ -44,26 +44,26 @@
 }
 
 .ta-field[data-error="true"] .ta-box {
-  border-color: var(--status-error);
-  background: var(--surface-input-error);
+  border-color: var(--error);
+  background: var(--input-bg-error);
 }
 
 
 .ta-field[data-error="true"] .ta-box:focus-within,
 .ta-field[data-state="focus"][data-error="true"] .ta-box {
-  border-color: var(--status-error);
+  border-color: var(--error);
   box-shadow: var(--shadow-input-error);
 }
 
 .ta-field[data-state="disabled"] .ta-box {
-  border-color: var(--border-input-muted);
-  background: var(--surface-input-disabled);
+  border-color: var(--input-border-muted);
+  background: var(--input-bg-disabled);
   cursor: not-allowed;
 }
 
 .ta-field[data-state="readonly"] .ta-box {
-  border-color: var(--border-input-muted);
-  background: var(--surface-input-readonly);
+  border-color: var(--input-border-muted);
+  background: var(--input-bg-readonly);
   cursor: default;
 }
 
@@ -78,7 +78,7 @@
 
 .ta-field[data-error="true"] .ta-label,
 .ta-field[data-state="error"] .ta-label {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .ta-field[data-state="disabled"] .ta-label,
@@ -183,7 +183,7 @@
 
 .ta-field[data-error="true"] .ta-hint,
 .ta-field[data-state="error"] .ta-hint {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .ta-field[data-success="true"] .ta-hint {
@@ -214,7 +214,7 @@
 }
 
 .ta-count[data-tone="over"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 .ta-field[data-state="disabled"] .ta-hint,
@@ -234,7 +234,7 @@
 }
 
 .ta-stage {
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
 }
 
@@ -274,7 +274,7 @@
   flex-direction: column;
   gap: var(--space-12);
   padding: var(--space-20);
-  border: var(--stroke-default) solid var(--border-input-muted);
+  border: var(--stroke-default) solid var(--input-border-muted);
   border-radius: var(--radius-group);
   box-shadow: var(--shadow-2);
 }
@@ -304,9 +304,9 @@
   height: calc(var(--space-28) + var(--space-4));
   margin: 0;
   padding: 0 var(--space-12);
-  border: var(--stroke-default) solid var(--border-control);
+  border: var(--stroke-default) solid var(--border-button);
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
@@ -369,7 +369,7 @@
   gap: var(--space-4);
   padding: var(--space-12);
   border-radius: var(--radius-4) var(--radius-control) var(--radius-control) var(--radius-control);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .ta-bubble strong {
@@ -395,7 +395,7 @@
   flex-direction: column;
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-control);
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-0);
   transition:
     border-color var(--motion-fast) var(--ease-out),
@@ -439,7 +439,7 @@
 }
 
 .ta-tool:hover {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
 }
 
@@ -450,7 +450,7 @@
   padding: 0 var(--pad-input-x);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--border-subtle);
+  background: var(--border-quiet);
   color: var(--text-disabled);
   font-family: var(--font-sans);
   font-size: var(--type-hint-size);
@@ -462,7 +462,7 @@
 }
 
 .ta-send[data-ready="true"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
   cursor: pointer;
 }
@@ -477,7 +477,7 @@
   position: relative;
   height: calc(var(--space-56) * 10 + var(--space-40));
   border-radius: var(--space-32);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -487,7 +487,7 @@
 .ta-phone-bar {
   position: relative;
   z-index: 1;
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 /* The chat mock is only as tall as its messages. */
@@ -507,7 +507,7 @@
   width: calc(var(--space-32) + var(--space-4));
   height: calc(var(--space-32) + var(--space-4));
   border-radius: var(--radius-pill);
-  background: var(--surface-card);
+  background: var(--background-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -539,7 +539,7 @@
   padding: 0 var(--pad-input-x);
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-8);
-  background: var(--surface-card);
+  background: var(--background-primary);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -567,7 +567,7 @@
   padding: var(--pad-badge-x) var(--pad-input-x);
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-8);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
   text-align: start;
@@ -609,7 +609,7 @@
   height: var(--size-control-mobile);
   border-radius: var(--radius-pill);
   background: var(--gradient-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
   font-size: var(--type-input-size);
   font-weight: var(--font-weight-semibold);
   display: flex;
@@ -661,7 +661,7 @@
   width: var(--space-32);
   height: var(--space-40);
   border-radius: var(--radius-6);
-  background: var(--surface-card);
+  background: var(--background-primary);
   box-shadow: var(--shadow-1);
   display: flex;
   align-items: center;
@@ -670,8 +670,8 @@
 }
 
 .ta-chat-bar {
-  background: var(--surface-card);
-  border-bottom: var(--stroke-default) solid var(--border-input-muted);
+  background: var(--background-primary);
+  border-bottom: var(--stroke-default) solid var(--input-border-muted);
 }
 
 .ta-support {
@@ -721,13 +721,13 @@
 .ta-msg[data-side="them"] {
   align-self: flex-start;
   border-radius: var(--radius-4) var(--radius-group) var(--radius-group) var(--radius-group);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .ta-msg[data-side="me"] {
   align-self: flex-end;
   border-radius: var(--radius-group) var(--radius-4) var(--radius-group) var(--radius-group);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
 }
 
@@ -736,8 +736,8 @@
   align-items: flex-end;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-12) var(--space-20);
-  background: var(--surface-card);
-  border-top: var(--stroke-default) solid var(--border-input-muted);
+  background: var(--background-primary);
+  border-top: var(--stroke-default) solid var(--input-border-muted);
 }
 
 .ta-round {
@@ -751,13 +751,13 @@
 }
 
 .ta-round[data-tone="sunken"] {
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
 }
 
 .ta-round[data-tone="brand"] {
   background: var(--gradient-primary);
-  color: var(--text-on-brand);
+  color: var(--text-on-action);
 }
 
 .ta-pill {
@@ -766,7 +766,7 @@
   max-height: calc(var(--space-56) * 2 + var(--space-8));
   padding: var(--space-8) var(--pad-input-x);
   border-radius: var(--radius-20);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   font-size: var(--type-input-size);
   line-height: var(--type-body-regular-line);
 }

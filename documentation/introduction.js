@@ -158,14 +158,14 @@
   const colorHead = el("div", "gs-spread");
   colorHead.append(el("strong", "", "Color"), el("span", "gs-open", "Open →"));
   const swatches = el("div", "gs-swatches");
-  [["var(--brand-500)", "Hala green"], ["var(--surface-inverse)", ""], ["var(--surface-canvas)", ""], ["var(--action-soft)", ""], ["var(--brand-300)", ""]].forEach(([fill, label]) => {
+  [["var(--brand-500)", "Hala green"], ["var(--background-inverse)", ""], ["var(--background-canvas)", ""], ["var(--action-soft)", ""], ["var(--brand-300)", ""]].forEach(([fill, label]) => {
     const swatch = el("span", "gs-swatch", label);
     swatch.style.background = fill;
     if (!label) swatch.style.color = "transparent";
     swatches.append(swatch);
   });
   const dots = el("div", "gs-dots");
-  ["var(--chart-1)", "var(--status-warning)", "var(--status-error)", "var(--status-info)", "var(--chart-4)"].forEach((fill) => {
+  ["var(--chart-1)", "var(--warning)", "var(--error)", "var(--info)", "var(--chart-4)"].forEach((fill) => {
     const dot = el("i", "");
     dot.style.background = fill;
     dots.append(dot);

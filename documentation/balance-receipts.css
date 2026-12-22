@@ -14,12 +14,12 @@
 /* Web frames: the App shell sidebar, the top bar and the page */
 .brd-app {
   box-sizing: border-box;
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
   display: flex;
   min-block-size: calc(var(--space-56) * 15);
   overflow: hidden;
   border-radius: var(--radius-16);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
 }
 
 .brd-app:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
@@ -30,7 +30,7 @@
 .brd-activity {
   padding: var(--space-12) var(--space-16) var(--space-16);
   border-radius: var(--radius-20);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 .brd-section {
@@ -52,7 +52,7 @@
   inline-size: min(100%, calc(var(--space-56) * 10.6));
   padding: var(--space-32) var(--space-24);
   border-radius: var(--radius-16);
-  background: var(--surface-canvas);
+  background: var(--background-canvas);
 }
 
 .brd-a4:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
@@ -71,7 +71,7 @@
 .brd-home { display: flex; flex-direction: column; gap: var(--space-16); padding-block-start: var(--space-8); }
 .brd-recent .brd-section { padding-inline: 0; }
 .brd-review { padding-block-start: var(--space-8); }
-.brd-review .br-receipt { --br-notch: var(--surface-canvas); }
+.brd-review .br-receipt { --br-notch: var(--background-canvas); }
 
 /* States */
 [data-br="states"] .spec-matrix { padding-block-end: var(--space-8); }
@@ -89,7 +89,7 @@
 .brd-switcher { align-self: flex-start; margin-block-end: var(--space-8); }
 [data-br="responsive"] { display: flex; flex-direction: column; }
 .brd-frames { display: flex; flex-direction: column; }
-.brd-frame { box-sizing: border-box; border: var(--stroke-default) solid var(--border-subtle); inline-size: 100%; border-radius: var(--radius-16); background: var(--surface-canvas); overflow: hidden; }
+.brd-frame { box-sizing: border-box; border: var(--stroke-default) solid var(--border-quiet); inline-size: 100%; border-radius: var(--radius-16); background: var(--background-canvas); overflow: hidden; }
 .brd-frame[data-width="tablet"] { max-inline-size: calc(var(--space-56) * 14.9); }
 .brd-frame[data-width="mobile"] { max-inline-size: calc(var(--space-56) * 7); }
 .brd-frame .brd-app { border: 0; border-radius: 0; }
@@ -102,9 +102,9 @@
 }
 
 [data-br="states"] .spec-items > .br-balance-header { flex: 1; }
-[data-br="states"] .brd-group > .br-perforation { inline-size: 100%; box-sizing: border-box; background: var(--surface-card); --br-notch: var(--surface-canvas); }
+[data-br="states"] .brd-group > .br-perforation { inline-size: 100%; box-sizing: border-box; background: var(--background-primary); --br-notch: var(--background-canvas); }
 
 /* Studio stage */
 .brd-view { display: grid; justify-items: center; inline-size: 100%; }
 /* These two take the width of what holds them. */
-.brd-view > :is(.br-balance-header, .br-perforation) { inline-size: 100%; box-sizing: border-box; --br-notch: var(--surface-canvas); }
+.brd-view > :is(.br-balance-header, .br-perforation) { inline-size: 100%; box-sizing: border-box; --br-notch: var(--background-canvas); }

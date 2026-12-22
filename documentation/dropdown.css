@@ -1,6 +1,6 @@
 /* Drop down page. Rows come from specimens.css; the control from components/inputs. */
 [data-page="dropdown"] .ddn-sheet {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
 }
@@ -54,12 +54,12 @@
 }
 
 [data-page="dropdown"] .ddn-dd-mark {
-  color: var(--status-success);
+  color: var(--success);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="dropdown"] .ddn-dd-mark[data-ok="false"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 [data-page="dropdown"] .ddn-screen {
@@ -72,7 +72,7 @@
 }
 
 [data-page="dropdown"] .ddn-bottom {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24) var(--radius-24) 0 0;
   box-shadow: var(--shadow-menu);
 }

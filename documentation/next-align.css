@@ -22,7 +22,7 @@
   gap: var(--space-12);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   border-radius: var(--radius-24);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="pagination"] .pgz-kicker,

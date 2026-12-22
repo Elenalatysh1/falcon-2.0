@@ -6,7 +6,7 @@ const colors = [
   ["Ink", "var(--text-primary)", "default"],
   ["Tertiary", "var(--text-tertiary)", ""],
   ["Green 600", "var(--action-primary)", ""],
-  ["Danger", "var(--status-danger)", ""],
+  ["Danger", "var(--danger)", ""],
 ];
 
 const groups = [
@@ -343,14 +343,14 @@ function toolbar() {
 
 function tiles() {
   const rows = [
-    ["Neutral tile", "Default for list rows and quick actions", "var(--surface-sunken)", "var(--text-primary)", "account", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["Brand tile", "Selected item, promoted feature", "var(--action-soft)", "var(--action-primary)", "sparkles", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["Success", "Settled, verified, done", "var(--action-soft)", "var(--action-primary)", "success", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["Warning", "Pending, needs action", "var(--status-warning-tint)", "var(--status-warning)", "pending", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["Error", "Declined, failed", "var(--status-error-tint)", "var(--status-danger)", "error", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["Info", "Frozen, information", "var(--status-info-tint)", "var(--status-info)", "freeze", "var(--surface-card)", "var(--text-primary)", "var(--text-tertiary)"],
-    ["On gradient", "White icon on primary or card art", "rgba(255,255,255,.18)", "var(--text-on-brand)", "cards", "var(--gradient-card)", "var(--text-on-brand)", "var(--brand-300)"],
-    ["On ink", "Tooltips, dark cards", "rgba(255,255,255,.1)", "var(--text-on-brand)", "lock", "var(--surface-inverse)", "var(--text-on-brand)", "var(--text-disabled)"],
+    ["Neutral tile", "Default for list rows and quick actions", "var(--background-sunken)", "var(--text-primary)", "account", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["Brand tile", "Selected item, promoted feature", "var(--action-soft)", "var(--action-primary)", "sparkles", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["Success", "Settled, verified, done", "var(--action-soft)", "var(--action-primary)", "success", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["Warning", "Pending, needs action", "var(--status-warning-tint)", "var(--warning)", "pending", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["Error", "Declined, failed", "var(--status-error-tint)", "var(--danger)", "error", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["Info", "Frozen, information", "var(--status-info-tint)", "var(--info)", "freeze", "var(--background-primary)", "var(--text-primary)", "var(--text-tertiary)"],
+    ["On gradient", "White icon on primary or card art", "rgba(255,255,255,.18)", "var(--text-on-action)", "cards", "var(--gradient-card)", "var(--text-on-action)", "var(--brand-300)"],
+    ["On ink", "Tooltips, dark cards", "rgba(255,255,255,.1)", "var(--text-on-action)", "lock", "var(--background-inverse)", "var(--text-on-action)", "var(--text-disabled)"],
   ];
   const host = iconPage.querySelector("[data-tiles]");
   rows.forEach(([title, copy, tileBg, tileFg, name, card, titleColor, copyColor]) => {
@@ -463,11 +463,11 @@ function practice() {
     ]],
     [true, "Color icons with the text color or a status color.", () => [
       tinted("var(--action-primary)", draw("success", { px: "var(--size-badge)" })),
-      tinted("var(--status-danger)", draw("error", { px: "var(--size-badge)" })),
+      tinted("var(--danger)", draw("error", { px: "var(--size-badge)" })),
     ]],
     [false, "Use status colors for decoration.", () => [
-      tinted("var(--status-warning)", draw("transfers", { px: "var(--size-badge)" })),
-      tinted("var(--status-info)", draw("cards", { px: "var(--size-badge)" })),
+      tinted("var(--warning)", draw("transfers", { px: "var(--size-badge)" })),
+      tinted("var(--info)", draw("cards", { px: "var(--size-badge)" })),
     ]],
     [true, "Put the icon before the label. Icon-only buttons need a tooltip.", () => {
       const row = el("span", "tip");

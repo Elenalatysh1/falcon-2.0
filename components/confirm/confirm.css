@@ -71,7 +71,7 @@
 .ca-hero-ring,
 .ca-hero-disc { display: grid; place-items: center; border-radius: var(--radius-pill); }
 .ca-hero-ring { inline-size: var(--ca-ring); block-size: var(--ca-ring); background: var(--ca-tint); }
-.ca-hero-disc { inline-size: var(--ca-disc); block-size: var(--ca-disc); background: var(--surface-card); color: var(--ca-tone); }
+.ca-hero-disc { inline-size: var(--ca-disc); block-size: var(--ca-disc); background: var(--background-primary); color: var(--ca-tone); }
 .ca-hero-disc .hala-icon { inline-size: var(--space-28); block-size: var(--space-28); }
 .ca-hero[data-tone="success"] { --ca-tint: var(--status-success-tint); --ca-tone: var(--status-success-text); }
 .ca-hero[data-tone="info"] { --ca-tint: var(--status-info-tint); --ca-tone: var(--status-info-text); }

@@ -1,7 +1,7 @@
 /* Badges page. Rows come from specimens.css; the badge from components/badges. */
 
 [data-page="badges"] .bd-sheet {
-  background: var(--surface-card);
+  background: var(--background-primary);
   border-radius: var(--radius-24);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   display: flex;
@@ -57,7 +57,7 @@
   display: inline-flex;
   padding: var(--space-8);
   border-radius: var(--radius-12);
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
 }
 
 [data-page="badges"] .bd-money {
@@ -79,7 +79,7 @@
   width: var(--size-control-fixed);
   height: var(--size-control-fixed);
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  background: var(--background-sunken);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -116,7 +116,7 @@
 [data-page="badges"] .bd-anchor .badge[data-tone="count"][data-variant="presence"] {
   top: var(--space-8);
   right: var(--space-8);
-  border-color: var(--surface-sunken);
+  border-color: var(--background-sunken);
 }
 
 [data-page="badges"] .bd-anchor .badge[data-tone="online"],
@@ -175,7 +175,7 @@
 [data-page="badges"] .bd-tabs {
   display: flex;
   justify-content: space-around;
-  border-top: var(--stroke-default) solid var(--border-subtle);
+  border-top: var(--stroke-default) solid var(--border-quiet);
   padding-top: var(--space-12);
 }
 
@@ -290,7 +290,7 @@
 
 [data-page="badges"] .bd-table-head {
   padding: var(--space-8) 0;
-  border-bottom: var(--stroke-default) solid var(--border-subtle);
+  border-bottom: var(--stroke-default) solid var(--border-quiet);
   color: var(--text-label);
   font-family: var(--font-mono);
   font-size: var(--type-overline-size);
@@ -305,7 +305,7 @@
 
 [data-page="badges"] .bd-table-row {
   padding: var(--space-12) 0;
-  border-bottom: var(--stroke-default) solid var(--surface-sunken);
+  border-bottom: var(--stroke-default) solid var(--background-sunken);
   font-size: var(--docs-type-body-s-size);
 }
 
@@ -351,7 +351,7 @@
 }
 
 [data-page="badges"] .bd-cycle:hover {
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="badges"] .bd-person {
@@ -363,7 +363,7 @@
 }
 
 [data-page="badges"] .bd-person + .bd-person {
-  border-top-color: var(--border-subtle);
+  border-top-color: var(--border-quiet);
 }
 
 [data-page="badges"] .bd-person .bd-anchor {
@@ -425,7 +425,7 @@
 
 [data-page="badges"] .bd-meta {
   border-radius: var(--radius-20);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   padding: var(--space-4) var(--space-16);
 }
 
@@ -533,7 +533,7 @@
   gap: var(--pad-row-y);
   padding: var(--space-12);
   border-radius: var(--radius-20);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 [data-page="badges"] .bd-mini {
@@ -644,12 +644,12 @@
 }
 
 [data-page="badges"] .bd-dd-mark {
-  color: var(--status-success);
+  color: var(--success);
   font-weight: var(--font-weight-bold);
 }
 
 [data-page="badges"] .bd-dd-mark[data-ok="false"] {
-  color: var(--status-error);
+  color: var(--error);
 }
 
 @media (max-width: 760px) {

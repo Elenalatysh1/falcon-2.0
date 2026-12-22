@@ -10,7 +10,7 @@
 [data-page="date-pickers"] .dp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--size-card-medium-width), 100%), 1fr)); gap: var(--space-16); }
 [data-page="date-pickers"] .dp-fields .dp-field { width: 100%; }
 
-[data-page="date-pickers"] .dp-surface { padding: var(--space-16); border-radius: var(--radius-16); background: var(--surface-card); }
+[data-page="date-pickers"] .dp-surface { padding: var(--space-16); border-radius: var(--radius-16); background: var(--background-primary); }
 [data-page="date-pickers"] .dp-matrix { align-items: center; justify-items: center; row-gap: var(--space-12); }
 [data-page="date-pickers"] .dp-matrix .spec-row { justify-self: start; }
 

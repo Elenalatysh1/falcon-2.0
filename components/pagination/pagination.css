@@ -73,7 +73,7 @@
 .pgz-arrow {
   position: relative;
   border: var(--stroke-default) solid var(--control-border);
-  background: var(--surface-card);
+  background: var(--background-primary);
   color: var(--text-primary);
   cursor: pointer;
 }
@@ -90,14 +90,14 @@
 }
 
 .pgz-page[aria-current="page"] {
-  background: var(--surface-inverse);
+  background: var(--background-inverse);
   color: var(--text-on-inverse);
 }
 
 .pgz-page:hover:not([aria-current="page"]),
 .pgz-page[data-state="hover"],
 .pgz-arrow:hover:not(:disabled),
-.pgz-arrow[data-state="hover"] { background: var(--surface-hover); }
+.pgz-arrow[data-state="hover"] { background: var(--background-hover); }
 
 .pgz-page:focus-visible,
 .pgz-page[data-state="focus"],
@@ -178,7 +178,7 @@
   box-sizing: border-box;
   padding: var(--space-12);
   border-radius: var(--radius-12);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
   color: var(--text-tertiary);
   font-family: var(--font-sans);
   font-size: var(--type-body-small-size);

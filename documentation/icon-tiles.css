@@ -7,14 +7,14 @@
   min-width: 0;
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   border-radius: var(--radius-24);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 [data-page="icon-tiles"] .it-sheet .it-card {
   flex: 0 1 calc(var(--space-56) * 10);
   min-width: 0;
   padding: var(--space-8);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
 }
 
 [data-page="icon-tiles"] .it-sheet .it-card[data-phone] { flex-basis: calc(var(--space-56) * 6); }
@@ -30,7 +30,7 @@
   display: inline-grid;
   padding: var(--space-8);
   border-radius: var(--radius-12);
-  background: var(--surface-subtle);
+  background: var(--background-subtle);
 }
 
 .it-side {
@@ -53,8 +53,8 @@
   line-height: var(--type-body-small-line);
 }
 
-[data-page="icon-tiles"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
-[data-page="icon-tiles"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+[data-page="icon-tiles"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
+[data-page="icon-tiles"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
 [data-page="icon-tiles"] .it-screen {
   display: flex;

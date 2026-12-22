@@ -7,7 +7,7 @@
   min-width: 0;
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   border-radius: var(--radius-24);
-  background: var(--surface-card);
+  background: var(--background-primary);
 }
 
 /* Lists and strips sit inside the sheet, so their own card is only an outline. */
@@ -15,7 +15,7 @@
   flex: 1;
   min-width: 0;
   padding: var(--space-8);
-  border: var(--stroke-default) solid var(--border-subtle);
+  border: var(--stroke-default) solid var(--border-quiet);
 }
 
 /* Cards hug a readable width, so Arabic starts near the label column too. */
@@ -63,8 +63,8 @@
   line-height: var(--type-body-small-line);
 }
 
-[data-page="avatars"] .bd-dd-mark { color: var(--status-success); font-weight: var(--font-weight-bold); }
-[data-page="avatars"] .bd-dd-mark[data-ok="false"] { color: var(--status-error); }
+[data-page="avatars"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
+[data-page="avatars"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
 @media (max-width: 760px) {
   [data-page="avatars"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
