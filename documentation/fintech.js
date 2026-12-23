@@ -692,6 +692,11 @@
     android: "The Hala names are suggested until the Android library is ready.",
   };
 
+  screens.samples.fintech = (view) => {
+    const options = { ...view, amount: 8250, setAmount: () => {}, go: () => {} };
+    return view.platform === "web" ? fit(webScreen("amount", options), 1120) : appScreen("amount", options);
+  };
+
   build({
     page: "fintech",
     group: ["Patterns", "#card"],

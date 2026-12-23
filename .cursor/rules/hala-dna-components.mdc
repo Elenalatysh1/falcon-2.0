@@ -10,7 +10,7 @@ Every HALA DNA component uses the same name, anatomy, variants, and states on We
 ## Contract
 
 - Public API uses the same concepts: `label`, `variant`, `size`, `disabled`, leading icon, trailing icon.
-- Variants are `primary`, `ink`, `secondary`, `tonal`, `ghost`, and `destructive`. Sizes are `lg`, `md`, `sm`, and `xs`.
+- Variants are `primary`, `ink`, `secondary`, `quiet`, `tonal`, `ghost`, `destructive`, `glass`, and `glass-media`. Sizes are `lg`, `md`, `sm`, and `xs`.
 - `xs` is web only. On Android and iOS the tap target stays at least 44.
 - Required states: default, pressed, disabled, loading. Web also has hover and focus. Document any state a platform cannot show.
 

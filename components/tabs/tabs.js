@@ -102,6 +102,15 @@
       });
     }
 
+    /* On a phone the row scrolls: bring the open tab fully into view, sideways only. */
+    function reveal(tab) {
+      if (!tab || root.scrollWidth <= root.clientWidth) return;
+      const row = root.getBoundingClientRect();
+      const box = tab.getBoundingClientRect();
+      if (box.left < row.left) root.scrollLeft += box.left - row.left;
+      else if (box.right > row.right) root.scrollLeft += box.right - row.right;
+    }
+
     function select(index, focus) {
       if (index < 0 || index === current) {
         if (focus && tabs[index]) tabs[index].focus();
@@ -113,6 +122,7 @@
         tabs[index].focus();
         tabs[index].scrollIntoView({ block: "nearest", inline: "nearest" });
       }
+      requestAnimationFrame(() => reveal(tabs[current]));
       if (options.onChange) options.onChange(items[index].value, items[index]);
     }
 
@@ -130,6 +140,12 @@
       event.preventDefault();
       select(tabs.indexOf(enabled[next]), true);
     });
+
+    /* The row may be hidden, or waiting for its font, when it is made. */
+    if (!specimen && window.ResizeObserver) {
+      new ResizeObserver(() => reveal(tabs[current])).observe(root);
+      document.fonts?.ready.then(() => reveal(tabs[current]));
+    }
 
     paint();
     root.select = (value) => select(items.findIndex((item) => item.value === value), false);

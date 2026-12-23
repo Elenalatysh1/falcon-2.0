@@ -385,6 +385,8 @@
     android: "The Hala names are suggested until the Android library is ready.",
   };
 
+  screens.samples.dash = (view) => (view.platform === "web" ? fit(webScreen("home", view), 1120) : appScreen("home", view));
+
   build({
     page: "dash",
     group: ["Patterns", "#card"],

@@ -531,6 +531,10 @@
     android: "The system back button works by itself. Keep the values in one ViewModel, so nothing is lost.",
   };
 
+  screens.samples.workflows = ({ lang, theme, platform }) => (platform === "web"
+    ? fit(flow({ theme, ...userStep(1, lang, { go: () => {} }) }), 1120)
+    : cardStep(1, lang, platform, theme, () => {}));
+
   build({
     page: "workflows",
     group: ["Patterns", "#card"],

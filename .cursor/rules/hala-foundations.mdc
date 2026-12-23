@@ -7,13 +7,13 @@ alwaysApply: true
 
 `styles/foundations.css` is the design system. It is the only source of color, type, spacing, radius, border, shadow, motion, and layout. Import it once at the app root. Every component uses these variables.
 
-Token names match the foundations: `brand/500` is `--brand-500`, `space/16` is `--space-16`, `text/primary` is `--text-primary`.
+Token names match the foundations: `action/primary` is `--action-primary`, `space/16` is `--space-16`, `text/primary` is `--text-primary`.
 
 ## Components
 
 Component CSS, HTML, and React `style` values come from `styles/foundations.css` only.
 
-- Color: `--brand-*`, `--text-*`, `--surface-*`, `--status-*`, `--chart-*`, `--gradient-*`
+- Color: `--action-*`, `--text-*`, `--background-*`, `--border-*`, `--status-*`, `--chart-*`, `--gradient-*`
 - Space and size: `--space-*`, `--pad-*`, `--gap-*`, `--size-*`, `--icon-*`, `--layout-*`, `--inset-row`
 - Radius, border, shadow, motion: `--radius-*`, `--border-*`, `--shadow-*`, `--motion-*`, `--ease-*`, `--focus-ring`
 - Type: `--font-*`, `--type-*`, or a `.type-*` class
@@ -31,7 +31,7 @@ A missing value is added to `styles/foundations.css` first. The component then r
   background: var(--background-primary);
   padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
   border-radius: var(--radius-20);
-  box-shadow: var(--shadow-1);
+  border: var(--stroke-default) solid var(--border-quiet);
   color: var(--text-primary);
 }
 ```

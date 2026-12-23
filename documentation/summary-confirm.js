@@ -476,6 +476,11 @@
     android: "The Hala names are suggested until the Android library is ready.",
   };
 
+  screens.samples["summary-confirm"] = (view) => {
+    const options = { ...view, go: () => {} };
+    return view.platform === "web" ? fit(webScreen("review", "transfer", options), 1240) : appScreen("review", "transfer", options);
+  };
+
   build({
     page: "summary-confirm",
     group: ["Patterns", "#card"],

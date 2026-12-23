@@ -730,6 +730,8 @@
     android: "The Hala names are suggested until the Android library is ready.",
   };
 
+  screens.samples.banking = (view) => (view.platform === "web" ? fit(webScreen("card", view), 1120) : appScreen("card", view));
+
   build({
     page: "banking",
     group: ["Patterns", "#card"],

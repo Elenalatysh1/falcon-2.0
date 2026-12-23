@@ -260,6 +260,8 @@
     android: "HalaTheme is the name we suggest for your app, see the Colors page. Scaffold keeps the content clear of the bars.",
   };
 
+  screens.samples["page-backgrounds"] = ({ lang, theme, platform }) => (platform === "web" ? fit(webScreen("send", lang, theme), 1120) : appScreen("inbox", lang, platform, theme));
+
   build({
     page: "page-backgrounds",
     group: ["Patterns", "#card"],

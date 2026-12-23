@@ -7,7 +7,7 @@ alwaysApply: false
 # iOS
 
 - Build HALA DNA components in SwiftUI.
-- Map color, type, spacing, radius, border, and shadow to tokens in `styles/foundations.css`. Keep raw colors and point sizes out of views. Use the same names (`brand/500`, `space/4`, `radius/xl`).
+- Map color, type, spacing, radius, border, and shadow to tokens in `styles/foundations.css`. Keep raw colors and point sizes out of views. Use the same names (`action/primary`, `space/16`, `radius/20`).
 - Touch targets are at least 44 pt.
 - Support Dynamic Type. Give every control a VoiceOver label.
 - Map icons through HALA DNA icon names so the same icon exists on Web and Android.

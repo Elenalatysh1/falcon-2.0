@@ -27,7 +27,7 @@ button { background: var(--gradient-primary); padding: 0 var(--pad-button-x); }
 
 ## Naming
 
-Use the same component and token names on every platform: `Button`, `brand/500`, `space/4`. Map those names into platform syntax. Do not invent a second palette.
+Use the same component and token names on every platform: `Button`, `action/primary`, `space/16`. Map those names into platform syntax. Do not invent a second palette.
 
 ## Accessibility
 

@@ -173,7 +173,8 @@
 
   function highlight(text) {
     return text.split("\n").map((line) => {
-      const at = /^\s*\/\*/.test(line) ? 0 : line.indexOf("//");
+      /* "://" is an address, not a comment. */
+      const at = /^\s*\/\*/.test(line) ? 0 : line.search(/(?<!:)\/\//);
       const code = at < 0 ? line : line.slice(0, at);
       const comment = at < 0 ? "" : `<span class="tk-c">${escapeHtml(line.slice(at))}</span>`;
       return escapeHtml(code)
@@ -182,13 +183,21 @@
     }).join("\n");
   }
 
-  function codeBlock(getSnippets, notes, initial) {
+  /* names: [key, label] pairs for a block that switches between files or tools, not platforms. */
+  const PLATFORM_TABS = [["web", "Web"], ["ios", "iOS · SwiftUI"], ["android", "Android · Compose"]];
+  function codeBlock(getSnippets, notes, initial, names = PLATFORM_TABS) {
     const block = el("div", "studio-code");
     const bar = el("div", "studio-code-bar");
     const pre = el("pre");
     const note = el("div", "studio-code-note");
     let current = initial;
-    const tabs = [["web", "Web"], ["ios", "iOS · SwiftUI"], ["android", "Android · Compose"]].map(([key, label]) => {
+    const tabs = names.map(([key, label]) => {
+      if (names.length === 1) {
+        const file = el("span", "studio-code-file", label);
+        file.dataset.platform = key;
+        bar.append(file);
+        return file;
+      }
       const button = el("button", "", label);
       button.type = "button";
       button.dataset.platform = key;
@@ -210,9 +219,9 @@
     bar.append(copyButton);
     block.append(bar, pre, note);
     function paint() {
-      tabs.forEach((tab) => tab.setAttribute("aria-pressed", tab.dataset.platform === current ? "true" : "false"));
+      if (names.length > 1) tabs.forEach((tab) => tab.setAttribute("aria-pressed", tab.dataset.platform === current ? "true" : "false"));
       pre.innerHTML = highlight(getSnippets()[current]);
-      note.textContent = notes[current] || "";
+      note.textContent = notes?.[current] || "";
       note.hidden = !note.textContent;
     }
     block.refresh = paint;
@@ -282,7 +291,7 @@
     const intro = el("div", "studio-intro");
     const props = el("div", "studio-props");
     const links = el("div", "studio-links");
-    [["Open in Figma", config.figma, "secondary"], ["View source", config.source, "ghost"]].forEach(([label, href, variant]) => {
+    [["Open in Figma", config.figma, "secondary"], ["View source", config.source, "ghost"]].filter(([, href]) => href).forEach(([label, href, variant]) => {
       const link = el("a");
       link.href = href;
       link.target = "_blank";
@@ -316,7 +325,8 @@
     }
 
     const panes = {};
-    const tabsSpec = [["overview", "Overview"], ["usage", "Usage"], ["code", "Code"], ["specs", "Specs"], ["accessibility", "Accessibility"], ["changelog", "Changelog"]];
+    /* config.tabs: [key, label] pairs for a page with its own tabs. The first one opens. */
+    const tabsSpec = config.tabs || [["overview", "Overview"], ["usage", "Usage"], ["code", "Code"], ["specs", "Specs"], ["accessibility", "Accessibility"], ["changelog", "Changelog"]];
     tabsSpec.forEach(([key]) => {
       const pane = el("div", "studio-pane");
       pane.id = `${config.page}-tab-${key}`;
@@ -326,7 +336,7 @@
     const tabs = window.createTabs({
       label: `${config.title} sections`,
       options: tabsSpec.map(([value, label]) => ({ value, label, panel: panes[value] })),
-      value: "overview",
+      value: tabsSpec[0][0],
       onChange: (value) => {
         if (syncing) return;
         const hash = `#${config.page}/${config.page}-tab-${value}`;
@@ -342,7 +352,8 @@
       after.after(panes[key]);
       after = panes[key];
     });
-    if (oldMain) panes.usage.append(oldMain);
+    if (oldMain && panes.usage) panes.usage.append(oldMain);
+    else oldMain?.remove();
 
     let syncing = false;
     function selectTab(key) {

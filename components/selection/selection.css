@@ -250,6 +250,9 @@
   background: var(--gradient-primary-pressed);
 }
 
+/* The ring sits on the box, not around the whole row. */
+.choice:focus-visible { outline: none; }
+
 .choice:focus-visible .choice-box,
 .choice[data-state="focus"] .choice-box {
   outline: var(--focus-ring);

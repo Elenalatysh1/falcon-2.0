@@ -18,7 +18,7 @@ tile.append(icon("cards", { tone: "default" }));
 ## Drawing
 
 - Hala icons are filled shapes on a 16 grid in two tones: icon/primary and icon/secondary. No strokes.
-- Color is `currentColor`. Set it with a text or status token (`--text-primary`, `--text-tertiary`, `--brand-600`, `--danger`). No gradient or one-off color.
+- Color is `currentColor`. Set it with a text or status token (`--text-primary`, `--text-tertiary`, `--text-selected`, `--danger`). No gradient or one-off color.
 - Where an icon is `--text-primary`, set `--icon-secondary: var(--text-tertiary)` next to it. In every other color set `--icon-secondary: currentColor`, so the icon has one tone.
 - Both tones use `currentColor` unless you pass `tone: "default"` (text/primary + text/tertiary) or `tone: "secondary"` (text/secondary + text/tertiary). The secondary tone reads `--icon-secondary`.
 - Sizes are `inline` 16, `default` 20, `nav` 22, and `feature` 28. One size per row.
@@ -32,7 +32,7 @@ tile.append(icon("cards", { tone: "default" }));
 
 ## Animated icons
 
-Sixteen icons have an `Animated` variant on the HALA DNA Icons page. Their moving parts, pivots and checksums live in `icons/source/animated.json` and `animated-sums.json`; the keyframes live in `styles/foundations.css` (`icon-spin`, `icon-ring`, `icon-scan-*` and the rest).
+Figma has more animated icons than the code: sixteen are here so far. Their moving parts, pivots and checksums live in `icons/source/animated.json` and `animated-sums.json`; the keyframes live in `styles/foundations.css` (`icon-spin`, `icon-ring`, `icon-scan-*` and the rest).
 
 ```js
 import { icon, canAnimate, setAnimated } from "./icons/api.js";

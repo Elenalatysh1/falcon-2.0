@@ -7,7 +7,7 @@ alwaysApply: false
 # Android
 
 - Build HALA DNA components in Jetpack Compose.
-- Map color, type, spacing, radius, border, and shadow to tokens in `styles/foundations.css`. Keep raw `Color`, `dp`, and `sp` values out of composables. Use the same names (`brand/500`, `space/4`, `radius/xl`).
+- Map color, type, spacing, radius, border, and shadow to tokens in `styles/foundations.css`. Keep raw `Color`, `dp`, and `sp` values out of composables. Use the same names (`action/primary`, `space/16`, `radius/20`).
 - Touch targets are at least 48.dp.
 - Meaningful icons set `contentDescription`. Decorative icons use `null`.
 - Use Material ripple and system back when they do not change HALA DNA tokens or component meaning.

@@ -643,6 +643,16 @@
   outline: var(--focus-ring);
 }
 
+.studio-code-file {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 var(--space-12);
+  color: var(--text-inverse-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-caption-size);
+  overflow-wrap: anywhere;
+}
+
 .studio-code-bar .studio-copy {
   margin-inline-start: auto;
   color: var(--text-inverse-mint);

@@ -165,5 +165,9 @@
     return host;
   }
 
-  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, flow, flowPhone, phone, fit };
+  /* One still screen from each Patterns page, for the cards on the Introduction page.
+     Each page adds its own: samples.dash = ({ lang, theme, platform }) => node. */
+  const samples = {};
+
+  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, flow, flowPhone, phone, fit, samples };
 })();
