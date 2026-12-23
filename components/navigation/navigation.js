@@ -20,7 +20,7 @@
  */
 (function () {
   const WORDMARK = "../media/type=full, color=brand.svg";
-  const SYMBOL = "../media/type=short, color=brand.svg";
+  const APP_ICON = "../media/type=app-icon, surface=white.svg";
   const NAMES = {
     dashboard: "category",
     transactions: "arrow-swap-horizontal",
@@ -153,7 +153,7 @@
     const img = document.createElement("img");
     img.className = "nv-logo";
     img.alt = "";
-    img.src = word ? WORDMARK : SYMBOL;
+    img.src = word ? WORDMARK : APP_ICON;
     if (word) img.classList.add("nv-word");
     return img;
   }
