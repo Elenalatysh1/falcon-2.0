@@ -1277,7 +1277,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Figma", "The segmented control with four options now shows Day, Week, Month and Year. It takes 2 to 4 options."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-14", "Code", "The groups now match Figma: segment type per size, focus ring, filter chips selected style, icon toggle tiles, split menu and action sheet, and action pair spacing."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, specimen tables with Arabic inside each group, and an In context section."],
         ["2026-10-22", "Docs", "Arabic RTL section from Figma; Arabic amount chips use the Arabic font."],

@@ -26,9 +26,9 @@
   const T = {
     en: {
       crumbs: ["Users", "Invite new user"], steps: ["User details", "Permissions", "Summary"], next: "Next step", send: "Send invite",
-      details: "User details", detailsNote: "Enter the details as they are in the person’s documents.",
+      details: "User details", account: "Account details", accountStep: "Details", detailsNote: "Enter the details as they are in the person’s documents.",
       name: "Full name", id: "National ID or Iqama", birth: "Date of birth", mobile: "Mobile number", email: "Email",
-      last: "Last name", first: "First name", cr: "CR number", opened: "Account opening date", work: "Company number", workEmail: "Company email",
+      last: "Last name", first: "First name", cr: "CR number", opened: "Account opening date", work: "Company phone number", workEmail: "Company email",
       togo: (n) => `${n} digits to go`,
       permissions: "Permissions", permissionsNote: "Choose what this person can do.", all: "Select all permissions", verify: "Can approve as well",
       list: [["Internal transfers", "Between your own accounts"], ["Local transfers", "To any bank in the Kingdom"], ["SADAD", "Government payments and bills"], ["POS", "Request and manage terminals"], ["Users", "Add and remove people"]],
@@ -42,9 +42,9 @@
     },
     ar: {
       crumbs: ["المستخدمون", "دعوة مستخدم"], steps: ["بيانات المستخدم", "الصلاحيات", "الملخص"], next: "الخطوة التالية", send: "إرسال الدعوة",
-      details: "بيانات المستخدم", detailsNote: "أدخل البيانات كما هي في مستندات الشخص.",
+      details: "بيانات المستخدم", account: "بيانات الحساب", accountStep: "البيانات", detailsNote: "أدخل البيانات كما هي في مستندات الشخص.",
       name: "الاسم الكامل", id: "رقم الهوية أو الإقامة", birth: "تاريخ الميلاد", mobile: "رقم الجوال", email: "البريد الإلكتروني",
-      last: "اسم العائلة", first: "الاسم الأول", cr: "رقم السجل التجاري", opened: "تاريخ فتح الحساب", work: "رقم المنشأة", workEmail: "بريد المنشأة",
+      last: "اسم العائلة", first: "الاسم الأول", cr: "رقم السجل التجاري", opened: "تاريخ فتح الحساب", work: "رقم هاتف المنشأة", workEmail: "بريد المنشأة",
       togo: (n) => (n === 1 ? "بقي رقم واحد" : n === 2 ? "بقي رقمان" : `بقي ${n} أرقام`),
       permissions: "الصلاحيات", permissionsNote: "اختر ما يمكن لهذا الشخص فعله.", all: "تحديد كل الصلاحيات", verify: "يمكنه الموافقة أيضاً",
       list: [["التحويلات الداخلية", "بين حساباتك"], ["التحويلات المحلية", "إلى أي بنك في المملكة"], ["سداد", "المدفوعات الحكومية والفواتير"], ["نقاط البيع", "طلب الأجهزة وإدارتها"], ["المستخدمون", "إضافة الأشخاص وحذفهم"]],
@@ -59,16 +59,16 @@
   };
 
   const input = (label, extra = {}) => window.createInput({ label, size: "lg", ...extra });
-  const mobile = (t, label) => input(label, { value: "5033312", format: "phone", prefix: "+966", phone: { togo: t.togo } });
+  const mobile = (t, label, value = "5033312") => input(label, { value, format: "phone", prefix: "+966", phone: { togo: t.togo } });
 
   function fields(lang, two) {
     const t = T[lang];
     const wrap = el("div", "scr-fields");
     const date = (label, value) => input(label, { value, mono: true });
-    if (!two) wrap.append(input(t.name), input(t.id), date(t.birth, "12/12/1999"), mobile(t, t.mobile), input(t.email));
+    if (!two) wrap.append(input(t.name), input(t.id), date(t.birth, "12/12/1994"), mobile(t, t.mobile), input(t.email));
     else {
-      wrap.append(input(t.first), input(t.last), input(t.id), input(t.cr), date(t.birth, "12/12/1999"), date(t.opened, "12/12/2026"),
-        mobile(t, t.mobile), mobile(t, t.work), input(t.email), input(t.workEmail));
+      wrap.append(input(t.first), input(t.last), input(t.id), input(t.cr), date(t.birth, "12/12/1994"), date(t.opened, "12/12/2026"),
+        mobile(t, t.mobile), mobile(t, t.work, "5044412"), input(t.email), input(t.workEmail));
     }
     return wrap;
   }
@@ -111,7 +111,7 @@
     return card;
   }
 
-  const stepper = (lang, names, current) => window.createStepper({ steps: names, current, lang, label: T[lang].steps[current - 1] });
+  const stepper = (lang, names, current) => window.createStepper({ steps: names, current, lang, label: names[current - 1] });
 
   /* step: 1 details, 2 permissions, 3 summary. go(step) runs from the main button. */
   function userStep(step, lang, { two, go, sticky } = {}) {
@@ -122,8 +122,8 @@
       : window.createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: t.next });
     if (go && !last) action.addEventListener("click", () => go(step + 1));
     return {
-      lang, sticky, crumbs: t.crumbs, stepper: stepper(lang, t.steps, step), width: two && step === 1 ? "two" : "one", action,
-      title: [t.details, t.permissions, t.summary][step - 1],
+      lang, sticky, crumbs: t.crumbs, stepper: stepper(lang, two ? [t.accountStep, ...t.steps.slice(1)] : t.steps, step), width: two && step === 1 ? "two" : "one", action,
+      title: [two ? t.account : t.details, t.permissions, t.summary][step - 1],
       note: [t.detailsNote, t.permissionsNote, t.summaryNote][step - 1],
       body: [step === 1 ? fields(lang, two) : step === 2 ? permissions(lang) : summary(lang)],
     };
@@ -563,14 +563,14 @@
           segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
         );
         bar.append(tools);
-        const two = isWeb && state.step === 1 && state.columns === "two";
+        const two = isWeb && state.columns === "two";
         const shot = el("div", "wf-shot");
         shot.append(isWeb
           ? fit(flow({ theme: state.theme, ...userStep(state.step, state.lang, { two, go }) }), 1120)
           : cardStep(state.step, state.lang, state.platform, state.theme, go));
         const background = !isWeb && state.step > 1 ? "background/canvas" : isWeb ? "Gradient/Haze" : "background/primary";
         const facts = el("dl", "ty-facts sp-facts");
-        [["Background", code(background)], ["Width", isWeb ? (two ? "Two columns of 500" : "500") : "Full width"]].forEach(([term, value]) => {
+        [["Background", code(background)], ["Width", isWeb ? (two && state.step === 1 ? "Two columns of 500" : "500") : "Full width"]].forEach(([term, value]) => {
           const fact = el("div");
           const dd = el("dd");
           if (value.code) dd.append(el("code", "", value.text));

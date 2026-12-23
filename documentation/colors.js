@@ -762,7 +762,7 @@ fun Sample() {
       ]));
 
       panes.changelog.append(changelog([
-        ["2026-12-23", "Code", "The Haze gradient sits on background/primary, so in Dark it is #171717 and no longer black, like the flow pages in Figma."],
+        ["2026-12-23", "Code", "The Haze gradient sits on background/primary, so in Dark it is #171717 and no longer black. Same change in Figma."],
         ["2026-12-23", "Code", "control/border is darker in Light: #7C8984, 3.6:1 on white. Check marks use text/on-inverse, so they read in Dark. Same change in Figma."],
         ["2026-12-22", "Code", "Colour variables now have the same names as in Figma. The old names are in the table below."],
         ["2026-12-22", "Code", "Labels, times and the average line are darker in Light. The red count is the same in both themes. Icons on ink surfaces are darker in Dark, and the green gradients end darker."],

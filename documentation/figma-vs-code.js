@@ -30,7 +30,6 @@
     ["Text on the Icons board", "icons", "Eight cards still say Lucide and 1.7", "Hala icons with a 1.5 line", "figma"],
     ["Share bar description", "charts", "Says Other uses chart/bar-muted", "chart/average, like the component", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
-    ["Haze in Dark", "colors", "The Gradient/Haze style stays white", "Sits on background/primary, so it turns dark", "figma"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;
 
