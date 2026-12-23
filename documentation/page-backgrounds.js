@@ -1,642 +1,478 @@
+/* Page backgrounds docs page. Load after screens.js.
+   The screens follow the Templates page in Figma. The background rule is the one agreed on 18 Nov 2026. */
 (function () {
-  const page = document.querySelector('[data-page="page-backgrounds"]');
-  const ready = page
-    && window.createButton
-    && window.createButtonGroup
-    && window.createListItem
-    && window.createList
-    && window.createTransactionRow
-    && window.createBalanceHeader
-    && window.createBalanceHero
-    && window.createAccountHeader
-    && window.createAmountEntry
-    && window.createInput
-    && window.createRecipientStrip
-    && window.createKeypad;
-  if (!ready) return;
+  const studio = window.halaStudio;
+  const screens = window.halaScreens;
+  if (!studio || !screens || !document.querySelector('[data-page="page-backgrounds"]')) return;
+  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { pageHeader, actionBar, web, phone, fit } = screens;
+  const group = (options) => window.createButtonGroup(options);
+  const button = (label, variant = "primary", extra = {}) => window.createButton({ label, variant, size: "md", ...extra });
+  const scroll = document.querySelector(".docs-scroll");
+  const code = (text) => ({ text, code: true });
 
-  const copy = {
+  /* ---------- Copy, from the templates in Figma ---------- */
+
+  const T = {
     en: {
-      brand: "HALA",
-      dashboard: "Dashboard",
-      transactions: "Transactions",
-      transfers: "Transfers",
-      payroll: "Payroll",
-      cards: "Cards",
-      business: "Business",
-      sadad: "SADAD",
-      pos: "POS terminals",
-      invoicing: "Invoicing",
-      locations: "Locations",
-      team: "Team",
-      help: "Help",
-      settings: "Settings",
-      search: "Search or jump to…",
-      company: "Khamis Arabia Trading",
-      send: "Send money",
-      sendNote: "Pay a supplier or another business from your Hala account.",
-      sections: "Sections",
-      workflows: "Workflows",
-      workflowsNote: "Each step is its own card. The gap between cards is space/24.",
-      steps: "Steps",
-      stepsNote: "The request moves through three people.",
-      approval: "Who approves",
-      approvalNote: "The manager sees the reason and the limit before the card is issued.",
-      open: "Open request",
-      draft: "Changes stay a draft until you submit.",
-      cancel: "Cancel",
-      save: "Save and submit",
-      to: "To",
-      reference: "Reference (optional)",
-      referenceHint: "As written on your CR",
-      activity: "Recent activity",
-      home: "Home",
+      crumbs: ["Home", "Transfers", "New transfer"], send: "Send money", sendNote: "Pay a supplier or another business from your Hala account.",
+      to: "To", supplier: "Almarai Supply Co.", find: "Search by name, IBAN or phone", reference: "Reference (optional)", referenceHint: "As written on your CR",
+      draft: "Changes stay a draft until you submit.", cancel: "Cancel", save: "Save and submit", next: "Continue",
+      topUp: "Top up", transfer: "Transfer", activity: "Recent activity", account: "Main account •• 1951", company: "Khamis Arabia Trading",
+      hero: "Hala Business · Muhammad", shop: "Al Baik · Olaya", detail: "12:41 · mada •• 3301", initials: "AB", pending: "Pending", settled: "Settled",
       inbox: "Inbox",
-      transfer: "Send",
-      payments: "Payments",
-      review: "Review",
-      screen: "Screen",
-      platform: "Platform",
-      tabBar: "Tab bar",
-      footer: "Footer",
-      show: "Show",
-      hide: "Hide",
-      homeNote: "Canvas. 16px inset. 24px between the account header, the balance card, and the activity. Tab bar on, footer off.",
-      inboxNote: "Primary. No card. Each row is 24px from the next, so the list is not a divided stack.",
-      transferNote: "Primary. Tab bar off. The action bar and the keypad are the footer, outside the content padding.",
-      trail: ["Home", "Transfers", "New transfer"],
-      crumbs: ["Home", "Workflows"],
+      messages: [
+        ["Approve transfer to Almarai", "Faisal A. needs your approval · 2 min", "notifications", "warning"],
+        ["Card •• 1951 frozen", "Frozen by Sara at 09:10", "freeze", "info"],
+        ["September statement is ready", "PDF and CSV in Statements", "document-text", "brand"],
+        ["Payment failed · Careem", "Card declined · retry or update the card", "receipt", "error"],
+      ],
+      people: [["Almarai", "AS", "SA44 2000 •••• 8812 · Al Rajhi", 1], ["STC", "ST", "SA03 8000 •••• 4519 · Al Rajhi", 2], ["Khamis", "KT", "SA57 3010 •••• 1951 · Hala", 3]],
+      stepsCrumbs: ["Home", "Cards", "New card"], steps: "Request a card", stepsNote: "Each group is its own card.",
+      group1: "Steps", group1Rows: [["Choose the card", "Employee"], ["Set the limit", "Employee"], ["Approve", "Manager"]],
+      group2: "Who approves", group2Rows: [["Faisal A.", "Finance manager"], ["Sara M.", "Owner"]],
     },
     ar: {
-      brand: "هلا",
-      dashboard: "لوحة المعلومات",
-      transactions: "العمليات",
-      transfers: "التحويلات",
-      payroll: "الرواتب",
-      cards: "البطاقات",
-      business: "الأعمال",
-      sadad: "سداد",
-      pos: "نقاط البيع",
-      invoicing: "الفواتير",
-      locations: "المواقع",
-      team: "الفريق",
-      help: "المساعدة",
-      settings: "الإعدادات",
-      search: "بحث",
-      company: "الخميس العربية للتجارة",
-      send: "إرسال أموال",
-      sendNote: "ادفع لمورّد أو لشركة أخرى من حساب هلا.",
-      sections: "أقسام",
-      workflows: "سير العمل",
-      workflowsNote: "كل خطوة بطاقة. المسافة بين البطاقات space/24.",
-      steps: "الخطوات",
-      stepsNote: "يمر الطلب على ثلاثة أشخاص.",
-      approval: "من يوافق",
-      approvalNote: "يرى المدير السبب والحد قبل إصدار البطاقة.",
-      open: "فتح الطلب",
-      draft: "تبقى التغييرات مسودة حتى الإرسال.",
-      cancel: "إلغاء",
-      save: "حفظ وإرسال",
-      to: "إلى",
-      reference: "المرجع (اختياري)",
-      referenceHint: "كما هو في السجل التجاري",
-      activity: "النشاط الأخير",
-      home: "الرئيسية",
+      crumbs: ["الرئيسية", "التحويلات", "تحويل جديد"], send: "إرسال الأموال", sendNote: "ادفع لمورد أو منشأة أخرى من حسابك في هلا.",
+      to: "إلى", supplier: "شركة المراعي للتوريد", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", reference: "المرجع (اختياري)", referenceHint: "كما هو في السجل التجاري",
+      draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", save: "حفظ وإرسال", next: "متابعة",
+      topUp: "إيداع", transfer: "تحويل", activity: "آخر العمليات", account: "الحساب الرئيسي •• 1951", company: "خميس العربية للتجارة",
+      hero: "هلا للأعمال · محمد", shop: "البيك · العليا", detail: "12:41 · مدى •• 3301", initials: "ب", pending: "معلّق", settled: "مُسدَّد",
       inbox: "الوارد",
-      transfer: "إرسال",
-      payments: "المدفوعات",
-      review: "مراجعة",
-      screen: "الشاشة",
-      platform: "المنصة",
-      tabBar: "شريط التبويب",
-      footer: "التذييل",
-      show: "إظهار",
-      hide: "إخفاء",
-      homeNote: "خلفية رمادية. هامش ١٦. ٢٤ بين الترويسة وبطاقة الرصيد والنشاط. شريط التبويب ظاهر، والتذييل مخفي.",
-      inboxNote: "خلفية بيضاء بلا بطاقة. بين كل صف والذي يليه ٢٤، والقائمة ليست متلاصقة.",
-      transferNote: "خلفية بيضاء. شريط التبويب مخفي. شريط الإجراء ولوحة المفاتيح في التذييل، خارج هامش المحتوى.",
-      trail: ["الرئيسية", "التحويلات", "تحويل جديد"],
-      crumbs: ["الرئيسية", "سير العمل"],
+      messages: [
+        ["اعتماد تحويل إلى المراعي", "فيصل أ. ينتظر موافقتك · قبل دقيقتين", "notifications", "warning"],
+        ["تم تجميد البطاقة •• 1951", "جمّدتها سارة الساعة 09:10", "freeze", "info"],
+        ["كشف حساب سبتمبر جاهز", "PDF وCSV في كشوف الحساب", "document-text", "brand"],
+        ["فشل الدفع · كريم", "رُفضت البطاقة · أعد المحاولة أو حدّث البطاقة", "receipt", "error"],
+      ],
+      people: [["المراعي", "م", "الراجحي · SA44 2000 •••• 8812", 1], ["STC", "س", "الراجحي · SA03 8000 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 3010 •••• 1951", 3]],
+      stepsCrumbs: ["الرئيسية", "البطاقات", "بطاقة جديدة"], steps: "طلب بطاقة", stepsNote: "كل مجموعة في بطاقة مستقلة.",
+      group1: "الخطوات", group1Rows: [["اختر البطاقة", "الموظف"], ["حدّد الحد", "الموظف"], ["الموافقة", "المدير"]],
+      group2: "من يوافق", group2Rows: [["فيصل أ.", "المدير المالي"], ["سارة م.", "المالكة"]],
     },
   };
 
-  let lang = "en";
-  let canvasPage = "transfer";
-  let screen = "home";
-  let platform = "ios";
-  let showTabs = true;
-  let showFooter = false;
+  /* key, name, background, cards, tab bar, footer */
+  const APP = [
+    ["home", "Home", "canvas", "No card around the list", "home", false],
+    ["inbox", "Inbox", "primary", "None", "inbox", false],
+    ["send", "Send money", "primary", "None", "", true],
+  ];
+  const WEB = [
+    ["dashboard", "Dashboard", "canvas", "Recent activity", "", false],
+    ["send", "Send money", "canvas", "The form, 640 wide", "", true],
+    ["groups", "Groups", "canvas", "One for each group", "", false],
+  ];
 
-  function t() {
-    return copy[lang];
+  /* ---------- Content ---------- */
+
+  function activity(lang, count = 4) {
+    const t = T[lang];
+    return window.createList({
+      label: t.activity,
+      items: [[820.5, "out"], [1240, "in"], [820.5, "out"], [820.5, "out"]].slice(0, count).map(([amount, flow]) => window.createTransactionRow({
+        merchant: t.shop, detail: t.detail, initials: t.initials, tone: 1, amount, flow,
+        status: { label: flow === "in" ? t.settled : t.pending, tone: flow === "in" ? "settled" : "pending", icon: true },
+      })),
+    });
   }
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
+  function messages(lang, count = 4) {
+    return T[lang].messages.slice(0, count).map(([title, subtitle, icon, tone]) => window.createListItem({ title, subtitle, leadingNode: window.createIconTile({ icon, tone }), trailing: "chevron" }));
+  }
+
+  function card(kind, nodes, fill) {
+    const node = el("section", "scr-card");
+    node.dataset.kind = kind;
+    if (fill) node.dataset.fill = fill;
+    node.append(...nodes);
     return node;
   }
 
-  function scope(node) {
-    node.dir = lang === "ar" ? "rtl" : "ltr";
-    node.lang = lang;
-  }
+  const plainRows = (rows) => window.createList({ items: rows.map(([title, subtitle]) => window.createListItem({ title, subtitle, trailing: "none" })) });
 
-  function icon(name) {
-    const button = createButton({ icon: name, iconOnly: true, variant: "ghost", size: "sm", ariaLabel: name });
-    const glyph = button.querySelector(".hala-icon");
-    button.remove();
-    return glyph;
-  }
-
-  function cue(node) {
-    node.removeAttribute("data-entering");
-    void node.offsetWidth;
-    node.setAttribute("data-entering", "");
-    node.addEventListener("animationend", () => node.removeAttribute("data-entering"), { once: true });
-  }
-
-  function setLang(value) {
-    lang = value;
-    paintCanvas();
-    paintDashboard();
-    paintMobile();
-  }
-
-  function labeled(label, control) {
-    const wrap = el("div", "pb-control");
-    wrap.append(el("span", "pb-control-label", label), control);
-    return wrap;
-  }
-
-  function langGroup() {
-    return createButtonGroup({
-      kind: "segment",
-      label: "Language",
-      size: "sm",
-      value: lang,
-      options: [
-        { label: "English", value: "en" },
-        { label: "العربية", value: "ar" },
-      ],
-      onChange: setLang,
-    });
-  }
-
-  function navButton(id, label, glyph, current) {
-    const button = el("button", "pb-nav-btn");
-    button.type = "button";
-    const mark = icon(glyph);
-    if (mark) button.append(mark);
-    button.append(el("span", "", label));
-    if (current) button.setAttribute("aria-current", "page");
-    return button;
-  }
-
-  function sidebar(current) {
-    const text = t();
-    const side = el("aside", "pb-side");
-    side.setAttribute("aria-label", text.brand);
-    const brand = el("div", "pb-mark");
-    brand.append(el("i"), el("span", "", text.brand));
-    side.append(brand);
-    const main = [
-      ["dashboard", text.dashboard, "dashboard"],
-      ["transactions", text.transactions, "transactions"],
-      ["transfers", text.transfers, "transfers"],
-      ["payroll", text.payroll, "payroll"],
-      ["cards", text.cards, "cards"],
-    ];
-    const business = [
-      ["sadad", text.sadad, "sadad"],
-      ["pos", text.pos, "pos"],
-      ["invoicing", text.invoicing, "invoicing"],
-      ["locations", text.locations, "locations"],
-      ["team", text.team, "users"],
-    ];
-    main.forEach(([id, label, glyph]) => side.append(navButton(id, label, glyph, id === current)));
-    side.append(el("p", "pb-nav-label", text.business));
-    business.forEach(([id, label, glyph]) => side.append(navButton(id, label, glyph, id === current)));
-    return side;
-  }
-
-  function topbar() {
-    const text = t();
-    const bar = el("div", "pb-topbar");
-    const search = el("div", "pb-search");
-    search.append(createInput({
-      type: "search",
-      size: "sm",
-      label: text.search,
-      placeholder: text.search,
-      leadingIcon: "search",
-    }));
-    bar.append(el("span", ""), search, createButton({
-      label: text.company,
-      variant: "secondary",
-      size: "sm",
-      icon: "expand",
-      iconPosition: "trailing",
-    }));
-    return bar;
-  }
-
-  function frame(current, content, footer) {
-    const root = el("div", "pb-frame");
-    const main = el("div", "pb-main");
-    main.dataset.role = "canvas";
-    scope(root);
-    scope(main);
-    main.append(topbar(), content);
-    if (footer) main.append(footer);
-    root.append(sidebar(current), main);
-    return root;
-  }
-
-  function trail(items) {
-    const nav = el("nav", "pb-trail");
-    nav.setAttribute("aria-label", items[items.length - 1]);
-    items.forEach((item, index) => {
-      if (index) nav.append(el("span", "", "/"));
-      const node = el("span", "", item);
-      if (index === items.length - 1) node.setAttribute("aria-current", "page");
-      nav.append(node);
-    });
-    return nav;
-  }
-
-  function pageHead(crumbs, title, note) {
-    const head = el("div", "pb-page-head");
-    head.append(trail(crumbs), el("h3", "", title), el("p", "pb-quiet", note));
-    return head;
-  }
-
-  function moves() {
-    const pending = lang === "ar" ? "قيد الانتظار" : "Pending";
-    const settled = lang === "ar" ? "مُسوّى" : "Settled";
-    const name = lang === "ar" ? "البيك · العليا" : "Al Baik · Olaya";
-    return [
-      { amount: 820.5, flow: "out", status: pending, tone: "pending" },
-      { amount: 1240, flow: "in", status: settled, tone: "settled" },
-      { amount: 820.5, flow: "out", status: pending, tone: "pending" },
-      { amount: 820.5, flow: "out", status: pending, tone: "pending" },
-    ].map((item) => createTransactionRow({
-      merchant: name,
-      detail: "12:41 · mada ·• 3301",
-      amount: item.amount,
-      flow: item.flow,
-      initials: "AS",
-      tone: 1,
-      status: { label: item.status, tone: item.tone, icon: true },
-    }));
-  }
-
-  function activityCard() {
-    const card = el("section", "pb-activity");
-    card.append(el("h3", "", t().activity), createList({ label: t().activity, items: moves() }));
-    return card;
-  }
-
-  function paintCanvas() {
-    const slot = page.querySelector('[data-pb="canvas"]');
-    const text = t();
-    const bar = el("div", "pb-toolbar");
-    scope(bar);
-    bar.append(
-      labeled(lang === "ar" ? "اللغة" : "Language", langGroup()),
-      labeled(lang === "ar" ? "الصفحة" : "Page", createButtonGroup({
-        kind: "segment",
-        label: "Page",
-        size: "sm",
-        value: canvasPage,
-        options: [
-          { label: text.send, value: "transfer" },
-          { label: text.sections, value: "sections" },
+  function webScreen(id, lang, theme) {
+    const t = T[lang];
+    if (id === "dashboard") {
+      return web({
+        lang, theme, active: "dashboard",
+        body: [
+          window.createBalanceHeader({ lang, balance: 45000, trend: 8.1, account: t.account }),
+          card("list", [el("h4", "scr-section", t.activity), activity(lang)]),
         ],
-        onChange(value) {
-          canvasPage = value;
-          paintCanvas();
-        },
-      }))
-    );
-    const content = el("div", "pb-content");
-    let footer = null;
-    let current = "transfers";
-    if (canvasPage === "transfer") {
-      content.append(pageHead(text.trail, text.send, text.sendNote));
-      const form = el("form", "pb-form");
-      form.addEventListener("submit", (event) => event.preventDefault());
-      form.append(
-        createInput({
-          label: text.to,
-          value: lang === "ar" ? "شركة المراعي للتوريد" : "Almarai Supply Co.",
-          placeholder: lang === "ar" ? "الاسم أو الآيبان أو الجوال" : "Search by name, IBAN or phone",
-          leadingIcon: "search",
-          trailingIcon: "expand",
-          size: "lg",
-        }),
-        createAmountEntry({ lang, value: 1250, balance: 45000 }),
-        createInput({
-          label: text.reference,
-          value: "INV-2026-1043",
-          hint: text.referenceHint,
-          size: "lg",
-        })
-      );
-      content.append(form);
-      footer = el("div", "pb-action");
-      const buttons = el("div", "pb-action-buttons");
-      buttons.append(
-        createButton({ label: text.cancel, variant: "secondary", size: "md" }),
-        createButton({ label: text.save, variant: "primary", size: "md" })
-      );
-      footer.append(el("p", "pb-quiet", text.draft), buttons);
-    } else {
-      current = "team";
-      content.append(pageHead(text.crumbs, text.workflows, text.workflowsNote));
-      const steps = el("section", "pb-section-card");
-      steps.append(el("h3", "", text.steps), el("p", "pb-quiet", text.stepsNote));
-      steps.append(createList({
-        items: [
-          [lang === "ar" ? "اختر البطاقة" : "Choose card", lang === "ar" ? "الموظف" : "Employee"],
-          [lang === "ar" ? "حدّد الحد" : "Set limit", lang === "ar" ? "الموظف" : "Employee"],
-          [lang === "ar" ? "موافقة المدير" : "Manager approves", lang === "ar" ? "المدير" : "Manager"],
-        ].map(([title, subtitle]) => createListItem({ title, subtitle, trailing: "none" })),
-      }));
-      const approval = el("section", "pb-section-card");
-      approval.append(el("h3", "", text.approval), el("p", "pb-quiet", text.approvalNote));
-      approval.append(createButton({ label: text.open, variant: "primary", size: "md" }));
-      content.append(steps, approval);
-    }
-    slot.replaceChildren(bar, frame(current, content, footer));
-    cue(content);
-  }
-
-  function paintDashboard() {
-    const slot = page.querySelector('[data-pb="gradient"]');
-    const bar = el("div", "pb-toolbar");
-    scope(bar);
-    bar.append(labeled(lang === "ar" ? "اللغة" : "Language", langGroup()));
-    const content = el("div", "pb-content");
-    content.append(
-      createBalanceHeader({
-        lang,
-        balance: 45000,
-        trend: 8.1,
-        account: lang === "ar" ? "الحساب الرئيسي •• 1951" : "Main account •• 1951",
-      }),
-      activityCard()
-    );
-    slot.replaceChildren(bar, frame("dashboard", content));
-    cue(content);
-  }
-
-  const screens = {
-    home: { bg: "canvas", tabs: true, footer: false },
-    inbox: { bg: "primary", tabs: true, footer: false },
-    transfer: { bg: "primary", tabs: false, footer: true },
-  };
-
-  function applyScreen(id) {
-    screen = id;
-    showTabs = screens[id].tabs;
-    showFooter = screens[id].footer;
-  }
-
-  function inboxList() {
-    const text = t();
-    const rows = [
-      [lang === "ar" ? "وافق على التحويل إلى المراعي" : "Approve transfer to Almarai", lang === "ar" ? "فيصل يحتاج موافقتك · قبل ٢ د" : "Faisal A. needs your approval · 2 min", "notifications", "warning"],
-      [lang === "ar" ? "البطاقة •• ١٩٥١ مجمّدة" : "Card •• 1951 frozen", lang === "ar" ? "جمّدتها سارة الساعة ٩:١٠" : "Frozen by Sara at 09:10", "freeze", "info"],
-      [lang === "ar" ? "كشف سبتمبر جاهز" : "September statement is ready", lang === "ar" ? "PDF و CSV في الكشوف" : "PDF and CSV in Statements", "documents", "brand"],
-      [lang === "ar" ? "فشل الدفع · كريم" : "Payment failed · Careem", lang === "ar" ? "رُفضت البطاقة · أعد المحاولة" : "Card declined · retry or update the card", "error", "error"],
-    ];
-    const list = el("div", "pb-inbox");
-    list.setAttribute("role", "list");
-    rows.forEach(([title, subtitle, glyph, tone]) => {
-      const row = createListItem({
-        title,
-        subtitle,
-        leading: { icon: glyph },
-        trailing: "chevron",
       });
-      const tile = row.querySelector(".list-tile");
-      if (tile) tile.dataset.tone = tone;
-      list.append(row);
+    }
+    if (id === "groups") {
+      return web({
+        lang, theme, active: "cards",
+        body: [
+          pageHeader({ lang, crumbs: t.stepsCrumbs, title: t.steps, note: t.stepsNote }),
+          card("list", [el("h4", "scr-section", t.group1), plainRows(t.group1Rows)]),
+          card("list", [el("h4", "scr-section", t.group2), plainRows(t.group2Rows)]),
+        ],
+      });
+    }
+    return web({
+      lang, theme, active: "transfers",
+      body: [
+        pageHeader({ lang, crumbs: t.crumbs, title: t.send, note: t.sendNote }),
+        card("form", [
+          window.createInput({ label: t.to, value: t.supplier, hint: t.find, leadingIcon: "search", trailingIcon: "expand", size: "lg" }),
+          window.createAmountEntry({ lang, value: 1250, balance: 45000 }),
+          window.createInput({ label: t.reference, value: "INV-2026-1043", hint: t.referenceHint, size: "lg" }),
+        ]),
+      ],
+      footer: actionBar({ note: t.draft, actions: [button(t.cancel, "secondary"), button(t.save)] }),
     });
-    list.setAttribute("aria-label", text.inbox);
+  }
+
+  function appScreen(id, lang, platform, theme, { tabs, footer } = {}) {
+    const t = T[lang];
+    const [, , background, , tab, foot] = APP.find(([key]) => key === id);
+    const showTabs = tabs === undefined ? Boolean(tab) : tabs;
+    const showFooter = footer === undefined ? foot : footer;
+    const common = { lang, platform, theme, background, tabs: showTabs ? tab || "payments" : "" };
+    const go = () => actionBar({ actions: [button(t.next, "primary", { size: "md" })] });
+    if (id === "home") {
+      const recent = el("section");
+      recent.append(el("h4", "scr-section", t.activity), activity(lang));
+      return phone({
+        ...common,
+        body: [
+          window.createAccountHeader({ lang, initials: lang === "ar" ? "ع" : "AA", company: t.company }),
+          window.createBalanceHero({ lang, style: "card", balance: 45000, received: 2530, label: t.hero, iban: "SA57 3010 •••• 1951" }),
+          recent,
+        ],
+        footer: showFooter ? [go()] : undefined,
+      });
+    }
+    if (id === "inbox") {
+      return phone({ ...common, bar: { type: "large", title: t.inbox, back: false }, body: messages(lang), footer: showFooter ? [go()] : undefined });
+    }
+    const entry = window.createAmountEntry({ lang, value: 1250, balance: 45000, keypad: true });
+    const pad = window.createKeypad({ type: "amount", lang, onKey: (kind, digit) => entry.press(kind, digit) });
+    return phone({
+      ...common,
+      bar: { type: "modal", title: t.send },
+      body: [
+        window.createRecipientStrip({ lang, label: t.to, recipients: t.people.map(([name, initials, account, tone]) => ({ name, initials, account, tone })), selected: t.people[0][0] }),
+        entry,
+      ],
+      footer: showFooter ? [go(), pad] : undefined,
+    });
+  }
+
+  /* ---------- Small helpers ---------- */
+
+  const segment = (label, options, value, onChange) => group({ kind: "segment", size: "sm", label, value, onChange, options: options.map(([key, text]) => ({ value: key, label: text })) });
+
+  function choose(host, title, options, value, onChange) {
+    const row = el("div", "studio-prop");
+    row.append(el("span", "", title), group({ kind: "choice", size: "sm", label: title, options: options.map(([key, text]) => ({ value: key, label: text })), value, onChange }));
+    host.append(row);
+  }
+
+  function rules(items) {
+    const list = el("div", "bd-dd");
+    items.forEach(([ok, text]) => {
+      const entry = el("div", "bd-dd-item");
+      const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+      mark.dataset.ok = String(ok);
+      mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+      entry.append(mark, el("span", "", text));
+      list.append(entry);
+    });
     return list;
   }
 
-  function phoneBody() {
-    const text = t();
-    if (screen === "home") {
-      const block = el("div", "pb-block");
-      block.append(el("h3", "pb-block-title", text.activity), createList({ label: text.activity, items: moves().slice(0, 4) }));
-      return [
-        createAccountHeader({ lang, initials: "AA", company: text.company }),
-        createBalanceHero({
-          lang,
-          style: "card",
-          balance: 45000,
-          received: 2530,
-          label: lang === "ar" ? "هلا أعمال · محمد" : "Hala Business · Muhammad",
-          iban: "SA57 3010 •••• 1951",
-        }),
-        block,
-      ];
-    }
-    if (screen === "inbox") return [inboxList()];
-    return [
-      createRecipientStrip({
-        lang,
-        recipients: [
-          { name: lang === "ar" ? "المراعي" : "Almarai", initials: "AL", tone: 1 },
-          { name: lang === "ar" ? "نور" : "Nour", initials: "NO", tone: 2 },
-        ],
-        selected: lang === "ar" ? "المراعي" : "Almarai",
-      }),
-      createAmountEntry({ lang, value: 1250, balance: 45000, keypad: true }),
-    ];
+  function rows(title, sub, items) {
+    const block = section(title, sub);
+    const list = el("div", "studio-rows");
+    items.forEach(([head, text]) => {
+      const row = el("div");
+      row.append(el("b", "", head), el("span", "", text));
+      list.append(row);
+    });
+    block.append(list);
+    return block;
   }
 
-  function paintMobile() {
-    const slot = page.querySelector('[data-pb="mobile"]');
-    const text = t();
-    const bar = el("div", "pb-toolbar");
-    scope(bar);
-    bar.append(
-      labeled(text.screen, createButtonGroup({
-        kind: "segment",
-        label: text.screen,
-        size: "sm",
-        value: screen,
-        options: [
-          { label: text.home, value: "home" },
-          { label: text.inbox, value: "inbox" },
-          { label: text.transfer, value: "transfer" },
-        ],
-        onChange(value) {
-          applyScreen(value);
-          paintMobile();
-        },
-      })),
-      labeled(text.platform, createButtonGroup({
-        kind: "segment",
-        label: text.platform,
-        size: "sm",
-        value: platform,
-        options: [
-          { label: "iOS", value: "ios" },
-          { label: "Android", value: "android" },
-        ],
-        onChange(value) {
-          platform = value;
-          paintMobile();
-        },
-      })),
-      labeled(text.tabBar, createButtonGroup({
-        kind: "segment",
-        label: text.tabBar,
-        size: "sm",
-        value: showTabs ? "show" : "hide",
-        options: [
-          { label: text.show, value: "show" },
-          { label: text.hide, value: "hide" },
-        ],
-        onChange(value) {
-          showTabs = value === "show";
-          paintMobile();
-        },
-      })),
-      labeled(text.footer, createButtonGroup({
-        kind: "segment",
-        label: text.footer,
-        size: "sm",
-        value: showFooter ? "show" : "hide",
-        options: [
-          { label: text.show, value: "show" },
-          { label: text.hide, value: "hide" },
-        ],
-        onChange(value) {
-          showFooter = value === "show";
-          paintMobile();
-        },
-      }))
-    );
+  const withId = (id, node) => {
+    node.id = id;
+    return node;
+  };
 
-    const phone = el("div", "pb-phone");
-    phone.dataset.bg = screens[screen].bg;
-    phone.dataset.platform = platform;
-    scope(phone);
-    const status = el("div", "pb-status");
-    status.append(el("span", "", "9:41"), el("span", "", platform === "ios" ? "" : "LTE"));
-    const top = el("div", "pb-top");
-    if (screen === "home") top.hidden = true;
-    if (screen === "inbox") top.dataset.size = "page";
-    if (screen === "transfer") {
-      top.append(createButton({
-        icon: platform === "ios" ? "previous" : "back",
-        iconOnly: true,
-        variant: "ghost",
-        size: "sm",
-        ariaLabel: lang === "ar" ? "رجوع" : "Back",
-      }));
-    }
-    const title = screen === "inbox" ? text.inbox : screen === "transfer" ? text.send : "";
-    if (title) top.append(el("strong", "", title));
-    if (screen === "inbox") {
-      top.append(createButton({
-        icon: "notifications",
-        iconOnly: true,
-        variant: "ghost",
-        size: "sm",
-        ariaLabel: text.inbox,
-      }));
-    }
-    const body = el("div", "pb-body");
-    phoneBody().forEach((node) => body.append(node));
-    const tabs = el("nav", "pb-tabs");
-    tabs.hidden = !showTabs;
-    tabs.setAttribute("aria-label", text.tabBar);
-    [
-      ["home", text.home],
-      ["cards", text.cards],
-      ["payments", text.payments],
-      ["inbox", text.inbox],
-    ].forEach(([id, label]) => {
-      const tab = el("button", "pb-tab", label);
-      tab.type = "button";
-      if ((screen === "inbox" && id === "inbox") || (screen === "home" && id === "home") || (screen === "transfer" && id === "payments")) {
-        tab.setAttribute("aria-current", "page");
-      }
-      tab.addEventListener("click", () => {
-        if (id === "inbox" || id === "home") {
-          applyScreen(id);
-          paintMobile();
-        }
-      });
-      tabs.append(tab);
-    });
-    const foot = el("div", "pb-foot");
-    foot.hidden = !showFooter;
-    const footBar = el("div", "pb-foot-bar");
-    footBar.append(createButton({ label: text.review, variant: "primary", size: "md", block: true }));
-    foot.append(footBar);
-    if (screen === "transfer") {
-      const pad = createKeypad({ type: "amount", lang });
-      const entry = body.querySelector(".me-amount");
-      if (entry) {
-        pad.querySelectorAll(".me-key").forEach((key) => {
-          if (key.tagName !== "BUTTON") return;
-          key.addEventListener("click", () => entry.press(key.dataset.kind, key.textContent.trim()));
+  function head(title, text) {
+    const node = el("div", "sp-head");
+    node.append(el("h3", "", title), el("p", "", text));
+    return node;
+  }
+
+  /* ---------- Page ---------- */
+
+  const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");
+  const state = { platform: now(), web: "dashboard", app: "home", tabs: true, footer: false, lang: "en", theme: scroll?.dataset.theme === "dark" ? "dark" : "light" };
+
+  const snippets = () => {
+    const spec = state.platform === "web" ? WEB.find(([key]) => key === state.web) : APP.find(([key]) => key === state.app);
+    const primary = spec[2] === "primary";
+    const token = primary ? "backgroundPrimary" : "backgroundCanvas";
+    return {
+      web: [
+        ".page {",
+        "  display: flex;",
+        "  flex-direction: column;",
+        "  gap: var(--space-24);",
+        "  padding: var(--layout-page-padding); /* 32, and 16 below 600 px */",
+        `  background: var(--background-${primary ? "primary" : "canvas"});`,
+        "}",
+        ...(primary ? [] : ["", ".page > .card {", "  border: var(--stroke-default) solid var(--border-quiet);", "  border-radius: var(--radius-20);", "  background: var(--background-primary);", "}"]),
+      ].join("\n"),
+      ios: [
+        "ScrollView {",
+        "    VStack(alignment: .leading, spacing: 24) {",
+        "        // The content of the screen",
+        "    }",
+        "    .padding(16)",
+        "}",
+        `.background(Color(.${token}))`,
+        ...(spec[5] ? [".safeAreaInset(edge: .bottom) {", "    // The main button and the keypad", "}"] : []),
+      ].join("\n"),
+      android: [
+        "Scaffold(",
+        `    containerColor = HalaTheme.colors.${token},`,
+        ...(spec[5] ? ["    bottomBar = { /* The main button and the keypad */ },"] : []),
+        ") { innerPadding ->",
+        "    LazyColumn(",
+        "        modifier = Modifier.padding(innerPadding),",
+        "        contentPadding = PaddingValues(16.dp),",
+        "        verticalArrangement = Arrangement.spacedBy(24.dp),",
+        "    ) {",
+        "        // The content of the screen",
+        "    }",
+        "}",
+      ].join("\n"),
+    };
+  };
+  const codeNotes = {
+    web: "Set the background on the page only. The bars and the cards bring their own.",
+    ios: "The background fills the safe areas by itself. The colours are in the asset catalog, under the names on the Colors page.",
+    android: "HalaTheme is the name we suggest for your app, see the Colors page. Scaffold keeps the content clear of the bars.",
+  };
+
+  build({
+    page: "page-backgrounds",
+    group: ["Patterns", "#card"],
+    title: "Page backgrounds",
+    updated: "23 Dec 2026",
+    lede: "Grey page with white cards, or white page with soft cards. One choice for each screen.",
+    figma: `${FIGMA_FILE}?node-id=435-383`,
+    source: `${REPO}/documentation/page-backgrounds.js`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        const isWeb = state.platform === "web";
+        const list = isWeb ? WEB : APP;
+        const id = isWeb ? state.web : state.app;
+        const spec = list.find(([key]) => key === id);
+        api.props.replaceChildren();
+        choose(api.props, "Screen", list.map(([key, name]) => [key, name]), id, (value) => {
+          if (isWeb) state.web = value;
+          else {
+            state.app = value;
+            const next = APP.find(([key]) => key === value);
+            state.tabs = Boolean(next[4]);
+            state.footer = next[5];
+          }
+          draw();
         });
+        if (!isWeb) {
+          choose(api.props, "Tab bar", [["on", "Show"], ["off", "Hide"]], state.tabs ? "on" : "off", (value) => { state.tabs = value === "on"; draw(); });
+          choose(api.props, "Footer", [["on", "Show"], ["off", "Hide"]], state.footer ? "on" : "off", (value) => { state.footer = value === "on"; draw(); });
+        }
+
+        const bar = el("div", "studio-stage-bar");
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          segment("Platform", [["web", "Web"], ["ios", "iOS"], ["android", "Android"]], state.platform, (value) => { state.platform = value; codeTab.setPlatform(value); draw(); }),
+          segment("Language", [["en", "English"], ["ar", "العربية"]], state.lang, (value) => { state.lang = value; draw(); }),
+          segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
+        );
+        bar.append(tools);
+        const shot = el("div", "pb-shot");
+        shot.append(isWeb ? fit(webScreen(id, state.lang, state.theme), 1120) : appScreen(id, state.lang, state.platform, state.theme, { tabs: state.tabs, footer: state.footer }));
+        const facts = el("dl", "ty-facts sp-facts");
+        [["Page", code(`background/${spec[2]}`)], ["Cards", spec[3]]].forEach(([term, value]) => {
+          const fact = el("div");
+          const dd = el("dd");
+          if (value.code) dd.append(el("code", "", value.text));
+          else dd.textContent = value;
+          fact.append(el("dt", "", term), dd);
+          facts.append(fact);
+        });
+        const stage = el("div", "ty-stage pb-stage");
+        stage.append(shot, facts);
+        api.stage.replaceChildren(bar, stage);
+        codeTab.refresh();
       }
-      foot.append(pad);
-    }
-    const home = el("span", "pb-home");
-    home.setAttribute("aria-hidden", "true");
-    phone.append(status, top, body, foot, tabs, home);
 
-    const notes = el("div", "pb-rules-copy");
-    [
-      [text.home, text.homeNote],
-      [text.inbox, text.inboxNote],
-      [text.transfer, text.transferNote],
-    ].forEach(([name, note]) => {
-      const card = el("div", "card");
-      card.append(el("h3", "", name), el("p", "sub type-body-regular", note));
-      notes.append(card);
-    });
-    const row = el("div", "pb-phone-row");
-    row.append(phone, notes);
-    slot.replaceChildren(bar, row);
-    cue(phone);
-  }
+      /* Overview */
+      const pairs = withId("pb-choose", section("Pick one pair", "The page and the cards always differ, in light and in dark."));
+      const board = el("div", "pb-board");
+      [
+        ["Grey page, white cards", "Dashboards, tables and forms on the web.", "canvas", () => [card("list", [el("h4", "scr-section", T.en.activity), activity("en", 2)])]],
+        ["White page, soft cards", "When the grey page feels heavy.", "primary", () => [card("list", [el("h4", "scr-section", T.en.activity), activity("en", 2)], "sunken")]],
+        ["White page, no cards", "Lists, codes and app forms.", "primary", () => messages("en", 2)],
+      ].forEach(([title, text, background, content]) => {
+        const row = el("div", "pb-row");
+        row.append(head(title, text));
+        ["light", "dark"].forEach((theme) => {
+          const cell = el("div", `pb-cell${theme === "light" ? " studio-light" : ""}`);
+          cell.dataset.theme = theme;
+          cell.dataset.background = background;
+          cell.append(...content());
+          row.append(cell);
+        });
+        board.append(row);
+      });
+      pairs.append(board);
 
-  function paintRules() {
-    const slot = page.querySelector('[data-pb="rules"]');
-    const rules = [
-      ["Inset, then gap", "Web content is padded by space/32. The next block is space/24 below it. Phone content is padded by space/16, and sections use the same space/24."],
-      ["One card per group", "Send money cards the form. Dashboard cards Recent activity and leaves the balance on the canvas. A sectioned page cards each step, with space/24 between cards."],
-      ["Footer is a slot", "The action bar sits outside the content padding. Hide it when the screen has no action bar or keypad, so the empty slot does not leave a band."],
-      ["Inbox is not a stack", "Rows on a primary page keep space/24 between them. A divided list glues the rows together."],
-      ["Shell owns the bars", "The phone sets iOS or Android for the status bar, the back icon, the tab bar, and the system nav together. Desktop ignores platform."],
-      ["Tab bar on primary screens", "Home and Inbox keep the tab bar. Send money hides it, and hides the nav-area fill with it."],
-      ["Overlay stays off", "Turn Show overlay on only while a sheet, drawer or dialog is open, so the slot does not block the screen."],
-      ["Glass is opt-in", "iOS can use a glass top bar and a floating glass tab bar. Solid is the default. Android bars stay solid. Turn Docked fill off when the tab bar floats."],
-    ];
-    slot.replaceChildren();
-    rules.forEach(([title, body]) => {
-      const card = el("div", "card");
-      card.append(el("h3", "", title), el("p", "sub type-body-regular", body));
-      slot.append(card);
-    });
-  }
+      const pageTheme = () => state.theme;
+      const live = [];
+      const paired = (id) => {
+        const wrap = el("div", "pb-stack");
+        live.push(() => wrap.replaceChildren(webScreen(id, "en", modes.theme), webScreen(id, "ar", modes.theme)));
+        return wrap;
+      };
+      const modes = { theme: pageTheme(), platform: now() };
 
-  paintCanvas();
-  paintDashboard();
-  paintMobile();
-  paintRules();
+      const send = withId("pb-canvas", section("Web: send money", "The form is the card. The main button waits in the bar at the bottom."));
+      send.append(paired("send"));
+      const dash = withId("pb-gradient", section("Web: dashboard", "The balance sits on the page. Only the list gets a card."));
+      dash.append(paired("dashboard"));
+
+      const mobile = withId("pb-mobile", section("App: home, inbox, send money", "Home is grey. Inbox and send money are white."));
+      const phones = el("div", "pb-phones");
+      live.push(() => {
+        const platform = modes.platform === "android" ? "android" : "ios";
+        phones.replaceChildren(...["en", "ar"].flatMap((lang) => APP.map(([id]) => {
+          const cell = el("div", "pb-phone");
+          cell.append(appScreen(id, lang, platform, modes.theme));
+          return cell;
+        })));
+      });
+      mobile.append(phones);
+
+      const dodont = withId("pb-rules", section("Do and don't", ""));
+      dodont.append(rules([
+        [true, "Use one background for the whole screen, in light and in dark."],
+        [false, "Put a soft item inside a soft card. It disappears."],
+        [true, "Give each group of content its own card."],
+        [false, "Count a payment card as a card. It sits on a white page."],
+        [true, "Keep the main button and the keypad in the footer."],
+        [false, "Leave the footer on when it is empty. It leaves a blank band."],
+        [true, "Show the tab bar on the main screens."],
+        [false, "Show the tab bar next to a keypad."],
+      ]));
+      panes.overview.append(pairs, send, dash, mobile, dodont);
+
+      /* Usage */
+      const choice = section("Which background", "What the template screens use.");
+      choice.append(table(["Screen", "Web", "App"], [
+        ["Dashboard and home", "Grey", "Grey"],
+        ["Transactions", "Grey", "Grey"],
+        ["Sales", "Grey", "Grey"],
+        ["Send money", "Grey, form in a card", "White"],
+        ["Cards and card detail", "White", "White"],
+        ["Review and success", "–", "Grey, receipt in a card"],
+        ["Inbox", "–", "White"],
+        ["One-time code", "–", "White"],
+      ]));
+      panes.usage.replaceChildren(
+        choice,
+        rows("Parts of the shell", "Turn each part on only when the screen needs it.", [
+          ["Tab bar", "On for the main screens. Off for details, for sending money and for codes."],
+          ["Footer", "On for a main button or a keypad. It sits outside the padding of the page."],
+          ["Overlay", "On only while a sheet, a drawer or a dialog is open. It covers the whole screen."],
+          ["Platform", "Pick iOS or Android once. The status bar, the back icon and the bars follow together."],
+          ["Glass", "Only on iOS, and only if you choose it. Bars on Android stay solid."],
+          ["Floating tab bar", "Only on Home and Cards on iOS. Turn off the white area under it."],
+        ]),
+      );
+
+      /* Code */
+      const codeSection = section("Code", "The screen chosen above.");
+      codeSection.append(codeTab);
+      panes.code.append(codeSection);
+
+      /* Specs */
+      const spacing = section("Spacing", "The same on every screen.");
+      spacing.append(table(["Item", "Token", "Web", "App"], [
+        ["Around the content", code("layout/page-padding"), "32", "16"],
+        ["Between blocks", code("space/24"), "24", "24"],
+        ["Inside a form card", code("space/24"), "24", "–"],
+        ["Action bar, sides", "–", "32", "32"],
+        ["Action bar, top and bottom", code("space/16"), "16", "16"],
+      ]));
+      const bars = section("Bars", "");
+      bars.append(table(["Item", "Web", "iOS", "Android"], [
+        ["Status bar", "–", "44", "28"],
+        ["Top bar", "72", "52", "64"],
+        ["Side menu", "272, or 80 when closed", "–", "–"],
+        ["Tab bar with the system area", "–", "92", "128"],
+      ]));
+      const colours = section("Colours", "");
+      colours.append(table(["Item", "Token", "Light", "Dark"], [
+        ["Grey page", code("background/canvas"), code("#EEF3F1"), code("#000000")],
+        ["White page, white card", code("background/primary"), code("#FFFFFF"), code("#171717")],
+        ["Soft card", code("background/sunken"), code("#F7FAF9"), code("#232323")],
+        ["Soft item in a white card", code("background/subtle"), code("#F4F7F6"), code("#262626")],
+      ]));
+      const corners = section("Cards", "");
+      corners.append(table(["Item", "Value"], [
+        ["Form card", "640 wide, corner 20"],
+        ["List card", "Full width, corner 16"],
+        ["Border", "1, on both"],
+      ]));
+      panes.specs.append(spacing, bars, colours, corners);
+
+      /* Accessibility */
+      panes.accessibility.append(rows("Structure first", "The background is only a hint. The order and the titles do the work.", [
+        ["Groups", "Give every card a title that a screen reader can jump to."],
+        ["Edges", "Page and card are close in colour. Keep the border of the card, in light and in dark."],
+        ["Footer", "It must not cover the content. Leave room for the last row to scroll above it."],
+        ["Overlay", "When it is open, nothing behind it can be reached."],
+        ["Large text", "The content scrolls. The bars stay in place."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const entries = el("div", "studio-log");
+      [
+        ["2026-12-23", "Docs", "Page rebuilt with the real side menu, top bar and tab bar. The rule now has two pairs."],
+        ["2026-11-18", "Figma", "Soft cards on a white page are allowed, next to white cards on a grey page."],
+        ["2026-11-17", "Figma", "The soft card colour is lighter: #F7FAF9 in light, #232323 in dark."],
+      ].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        entries.append(row);
+      });
+      log.append(entries);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        state.platform = event.detail.platform;
+        state.theme = event.detail.theme === "dark" ? "dark" : "light";
+        Object.assign(modes, { theme: state.theme, platform: state.platform });
+        codeTab.setPlatform(state.platform);
+        draw();
+        live.forEach((paint) => paint());
+      });
+      draw();
+      live.forEach((paint) => paint());
+    },
+  });
 })();

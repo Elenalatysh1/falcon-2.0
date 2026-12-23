@@ -89,11 +89,12 @@
   <link rel="stylesheet" href="logo.css?v=lo-1223">
   <link rel="stylesheet" href="motion.css?v=mo-1223">
   <link rel="stylesheet" href="illustrations.css?v=il-1223">
+  <link rel="stylesheet" href="screens.css?v=pb-1223">
+  <link rel="stylesheet" href="page-backgrounds.css?v=pb-1223">
   <link rel="stylesheet" href="dash.css?v=ic-1223">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
-  <link rel="stylesheet" href="page-backgrounds.css?v=nm-1223c">
   <link rel="stylesheet" href="getting-started.css?v=nm-1223c">
-  <link rel="stylesheet" href="studio.css?v=ic-1223">
+  <link rel="stylesheet" href="studio.css?v=pb-1223">
   <link rel="stylesheet" href="shell.css?v=nm-1223c">
 </head>
 <body class="docs">
@@ -2114,75 +2115,11 @@
         </article>
         <article class="doc-page" data-page="page-backgrounds" hidden>
           <header class="wrap head">
-            <p class="kicker">Hala UI · Patterns</p>
+            <p class="kicker">Hala DNA · Patterns</p>
             <h1 class="type-display">Page backgrounds</h1>
-            <p class="lede type-body-large">These are the template screens. Web content is inset by space/32, and the next block sits space/24 below it. Phone content is inset by space/16, with the same space/24 between sections. A card uses layout/card-padding. The footer is its own slot, outside that padding.</p>
-            <nav class="nav" aria-label="Page backgrounds">
-              <a href="#page-backgrounds/pb-choose"><span class="kicker">01</span> Rhythm</a>
-              <a href="#page-backgrounds/pb-canvas"><span class="kicker">02</span> Send money</a>
-              <a href="#page-backgrounds/pb-gradient"><span class="kicker">03</span> Dashboard</a>
-              <a href="#page-backgrounds/pb-mobile"><span class="kicker">04</span> Mobile</a>
-              <a href="#page-backgrounds/pb-rules"><span class="kicker">05</span> Rules</a>
-            </nav>
+            <p class="lede type-body-large">Grey page with white cards, or white page with soft cards. One choice for each screen.</p>
           </header>
-          <main>
-            <section class="wrap" id="pb-choose">
-              <div class="titles">
-                <p class="kicker">01</p>
-                <h2 class="doc-h2">Rhythm</h2>
-                <p class="sub type-body-regular">The same gaps on every template. Content padding and the footer are different slots, so a bar never steals the inset.</p>
-              </div>
-              <div class="auto-grid">
-                <div class="card">
-                  <span class="kicker quiet">Web content</span>
-                  <h3>space/32, then space/24</h3>
-                  <p class="sub type-body-regular">32px around the page header, the balance, and the card. 24px between those blocks. The top bar is 72px. The sidebar is 272px and stays on background/primary.</p>
-                </div>
-                <div class="card">
-                  <span class="kicker quiet">Cards</span>
-                  <h3>One card per group</h3>
-                  <p class="sub type-body-regular">Send money puts the form in a 640px card with layout/card-padding. Dashboard leaves the balance on the canvas and puts only Recent activity in a card. Sections use the same inset and the same 24px gap.</p>
-                </div>
-                <div class="card">
-                  <span class="kicker quiet">Phone</span>
-                  <h3>space/16, then space/24</h3>
-                  <p class="sub type-body-regular">16px around the content. 24px between the account header, the balance card, and the activity. Inbox rows use that 24px gap. The action bar and the keypad live in the footer.</p>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="pb-canvas">
-              <div class="titles">
-                <p class="kicker">02</p>
-                <h2 class="doc-h2">Canvas · send money</h2>
-                <p class="sub type-body-regular">The Transfer template. The page is background/canvas. The header sits in the 32px inset, the form card follows 24px later, and the action bar is the footer.</p>
-              </div>
-              <div data-pb="canvas"></div>
-            </section>
-            <section class="wrap" id="pb-gradient">
-              <div class="titles">
-                <p class="kicker">03</p>
-                <h2 class="doc-h2">Canvas · dashboard</h2>
-                <p class="sub type-body-regular">The Dashboard template. Same shell, same 32px inset, same 24px gap. The balance stays on the canvas. Recent activity is the card.</p>
-              </div>
-              <div data-pb="gradient"></div>
-            </section>
-            <section class="wrap" id="pb-mobile">
-              <div class="titles">
-                <p class="kicker">04</p>
-                <h2 class="doc-h2">Mobile · home, inbox, send</h2>
-                <p class="sub type-body-regular">Home is canvas: account header, balance card, then activity on the page, 24px apart. Inbox is primary, and each row is 24px from the next. Send money hides the tab bar and puts the action bar and keypad in the footer.</p>
-              </div>
-              <div data-pb="mobile"></div>
-            </section>
-            <section class="wrap" id="pb-rules">
-              <div class="titles">
-                <p class="kicker">05</p>
-                <h2 class="doc-h2">Rules</h2>
-                <p class="sub type-body-regular">The shell switches with the screen. Content does not restyle the bars.</p>
-              </div>
-              <div class="auto-grid" data-pb="rules"></div>
-            </section>
-          </main>
+          <main></main>
         </article>
         <article class="doc-page" data-page="workflows" hidden>
           <header class="wrap head">
@@ -3041,7 +2978,7 @@
   <script src="../components/confirm/confirm.js?v=nm-1223b"></script>
   <script src="../components/empty-states/empty-states.js?v=nm-1223b"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
-  <script src="../components/navigation/navigation.js?v=lo-1223"></script>
+  <script src="../components/navigation/navigation.js?v=pb-1223"></script>
   <script src="specimens.js?v=rv-1222"></script>
   <script src="buttons.js?v=rv-1222"></script>
   <script src="button-groups.js?v=rv-1222"></script>
@@ -3083,7 +3020,6 @@
   <script src="card.js?v=bc-1222"></script>
   <script src="dash.js?v=mo-1223"></script>
   <script src="summary-confirm.js?v=nm-1223b"></script>
-  <script src="page-backgrounds.js?v=nm-1223b"></script>
   <script src="introduction.js?v=ic-1223"></script>
   <script src="how-to-use.js?v=nm-1223c"></script>
   <script src="studio.js?v=mo-1223"></script>
@@ -3096,6 +3032,8 @@
   <script src="logo.js?v=lo-1223"></script>
   <script src="motion.js?v=mo-1223"></script>
   <script src="illustrations.js?v=il-1223"></script>
+  <script src="screens.js?v=pb-1223"></script>
+  <script src="page-backgrounds.js?v=pb-1223"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>

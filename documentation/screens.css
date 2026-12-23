@@ -1,0 +1,57 @@
+/* Whole screens for the Patterns pages: web App shell and phone. */
+.scr-probe { position: absolute; inset-inline-start: -100vw; inset-block-start: 0; inline-size: calc(var(--space-56) * 20); }
+
+.scr-web { box-sizing: border-box; display: flex; min-block-size: calc(var(--space-56) * 14); overflow: hidden; border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.scr-web[data-background="primary"] { background: var(--background-primary); }
+.scr-web:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.scr-web > .nv-side { flex: none; }
+.scr-main { container: nv-main / inline-size; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
+.scr-web .scr-content { display: flex; flex: 1; flex-direction: column; gap: var(--space-24); min-inline-size: 0; padding: var(--space-32); }
+.scr-web .nv-webbar { padding-inline: var(--space-32); }
+.scr-fit { min-inline-size: 0; overflow: hidden; }
+
+.scr-head { display: grid; gap: var(--space-16); min-inline-size: 0; }
+.scr-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-16); }
+.scr-head-words { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.scr-title { margin: 0; color: var(--text-primary); font-size: var(--type-title-large-size); font-weight: var(--type-title-large-weight); line-height: var(--type-title-large-line); }
+.scr-note { margin: 0; color: var(--text-secondary); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
+.scr-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+.scr-action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-24); padding: var(--space-16) var(--space-32); border-block-start: var(--stroke-default) solid var(--border-quiet); background: var(--background-primary); }
+.scr-action > .scr-note { flex: 1 1 auto; }
+.scr-action > .scr-actions > .button:last-child { min-inline-size: calc(var(--space-56) * 2.5); }
+
+/* A group of content. The corner follows the group: 20 for a form, 16 for a list. */
+.scr-card { box-sizing: border-box; display: grid; align-content: start; gap: var(--space-20); min-inline-size: 0; padding: var(--space-24); border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-20); background: var(--background-primary); }
+.scr-card[data-kind="form"] { inline-size: 100%; max-inline-size: 640px; }
+.scr-card[data-kind="list"] { gap: 0; padding: var(--space-8) 0; border-radius: var(--radius-16); }
+.scr-card[data-kind="list"] > .scr-section { padding: var(--space-4) var(--space-16); }
+.scr-card[data-fill="sunken"] { background: var(--background-sunken); }
+.scr-section { margin: 0; color: var(--text-primary); font-size: var(--type-title-small-size); font-weight: var(--type-title-small-weight); line-height: var(--type-title-small-line); }
+
+.studio-screen.scr-phone[data-background="primary"] { background: var(--background-primary); }
+.scr-phone > .studio-body { padding: 0; }
+.scr-phone .scr-content { display: flex; flex: 1; flex-direction: column; gap: var(--space-24); min-block-size: 0; padding: var(--space-16); overflow: hidden auto; scrollbar-width: none; }
+.scr-phone .scr-content:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
+.scr-phone .scr-content > * { flex: none; }
+.scr-phone > .studio-foot { gap: 0; padding: 0; }
+.scr-foot { display: grid; min-inline-size: 0; }
+.scr-phone .scr-action { padding-inline: var(--space-32); background: transparent; }
+.scr-phone .scr-action > .scr-actions { flex: 1; }
+.scr-phone .scr-action .button { flex: 1; }
+.scr-phone .scr-large { margin: 0; font-size: var(--type-title-large-size); font-weight: var(--type-title-large-weight); line-height: var(--type-title-large-line); }
+.scr-topbar { flex: none; --nv-bar: 52px; background: transparent; }
+.studio-device[data-platform="android"] .scr-topbar { --nv-bar: 64px; }
+/* A docked tab bar keeps the area under it white, down to the edge. */
+.scr-phone[data-tabs="docked"] > :is(.studio-home, .studio-nav3) { background: var(--background-primary); }
+.scr-phone .nv-tabbar[data-layout="docked"] { padding-block-end: 0; }
+
+@media (max-width: 760px) {
+  .scr-web:not(.scr-fit > *) > .nv-side { display: none; }
+  .scr-web:not(.scr-fit > *) { min-block-size: 0; }
+  .scr-web:not(.scr-fit > *) .scr-content { padding: var(--space-16); }
+  .scr-web:not(.scr-fit > *) .nv-webbar { padding-inline: var(--space-16); }
+  .scr-web:not(.scr-fit > *) .scr-card { padding: var(--space-16); }
+  .scr-web:not(.scr-fit > *) .scr-card[data-kind="list"] { padding: var(--space-8) 0; }
+  .scr-web:not(.scr-fit > *) .scr-action { padding-inline: var(--space-16); }
+}

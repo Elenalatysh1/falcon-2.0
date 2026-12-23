@@ -2,7 +2,7 @@
  * Navigation and app shell. Load vendor/hala-icons.js, components/button/button.js,
  * components/button-groups/button-groups.js, components/tabs/tabs.js and components/lists/lists.js, then this script.
  *
- * createNavShell({ locale })          Web app shell: Sidebar, Web top bar and the page.
+ * createNavShell({ locale, page })    Web app shell: Sidebar, Web top bar and the page. page is the active item, "dashboard" by default.
  *                                     Desktop shows the 272 sidebar, Tablet the 80 rail.
  * createNavWebTopBar({ locale })      72 tall bar: search, account switcher, notifications, avatar.
  * createNavMobile({ locale, controls }) Phone app shell: status bar, Mobile top bar, Tab bar.
@@ -13,6 +13,7 @@
  * createNavHeaders()
  * createNavFooters()
  * createNavPart(kind, options)   One sidebar, tab bar or top bar, for the docs screen.
+ *                                Top bar: type, platform, title, back, scrolled, showLarge.
  *
  * locale is "en" or "ar". Arabic must sit inside dir="rtl" lang="ar".
  * In the web shell, G then a letter jumps to a main item (G D, G T, G S, G P, G C).
@@ -111,7 +112,7 @@
       markRead: "Mark all read", alerts: [["Transfer needs approval", "Nour Trading · today"], ["Card frozen", "Operations •• 2086"], ["Statement ready", "September 2026"]],
     },
     ar: {
-      lang: "ar", sidebar: "حلا للأعمال", search: "ابحث أو انتقل إلى…", company: "خميس العربية للتجارة", role: "مسؤول",
+      lang: "ar", sidebar: "هلا للأعمال", search: "ابحث أو انتقل إلى…", company: "خميس العربية للتجارة", role: "مسؤول",
       initials: "KA", user: "MA", userName: "منى الحربي", business: "الأعمال", home: "الرئيسية", export: "تصدير",
       tabs: ["نظرة عامة", "النشاط", "الإعدادات"], collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي",
       notifications: "الإشعارات", switcher: "تبديل الحساب", desktop: "سطح المكتب", tablet: "الجهاز اللوحي",
@@ -364,7 +365,7 @@
     const t = copy(options.locale);
     const root = el("div", "nv-stack");
     let mode = "desktop";
-    let page = "dashboard";
+    let page = SIDEBAR.some((entry) => entry.id === options.page) ? options.page : "dashboard";
     let restore = "";
     let pending = 0;
 
@@ -945,7 +946,15 @@
       return list;
     }
     if (kind === "tabbar") return tabBar(t, { current: options.current || "cards", layout: options.layout, prefix: "studio-tab" });
-    return mobileBar({ locale: t.lang, type: options.type, platform: options.platform, back: true, scrolled: true, showLarge: false, title: t.lang === "ar" ? "البطاقات" : "Cards" });
+    return mobileBar({
+      locale: t.lang,
+      type: options.type,
+      platform: options.platform,
+      back: options.back !== false,
+      scrolled: options.scrolled !== false,
+      showLarge: Boolean(options.showLarge),
+      title: options.title || (t.lang === "ar" ? "البطاقات" : "Cards"),
+    });
   }
 
   function createNavMobileWeb() {
