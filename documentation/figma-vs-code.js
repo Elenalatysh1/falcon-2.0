@@ -30,8 +30,8 @@
     ["Text on the Icons board", "icons", "Eight cards still say Lucide and 1.7", "Hala icons with a 1.5 line", "figma"],
     ["Share bar description", "charts", "Says Other uses chart/bar-muted", "chart/average, like the component", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
-    ["Spinners with Reduce Motion", "motion", "One board says stop, another says keep turning", "They keep turning", "decision"],
-    ["Cards on the web summary", "summary-confirm", "glass/edge-tint, which disappears in Dark", "background/sunken", "decision"],
+    ["Cards on the web summary", "summary-confirm", "glass/edge-tint at 55%", "background/sunken, the rule for cards on a white page", "figma"],
+    ["Web header and summary in Dark", "summary-confirm", "The header stays white and the title is black, from an older library", "Hala DNA colours, so both turn dark", "figma"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;
 
@@ -49,7 +49,7 @@
     };
     const filter = group({
       kind: "choice", size: "sm", label: "Who fixes it", value: "all",
-      options: [["all", "All"], ["code", "Code"], ["figma", "Figma"], ["decision", "Design decision"]].map(([value, label]) => ({ value, label })),
+      options: [["all", "All"], ["code", "Code"], ["figma", "Figma"], ["decision", "Design decision"]].filter(([value]) => value === "all" || countOf(value)).map(([value, label]) => ({ value, label })),
       onChange: show,
     });
     const bar = el("div", "gs-filter");

@@ -700,6 +700,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-23", "Figma", "The Motion board now says that spinners keep turning with Reduce Motion, like the Icons board."],
         ["2026-12-23", "Code", "The two springs are now the exact Figma springs. Before, they were a close guess."],
         ["2026-12-23", "Code", "Modals, drawers and sheets start 50 ms after the backdrop, and leave with their own shorter motion."],
         ["2026-12-23", "Code", "Toasts rise 16 px and fade out, tooltips rise 4 px."],
