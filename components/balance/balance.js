@@ -258,6 +258,7 @@
 
     function paint() {
       root.dataset.masked = masked ? "true" : "false";
+      root.toggleAttribute("data-long", !masked && Math.abs(balance) >= 1000000);
       value.replaceChildren(amount(balance, "xl", masked, copy));
       trend.replaceChildren(trendLine(received, masked, copy));
       if (options.showOnHold) hold.replaceChildren(onHoldLine(options.onHold == null ? 18400 : options.onHold, options.onHoldText || copy.onHold, masked, copy));
@@ -365,7 +366,7 @@
     function paint() {
       root.dataset.masked = masked ? "true" : "false";
       value.replaceChildren(amount(balance, "xl", masked, copy));
-      const badge = window.createBadge({ variant: "trend", tone: trend >= 0 ? "up" : "down", icon: true, size: "sm", label: masked ? "••••" : `${Math.abs(trend).toFixed(1)}%` });
+      const badge = window.createBadge({ variant: "trend", tone: trend > 0 ? "up" : trend < 0 ? "down" : "flat", icon: true, size: "sm", label: masked ? "••••" : `${Math.abs(trend).toFixed(1)}%` });
       badge.dir = "ltr";
       trendRow.replaceChildren(badge, caption);
       toggle.paint(masked);

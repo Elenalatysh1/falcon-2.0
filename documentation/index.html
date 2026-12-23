@@ -30,9 +30,9 @@
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/cards/card-patterns.css?v=nm-1223b">
   <link rel="stylesheet" href="../components/money/money-entry.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/balance/balance.css?v=nm-1223c">
+  <link rel="stylesheet" href="../components/balance/balance.css?v=da-1223c">
   <link rel="stylesheet" href="../components/qr/qr.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/charts/charts.css?v=nm-1223c">
+  <link rel="stylesheet" href="../components/charts/charts.css?v=da-1223c">
   <link rel="stylesheet" href="../components/key-stat/key-stat.css?v=nm-1223b">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=mo-1223">
@@ -89,9 +89,9 @@
   <link rel="stylesheet" href="screens.css?v=wf-1223">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-1223">
   <link rel="stylesheet" href="workflows.css?v=wf-1223">
-  <link rel="stylesheet" href="fintech.css?v=bk-1223b">
-  <link rel="stylesheet" href="banking.css?v=bk-1223b">
-  <link rel="stylesheet" href="dash.css?v=ic-1223">
+  <link rel="stylesheet" href="fintech.css?v=da-1223c">
+  <link rel="stylesheet" href="banking.css?v=da-1223c">
+  <link rel="stylesheet" href="dash.css?v=da-1223c">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="getting-started.css?v=nm-1223c">
   <link rel="stylesheet" href="studio.css?v=pb-1223">
@@ -2205,160 +2205,11 @@
         </article>
         <article class="doc-page" data-page="dash" hidden>
           <header class="wrap head">
-            <p class="kicker">Hala UI · Patterns</p>
+            <p class="kicker">Hala DNA · Patterns</p>
             <h1 class="type-display">Data and dashboards</h1>
-            <p class="lede type-body-large">The blocks of a Hala dashboard: KPI tiles, bars, a line, sparklines, a meter, and the account card. Amounts use mono with tabular figures. Hover a chart to read a month or a day. The phone shares the account you pick and whether balances are hidden.</p>
-            <nav class="nav" aria-label="Data and dashboards">
-              <a href="#dash-kpi"><span class="kicker">01</span> KPI tile</a>
-              <a href="#dash-bars"><span class="kicker">02</span> Cash flow</a>
-              <a href="#dash-line"><span class="kicker">03</span> Balance</a>
-              <a href="#dash-spark"><span class="kicker">04</span> Sparkline</a>
-              <a href="#dash-account"><span class="kicker">05</span> Account</a>
-              <a href="#dash-mobile"><span class="kicker">06</span> Mobile</a>
-              <a href="#dash-rules"><span class="kicker">07</span> Rules</a>
-            </nav>
+            <p class="lede type-body-large">How Hala shows money over time: tiles, charts, accounts and sales.</p>
           </header>
-          <main>
-            <section class="wrap" id="dash-kpi">
-              <div class="titles">
-                <p class="kicker">01</p>
-                <h2 class="doc-h2">KPI stat tile</h2>
-                <p class="sub type-body-regular">Label, amount, change against the same period last time, and a sparkline. The change is colored by whether it is good for the business. Money out going up is red.</p>
-              </div>
-              <div class="dd-kpis" data-dd="kpis"></div>
-              <div class="dd-kpis">
-                <div class="card dd-tile">
-                  <span class="dd-meta">Loading</span>
-                  <span class="ld-bone dd-bone" data-w="label"></span>
-                  <span class="ld-bone dd-bone" data-w="value"></span>
-                  <span class="ld-bone dd-bone" data-w="chart"></span>
-                </div>
-                <div class="card dd-tile">
-                  <span class="dd-meta">No data yet</span>
-                  <span class="dd-quiet">Card spend</span>
-                  <span class="dd-amount" data-size="kpi" data-muted="true">—</span>
-                  <span class="dd-meta">No card payments this month.</span>
-                  <span data-dd="empty-action"></span>
-                </div>
-                <div class="card dd-tile" data-dd="error"></div>
-                <div class="card dd-tile">
-                  <span class="dd-meta">Anatomy</span>
-                  <div class="dd-spec"><strong>Label</strong><span class="dd-quiet">Secondary text, one line.</span></div>
-                  <div class="dd-spec"><strong>Amount</strong><span class="dd-quiet">Mono, tabular, currency before the number.</span></div>
-                  <div class="dd-spec"><strong>Change</strong><span class="dd-quiet">A pill, colored by good or bad.</span></div>
-                  <div class="dd-spec"><strong>Sparkline</strong><span class="dd-quiet">Same period as the change. No axes.</span></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-bars">
-              <div class="titles">
-                <p class="kicker">02</p>
-                <h2 class="doc-h2">Cash flow · bars</h2>
-                <p class="sub type-body-regular">Money in against money out for each month. Green for in, ink for out. The net is in the summary and the tooltip. Hover a month.</p>
-              </div>
-              <div class="card dd-stack">
-                <div class="dd-chart-head">
-                  <div class="dd-sums" data-dd="flow-sums"></div>
-                  <div class="dd-row">
-                    <span data-dd="flow-live"></span>
-                    <span data-dd="ranges"></span>
-                  </div>
-                </div>
-                <div class="dd-plot" data-dd="flow-plot">
-                  <div class="dd-axis"><span>600K</span><span>400K</span><span>200K</span><span>0</span></div>
-                  <div class="dd-plot-body">
-                    <div class="dd-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                    <div class="dd-cols" data-dd="flow-cols"></div>
-                    <div class="dd-tip" data-dd="flow-tip" hidden></div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-line">
-              <div class="titles">
-                <p class="kicker">03</p>
-                <h2 class="doc-h2">Balance over time · line</h2>
-                <p class="sub type-body-regular">Daily closing balance for the last 30 days, with a soft fill and a crosshair. The dashed line is a threshold, here the payroll that is due.</p>
-              </div>
-              <div class="card dd-stack">
-                <div class="dd-chart-head">
-                  <div class="dd-stack">
-                    <span class="dd-meta" data-dd="line-label"></span>
-                    <span data-dd="line-value"></span>
-                    <span class="dd-delta" data-dd="line-delta"></span>
-                  </div>
-                  <span data-dd="line-live"></span>
-                </div>
-                <div class="dd-line-plot" data-dd="line-plot">
-                  <div class="dd-line-stage">
-                    <svg class="dd-line-svg" data-dd="line-svg" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"></svg>
-                    <span class="dd-payroll" data-dd="line-payroll">Payroll due · 340,000</span>
-                    <span class="dd-cross" data-dd="line-cross" hidden></span>
-                    <span class="dd-dot" data-dd="line-dot" hidden></span>
-                    <div class="dd-hits" data-dd="line-hits"></div>
-                  </div>
-                  <div class="dd-dates"><span>22 Sep</span><span>29 Sep</span><span>6 Oct</span><span>13 Oct</span><span>21 Oct</span></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-spark">
-              <div class="titles">
-                <p class="kicker">04</p>
-                <h2 class="doc-h2">Sparkline and meter</h2>
-                <p class="sub type-body-regular">A sparkline shows the shape of a trend in a row, without axes. A meter shows parts of one total. Both always come with the number.</p>
-              </div>
-              <div class="dd-split">
-                <div class="card" data-dd="sparks"></div>
-                <div class="card dd-stack">
-                  <span class="dd-meta">Spend by category · October</span>
-                  <div class="dd-meter" data-dd="meter"></div>
-                  <div class="dd-stack" data-dd="meter-rows"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-account">
-              <div class="titles">
-                <p class="kicker">05</p>
-                <h2 class="doc-h2">Account and balance card</h2>
-                <p class="sub type-body-regular">Account name, available balance, IBAN, and the four most used actions. Amounts on hold sit under the balance. Hide balances when the screen is shared.</p>
-              </div>
-              <div class="dd-split" data-wide="true">
-                <div class="card dd-account dd-stack" data-dd="account"></div>
-                <div class="card dd-stack">
-                  <span class="dd-meta">Accounts · switch</span>
-                  <div data-dd="accounts"></div>
-                  <div class="dd-total" data-dd="total"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-mobile">
-              <div class="titles">
-                <p class="kicker">06</p>
-                <h2 class="doc-h2">Mobile · home</h2>
-                <p class="sub type-body-regular">The same blocks, stacked. Balance first, two KPI tiles, then six months of cash flow. It uses the account and the hide setting from the card above.</p>
-              </div>
-              <div class="dd-split">
-                <div class="dd-phone" data-dd="phone"></div>
-                <div class="dd-stack">
-                  <div class="card dd-stack">
-                    <span class="dd-meta">Mobile chart rules</span>
-                    <div class="dd-stack" data-dd="mobile-rules"></div>
-                  </div>
-                  <div class="card dd-stack">
-                    <span class="dd-meta">Which chart?</span>
-                    <div data-dd="which"></div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="dash-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Rules</h2>
-              </div>
-              <div class="auto-grid" data-dd="rules"></div>
-            </section>
-          </main>
-          <div class="dd-toast" data-dd="toast"></div>
+          <main></main>
         </article>
         <article class="doc-page" data-page="summary-confirm" hidden>
           <header class="wrap head">
@@ -2456,7 +2307,7 @@
   <script src="../components/selection/selection.js?v=nm-1223b"></script>
   <script src="../components/feedback/feedback.js?v=mo-1223"></script>
   <script src="../components/badges/badges.js?v=nm-1223b"></script>
-  <script src="../components/lists/lists.js?v=sh-1223"></script>
+  <script src="../components/lists/lists.js?v=da-1223c"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
   <script src="../components/upload/upload.js?v=fu-1"></script>
   <script src="../components/inputs/inputs.js?v=ft-1223"></script>
@@ -2476,11 +2327,11 @@
   <script src="../components/cards/payment-cards.js?v=bc-1222"></script>
   <script src="../components/cards/card-patterns.js?v=bc-1222"></script>
   <script src="../components/money/money-entry.js?v=ic-1223"></script>
-  <script src="../components/balance/balance.js?v=ca-1222b"></script>
+  <script src="../components/balance/balance.js?v=da-1223c"></script>
   <script src="../components/qr/encode.js?v=qr-1222f"></script>
   <script src="../components/qr/qr.js?v=mo-1223"></script>
-  <script src="../components/charts/charts.js?v=rv-1222q"></script>
-  <script src="../components/key-stat/key-stat.js?v=ks-1"></script>
+  <script src="../components/charts/charts.js?v=da-1223c"></script>
+  <script src="../components/key-stat/key-stat.js?v=da-1223c"></script>
   <script src="../components/confirm/confirm.js?v=nm-1223b"></script>
   <script src="../components/empty-states/empty-states.js?v=nm-1223b"></script>
   <script src="../components/tabs/tabs.js?v=me-5"></script>
@@ -2493,7 +2344,7 @@
   <script src="badges.js?v=rv-1222"></script>
   <script src="avatars.js?v=av-1"></script>
   <script src="icon-tiles.js?v=it-1"></script>
-  <script src="amounts.js?v=am-1"></script>
+  <script src="amounts.js?v=da-1223c"></script>
   <script src="inputs.js?v=in-2"></script>
   <script src="accordions.js?v=ac-2"></script>
   <script src="pagination.js?v=pg-1"></script>
@@ -2521,11 +2372,10 @@
   <script src="tabs.js?v=tb-6"></script>
   <script src="lists.js?v=sh-1223"></script>
   <script src="card.js?v=bc-1222"></script>
-  <script src="dash.js?v=mo-1223"></script>
   <script src="summary-confirm.js?v=nm-1223b"></script>
   <script src="introduction.js?v=ic-1223"></script>
   <script src="how-to-use.js?v=nm-1223c"></script>
-  <script src="studio.js?v=mo-1223"></script>
+  <script src="studio.js?v=da-1223c"></script>
   <script src="renames.js?v=sp-1223"></script>
   <script src="colors.js?v=sp-1223"></script>
   <script src="typography.js?v=sp-1223"></script>
@@ -2540,6 +2390,7 @@
   <script src="workflows.js?v=wf-1223"></script>
   <script src="fintech.js?v=bk-1223b"></script>
   <script src="banking.js?v=bk-1223b"></script>
+  <script src="dash.js?v=da-1223c"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>

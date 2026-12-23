@@ -79,6 +79,18 @@
   color: var(--card-on-dark);
 }
 
+/* A balance in the millions steps down one size on a narrow card, so it stays inside the padding. */
+.br-hero[data-style="card"][data-long] { container: br-hero / inline-size; }
+@container br-hero (max-width: 323px) {
+  .br-amount .list-amount[data-size="xl"] {
+    --amount-sign: var(--type-title-xlarge-size);
+    --amount-line: var(--type-title-xlarge-line);
+    font-size: var(--type-number-large-size);
+    line-height: var(--type-number-large-line);
+    letter-spacing: var(--type-number-large-tracking);
+  }
+}
+
 .br-hero[data-style="card"] .br-label {
   flex: 1;
   color: var(--card-on-dark-muted);

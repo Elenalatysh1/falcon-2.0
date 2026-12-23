@@ -83,7 +83,7 @@
     row.append(
       kpi(lang, { label: t.balance, value: 45000, caption: t.balanceCaption }),
       kpi(lang, { label: t.sales, value: 288410, caption: t.previous }),
-      kpi(lang, { label: t.count, value: 5494, caption: t.previous, amount: { showCurrency: false, whole: true } }),
+      kpi(lang, { label: t.count, value: 5494, caption: t.previous, amount: { showCurrency: false, whole: true, unit: "" } }),
     );
     return row;
   }

@@ -22,7 +22,7 @@
  * createAmount(value, { signed, kind, size, masked, maskedLabel, currency, showCurrency })  Riyal sign (currency: "usd" or "eur" set $ or €;
  *   currency: "code" sets the letters SAR), + / − sign, mono digits that never mirror. size: "xl" | "l" | "m" | "s" | "xs".
  *   kind: "plain" | "credit" | "muted" | "declined" (muted and struck through). masked keeps the sign, hides the digits.
- *   showCurrency: false drops the sign (Figma Show currency).
+ *   showCurrency: false drops the sign (Figma Show currency). unit: "" also drops the word, for a count.
  *
  * state: "default" | "hover" | "pressed" | "focus" | "disabled" | "selected" renders an inert specimen.
  */
@@ -70,7 +70,7 @@
     else if (SIGNS[options.currency]) mark = el("span", "list-cur", SIGNS[options.currency]);
     else mark = el("span", "list-sar");
     mark.setAttribute("aria-hidden", "true");
-    const unit = WORDS[options.currency] || "Saudi riyals";
+    const unit = options.unit === "" ? "" : ` ${WORDS[options.currency] || "Saudi riyals"}`;
     const head = options.showCurrency === false ? [] : [mark];
     if (options.masked) {
       node.dataset.masked = "true";
@@ -80,7 +80,7 @@
     }
     const sign = options.signed ? (value > 0 ? "+" : "−") : "";
     node.append(...head, el("span", "list-digits", `${sign}${format(value, digits)}`));
-    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)} ${unit}`);
+    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)}${unit}`);
     return node;
   }
 

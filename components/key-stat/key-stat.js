@@ -4,15 +4,16 @@
  *
  * createKeyStat({
  *   label, value, size, layout, state, lang,
- *   trend, trendTone, caption, sparkline,
+ *   trend, trendTone, trendDirection, caption, sparkline,
  *   amount, emptyText, errorText, actionLabel, onAction
  * })
  *
  * Figma names: Size (S, M, L), Layout (Stack, Inline), State (Default, Loading, Empty, Error), Direction (LTR, RTL),
- * Show trend (trend: "12.4%"), Show caption (caption), Show sparkline (sparkline: true, or { shape, tone }),
+ * trendTone is good ("up") or bad ("down"). trendDirection is the arrow when it differs: more money out is up and bad.
+ * Show trend (trend: "12.4%"), Show caption (caption), Show sparkline (sparkline: true, or { shape, tone, values }),
  * Label, Caption, Empty text, Error text, and the Arabic text properties (labelAr, captionAr, emptyTextAr, errorTextAr).
  * value is a number, shown with Amount text at the same size. amount passes options to Amount text, such as
- * { showCurrency: false, whole: true } for a count.
+ * { showCurrency: false, whole: true, unit: "" } for a count.
  * Loading, Empty and Error exist for Stack only, as in Figma.
  */
 (function () {
@@ -105,7 +106,8 @@
 
     const footer = el("div", "key-stat-footer");
     if (options.trend) {
-      footer.append(window.createBadge({ variant: "trend", tone: options.trendTone || "up", icon: options.trendTone === "down" ? "arrow-down-right" : options.trendTone === "flat" ? "minus" : "arrow-up-right", label: options.trend }));
+      const way = options.trendDirection || options.trendTone;
+      footer.append(window.createBadge({ variant: "trend", tone: options.trendTone || "up", icon: way === "down" ? "arrow-down-right" : way === "flat" ? "minus" : "arrow-up-right", label: options.trend }));
     }
     if (caption) footer.append(el("span", "key-stat-caption", caption));
 
@@ -121,7 +123,7 @@
     if (options.sparkline) {
       const chart = el("div", "key-stat-chart");
       const spec = options.sparkline === true ? {} : options.sparkline;
-      chart.append(window.createSparkline({ shape: spec.shape || "rising", tone: spec.tone || "positive" }));
+      chart.append(window.createSparkline({ shape: spec.shape || "rising", tone: spec.tone || "positive", values: spec.values }));
       root.append(chart);
     }
     if (footer.childElementCount) root.append(footer);

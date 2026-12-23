@@ -1,647 +1,602 @@
+/* Data and dashboards docs page. Load after fintech.js, which shares its helpers.
+   Three screens of a business account, each built once and used on the stage and in the Overview.
+   Home and Sales follow the Figma templates, Cash flow follows the Dashboard board of the Charts page. */
 (function () {
-  const page = document.querySelector('[data-page="dash"]');
-  if (!page || !window.createButton || !window.createButtonGroup || !window.createBadge || !window.createFeedback) return;
+  const studio = window.halaStudio;
+  const screens = window.halaScreens;
+  const shared = window.halaPatterns;
+  if (!studio || !screens || !shared || !document.querySelector('[data-page="dash"]')) return;
+  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { scope, pageHeader, web, phone, fit } = screens;
+  const { el, button, money, card, withId, pair, lines, segment, choose, rows, dos } = shared;
+  const scroll = document.querySelector(".docs-scroll");
+  const sum = (list) => list.reduce((total, value) => total + value, 0);
 
-  const MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-  const INCOME = [412, 388, 455, 430, 498, 520, 476, 540, 565, 512, 590, 612];
-  const SPEND = [365, 402, 398, 421, 450, 470, 488, 455, 510, 530, 520, 548];
-  const ACCOUNTS = [
-    { id: "main", name: "Main account", type: "Current account", last4: "7519", balance: 1284530.2, hold: 18400, iban: "SA03 8000 0000 6080 1016 7519", icon: "account", tone: "success" },
-    { id: "pay", name: "Payroll account", type: "Current account", last4: "2086", balance: 268400, hold: 0, iban: "SA03 8000 0000 6080 1016 2086", icon: "users", tone: "info" },
-    { id: "sav", name: "Savings", type: "Savings · 4.1% p.a.", last4: "4410", balance: 520000, hold: 0, iban: "SA03 8000 0000 6080 1016 4410", icon: "savings", tone: "warning" },
-  ];
-  const store = { range: 12, bar: null, point: null, hide: false, account: "main", copied: false, loaded: false };
-  let toastTimer;
-  let copyTimer;
-  const balances = buildBalances();
+  /* ---------- Copy ---------- */
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function mount(name) {
-    return page.querySelector(`[data-dd="${name}"]`);
-  }
-
-  function icon(name) {
-    const iconSet = window.halaIcons;
-    const map = {
-      account: "landmark",
-      confirm: "check",
-      error: "circle-alert",
-      savings: "piggy-bank",
-      users: "users",
-    };
-    const kebab = map[name] || name;
-    const pascal = kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-    if (!iconSet || !iconSet.icons[pascal]) return null;
-    const svg = iconSet.createElement(iconSet.icons[pascal]);
-    svg.classList.add("hala-icon");
-    svg.dataset.size = "inline";
-    svg.setAttribute("aria-hidden", "true");
-    return svg;
-  }
-
-  function button(options, onClick) {
-    const node = createButton(options);
-    if (onClick) node.addEventListener("click", onClick);
-    return node;
-  }
-
-  function money(value) {
-    return Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function signed(value) {
-    const minus = "\u2212";
-    return `${value >= 0 ? "+ " : `${minus} `}${money(Math.abs(value))}`;
-  }
-
-  function sar(size) {
-    const node = el("span", "dd-sar");
-    node.dataset.size = size || "row";
-    node.setAttribute("role", "img");
-    node.setAttribute("aria-label", "Saudi Riyal");
-    return node;
-  }
-
-  function amount(value, size, muted) {
-    const row = el("span", "dd-amount");
-    row.dataset.size = size || "row";
-    if (muted) row.dataset.muted = "true";
-    row.append(sar(size), document.createTextNode(value));
-    return row;
-  }
-
-  function sparkPath(values, width, height, pad) {
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const span = high - low || 1;
-    const points = values.map((value, index) => [
-      (index / (values.length - 1)) * width,
-      pad + (1 - (value - low) / span) * (height - pad * 2),
-    ]);
-    const line = points.map((point, index) => `${index ? "L" : "M"}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(" ");
-    return { line, area: `${line} L${width} ${height} L0 ${height} Z` };
-  }
-
-  function spark(values, tone) {
-    const path = sparkPath(values, 200, 44, 4);
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 200 44");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.classList.add("dd-spark");
-    svg.dataset.tone = tone;
-    svg.setAttribute("aria-hidden", "true");
-    const area = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    area.setAttribute("d", path.area);
-    area.classList.add("dd-area");
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    line.setAttribute("d", path.line);
-    svg.append(area, line);
-    return svg;
-  }
-
-  function currentAccount() {
-    return ACCOUNTS.find((account) => account.id === store.account) || ACCOUNTS[0];
-  }
-
-  function toast(message) {
-    const slot = mount("toast");
-    const note = createFeedback({ kind: "snackbar", tone: "success", title: message, enter: true });
-    slot.replaceChildren(note);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => note.leave(), 2200);
-  }
-
-  function series() {
-    const offset = 12 - store.range;
-    return {
-      months: MONTHS.slice(offset),
-      income: INCOME.slice(offset),
-      spend: SPEND.slice(offset),
-      offset,
-    };
-  }
-
-  function paintKpis() {
-    const tiles = [
-      ["Total balance", true, "1,284,530.20", "+ 4.2%", "up", [1180, 1195, 1172, 1210, 1236, 1221, 1248, 1262, 1240, 1270, 1284], "All accounts · vs 30 days ago"],
-      ["Money in", true, "612,000.00", "+ 3.7%", "up", [520, 498, 540, 565, 512, 590, 612], "October · vs September"],
-      ["Money out", true, "548,200.00", "+ 5.4%", "down", [470, 488, 455, 510, 530, 520, 548], "October · vs September"],
-      ["Pending approvals", false, "6", "71,300.25", "flat", [2, 4, 3, 5, 4, 7, 6], "Riyals waiting for you"],
-    ];
-    const root = mount("kpis");
-    tiles.forEach(([label, currency, value, change, tone, values, note]) => {
-      const card = el("div", "card dd-tile");
-      const head = el("div", "dd-head");
-      head.append(el("span", "dd-quiet", label));
-      head.append(createBadge({
-        label: change,
-        tone: tone === "up" ? "settled" : tone === "down" ? "declined" : "neutral",
-        size: "sm",
-        mono: true,
-      }));
-      const figure = currency ? amount(value, "kpi") : el("span", "dd-amount", value);
-      if (!currency) figure.dataset.size = "kpi";
-      card.append(head, figure, spark(values, tone), el("span", "dd-meta", note));
-      root.append(card);
-    });
-  }
-
-  function paintError() {
-    const root = mount("error");
-    root.replaceChildren();
-    root.append(el("span", "dd-meta", store.loaded ? "Loaded" : "Error"));
-    root.append(el("span", "dd-quiet", "Money in"));
-    if (!store.loaded) {
-      const message = el("span", "dd-fail");
-      const glyph = icon("error");
-      if (glyph) message.append(glyph);
-      message.append(document.createTextNode(" Couldn't load this figure"));
-      root.append(message, button({ label: "Try again", variant: "secondary", size: "sm" }, () => {
-        store.loaded = true;
-        paintError();
-      }));
-      return;
-    }
-    root.append(amount("612,000.00", "kpi"), el("span", "dd-meta", "October · vs September"));
-  }
-
-  function paintFlow() {
-    const data = series();
-    const totalIn = data.income.reduce((sum, value) => sum + value, 0) * 1000;
-    const totalOut = data.spend.reduce((sum, value) => sum + value, 0) * 1000;
-    const net = totalIn - totalOut;
-    const sums = mount("flow-sums");
-    sums.replaceChildren();
-    [
-      ["Money in", money(totalIn), "in", ""],
-      ["Money out", money(totalOut), "out", ""],
-      ["Net", money(Math.abs(net)), "net", net >= 0 ? "up" : "down"],
-    ].forEach(([label, value, swatch, tone]) => {
-      const item = el("div", "dd-sum dd-stack");
-      if (tone) item.dataset.tone = tone;
-      const name = el("span", "dd-meta");
-      const mark = el("span", "dd-swatch");
-      mark.dataset.tone = swatch;
-      name.append(mark, document.createTextNode(label));
-      item.append(name, amount(tone === "down" ? `\u2212 ${value}` : tone === "up" ? `+ ${value}` : value, "flow"));
-      sums.append(item);
-    });
-    paintFlowHover();
-  }
-
-  function buildFlow() {
-    const data = series();
-    const cols = mount("flow-cols");
-    cols.replaceChildren();
-    data.months.forEach((month, index) => {
-      const col = el("button", "dd-col");
-      col.type = "button";
-      col.setAttribute("aria-label", month);
-      const pair = el("div", "dd-pair");
-      ["in", "out"].forEach((seriesName) => {
-        const bar = el("span", "dd-bar");
-        bar.dataset.series = seriesName;
-        const value = seriesName === "in" ? data.income[index] : data.spend[index];
-        bar.style.height = `${Math.min(100, (value / 600) * 100)}%`;
-        pair.append(bar);
-      });
-      col.append(pair, el("span", "", month));
-      col.addEventListener("mouseenter", () => selectBar(index));
-      col.addEventListener("focus", () => selectBar(index));
-      cols.append(col);
-    });
-    paintFlow();
-  }
-
-  function paintFlowHover() {
-    const data = series();
-    [...mount("flow-cols").children].forEach((col, index) => {
-      const on = store.bar === index;
-      col.dataset.on = on ? "true" : "false";
-      col.dataset.dim = store.bar != null && !on ? "true" : "false";
-    });
-    const tip = mount("flow-tip");
-    if (store.bar == null) {
-      tip.hidden = true;
-      return;
-    }
-    const index = store.bar;
-    const netMonth = (data.income[index] - data.spend[index]) * 1000;
-    tip.hidden = false;
-    tip.dataset.side = index > data.months.length / 2 ? "end" : "start";
-    tip.style.left = `${((index + 0.5) / data.months.length) * 100}%`;
-    tip.replaceChildren();
-    const year = index + data.offset >= 2 ? "2026" : "2025";
-    tip.append(el("strong", "", `${data.months[index]} ${year}`));
-    [
-      ["In", money(data.income[index] * 1000), "in"],
-      ["Out", money(data.spend[index] * 1000), "out"],
-    ].forEach(([label, value, tone]) => {
-      const row = el("div", "dd-tip-row");
-      const name = el("span", "", label);
-      name.dataset.tone = tone;
-      const figure = el("span", "", value);
-      figure.prepend(sar("inline"));
-      row.append(name, figure);
-      tip.append(row);
-    });
-    const netRow = el("div", "dd-tip-row dd-tip-net");
-    const netValue = el("span", "", signed(netMonth));
-    netValue.dataset.tone = netMonth >= 0 ? "up" : "down";
-    netRow.append(el("span", "", "Net"), netValue);
-    tip.append(netRow);
-  }
-
-  function selectBar(index) {
-    if (store.bar === index) return;
-    store.bar = index;
-    paintFlowHover();
-  }
-
-  function paintLine() {
-    const width = 600;
-    const height = 200;
-    const low = 300000;
-    const high = 1400000;
-    const points = balances.map((value, index) => [
-      (index / 29) * width,
-      height - ((value - low) / (high - low)) * height,
-    ]);
-    const line = points.map((point, index) => `${index ? "L" : "M"}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(" ");
-    const svg = mount("line-svg");
-    svg.replaceChildren();
-    const area = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    area.setAttribute("d", `${line} L${width} ${height} L0 ${height} Z`);
-    area.classList.add("dd-area");
-    const threshold = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    const thresholdY = height - ((340000 - low) / (high - low)) * height;
-    threshold.setAttribute("x1", "0");
-    threshold.setAttribute("x2", String(width));
-    threshold.setAttribute("y1", thresholdY.toFixed(1));
-    threshold.setAttribute("y2", thresholdY.toFixed(1));
-    threshold.classList.add("dd-threshold");
-    const stroke = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    stroke.setAttribute("d", line);
-    stroke.classList.add("dd-stroke");
-    svg.append(area, threshold, stroke);
-    mount("line-payroll").style.top = `${(thresholdY / height) * 100}%`;
-
-    const index = store.point == null ? 29 : store.point;
-    const delta = balances[index] - balances[0];
-    mount("line-label").textContent = store.point == null ? "Main account · today" : `${dayLabel(index)} 2026 · closing balance`;
-    const value = mount("line-value");
-    value.replaceChildren(amount(money(balances[index]), "flow"));
-    const change = mount("line-delta");
-    change.textContent = `${delta >= 0 ? "Up " : "Down "}${money(Math.abs(delta))} since 22 Sep`;
-    change.dataset.tone = delta >= 0 ? "up" : "down";
-
-    const cross = mount("line-cross");
-    const dot = mount("line-dot");
-    const active = store.point != null;
-    cross.hidden = !active;
-    dot.hidden = !active;
-    if (active) {
-      const x = `${(points[index][0] / width) * 100}%`;
-      const y = `${(points[index][1] / height) * 100}%`;
-      cross.style.left = x;
-      dot.style.left = x;
-      dot.style.top = y;
-    }
-  }
-
-  function dayLabel(index) {
-    return new Date(2026, 8, 22 + index).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  }
-
-  function buildBalances() {
-    const rows = [];
-    let value = 1150000;
-    for (let index = 0; index < 30; index += 1) {
-      value += Math.sin(index * 1.7) * 26000 + (index % 7 === 3 ? -62000 : 14000) + (index === 24 ? -120000 : 0) + (index === 26 ? 160000 : 0);
-      rows.push(Math.round(value * 100) / 100);
-    }
-    rows[29] = 1284530.2;
-    return rows;
-  }
-
-  function paintSparks() {
-    const rows = [
-      ["Nour Trading Co", [12, 18, 15, 22, 25, 21, 25], "25,000.00", "+ 19%", "up"],
-      ["Google Ads", [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], "2,000.00", "\u2212 9%", "up"],
-      ["Careem Business", [0.8, 1.1, 1.4, 1.2, 1.7, 2.1, 2.4], "2,412.75", "+ 34%", "down"],
-      ["Elm Software", [12, 12, 12, 12, 12, 12, 12], "12,000.00", "0%", "flat"],
-    ];
-    rows.forEach(([label, values, value, change, tone]) => {
-      const row = el("div", "dd-spark-row");
-      const chart = spark(values, tone);
-      row.append(el("span", "", label), chart, amount(value, "row"), el("span", "dd-change", change));
-      row.querySelector(".dd-change").dataset.tone = tone;
-      mount("sparks").append(row);
-    });
-  }
-
-  function paintMeter() {
-    const parts = [
-      ["Suppliers", 268400, "1"],
-      ["Payroll", 182000, "2"],
-      ["Advertising", 52000, "3"],
-      ["Travel", 28300, "4"],
-      ["Other", 17500, "5"],
-    ];
-    const total = parts.reduce((sum, part) => sum + part[1], 0);
-    const bar = mount("meter");
-    const list = mount("meter-rows");
-    parts.forEach(([label, value, tone]) => {
-      const share = value / total;
-      const piece = el("span");
-      piece.dataset.tone = tone;
-      piece.style.width = `${share * 100}%`;
-      bar.append(piece);
-      const row = el("div", "dd-legend");
-      const swatch = el("span", "dd-swatch");
-      swatch.dataset.tone = tone;
-      row.append(swatch, el("span", "", label), amount(money(value), "inline"), el("span", "dd-meta", `${Math.round(share * 100)}%`));
-      list.append(row);
-    });
-  }
-
-  function paintAccount() {
-    const account = currentAccount();
-    const hidden = store.hide;
-    const mask = "\u2022\u2022\u2022,\u2022\u2022\u2022.\u2022\u2022";
-    const root = mount("account");
-    root.replaceChildren();
-    const head = el("div", "dd-head");
-    const who = el("div", "dd-row");
-    const brand = el("span", "dd-brand");
-    brand.append(el("span", "dd-mark"));
-    const names = el("div", "dd-stack");
-    names.append(el("strong", "", account.name), el("span", "dd-meta", account.type));
-    who.append(brand, names);
-    const tools = el("div", "dd-row");
-    tools.append(createBadge({ label: "Live", variant: "feature", tone: "brand", size: "sm" }));
-    tools.append(button({
-      icon: hidden ? "show" : "hide",
-      iconOnly: true,
-      variant: "secondary",
-      size: "sm",
-      ariaLabel: hidden ? "Show balances" : "Hide balances",
-    }, toggleHide));
-    tools.querySelector(".button").classList.add("dd-eye");
-    head.append(who, tools);
-
-    const balance = el("div", "dd-stack");
-    balance.append(el("span", "dd-quiet", "Available balance"));
-    balance.append(amount(hidden ? mask : money(account.balance), "balance"));
-    const hold = hidden ? "On hold hidden" : account.hold ? `${money(account.hold)} on hold · 2 card payments` : "Nothing on hold";
-    const holdRow = el("span", "dd-meta");
-    if (!hidden && account.hold) holdRow.append(sar("inline"));
-    holdRow.append(document.createTextNode(hold));
-    balance.append(holdRow);
-
-    const iban = el("div", "dd-iban");
-    const copy = el("div", "dd-stack");
-    copy.append(el("span", "dd-meta", "IBAN"), el("span", "dd-mono", hidden ? `SA03 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 ${account.last4}` : account.iban));
-    iban.append(copy, button({
-      label: store.copied ? "Copied" : "Copy",
-      icon: store.copied ? "confirm" : "copy",
-      variant: store.copied ? "primary" : "secondary",
-      size: "sm",
-    }, () => copyIban(account)));
-    if (!store.copied) iban.querySelector(".button").classList.add("dd-eye");
-
-    const actions = el("div", "dd-actions");
-    [
-      ["Transfer", "transfers", "primary"],
-      ["Add", "add", "secondary"],
-      ["Statement", "file", "secondary"],
-      ["More", "more", "secondary"],
-    ].forEach(([label, glyph, variant]) => {
-      actions.append(button({ label, icon: glyph, variant, size: "sm" }, () => toast(`${label} · ${account.name}`)));
-    });
-    root.append(head, balance, iban, actions);
-    paintAccounts();
-    paintPhone();
-  }
-
-  function paintAccounts() {
-    const hidden = store.hide;
-    const mask = "\u2022\u2022\u2022,\u2022\u2022\u2022.\u2022\u2022";
-    const list = mount("accounts");
-    list.replaceChildren();
-    ACCOUNTS.forEach((account) => {
-      const row = el("button", "dd-account-row");
-      row.type = "button";
-      row.setAttribute("aria-pressed", account.id === store.account ? "true" : "false");
-      const avatar = el("span", "dd-avatar");
-      avatar.dataset.tone = account.tone;
-      const glyph = icon(account.icon);
-      if (glyph) avatar.append(glyph);
-      const copy = el("div", "dd-stack");
-      copy.append(el("strong", "", account.name), el("span", "dd-meta dd-mono", `\u2022\u2022 ${account.last4}`));
-      row.append(avatar, copy, amount(hidden ? mask : money(account.balance), "row"));
-      row.addEventListener("click", () => {
-        store.account = account.id;
-        store.copied = false;
-        paintAccount();
-      });
-      list.append(row);
-    });
-    const total = ACCOUNTS.reduce((sum, account) => sum + account.balance, 0);
-    const foot = mount("total");
-    foot.replaceChildren(el("span", "", "Total"), amount(hidden ? mask : money(total), "row"));
-  }
-
-  function paintPhone() {
-    const account = currentAccount();
-    const hidden = store.hide;
-    const mask = "\u2022\u2022\u2022,\u2022\u2022\u2022.\u2022\u2022";
-    const root = mount("phone");
-    root.replaceChildren();
-    const bar = el("div", "dd-head");
-    bar.append(el("strong", "", "Home"));
-    bar.append(button({
-      icon: hidden ? "show" : "hide",
-      iconOnly: true,
-      variant: "secondary",
-      size: "sm",
-      ariaLabel: hidden ? "Show balances" : "Hide balances",
-    }, toggleHide));
-    const card = el("div", "dd-phone-card");
-    card.append(el("span", "dd-meta", `${account.name} · \u2022\u2022 ${account.last4}`));
-    card.append(amount(hidden ? mask : money(account.balance), "phone"));
-    const actions = el("div", "dd-actions");
-    [
-      ["Transfer", "transfers", "primary"],
-      ["Add", "add", "secondary"],
-      ["Statement", "file", "secondary"],
-      ["More", "more", "secondary"],
-    ].forEach(([label, glyph, variant]) => {
-      actions.append(button({ label, icon: glyph, variant, size: "sm" }, () => toast(`${label} · ${account.name}`)));
-    });
-    card.append(actions);
-
-    const kpis = el("div", "dd-phone-kpis");
-    [
-      ["Money in", "612,000", [520, 498, 540, 565, 512, 590, 612], "+ 3.7%", "up"],
-      ["Money out", "548,200", [470, 488, 455, 510, 530, 520, 548], "+ 5.4%", "down"],
-    ].forEach(([label, value, values, change, tone]) => {
-      const tile = el("div", "card dd-tile");
-      const changeNode = el("span", "dd-change", change);
-      changeNode.dataset.tone = tone;
-      tile.append(el("span", "dd-quiet", label), amount(hidden ? mask : value, "row"), spark(values, tone), changeNode);
-      kpis.append(tile);
-    });
-
-    const chart = el("div", "card dd-phone-chart");
-    const income = INCOME.slice(6);
-    const spend = SPEND.slice(6);
-    const net = (income.reduce((sum, value) => sum + value, 0) - spend.reduce((sum, value) => sum + value, 0)) * 1000;
-    const title = el("div", "dd-head");
-    title.append(el("strong", "", "Cash flow"), amount(`+ ${money(net)} net`, "inline"));
-    const bars = el("div", "dd-phone-bars");
-    MONTHS.slice(6).forEach((month, index) => {
-      const col = el("div", "dd-phone-col");
-      const pair = el("div", "dd-phone-pair");
-      const incoming = el("span", "dd-bar");
-      incoming.dataset.series = "in";
-      incoming.style.height = `${(income[index] / 640) * 100}%`;
-      const outgoing = el("span", "dd-bar");
-      outgoing.dataset.series = "out";
-      outgoing.style.height = `${(spend[index] / 640) * 100}%`;
-      pair.append(incoming, outgoing);
-      col.append(pair, el("span", "dd-meta dd-mono", month));
-      bars.append(col);
-    });
-    chart.append(title, bars);
-    root.append(bar, card, kpis, chart);
-  }
-
-  function toggleHide() {
-    store.hide = !store.hide;
-    paintAccount();
-  }
-
-  function copyIban(account) {
-    const value = account.iban.replace(/\s/g, "");
-    if (navigator.clipboard) navigator.clipboard.writeText(value).catch(() => {});
-    store.copied = true;
-    toast("IBAN copied");
-    paintAccount();
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      store.copied = false;
-      paintAccount();
-    }, 1600);
-  }
-
-  function paintRules() {
-    [
-      [true, "Always show the number next to the chart. The chart explains the shape."],
-      [true, "Color a change by whether it is good for the business, not by up or down."],
-      [true, "Compare like periods: October against September, not a rolling 30 days."],
-      [true, "Start bar charts at zero. A line can start higher when the axis says so."],
-      [true, "Use mono with tabular numbers for every amount and axis label."],
-      [true, "Give every tile a loading skeleton, an empty state, and an error with retry."],
-      [false, "Don't use a pie or donut for more than 3 parts. Use a meter."],
-      [false, "Don't use more than 2 series colors in one chart, plus a threshold line."],
-      [false, "Don't show a percentage without the amount it refers to."],
-      [false, "Don't animate a chart on every update. Animate the first time it appears."],
-    ].forEach(([ok, text]) => {
-      const card = el("div", "rule dd-do");
-      const mark = el("span", "dd-do-mark");
-      mark.dataset.ok = ok ? "true" : "false";
-      const glyph = icon(ok ? "confirm" : "error");
-      if (glyph) mark.append(glyph);
-      else mark.textContent = ok ? "\u2713" : "\u00d7";
-      card.append(mark, el("span", "", text));
-      mount("rules").append(card);
-    });
-    [
-      ["Compare money in and out for a period", "Bars"],
-      ["A balance changing over time", "Line"],
-      ["A trend inside a tile or a row", "Sparkline"],
-      ["Parts of one total", "Meter"],
-      ["One number against a limit", "Progress bar"],
-    ].forEach(([label, chart]) => {
-      const row = el("div", "dd-which");
-      row.append(el("span", "", label), el("strong", "", chart));
-      mount("which").append(row);
-    });
-    [
-      "Show 6 months on phones, and 12 on web.",
-      "Tap a bar to show its tooltip. Tap outside to close it.",
-      "Keep a chart at least 160 pt tall, and labels at least 11 pt.",
-      "Pair every chart with its total, so it can be read without the chart.",
-      "Swipe a chart sideways only when it does not fit. Don't pinch to zoom.",
-    ].forEach((text) => {
-      const row = el("span", "dd-quiet", text);
-      const glyph = icon("confirm");
-      if (glyph) row.prepend(glyph);
-      mount("mobile-rules").append(row);
-    });
-  }
-
-  paintKpis();
-  paintError();
-  paintSparks();
-  paintMeter();
-  paintRules();
-  paintAccount();
-  mount("empty-action").append(button({ label: "Create a card", variant: "ghost", size: "sm" }, () => toast("Create a card")));
-  mount("flow-live").append(createBadge({ label: "Live", variant: "feature", tone: "brand", size: "sm" }));
-  mount("line-live").append(createBadge({ label: "Live · hover", variant: "feature", tone: "brand", size: "sm" }));
-
-  mount("ranges").append(createButtonGroup({
-    kind: "segment",
-    size: "sm",
-    label: "Range",
-    value: "12",
-    options: [
-      { label: "6 months", value: "6" },
-      { label: "12 months", value: "12" },
-    ],
-    onChange(value) {
-      store.range = Number(value);
-      store.bar = null;
-      buildFlow();
+  const T = {
+    en: {
+      home: "Home", flow: "Cash flow", sales: "Sales", retry: "Try again", loading: "Loading", moneyIn: "Money in", moneyOut: "Money out", net: "Net", total: "Total",
+      company: "Khamis Arabia Trading", initials: "KA", activity: "Recent activity",
+      rows: [["Al Baik", "12:41 · mada •• 3301", 86.25, "in", "Settled", "settled", 1], ["Nour Trading", "09:30 · Al Rajhi", 25000, "out", "Pending", "pending", 2], ["Careem", "08:15 · Visa •• 2086", 38.5, "in", "Refunded", "neutral", 3], ["Amazon.sa", "07:52 · Visa •• 4417", 420, "declined", "Declined", "declined", 4]],
+      noActivity: ["No transactions yet", "Share your IBAN to get your first payment.", "Share IBAN"], badActivity: ["Couldn't load your activity", "Your money is safe. Try again in a moment."],
+      stats: ["Total balance", "Money in", "Money out", "Pending approvals"], ago: "vs 30 days ago", month: "October · vs September", monthShort: "vs Sep", now: "October 2026", waiting: "Transfers waiting for you",
+      none: ["", "No money in yet.", "No money out yet.", "Nothing to approve."], noFlow: ["No cash flow yet", "Your first payment in or out shows here.", "Add money"], failed: "Couldn't load this figure",
+      cardSpend: "Card spend", noCards: "No card payments this month.", createCard: "Create a card",
+      range: "Range", ranges: ["6 months", "12 months"], hidden: "amount hidden",
+      balance: "Balance", today: "today", closing: "closing balance", moved: { up: "Up", down: "Down", flat: "No change" }, since: "since 22 Sep", riyals: "riyals",
+      parties: "Top counterparties", categories: "Spend by category · October", categoryNames: ["Suppliers", "Payroll", "Advertising", "Travel", "Other"],
+      partyNames: ["Nour Trading Co", "Google Ads", "Careem Business", "Elm Software"],
+      accounts: "Accounts", accountNames: ["Main account", "Payroll account", "Savings"], saving: "4.1% a year", menu: ["Statement", "Account details"],
+      scheme: "By card scheme", branches: "Top branches", branchNames: ["Olaya, Riyadh", "Al Malqa, Riyadh", "Jeddah Corniche"], all: "See all", badSales: ["Couldn't load your sales", "Your payments are safe. Try again in a moment."],
+      periods: ["7 days", "30 days", "12 months"], weeks: ["25 Sep", "2 Oct", "9 Oct", "16 Oct"],
+      months: ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"],
+      did: (action, account) => `${action} · ${account}`,
     },
-  }));
-  mount("ranges").classList.add("dd-ranges");
+    ar: {
+      home: "الرئيسية", flow: "التدفق النقدي", sales: "المبيعات", retry: "أعد المحاولة", loading: "جارٍ التحميل", moneyIn: "الوارد", moneyOut: "الصادر", net: "الصافي", total: "الإجمالي",
+      company: "خميس العربية للتجارة", initials: "خ", activity: "آخر العمليات",
+      rows: [["البيك", "12:41 · مدى •• 3301", 86.25, "in", "مكتمل", "settled", 1], ["نور للتجارة", "09:30 · الراجحي", 25000, "out", "معلّق", "pending", 2], ["كريم", "08:15 · فيزا •• 2086", 38.5, "in", "مُسترد", "neutral", 3], ["أمازون", "07:52 · فيزا •• 4417", 420, "declined", "مرفوض", "declined", 4]],
+      noActivity: ["لا توجد عمليات بعد", "شارك الآيبان لاستلام أول دفعة.", "مشاركة الآيبان"], badActivity: ["تعذّر تحميل العمليات", "أموالك في أمان. أعد المحاولة بعد قليل."],
+      stats: ["الرصيد الإجمالي", "الأموال الواردة", "الأموال الصادرة", "موافقات معلّقة"], ago: "مقابل قبل 30 يومًا", month: "أكتوبر · مقابل سبتمبر", monthShort: "مقابل سبتمبر", now: "أكتوبر 2026", waiting: "تحويلات بانتظارك",
+      none: ["", "لا توجد أموال واردة بعد.", "لا توجد أموال صادرة بعد.", "لا يوجد ما ينتظر موافقتك."], noFlow: ["لا يوجد تدفق نقدي بعد", "تظهر هنا أول دفعة واردة أو صادرة.", "إضافة أموال"], failed: "تعذّر تحميل هذا الرقم",
+      cardSpend: "إنفاق البطاقات", noCards: "لا توجد مدفوعات بالبطاقة هذا الشهر.", createCard: "أنشئ بطاقة",
+      range: "المدة", ranges: ["6 أشهر", "12 شهرًا"], hidden: "المبلغ مخفي",
+      balance: "الرصيد", today: "اليوم", closing: "رصيد الإغلاق", moved: { up: "ارتفاع", down: "انخفاض", flat: "بلا تغيير" }, since: "منذ 22 سبتمبر", riyals: "ريال",
+      parties: "أعلى الأطراف", categories: "الإنفاق حسب الفئة · أكتوبر", categoryNames: ["الموردون", "الرواتب", "الإعلانات", "السفر", "أخرى"],
+      partyNames: ["نور للتجارة", "إعلانات جوجل", "كريم للأعمال", "علم للبرمجيات"],
+      accounts: "الحسابات", accountNames: ["الحساب الرئيسي", "حساب الرواتب", "الادخار"], saving: "4.1% سنويًا", menu: ["كشف الحساب", "تفاصيل الحساب"],
+      scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", branchNames: ["العليا، الرياض", "الملقا، الرياض", "كورنيش جدة"], all: "عرض الكل", badSales: ["تعذّر تحميل المبيعات", "مدفوعاتك في أمان. أعد المحاولة بعد قليل."],
+      periods: ["7 أيام", "30 يومًا", "12 شهرًا"], weeks: ["25 سبتمبر", "2 أكتوبر", "9 أكتوبر", "16 أكتوبر"],
+      months: ["نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"],
+      did: (action, account) => `${action} · ${account}`,
+    },
+  };
 
-  const plot = mount("flow-plot");
-  plot.addEventListener("mouseleave", () => {
-    if (store.bar == null) return;
-    store.bar = null;
-    paintFlowHover();
-  });
-  buildFlow();
+  /* ---------- Example data: every part adds up to the total above it ---------- */
 
-  const hits = mount("line-hits");
-  balances.forEach((_, index) => {
-    const hit = el("button", "dd-hit");
-    hit.type = "button";
-    hit.setAttribute("aria-label", dayLabel(index));
-    hit.addEventListener("mouseenter", () => {
-      store.point = index;
-      paintLine();
+  const MONEY_IN = [412000, 388000, 455000, 430000, 498000, 520000, 476000, 540000, 565000, 512000, 590000, 612000];
+  const MONEY_OUT = [365000, 402000, 398000, 421000, 450000, 470000, 488000, 455000, 510000, 530000, 520000, 548200];
+  const OPENING = 1164000;
+  const ACCOUNTS = [
+    { last: "7519", balance: 1284530.2, received: 25000, hold: 18400, iban: "SA0380000000608010167519", icon: "landmark" },
+    { last: "2086", balance: 268400, hold: 0, iban: "SA3080000000608010162086", icon: "users" },
+    { last: "4410", balance: 520000, hold: 0, iban: "SA4180000000608010164410", icon: "piggy-bank" },
+  ];
+  const PARTIES = [
+    { amount: 25000, trend: "19%", values: [12, 18, 15, 22, 25, 21, 25], tone: "positive" },
+    { amount: 2000, trend: "9%", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], tone: "positive", trendDirection: "down" },
+    { amount: 2412.75, trend: "34%", values: [1.1, 1.3, 1.2, 1.6, 1.8, 1.8, 2.4], tone: "negative", trendTone: "down", trendDirection: "up" },
+    { amount: 12000, trend: "0%", values: [12, 12, 12, 12, 12, 12, 12], tone: "neutral", trendTone: "flat" },
+  ];
+  const SPEND = [[268400, "1"], [182000, "2"], [52000, "3"], [28300, "4"], [17500, "muted"]];
+  const MONTH_SALES = [842300, 968400, 871200, 858900, 934500, 902700, 961800, 986400, 1021300, 1048200, 1072600, 1110240];
+  /* 7 days, 1 month, 3 months, 1 year. The first one is the week inside the Chart card. */
+  const PERIODS = [
+    { trend: "6.2", total: 288410, average: 52.5, refunds: 1240 },
+    { trend: "3.5", values: [268900, 281350, 271580, 288410], labels: (t) => t.weeks, average: 52.1, refunds: 5120 },
+    { trend: "8.8", values: MONTH_SALES.slice(-3), labels: (t) => t.months.slice(-3), average: 52.13, refunds: 14860 },
+    { trend: "12.4", values: MONTH_SALES, labels: (t) => t.months, average: 51.9, refunds: 52300 },
+  ];
+  const BRANCH_SHARES = [83400, 64220, 53380].map((value) => value / 288410);
+
+  /* ---------- What the screens share: the chosen account, and if balances are hidden ---------- */
+
+  const wallet = { hidden: false, account: 0 };
+  const views = new Set();
+  const FOCUS = [".br-eye", '.list-item[aria-pressed="true"]'];
+
+  function live(className, make) {
+    const host = el("div", className);
+    const paint = () => {
+      const focus = host.contains(document.activeElement) && FOCUS.find((name) => document.activeElement.matches(name.replace(/\[.*/, "")));
+      host.replaceChildren(...make());
+      if (focus) host.querySelector(focus)?.focus({ preventScroll: true });
+    };
+    paint();
+    views.add({ host, paint });
+    return host;
+  }
+  function change(next) {
+    Object.assign(wallet, next);
+    views.forEach((view) => (view.host.isConnected ? view.paint() : views.delete(view)));
+  }
+
+  /* ---------- Parts ---------- */
+
+  const heading = (text, end) => {
+    const row = el("div", "ft-head");
+    row.append(el("h3", "scr-section", text));
+    if (end) row.append(end);
+    return row;
+  };
+  const box = (className, ...nodes) => {
+    const node = el("div", className);
+    node.append(...nodes);
+    return node;
+  };
+  const failure = (lang, [title, body], onAction) => window.createEmptyState({ lang, icon: "circle-alert", title, body, action: T[lang].retry, onAction });
+  const bones = (...shapes) => {
+    const node = box("db-bones", ...shapes.map((shape) => window.createSkeleton({ shape })));
+    node.setAttribute("aria-busy", "true");
+    return node;
+  };
+  const count = { showCurrency: false, whole: true, unit: "" };
+
+  function activity(lang, state, retry) {
+    const t = T[lang];
+    if (state === "loading") return window.createListSkeleton({ rows: 4, label: t.loading });
+    if (state === "empty") return window.createEmptyState({ lang, icon: "arrow-left-right", title: t.noActivity[0], body: t.noActivity[1], action: t.noActivity[2] });
+    if (state === "error") return failure(lang, t.badActivity, retry);
+    return window.createList({ label: t.activity, items: t.rows.map(([merchant, detail, amount, flow, label, tone, avatar]) => window.createTransactionRow({ merchant, detail, amount, flow, tone: avatar, lang, status: { label, tone } })) });
+  }
+
+  /* The four numbers of the month. brief: a shorter caption. short: a tile of the phone, which follows the hidden balance. */
+  function tile(lang, index, { state = "default", retry, short = false, brief = short } = {}) {
+    const t = T[lang];
+    const spec = [
+      { value: 1284530.2, trend: "10.4%", caption: t.ago, sparkline: { values: [1164, 1186, 1172, 1192, 1208, 1236, 1285] } },
+      { value: 612000, trend: "3.7%", caption: brief ? t.monthShort : t.month, sparkline: { values: MONEY_IN.slice(-7) } },
+      { value: 548200, trend: "5.4%", trendTone: "down", trendDirection: "up", caption: brief ? t.monthShort : t.month, sparkline: { values: MONEY_OUT.slice(-7), tone: "negative" } },
+      { value: 6, caption: t.waiting, sparkline: { values: [2, 4, 3, 5, 4, 7, 6], tone: "neutral" } },
+    ][index];
+    const amount = index === 3 ? count : { masked: short && wallet.hidden, maskedLabel: t.hidden };
+    const empty = state === "empty" && index === 0 ? { state: "default", value: 0, trend: "", caption: "", sparkline: undefined } : {};
+    const stat = window.createKeyStat({ lang, size: "s", label: t.stats[index], state, amount, ...spec, emptyText: t.none[index], emptyTextAr: t.none[index], errorText: t.failed, errorTextAr: t.failed, actionLabel: t.retry, onAction: retry, ...empty });
+    if (state === "empty") stat.querySelector(".button")?.remove();
+    const node = card(stat);
+    node.classList.add("db-tile");
+    return node;
+  }
+
+  /* Bars with no amounts, for a phone that hides its balances. */
+  function quiet(chart, lang, labels) {
+    chart.querySelectorAll(".ch-tip").forEach((tip) => tip.remove());
+    chart.querySelectorAll(".ch-bar").forEach((bar, index) => bar.setAttribute("aria-label", `${labels[index]}: ${T[lang].hidden}`));
+    return chart;
+  }
+
+  const TOP = 800000;
+  function flowBars(lang, months, hidden) {
+    const labels = T[lang].months.slice(-months);
+    const values = MONEY_IN.slice(-months).map((value, index) => ({ in: value / TOP, out: MONEY_OUT.slice(-months)[index] / TOP }));
+    const chart = window.createBarChart({ series: "pair", lang, labels, values, scale: TOP, labelEvery: months === 12 ? 3 : 0, axisAmounts: !hidden, muteOthers: true });
+    return hidden ? quiet(chart, lang, labels) : chart;
+  }
+
+  function flowLegend(lang) {
+    const t = T[lang];
+    return box("ft-inline", ...[[t.moneyIn, "1"], [t.moneyOut, "inverse"]].map(([label, tone]) => window.createLegendItem({ label, labelAr: label, tone }, { lang, percent: false })));
+  }
+
+  function cashFlow(lang, start = 12) {
+    const t = T[lang];
+    const sums = el("div", "db-sums");
+    const slot = el("div", "db-chart");
+    sums.setAttribute("aria-live", "polite");
+    function show(months) {
+      const [moneyIn, moneyOut] = [MONEY_IN, MONEY_OUT].map((list) => sum(list.slice(-months)));
+      sums.replaceChildren(...[[t.moneyIn, moneyIn], [t.moneyOut, moneyOut], [t.net, moneyIn - moneyOut, { signed: true }]].map(([label, value, amount]) => window.createKeyStat({ lang, size: "s", label, value, amount })));
+      slot.replaceChildren(flowBars(lang, months));
+    }
+    show(start);
+    const range = window.createButtonGroup({ kind: "segment", size: "md", label: t.range, value: String(start), options: [6, 12].map((value, index) => ({ value: String(value), label: t.ranges[index] })), onChange: (value) => show(Number(value)) });
+    return card(box("ft-head", sums, range), slot, flowLegend(lang));
+  }
+
+  const dayName = (lang, index) => (index < 9 ? `${22 + index} ${T[lang].months[10]}` : `${index - 8} ${T[lang].months[11]}`);
+
+  function balance(lang) {
+    const t = T[lang];
+    const words = el("div", "db-figure");
+    const last = 1284530.2;
+    function show(index, value = last) {
+      const away = index != null;
+      const moved = Math.round((value - OPENING) * 100) / 100;
+      const way = moved > 0 ? "up" : moved < 0 ? "down" : "flat";
+      const line = el("p", "ft-note ft-inline");
+      line.append(t.moved[way], ...(moved ? [money(Math.abs(moved), { size: "xs" })] : []), t.since);
+      words.replaceChildren(window.createKeyStat({ lang, size: "l", label: away ? `${dayName(lang, index)} · ${t.closing}` : `${t.accountNames[0]} · ${t.today}`, value }), line);
+    }
+    show();
+    const chart = window.createLineChart({ lang, label: `${t.balance}, ${t.closing}`, describe: (index, value) => `${dayName(lang, index)}: ${Math.round(value).toLocaleString("en-US")} ${t.riyals}`, onHover: (index, value) => show(index, value) });
+    return card(words, chart);
+  }
+
+  function parties(lang) {
+    const t = T[lang];
+    return card(heading(t.parties), box("db-rows", ...PARTIES.map((row, index) => window.createRankedRow({ ...row, lang, label: t.partyNames[index], labelAr: t.partyNames[index], style: "sparkline" }))));
+  }
+
+  function categories(lang) {
+    const t = T[lang];
+    const total = sum(SPEND.map(([value]) => value));
+    return card(heading(t.categories), window.createShareBar({ lang, legend: "list", segments: SPEND.map(([value, tone], index) => ({ label: t.categoryNames[index], labelAr: t.categoryNames[index], value, amount: value, percent: Math.round((value / total) * 100), tone })) }));
+  }
+
+  /* ---------- Account ---------- */
+
+  const accountOf = (lang) => ({ ...ACCOUNTS[wallet.account], name: T[lang].accountNames[wallet.account] });
+  const spaced = (iban) => `${iban.slice(0, 4)} ${iban.slice(4, 8)} •••• ${iban.slice(-4)}`;
+
+  function hero(lang, extra) {
+    const { name, last, balance: value, received, hold, iban } = accountOf(lang);
+    return window.createBalanceHero({ lang, style: "card", label: `${name} · •• ${last}`, balance: value, received, showTrend: Boolean(received), iban: spaced(iban), ibanFull: iban, masked: wallet.hidden, showOnHold: hold > 0, onHold: hold, onToggle: (hidden) => change({ hidden }), ...extra });
+  }
+
+  function accountCard(lang) {
+    const t = T[lang];
+    const slot = el("div", "db-said");
+    slot.setAttribute("role", "status");
+    let timer;
+    const tell = (action) => {
+      clearTimeout(timer);
+      slot.replaceChildren(window.createFeedback({ kind: "snackbar", tone: "success", title: t.did(action, accountOf(lang).name) }));
+      timer = setTimeout(() => slot.replaceChildren(), 4000);
+    };
+    const main = live("db-hero", () => {
+      const node = hero(lang, { showActions: true });
+      const actions = [...node.querySelectorAll(".br-hero-actions > .button")];
+      const more = actions.pop();
+      actions.forEach((item) => item.addEventListener("click", () => tell(item.textContent.trim())));
+      const menu = window.createOverlay({ kind: "menu", open: false, lang, items: [[t.menu[0], "file-text"], [t.menu[1], "info"]], onSelect: tell });
+      menu.setAttribute("aria-label", more.getAttribute("aria-label"));
+      more.setAttribute("aria-haspopup", "menu");
+      more.setAttribute("aria-expanded", "false");
+      more.addEventListener("click", () => menu.toggle(more));
+      return [node, menu];
     });
-    hit.addEventListener("focus", () => {
-      store.point = index;
-      paintLine();
+    return box("db-stack", main, slot);
+  }
+
+  function accountList(lang) {
+    const t = T[lang];
+    const masked = () => ({ masked: wallet.hidden, maskedLabel: t.hidden });
+    const list = live("bk-list", () => [
+      window.createList({ items: ACCOUNTS.map(({ last, balance: value, icon }, index) => window.createListItem({
+        title: t.accountNames[index], subtitle: `•• ${last}${index === 2 ? ` · ${t.saving}` : ""}`, leading: { icon },
+        side: money(value, { size: "s", ...masked() }), selected: index === wallet.account, trailing: index === wallet.account ? "check" : "none", onClick: () => change({ account: index }),
+      })) }),
+    ]);
+    const total = live("", () => [window.createKeyStat({ lang, size: "s", layout: "inline", label: t.total, value: sum(ACCOUNTS.map((item) => item.balance)), amount: masked() })]);
+    return card(heading(t.accounts), list, total);
+  }
+
+  /* ---------- Sales ---------- */
+
+  function chartCard(lang, platform, index, onPeriod) {
+    const { trend, values, labels, average, refunds, total = sum(values) } = PERIODS[index];
+    const top = values && Math.ceil(Math.max(...values) / 200000) * 200000;
+    return window.createChartCard({
+      platform, lang, total, trend, period: index, onPeriod, stats: { transactions: Math.round(total / average), average, refunds },
+      ...(values ? { values: values.map((value) => ({ height: value / top })), labels: labels(T[lang]), scale: top } : {}),
     });
-    hits.append(hit);
+  }
+
+  function branches(lang, total) {
+    const t = T[lang];
+    return card(heading(t.branches, window.createLink({ label: t.all })), box("db-rows", ...BRANCH_SHARES.map((share, index) => window.createRankedRow({ lang, label: t.branchNames[index], labelAr: t.branchNames[index], amount: Math.round(share * total), share: Math.round((share / BRANCH_SHARES[0]) * 100) }))));
+  }
+
+  /* The period changes the chart, the total and the branches together. */
+  function sales(lang, platform) {
+    const t = T[lang];
+    const app = platform === "app";
+    const slot = el("div", "ft-slot");
+    function show(index, focus) {
+      const { values, total = sum(values) } = PERIODS[index];
+      const chart = chartCard(lang, platform, index, (next) => show(next, true));
+      const lower = [card(heading(t.scheme), window.createShareBar({ lang })), branches(lang, total)];
+      slot.replaceChildren(chart, ...(app ? lower : [box("bk-split", ...lower)]));
+      if (focus) chart.querySelector('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
+    }
+    show(0);
+    if (!app) return [slot];
+    return [window.createButtonGroup({ kind: "segment", size: "md", label: t.range, value: "0", options: [0, 1, 3].map((value, index) => ({ value: String(value), label: t.periods[index] })), onChange: (value) => show(Number(value)) }), slot];
+  }
+
+  /* ---------- Screens ---------- */
+
+  function webScreen(id, { lang, theme, state, retry }) {
+    const t = T[lang];
+    const head = pageHeader({ lang, crumbs: [t.home, t[id]], title: t[id], note: id === "flow" ? t.now : "" });
+    if (id === "home") {
+      const main = `${t.accountNames[0]} •• 7519`;
+      const top = state === "loading" ? bones("line", "line") : window.createBalanceHeader({ lang, account: main, balance: state === "empty" ? 0 : 1284530.2, trend: state === "empty" ? 0 : 10.4 });
+      return web({ lang, theme, body: [top, card(heading(t.activity), box("bk-list", activity(lang, state, retry)))] });
+    }
+    if (id === "sales") {
+      const body = state === "loading" ? [card(bones("line", "line", "block")), box("bk-split", card(bones("line", "block")), card(bones("line", "block")))]
+        : state === "empty" ? [window.createChartCard({ platform: "web", state: "empty", lang })]
+          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "web");
+      return web({ lang, theme, active: "pos", body: [head, ...body] });
+    }
+    /* One tile fails, the rest of the page still works. */
+    const tiles = box("db-tiles", ...[0, 1, 2, 3].map((index) => tile(lang, index, { state: state === "error" && index !== 2 ? "default" : state, retry, brief: true })));
+    const body = state === "loading" ? [card(bones("line", "block")), card(bones("line", "block"))]
+      : state === "empty" ? [card(window.createEmptyState({ lang, icon: "chart-line", title: t.noFlow[0], body: t.noFlow[1], action: t.noFlow[2] }))]
+        : [cashFlow(lang), balance(lang), box("bk-split", parties(lang), categories(lang))];
+    return web({ lang, theme, body: [head, tiles, ...body] });
+  }
+
+  function phoneFlow(lang) {
+    const t = T[lang];
+    return live("ft-slot", () => {
+      const net = sum(MONEY_IN.slice(-6)) - sum(MONEY_OUT.slice(-6));
+      return [
+        box("db-two", tile(lang, 1, { short: true }), tile(lang, 2, { short: true })),
+        card(heading(t.ranges[0], box("ft-inline", el("span", "ft-near", t.net), money(net, { size: "s", signed: true, masked: wallet.hidden, maskedLabel: t.hidden }))), flowBars(lang, 6, wallet.hidden), flowLegend(lang)),
+      ];
+    });
+  }
+
+  function appScreen(id, { lang, theme, platform, state = "default", retry }) {
+    const t = T[lang];
+    const common = { lang, platform, theme, tabs: "home" };
+    const top = state === "loading" ? () => [bones("line", "line")]
+      : () => [hero(lang, state === "empty" ? { balance: 0, showTrend: false, showOnHold: false } : {})];
+    const header = window.createAccountHeader({ lang, initials: t.initials, company: t.company });
+    if (id === "home") return phone({ ...common, body: [header, live("ft-slot", top), card(heading(t.activity), box("bk-list", activity(lang, state, retry)))] });
+    if (id === "sales") {
+      const body = state === "loading" ? [card(bones("line", "line", "block")), card(bones("line", "block"))]
+        : state === "empty" ? [window.createChartCard({ platform: "app", state: "empty", lang })]
+          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "app");
+      return phone({ ...common, bar: { type: "large", title: t.sales, back: false }, body });
+    }
+    const body = state === "loading" ? [box("db-two", tile(lang, 1, { state }), tile(lang, 2, { state })), card(bones("line", "block"))]
+      : state === "empty" ? [card(window.createEmptyState({ lang, icon: "chart-line", title: t.noFlow[0], body: t.noFlow[1], action: t.noFlow[2] }))]
+        : state === "error" ? [box("db-two", tile(lang, 1, { short: true }), tile(lang, 2, { state, retry }))] : [phoneFlow(lang)];
+    return phone({ ...common, bar: { type: "standard", title: t.flow }, body: [live("ft-slot", top), ...body] });
+  }
+
+  /* On a phone, a tap outside the chart closes its tooltip. */
+  document.addEventListener("pointerdown", (event) => {
+    document.querySelectorAll('.scr-phone .ch-bar[data-state="selected"]').forEach((bar) => { if (!bar.closest(".ch-cols").contains(event.target)) bar.click(); });
   });
-  mount("line-plot").addEventListener("mouseleave", () => {
-    if (store.point == null) return;
-    store.point = null;
-    paintLine();
+
+  /* ---------- Page ---------- */
+
+  const NAMES = { home: "Home", flow: "Cash flow", sales: "Sales" };
+  const STATES = { default: "Default", loading: "Loading", empty: "No data", error: "Error" };
+  const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");
+  const state = { platform: now(), screen: "flow", state: "default", lang: "en", theme: scroll?.dataset.theme === "dark" ? "dark" : "light" };
+
+  const SNIPPETS = {
+    web: {
+      home: ["createBalanceHeader({", `  account: "Main account •• 7519",`, "  balance: 1284530.2,", "  trend: 10.4,", `  remember: "hide-balance",`, "  onTopUp: openTopUp,", "  onTransfer: openTransfer,", "});", "", "createList({ items: activity.map(createTransactionRow) });"],
+      flow: ["createKeyStat({", `  size: "s",`, `  label: "Money out",`, "  value: 548200,", `  trend: "5.4%",`, `  trendTone: "down",      // bad for the business`, `  trendDirection: "up",   // the number went up`, `  sparkline: { values: lastSevenMonths, tone: "negative" },`, "});", "", "createBarChart({", `  series: "pair",`, "  labels: months,", "  values: flow.map((month) => ({ in: month.in / top, out: month.out / top })),", "  scale: top,", "  axisAmounts: true,", "});", "", "createLineChart({", "  values: closingBalances,", "  low: 300000,", "  high: 1400000,", "  threshold: 340000,", `  label: "Balance",`, "  describe: (index, value) => `${days[index]}: ${value} riyals`,", "});"],
+      sales: ["createChartCard({", `  platform: "web",`, "  total: 288410,", `  trend: "6.2",`, "  values, labels,", "  scale: 200000,", "  stats: { transactions: 5494, average: 52.5, refunds: 1240 },", "  onPeriod: (index) => load(index),", "});", "", `createRankedRow({ label: "Olaya, Riyadh", amount: 83400, share: 100 });`],
+    },
+    ios: {
+      home: ["HalaBalanceHero(account: account, isHidden: $isHidden)", "    .privacySensitive()", "", "List(activity) { transaction in", "    HalaTransactionRow(transaction)", "}", ".redacted(reason: isLoading ? .placeholder : [])", ".refreshable { await reload() }"],
+      flow: ["Chart(months) { month in", "    BarMark(", `        x: .value("Month", month.name),`, `        y: .value("Amount", month.moneyIn)`, "    )", `    .foregroundStyle(by: .value("Flow", "Money in"))`, `    .position(by: .value("Flow", "Money in"))`, "", "    BarMark(", `        x: .value("Month", month.name),`, `        y: .value("Amount", month.moneyOut)`, "    )", `    .foregroundStyle(by: .value("Flow", "Money out"))`, `    .position(by: .value("Flow", "Money out"))`, "}", ".chartXSelection(value: $selectedMonth)", ".frame(minHeight: 160)"],
+      sales: [`Picker("Range", selection: $range) {`, "    ForEach(SalesRange.allCases) { range in", "        Text(range.title).tag(range)", "    }", "}", ".pickerStyle(.segmented)", "", "Chart {", "    ForEach(days) { day in", `        BarMark(x: .value("Day", day.name), y: .value("Sales", day.total))`, "    }", `    RuleMark(y: .value("Average", average))`, "        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))", "}", ".frame(minHeight: 160)"],
+    },
+    android: {
+      home: ["var isHidden by rememberSaveable { mutableStateOf(false) }", "", "PullToRefreshBox(isRefreshing = isLoading, onRefresh = onReload) {", "    LazyColumn {", "        item { HalaBalanceHero(account, isHidden, onToggle = { isHidden = !isHidden }) }", "        items(activity, key = { it.id }) { HalaTransactionRow(it) }", "    }", "}"],
+      flow: ["Row(", "    modifier = Modifier.fillMaxWidth().height(160.dp),", "    verticalAlignment = Alignment.Bottom,", ") {", "    months.forEach { month ->", "        HalaPairBar(", "            month = month,", "            modifier = Modifier", "                .weight(1f)", "                .selectable(selected = month == selected, onClick = { onSelect(month) })", "                .semantics { contentDescription = month.spokenSummary },", "        )", "    }", "}"],
+      sales: ["SingleChoiceSegmentedButtonRow {", "    ranges.forEachIndexed { index, item ->", "        SegmentedButton(", "            selected = item == range,", "            onClick = { onRangeChange(item) },", "            shape = SegmentedButtonDefaults.itemShape(index, ranges.size),", "        ) { Text(stringResource(item.title)) }", "    }", "}", "", "HalaChartCard(sales = sales, average = average)"],
+    },
+  };
+  const snippets = () => Object.fromEntries(Object.entries(SNIPPETS).map(([platform, list]) => [platform, list[state.screen].join("\n")]));
+  const codeNotes = {
+    web: "Bar heights are a share of scale, from 0 to 1. Everything else is an amount.",
+    ios: "The charts are Swift Charts. The Hala names are suggested until the iOS library is ready.",
+    android: "The Hala names are suggested until the Android library is ready.",
+  };
+
+  build({
+    page: "dash",
+    group: ["Patterns", "#card"],
+    title: "Data and dashboards",
+    updated: "23 Dec 2026",
+    lede: "How Hala shows money over time: tiles, charts, accounts and sales.",
+    figma: `${FIGMA_FILE}?node-id=7926-121341`,
+    source: `${REPO}/documentation/dash.js`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      let timer;
+
+      function draw() {
+        api.props.replaceChildren();
+        choose(api.props, "Screen", Object.entries(NAMES), state.screen, (value) => { state.screen = value; draw(); });
+        choose(api.props, "State", Object.entries(STATES), state.state, (value) => { clearTimeout(timer); state.state = value; draw(); });
+        const bar = el("div", "studio-stage-bar");
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          segment("Platform", [["web", "Web"], ["ios", "iOS"], ["android", "Android"]], state.platform, (value) => { state.platform = value; codeTab.setPlatform(value); draw(); }),
+          segment("Language", [["en", "English"], ["ar", "العربية"]], state.lang, (value) => { state.lang = value; draw(); }),
+          segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
+        );
+        bar.append(tools);
+        /* Try again loads for a moment, then works. */
+        const retry = () => {
+          const show = (next) => {
+            state.state = next;
+            draw();
+            const content = api.stage.querySelector(".scr-content");
+            content.tabIndex = -1;
+            content.focus({ preventScroll: true });
+          };
+          show("loading");
+          timer = setTimeout(() => {
+            if (api.stage.contains(document.activeElement)) show("default");
+            else { state.state = "default"; draw(); }
+          }, 1200);
+        };
+        const shot = el("div", "ft-shot");
+        shot.append(state.platform === "web" ? fit(webScreen(state.screen, { ...state, retry }), state.screen === "flow" ? 1280 : 1120) : appScreen(state.screen, { ...state, retry }));
+        const stage = el("div", "ty-stage ft-stage");
+        stage.append(shot);
+        api.stage.replaceChildren(bar, stage);
+        codeTab.refresh();
+      }
+
+      /* Overview */
+      const both = (id, title, sub, make) => {
+        const block = withId(id, section(title, sub));
+        ["en", "ar"].forEach((lang) => {
+          const cell = scope(el("div", "bk-both"), lang);
+          cell.append(...[].concat(make(lang)));
+          block.append(cell);
+        });
+        return block;
+      };
+      const two = (make) => ["en", "ar"].map((lang) => scope(box("db-case", make(lang)), lang));
+
+      const tiles = both("dash-kpi", "KPI tiles", "A name, a number, a small chart and the change. The colour says good or bad, the arrow says up or down.", (lang) => box("db-tiles", ...[0, 1, 2, 3].map((index) => tile(lang, index))));
+      const failing = (lang) => {
+        const host = box("ft-slot", tile(lang, 2, { state: "error", retry }));
+        function retry() {
+          const next = tile(lang, 2, { state: "loading" });
+          next.tabIndex = -1;
+          host.replaceChildren(next);
+          next.focus({ preventScroll: true });
+          setTimeout(() => {
+            const done = tile(lang, 2);
+            const focus = host.contains(document.activeElement);
+            host.replaceChildren(done);
+            done.tabIndex = -1;
+            if (focus) done.focus({ preventScroll: true });
+          }, 1200);
+        }
+        return host;
+      };
+      const spendless = (lang) => {
+        const t = T[lang];
+        const node = card(window.createKeyStat({ lang, size: "s", state: "empty", label: t.cardSpend, emptyText: t.noCards, emptyTextAr: t.noCards, actionLabel: t.createCard }));
+        node.classList.add("db-tile");
+        return node;
+      };
+      tiles.append(lines([
+        ["Loading", "Grey shapes in the place of the name, the number and the chart.", ...two((lang) => tile(lang, 1, { state: "loading" }))],
+        ["No data", "Say why it is empty, and what to do next.", ...two(spendless)],
+        ["Error", "Only this tile fails. Try again works here.", ...two(failing)],
+      ]));
+
+      const bars = both("dash-bars", "Cash flow", "Green is money in, black is money out. Point at a month, or press it, to read it.", (lang) => cashFlow(lang));
+      const line = pair("dash-line", "Balance", "The closing balance of each day. The dashed line is money that will be needed, here the payroll.", balance);
+      const parts = both("dash-spark", "Sparkline and share bar", "A sparkline shows a trend in one row. A share bar shows the parts of one total.", (lang) => box("bk-split", parties(lang), categories(lang)));
+      const accounts = both("dash-account", "Account", "Hiding the balance hides it everywhere. Choose an account, and the phones below follow.", (lang) => box("bk-split", accountCard(lang), accountList(lang)));
+
+      const modes = { theme: state.theme, platform: state.platform };
+      const phones = withId("dash-mobile", section("In the app", "The same blocks in one column, with 6 months instead of 12."));
+      const host = el("div", "ft-phones bk-phones");
+      phones.append(host);
+      const paintPhones = () => host.replaceChildren(...["en", "ar"].flatMap((lang) => ["home", "flow", "sales"].map((id) => box("ft-phone", appScreen(id, { lang, theme: modes.theme, platform: modes.platform === "android" ? "android" : "ios" })))));
+
+      const list = withId("dash-rules", section("Do and don't", ""));
+      list.append(dos([
+        [true, "Show the number next to every chart. The chart only explains its shape."],
+        [false, "Show a percentage without the amount it is about."],
+        [true, "Colour a change by good or bad. More money out is red, with an arrow up."],
+        [false, "Use a pie or a donut for more than 3 parts. Use a share bar."],
+        [true, "Compare the same kind of period, such as October with September."],
+        [false, "Use more than two colours in one chart, plus a dashed line."],
+        [true, "Start bars at zero. A line can start higher if the page says so."],
+        [false, "Animate a chart on every update. Animate it once, when it first shows."],
+        [true, "Give every block a loading, an empty and an error state."],
+        [false, "Hide the whole page because one block failed."],
+      ]));
+      panes.overview.append(tiles, bars, line, parts, accounts, phones, list);
+
+      /* Usage */
+      const which = section("Which chart", "Start from the question.");
+      which.append(table(["To show", "Use"], [
+        ["Money in and out for each month", "Bars, in pairs"],
+        ["A balance changing over time", "Line"],
+        ["A trend inside a tile or a row", "Sparkline"],
+        ["The parts of one total", "Share bar"],
+        ["One number against a limit", "Progress bar"],
+      ]));
+      panes.usage.replaceChildren(
+        which,
+        rows("Parts of a tile", "", [
+          ["Name", "One line, in the secondary colour."],
+          ["Number", "Hala Mono, with the riyal sign first. A count has no sign."],
+          ["Sparkline", "The same period as the change. It has no axis."],
+          ["Change", "The percentage, then what it is compared with."],
+        ]),
+        rows("Order of the page", "", [
+          ["First", "The balance, or the one number people come for."],
+          ["Then", "The tiles, the charts, and the lists last."],
+          ["Hidden balances", "The numbers, the axis and the tooltips are hidden together."],
+        ]),
+        rows("Charts on a phone", "", [
+          ["Period", "6 months on a phone, 12 on the web."],
+          ["Tooltip", "A tap shows it. A tap outside closes it."],
+          ["Size", "At least 160 pt high, with labels of 11 pt or more."],
+          ["Total", "Every chart has its total, so it can be read without the chart."],
+          ["Scrolling", "Let people swipe sideways only when the chart does not fit. No pinch to zoom."],
+        ]),
+      );
+
+      /* Code */
+      const codeSection = section("Code", "The screen chosen above.");
+      codeSection.append(codeTab);
+      panes.code.append(codeSection);
+
+      /* Specs */
+      const token = (text) => ({ text, code: true });
+      const layout = section("Layout", "");
+      layout.append(table(["Item", "Web", "App"], [
+        ["Page padding", "32", "16"],
+        ["Space between cards", "16 in a row, 24 between rows", "24"],
+        ["Card padding", "20", "20, and 16 in a tile"],
+        ["Card corner", "20", "20"],
+        ["Chart height", "160", "160"],
+        ["Months", "12", "6"],
+      ]));
+      const colours = section("Colours", "");
+      colours.append(table(["Item", "Token"], [
+        ["Money in, balance", token("--chart-1")],
+        ["Money out", token("--background-inverse")],
+        ["Parts of a share bar", token("--chart-1 to --chart-4, then --chart-average")],
+        ["Dashed line", token("--status-warning-solid")],
+        ["Good change", token("--status-success-text")],
+        ["Bad change", token("--status-error-text")],
+      ]));
+      const changes = section("Colour and arrow of a change", "");
+      changes.append(table(["Case", "Tone", "Arrow"], [
+        ["More money in", "Good", "Up"],
+        ["More money out", "Bad", "Up"],
+        ["Lower ad cost", "Good", "Down"],
+        ["No change", "Neutral", "Dash"],
+      ]));
+      panes.specs.append(layout, colours, changes);
+
+      /* Accessibility */
+      panes.accessibility.append(rows("For screen readers and keyboards", "", [
+        ["Bars", "Each month is a button. It is read with money in, money out and the net."],
+        ["Line", "One stop with Tab, then the arrow keys move day by day. Home and End go to the first and the last day."],
+        ["Sparkline", "Skipped, because the number and the change say the same."],
+        ["Change", "The arrow and the words carry the meaning too, not only the colour."],
+        ["Hidden amounts", "Read as hidden, never as dots."],
+        ["Range", "The new totals are read after the range changes."],
+        ["Try again", "The focus stays on the tile while it loads."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const entries = el("div", "studio-log");
+      const entry = el("div");
+      const time = el("time", "", "2026-12-23");
+      time.dateTime = "2026-12-23";
+      entry.append(time, el("b", "", "Docs"), el("span", "", "Page rebuilt from the real components, now also in Arabic, with Home, Cash flow and Sales screens. The line chart works with the keyboard, and more money out shows an arrow up in red."));
+      entries.append(entry);
+      log.append(entries);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        state.platform = event.detail.platform;
+        state.theme = event.detail.theme === "dark" ? "dark" : "light";
+        Object.assign(modes, { theme: state.theme, platform: state.platform });
+        codeTab.setPlatform(state.platform);
+        draw();
+        paintPhones();
+      });
+      draw();
+      paintPhones();
+    },
   });
-  paintLine();
 })();

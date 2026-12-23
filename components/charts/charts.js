@@ -6,16 +6,19 @@
  * createBar({ series, state, values, amount })         one _Bar. series "single" | "pair", state "default" | "current" | "selected" | "muted".
  * createBarChart({ count, series, values, labels, states, selected, average, lang, onSelect })
  *   Not in Figma, off by default: muteOthers (grey the other bars when one is selected), axisAmounts (values on the grid lines, in their own column),
- *   scale (the amount at the top grid line), labelEvery (write every third label, say).
+ *   scale (the amount at the top grid line), labelEvery (write every third label, say, counted back from the last one).
  *   A pair bar shows In, Out and Net on hover or tap; flow: false turns it off.
  *   count 6, 7, 12 or 24. values are heights from 0 to 1: { height } for single, { in, out } for pair.
- * createChartCard({ platform, state, lang, title, total, trend, values, labels, selected, onSelect, onPeriod })
+ * createChartCard({ platform, state, lang, title, total, trend, values, labels, scale, stats, period, selected, onSelect, onPeriod })
+ *   stats: { transactions, average, refunds }. scale: the amount of a bar with height 1. With values, the card waits for you to change the period.
  * createShareBar({ segments, legend, lang })           legend "inline" | "list". Up to 5 segments, the last one is Other.
  * createRankedRow({ style, label, labelAr, amount, share, values, trend, lang })   style "bar" | "sparkline" | "stacked".
  * createSparkline({ shape, tone, width })              shape "rising" | "falling" | "flat", tone "positive" | "negative" | "neutral".
  * Not in Figma, kept from the earlier page: createCashFlowChart, createBalanceLine, createSparkRows, createCategoryMeter.
  * createLegendItem({ label, labelAr, value, tone }, { lang, percent })
- * createLineChart({ values, labels, threshold, thresholdLabel, crosshair, lang, onHover })
+ * createLineChart({ values, labels, low, high, threshold, thresholdLabel, crosshair, label, describe, lang, onHover })
+ *   values are amounts. low and high are the amounts at the bottom and the top of the plot, threshold is an amount or false.
+ *   label and describe(index, value) make it a slider for the keyboard and screen readers. onHover(index, value), then onHover(null) on leave.
  *
  * Amounts and percents stay left to right in Arabic.
  */
@@ -79,8 +82,9 @@
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
   }
 
+  /* A figure below zero keeps its minus, such as the net of a month that spent more than it made. */
   function amount(value, size) {
-    return window.createAmount ? createAmount(value, { size: size || "s" }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
+    return window.createAmount ? createAmount(value, { size: size || "s", signed: value < 0 }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
   }
 
   /* tone says good (up) or bad (down); direction is the arrow, when it differs: less spend is good news. */
@@ -194,7 +198,12 @@
     };
     const bars = values.map((value, index) => {
       const bar = createBar({ series, state: stateOf(index), values: value, amount: options.amounts && options.amounts[index], flow: options.flow, scale, lang });
-      bar.setAttribute("aria-label", `${labels[index]} ${Math.round((series === "pair" ? value.in : value.height) * scale)}`);
+      const riyals = (share) => Math.round(share * scale).toLocaleString("en-US");
+      bar.setAttribute("aria-label", series === "pair"
+        ? (lang === "ar"
+          ? `${labels[index]}: الوارد ${riyals(value.in)}، الصادر ${riyals(value.out)}، الصافي ${riyals(value.in - value.out)} ريال`
+          : `${labels[index]}: in ${riyals(value.in)}, out ${riyals(value.out)}, net ${riyals(value.in - value.out)} riyals`)
+        : `${labels[index]}: ${riyals(value.height)} ${lang === "ar" ? "ريال" : "riyals"}`);
       bar.addEventListener("click", () => {
         selected = selected === index ? undefined : index;
         bars.forEach((child, childIndex) => {
@@ -226,7 +235,7 @@
     const axis = el("div", "ch-axis");
     if (!options.labelEvery && labels.length > 8) axis.dataset.dense = labels.length > 12 ? "hours" : "months";
     labels.forEach((label, index) => {
-      const span = el("span", "", options.labelEvery && index % options.labelEvery ? "" : label);
+      const span = el("span", "", options.labelEvery && (labels.length - 1 - index) % options.labelEvery ? "" : label);
       span.dataset.current = stateOf(index) === "current" || stateOf(index) === "selected" ? "true" : "false";
       axis.append(span);
     });
@@ -341,6 +350,7 @@
       count: nextCount || count,
       values: nextCount ? undefined : options.values,
       labels: nextCount ? undefined : options.labels,
+      scale: nextCount ? undefined : options.scale,
       selected: options.selected,
       lang,
       onSelect: options.onSelect,
@@ -349,9 +359,11 @@
       const header = webHeader({
         ...options,
         onPeriod: (index, bars) => {
-          const fresh = plot(bars);
-          if (chart && chart.parentNode) chart.replaceWith(fresh);
-          chart = fresh;
+          if (!options.values) {
+            const fresh = plot(bars);
+            if (chart && chart.parentNode) chart.replaceWith(fresh);
+            chart = fresh;
+          }
           if (options.onPeriod) options.onPeriod(index, bars);
         },
       }, copy, lang);
@@ -361,7 +373,7 @@
         return root;
       }
       chart = plot();
-      root.append(chart, el("hr", "ch-rule"), statsRow(copy, { transactions: 5494, average: 52.5, refunds: 1240 }));
+      root.append(chart, el("hr", "ch-rule"), statsRow(copy, options.stats || { transactions: 5494, average: 52.5, refunds: 1240 }));
       return root;
     }
     const total = el("div", "ch-app-total");
@@ -378,7 +390,7 @@
       return root;
     }
     chart = plot();
-    root.append(chart, el("hr", "ch-rule"), statsRow(copy, { transactions: 5494, average: 52.5 }));
+    root.append(chart, el("hr", "ch-rule"), statsRow(copy, { transactions: 5494, average: 52.5, ...options.stats, refunds: undefined }));
     return root;
   }
 
@@ -450,13 +462,12 @@
     flat: [5, 5.4, 4.8, 5.2, 5, 5.3, 4.9, 5],
   };
 
-  function sparkPath(values, width, height, pad) {
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const span = high - low || 1;
+  function sparkPath(values, width, height, pad, low = Math.min(...values), high = Math.max(...values)) {
+    const span = high - low;
+    /* The same value every time is a line through the middle. */
     const points = values.map((value, index) => [
       (index / (values.length - 1)) * width,
-      pad + (1 - (value - low) / span) * (height - pad * 2),
+      pad + (1 - (span ? (value - low) / span : 0.5)) * (height - pad * 2),
     ]);
     const line = points.map((point, index) => `${index ? "L" : "M"}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(" ");
     return { line, area: `${line} L${width} ${height} L0 ${height} Z`, points };
@@ -511,16 +522,24 @@
     return root;
   }
 
+  /* The daily closing balance of the Figma sample, 22 Sep to 21 Oct: from 1,164,000 to 1,284,530.20. */
+  const BALANCE = [1164, 1172, 1175, 1160, 1166, 1175, 1176, 1175, 1184, 1190, 1172, 1175, 1186, 1190, 1186, 1192, 1200, 1186, 1182, 1192, 1198, 1194, 1196, 1210, 1170, 1166, 1220, 1236, 1237, 1230]
+    .map((point) => 1164000 + ((point - 1164) / (1230 - 1164)) * 120530.2);
+
   /* Line chart: a balance over time, with the area at 18%, an optional threshold and crosshair. */
   function createLineChart(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
-    const values = options.values || [1164, 1172, 1175, 1160, 1166, 1175, 1176, 1175, 1184, 1190, 1172, 1175, 1186, 1190, 1186, 1192, 1200, 1186, 1182, 1192, 1198, 1194, 1196, 1210, 1170, 1166, 1220, 1236, 1237, 1230];
+    const values = options.values || BALANCE;
+    const room = (Math.max(...values) - Math.min(...values)) * 0.1;
+    const low = options.low ?? (options.values ? Math.min(...values) - room : 300000);
+    const high = options.high ?? (options.values ? Math.max(...values) + room : 1400000);
+    const threshold = options.threshold ?? (options.values ? false : 340000);
     const labels = options.labels || (lang === "ar" ? ["22 سبتمبر", "29 سبتمبر", "6 أكتوبر", "13 أكتوبر", "21 أكتوبر"] : ["22 Sep", "29 Sep", "6 Oct", "13 Oct", "21 Oct"]);
     const root = el("div", "ch-line");
     root.lang = lang;
     root.dir = lang === "ar" ? "rtl" : "ltr";
     const plot = el("div", "ch-line-plot");
-    const path = sparkPath(values, 100, 100, 8);
+    const path = sparkPath(values, 100, 100, 0, low, high);
     const svg = svgEl("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
     svg.classList.add("ch-line-svg");
     const area = svgEl("path", { d: path.area });
@@ -529,9 +548,10 @@
     line.classList.add("ch-line-stroke");
     svg.append(area, line);
     plot.append(svg);
-    if (options.threshold !== false) {
+    if (threshold !== false) {
       const rule = el("div", "ch-threshold");
-      rule.append(options.thresholdLabel ? el("span", "ch-threshold-label", options.thresholdLabel) : dueLabel("ch-threshold-label", lang, 340000));
+      rule.style.insetBlockEnd = `${((threshold - low) / (high - low || 1)) * 100}%`;
+      rule.append(options.thresholdLabel ? el("span", "ch-threshold-label", options.thresholdLabel) : dueLabel("ch-threshold-label", lang, threshold));
       plot.append(rule);
     }
     const cross = el("div", "ch-cross");
@@ -539,8 +559,14 @@
     const dot = el("span", "ch-cross-dot");
     cross.append(dot);
     plot.append(cross);
+    let current = values.length - 1;
     function show(index) {
       const [x, y] = path.points[index];
+      current = index;
+      if (options.describe) {
+        plot.setAttribute("aria-valuenow", String(index + 1));
+        plot.setAttribute("aria-valuetext", options.describe(index, values[index]));
+      }
       cross.hidden = false;
       cross.style.insetInlineStart = `${x}%`;
       dot.style.insetBlockStart = `${y}%`;
@@ -553,7 +579,30 @@
       if (lang === "ar") ratio = 1 - ratio;
       show(Math.max(0, Math.min(values.length - 1, Math.round(ratio * (values.length - 1)))));
     });
-    plot.addEventListener("pointerleave", () => { if (!options.crosshair) cross.hidden = true; });
+    function hide() {
+      if (!options.crosshair) cross.hidden = true;
+      if (options.onHover) options.onHover(null);
+    }
+    plot.addEventListener("pointerleave", hide);
+    if (options.describe) {
+      plot.tabIndex = 0;
+      plot.setAttribute("role", "slider");
+      plot.setAttribute("aria-label", options.label || "");
+      plot.setAttribute("aria-valuemin", "1");
+      plot.setAttribute("aria-valuemax", String(values.length));
+      plot.setAttribute("aria-valuenow", String(values.length));
+      plot.setAttribute("aria-valuetext", options.describe(values.length - 1, values[values.length - 1]));
+      const ahead = lang === "ar" ? "ArrowLeft" : "ArrowRight";
+      const back = lang === "ar" ? "ArrowRight" : "ArrowLeft";
+      plot.addEventListener("focus", () => { if (plot.matches(":focus-visible")) show(current); });
+      plot.addEventListener("blur", hide);
+      plot.addEventListener("keydown", (event) => {
+        const next = { [ahead]: current + 1, ArrowUp: current + 1, [back]: current - 1, ArrowDown: current - 1, Home: 0, End: values.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        show(Math.max(0, Math.min(values.length - 1, next)));
+      });
+    }
     const axis = el("div", "ch-line-axis");
     labels.forEach((label) => axis.append(el("span", "", label)));
     root.append(plot, axis);
