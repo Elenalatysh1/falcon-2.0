@@ -27,6 +27,8 @@
 .scr-card[data-kind="list"] { gap: 0; padding: var(--space-8) 0; border-radius: var(--radius-16); }
 .scr-card[data-kind="list"] > .scr-section { padding: var(--space-4) var(--space-16); }
 .scr-card[data-fill="sunken"] { background: var(--background-sunken); }
+/* On the white page of a flow a card is sunken, without a line. */
+.scr-flow-content .scr-card { border-color: transparent; background: var(--background-sunken); }
 .scr-section { margin: 0; color: var(--text-primary); font-size: var(--type-title-small-size); font-weight: var(--type-title-small-weight); line-height: var(--type-title-small-line); }
 
 .studio-screen.scr-phone[data-background="primary"] { background: var(--background-primary); }

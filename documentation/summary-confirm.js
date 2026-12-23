@@ -63,7 +63,7 @@
       to: "إلى", bank: "البنك", iban: "الآيبان", from: "من", purpose: "الغرض", arrives: "الوصول", amount: "المبلغ", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي", reference: "الرقم المرجعي",
       supplier: "شركة المراعي للتوريد", bankName: "مصرف الراجحي", account: "هلا للأعمال •• 1951", supply: "دفعة مورّد", soon: "خلال دقائق", later: "بعد الموافقة",
       date: "19 أكتوبر 2026، 12:41", approver: "فيصل أ.",
-      terms: ["بالضغط على ", "، فإنك توافق على ", "شروط الخدمة", " وتؤكد أنك قرأت ", "سياسة الخصوصية", "."],
+      terms: ["بالضغط على «", "»، فإنك توافق على ", "شروط الخدمة", " وتؤكد أنك قرأت ", "سياسة الخصوصية", "."],
       next: "ماذا يحدث بعد ذلك", cancel: "إلغاء",
       transfer: {
         crumbs: ["التحويلات", "تحويل جديد"], steps: ["المستفيد", "المبلغ", "المراجعة"], title: "مراجعة التحويل", note: "تحقق من البيانات. لا يمكن إلغاء التحويل بعد إرساله.",
@@ -157,7 +157,7 @@
     t.list.forEach(([label, on]) => {
       const row = el("div", "list-detail");
       const value = el("dd", "list-detail-value");
-      value.append(badge({ label: on ? t.on : t.off, tone: on ? "settled" : "neutral", size: "sm" }));
+      value.append(badge({ label: on ? t.on : t.off, tone: on ? "settled" : "cancelled", icon: true, size: "sm" }));
       row.append(el("dt", "list-detail-label", label), value);
       list.append(row);
     });
@@ -184,7 +184,7 @@
       anchor.addEventListener("click", (event) => event.preventDefault());
       return anchor;
     };
-    node.append(start, el("b", "", action), middle, link(service), and, link(privacy), end);
+    node.append(start, action, middle, link(service), and, link(privacy), end);
     return node;
   }
 
@@ -652,7 +652,7 @@
       ]));
       const looks = section("Colours and text", "");
       looks.append(table(["Part", "Token or style"], [
-        ["Page, web", code("Gradient/Haze")],
+        ["Page, web", code("background/primary, Gradient/Haze")],
         ["Page, app", code("background/canvas")],
         ["Card, web", code("background/sunken")],
         ["Card, app", code("background/primary")],
@@ -679,17 +679,23 @@
         ["Main button", "Read with the amount: “Send 3,500.00 Saudi riyals”."],
         ["Confirm dialog", "The focus moves into it and stays there. When it closes, the focus goes back to the button."],
         ["After it", "The focus goes to the new title, so the result is read at once."],
-        ["Permissions", "The words “Selected” and “Not selected” say it, not only the colour."],
+        ["Permissions", "The words “Selected” and “Not selected” and the icon say it, not only the colour."],
         ["Arabic", "IBANs, amounts and references stay left to right."],
       ]));
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
-      const entry = el("div");
-      const time = el("time", "", "2026-12-23");
-      time.dateTime = "2026-12-23";
-      entry.append(time, el("b", "", "Docs"), el("span", "", "Page rebuilt from the Figma templates and the real components, now also in Arabic. The card order, the invite and the web page on a phone are new, and the approval limit is the one in Figma."));
-      entries.append(entry);
+      [
+        ["Figma", "The page, its header and its cards now turn dark. On a phone the steps read “Step 3 of 3”, and the Arabic pages are complete."],
+        ["Code", "The page behind a flow is background/primary in Dark, no longer black. Permission badges carry an icon, and the terms use text/primary."],
+        ["Docs", "Page rebuilt from the Figma templates and the real components, now also in Arabic. The card order, the invite and the web page on a phone are new, and the approval limit is the one in Figma."],
+      ].forEach(([where, text]) => {
+        const entry = el("div");
+        const time = el("time", "", "2026-12-23");
+        time.dateTime = "2026-12-23";
+        entry.append(time, el("b", "", where), el("span", "", text));
+        entries.append(entry);
+      });
       log.append(entries);
       panes.changelog.append(log);
 

@@ -30,8 +30,7 @@
     ["Text on the Icons board", "icons", "Eight cards still say Lucide and 1.7", "Hala icons with a 1.5 line", "figma"],
     ["Share bar description", "charts", "Says Other uses chart/bar-muted", "chart/average, like the component", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
-    ["Cards on the web summary", "summary-confirm", "glass/edge-tint at 55%", "background/sunken, the rule for cards on a white page", "figma"],
-    ["Web header and summary in Dark", "summary-confirm", "The header stays white and the title is black, from an older library", "Hala DNA colours, so both turn dark", "figma"],
+    ["Haze in Dark", "colors", "The Gradient/Haze style stays white", "Sits on background/primary, so it turns dark", "figma"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;
 

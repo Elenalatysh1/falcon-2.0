@@ -209,7 +209,7 @@
   --gradient-primary-hover: linear-gradient(90deg, #0C8466, #23856B);
   --gradient-primary-pressed: linear-gradient(90deg, #08654D, #1A7058);
   --gradient-card: linear-gradient(135deg, #0F3D33, #0A7559 60%, #2C957A);
-  --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.22), transparent 70%), #FFFFFF;
+  --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.22), transparent 70%), var(--background-primary);
   --gradient-hero: radial-gradient(60% 70% at 85% 110%, rgba(61, 245, 176, 0.28), rgba(61, 245, 176, 0) 70%), radial-gradient(50% 60% at 0% 0%, rgba(44, 149, 122, 0.25), rgba(44, 149, 122, 0) 70%), #0C1F1A;
   --gradient-hero-guide: radial-gradient(60% 70% at 90% 120%, rgba(61, 245, 176, 0.25), rgba(61, 245, 176, 0) 70%), #0C1F1A;
   --gradient-approved: linear-gradient(100deg, #1A1A1A 55%, #2E6B5C);
@@ -851,7 +851,7 @@
   --surface-nav-pressed: rgba(15, 163, 127, 0.26);
   --text-nav-active: #9DD3C2;
   --gradient-avatar: linear-gradient(135deg, #2A3558, #1E2A4A);
-  --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.16), transparent 70%), #000000;
+  --gradient-haze: radial-gradient(70% 42% at 50% 100%, rgba(61, 245, 176, 0.16), transparent 70%), var(--background-primary);
   --background-subtle: #262626;
   --surface-sticky: rgba(38, 38, 38, 0.92);
   --background-sunken: #232323;

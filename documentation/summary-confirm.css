@@ -16,8 +16,7 @@
 .sc-box[data-kind="sum"] > .sc-box-title { font-size: var(--type-title-medium-size); font-weight: var(--type-title-medium-weight); line-height: var(--type-title-medium-line); }
 .sc-box .list-detail { padding: var(--space-16); }
 .sc-box[data-kind="next"] > .pg-check { padding: var(--space-12) var(--space-16); }
-.sc-terms { margin: 0; color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
-.sc-terms > b { font-weight: var(--font-weight-medium); }
+.sc-terms { margin: 0; color: var(--text-primary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 .sc-terms .link { font-size: inherit; line-height: inherit; }
 .sc-box > .sc-terms { padding: 0 var(--space-16) var(--space-16); }
 

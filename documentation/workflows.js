@@ -682,7 +682,11 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
-      [["2026-12-23", "Docs", "Page rebuilt. The step screens from Figma are new here, and the four journeys moved under them."]].forEach(([date, where, text]) => {
+      [
+        ["2026-12-23", "Figma", "The step pages now turn dark. On a phone the steps read “Step 1 of 3”, and the Arabic labels are complete."],
+        ["2026-12-23", "Code", "The page behind a step is background/primary in Dark, no longer black. The card on the summary step is background/sunken."],
+        ["2026-12-23", "Docs", "Page rebuilt. The step screens from Figma are new here, and the four journeys moved under them."],
+      ].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;
