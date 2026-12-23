@@ -48,7 +48,7 @@
     key: "key-round",
     pending: "clock",
     delivery: "truck",
-    "face-id": "scan",
+    "face-id": "face-id",
     fingerprint: "finger-scan",
   };
 

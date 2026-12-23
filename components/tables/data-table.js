@@ -97,9 +97,8 @@
   }
 
   /* Arabic shows one letter, as in Figma: without the article and without the word for shop, company or pharmacy. */
-  const ARABIC_INITIAL = { "STC Pay": "س" };
   function initials(name, lang) {
-    if (lang === "ar" && ARABIC_INITIAL[name]) return ARABIC_INITIAL[name];
+    if (lang === "ar" && /STC|إس تي سي/.test(name)) return "س";
     if (/^[\u0600-\u06ff]/.test(name)) return name.replace(/^(شركة|مكتبة|صيدلية|مطاعم)\s+/, "").replace(/^ال/, "")[0];
     const words = name.split(/[\s·]+/).filter(Boolean);
     return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
@@ -268,19 +267,19 @@
   }
 
   /* The Bulk bar. scope: "selected" (some rows), "page" (the header box is ticked)
-     or "all" (every result, across pages).
+     or "all" (every result, across pages). every: true ticks the box when a list without pages has all its rows picked.
      text: your own words or a node in place of "3 selected". actions: [{ label, variant, onClick }], destructive last. */
   function createBulkBar(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = COPY[lang];
-    const { count = 3, scope = "selected", pageCount = 10, total = TOTAL, onSelectAll, onClear } = options;
+    const { count = 3, scope = "selected", pageCount = 10, total = TOTAL, every = false, onSelectAll, onClear } = options;
     const wrap = el("div", "dt-bulk");
     wrap.dataset.scope = scope;
     if (options.lang) { wrap.lang = lang; wrap.dir = lang === "ar" ? "rtl" : "ltr"; }
     wrap.setAttribute("role", "toolbar");
     wrap.setAttribute("aria-label", copy.selected(count));
     const bar = el("div", "dt-bulk-bar");
-    const mark = createChoice({ kind: "checkbox", visual: true, mixed: true });
+    const mark = createChoice({ kind: "checkbox", visual: true, ...(scope === "selected" && !every ? { mixed: true } : { checked: true }) });
     const text = el("strong", "dt-bulk-count");
     text.append(options.text || copy.selected(count));
     text.setAttribute("aria-live", "polite");

@@ -16,9 +16,9 @@
     ["ج", 2, "جرير", "اليوم، 11:08", -1249, "out", ["pending", "معلّق"]],
   ];
   const recipients = [
-    { name: "Al Baik", nameAr: "البيك", initials: "AB", tone: 1, account: "SA44 2000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 2000 •••• 8812" },
-    { name: "Nour", nameAr: "نور", initials: "NT", tone: 3, account: "SA03 8000 •••• 4417 · Al Rajhi", accountAr: "الراجحي · SA03 8000 •••• 4417" },
-    { name: "Jarir", nameAr: "جرير", initials: "JB", tone: 2, account: "SA15 1000 •••• 2041 · SNB", accountAr: "الأهلي · SA15 1000 •••• 2041" },
+    { name: "Al Baik", nameAr: "البيك", initials: "AB", initialsAr: "ب", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
+    { name: "Nour", nameAr: "نور", initials: "NT", initialsAr: "ن", tone: 3, account: "SA03 8000 •••• 4417 · Al Rajhi", accountAr: "الراجحي · SA03 8000 •••• 4417" },
+    { name: "Jarir", nameAr: "جرير", initials: "JB", initialsAr: "ج", tone: 2, account: "SA15 1000 •••• 2041 · SNB", accountAr: "الأهلي · SA15 1000 •••• 2041" },
   ];
 
   function activity(list, status) {

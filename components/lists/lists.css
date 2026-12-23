@@ -89,7 +89,8 @@
 /* The dot stays on the edge of the circle: a large circle needs it further in. */
 .list-avatar > .badge[data-variant="presence"] { right: var(--stroke-default); bottom: var(--stroke-default); }
 .list-item[data-density="compact"] .list-avatar > .badge[data-variant="presence"],
-.list-avatar:is([data-size="xs"], [data-size="s"]) > .badge[data-variant="presence"] { right: calc(var(--stroke-default) * -1); bottom: calc(var(--stroke-default) * -1); }
+.list-avatar[data-size="s"] > .badge[data-variant="presence"] { right: 0; bottom: 0; }
+.list-avatar[data-size="xs"] > .badge[data-variant="presence"] { right: calc(var(--stroke-default) * -1); bottom: calc(var(--stroke-default) * -1); }
 .list-avatar[data-size="l"] > .badge[data-variant="presence"] { right: var(--space-4); bottom: var(--space-4); }
 .list-avatar[data-size="xl"] > .badge[data-variant="presence"] { right: calc(var(--space-4) + var(--stroke-default)); bottom: calc(var(--space-4) + var(--stroke-default)); }
 .list-avatar > .badge[data-variant="count"] { right: calc(var(--space-8) * -1); bottom: calc(var(--space-8) * -1); }

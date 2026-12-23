@@ -57,7 +57,7 @@
     ["spin", "Spin", ["refresh"], "Whole icon", "One turn against the clock, 1 s, even speed", "Refreshing"],
     ["pop", "Pop", ["success"], "Whole icon", "Grows from 60% to 110%, then 100%, in 0.4 s. Plays once", "Success, done"],
     ["ring", "Ring", ["notifications"], "Bell, from its top", "Swings for 0.5 s, then rests", "New notification"],
-    ["nudge", "Nudge", ["expand"], "Whole icon", "1 px down and back", "More below"],
+    ["nudge", "Nudge", ["chevron-down"], "Whole icon", "1 px down and back", "More below"],
     ["scan-line", "Scan line", ["fingerprint", "face-id", "qr-pay"], "A line", "Goes down and back up", "Biometric sign-in, scanning a code"],
     ["ticking", "Ticking", ["pending"], "Hands", "A quarter turn every 0.25 s", "Waiting, code countdown"],
     ["signal", "Signal", ["contactless"], "Waves", "Light up from the centre outward", "Connecting, waiting for a tap"],
@@ -75,7 +75,8 @@
 
   const pascal = (kebab) => kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
   const halaName = (key) => iconSet.catalog[key] || key;
-  const labelOf = (key) => LIBRARY.flatMap(([, items]) => items).find(([, name]) => name === key)[0];
+  /* chevron-down is only on the animated board, so it has no label in LIBRARY. */
+  const labelOf = (key) => (LIBRARY.flatMap(([, items]) => items).find(([, name]) => name === key) || ["Chevron down"])[0];
   const mirrors = (key) => iconSet.mirror.has(halaName(key));
 
   function draw(name, { size = "default", mode = "", animated } = {}) {
@@ -663,7 +664,8 @@
       panes.changelog.append(changelog([
         ["2026-12-23", "Code", "Account, Wallet, Savings, Trend up, Trend down, Delivery, Email and Phone are now the Figma drawings. Their lines were thinner before."],
         ["2026-12-23", "Code", "The loading ring of the button, the accordion and the spinner has the Figma line and shape."],
-        ["2026-12-23", "Code", "Inside components, dark icons have the lighter second tone from Figma. The keypad has its own Face ID icon."],
+        ["2026-12-23", "Code", "Inside components, dark icons have the lighter second tone from Figma."],
+        ["2026-12-23", "Code", "Face ID is the face from Figma, on buttons and on the keypad. Next and Previous are the plain Figma chevrons."],
         ["2026-12-23", "Docs", "Page rebuilt: search, sizes, the eight icon colours from Figma, animated icons, and iOS and Android code."],
       ]));
 

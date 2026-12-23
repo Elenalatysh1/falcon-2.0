@@ -104,7 +104,8 @@
   padding: 0;
   list-style: none;
 }
-.pg-step { display: inline-flex; align-items: center; gap: var(--space-8); flex: none; }
+/* position: relative keeps the hidden label inside a parent that scrolls. */
+.pg-step { position: relative; display: inline-flex; align-items: center; gap: var(--space-8); flex: none; }
 .pg-step-label {
   color: var(--text-tertiary);
   font-size: var(--type-label-regular-size);
@@ -144,7 +145,7 @@
   flex: 1 1 0;
   block-size: var(--progress-height-s);
   border-radius: var(--radius-pill);
-  background: var(--background-sunken);
+  background: var(--border-default);
   transition: background-color var(--motion-indicator) var(--ease-standard);
 }
 .pg-segment[data-done="true"] { background: var(--action-primary); }

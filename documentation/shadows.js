@@ -43,12 +43,12 @@
     style("Focus/Strong", "--shadow-focus-strong", "Card people choose", "Selection card", 12, "field"),
     style("Focus/Soft", "--shadow-focus", "Pill with its menu open", "Filter pill, Open", 999, "control"),
     style("Focus/Control", "--shadow-control", "Small control while pressed", "Checkbox, Radio, Toggle", 5, "check"),
-    style("Hover/Control", "--shadow-control-hover", "Small control under the pointer", "Toggle", 5, "check"),
+    style("Hover/Control", "--shadow-control-hover", "Small control under the pointer", "No Figma component uses it", 5, "check"),
   ];
   const GLASS = [
     style("Glass/Control", "--shadow-glass-control", "Light edge and soft shadow of a glass button", "Button and Icon button Glass, Glass control, Mobile top bar on iOS", 999, "glass"),
-    style("Frost/12", "--card-badge-blur", "Blur under a badge on card art. The badge is solid white, so it does not show", "Payment card, Status", 999, "frost"),
-    style("Frost/6", "", "Blur under the white layer of a frozen card. The layer hides it, so the card stays sharp", "Payment card, State tint", 16, "frost"),
+    style("Frost/12", "--card-badge-blur", "Blur under a badge on card art. The badge is solid white, so it needs none", "No Figma component uses it", 999, "frost"),
+    style("Frost/6", "", "Blur under the white layer of a frozen card. The card stays sharp, so it needs none", "No Figma component uses it", 16, "frost"),
   ];
   const LINES = [
     style("Stroke/Inset", "--shadow-inset", "Line inside the edge, so the size does not grow", "In the code: QR code, bank logo", 12, "panel"),
@@ -233,7 +233,6 @@
     ["Focus/Input", () => window.createInput({ label: "Full name", value: "Sara Ahmed", state: "focus" })],
     ["Focus/Soft", () => window.createFilterPill({ label: "Status", state: "open" })],
     ["Focus/Control", () => window.createChoice({ kind: "checkbox", label: "Save this card", checked: true, state: "pressed" })],
-    ["Hover/Control", () => window.createChoice({ kind: "switch", label: "Notifications", checked: false, state: "hover" })],
   ];
 
   /* ---------- Code ---------- */
@@ -409,7 +408,7 @@
     page: "shadows",
     group: ["Foundations", "#space"],
     title: "Shadows",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     lede: "A shadow means something floats above the page. Most cards have none.",
     figma: `${FIGMA_FILE}?node-id=142-27`,
     source: `${REPO}/styles/foundations.css`,
@@ -542,6 +541,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-23", "Code", "Three styles that no Figma component uses are marked: Hover/Control, Frost/12 and Frost/6. The toggle and the card badge do not use them any more."],
         ["2026-12-22", "Code", "Accordion, filter sheet, row menus, icon buttons, glass buttons and the quantity stepper now use the same shadow as in Figma."],
         ["2026-12-22", "Docs", "Page rebuilt: all 30 styles in Light and Dark with their values, the components that use them, and iOS and Android code."],
         ["2026-12-22", "Docs", "Modals are listed with Shadow/Modal and calendars with Shadow/Date, the styles their Figma components use."],

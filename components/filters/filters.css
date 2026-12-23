@@ -184,7 +184,7 @@
   animation: flt-pop var(--motion-fast) var(--ease-standard);
 }
 
-/* Search entry, mobile field: 48 high pill. */
+/* Search entry, mobile field: 48 high pill. In the web Filter bar it fills the row, from 240 to 358 wide. */
 .flt-search {
   flex: 1;
   box-sizing: border-box;
@@ -203,6 +203,12 @@
 .flt-multi .flt-search {
   flex: none;
   min-width: 0;
+}
+
+.flt-toolbar > .flt-search,
+.dt-search {
+  min-width: min(100%, calc(var(--space-48) * 5));
+  max-width: calc(var(--space-40) * 9 - var(--space-2));
 }
 
 .flt-search .hala-icon {
@@ -465,7 +471,7 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8) var(--space-12);
   flex-wrap: wrap;
 }
 
@@ -473,7 +479,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8) var(--space-12);
 }
 
 .flt-anchor {

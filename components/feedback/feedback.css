@@ -397,17 +397,22 @@
 }
 
 .feedback[data-kind="toast"] {
+  border-color: var(--border-quiet);
   border-radius: var(--radius-12);
-  padding: var(--space-12);
+  /* The edge sits inside the 12 padding, like Figma, so the toast keeps its size. */
+  padding: calc(var(--space-12) - var(--stroke-default));
   gap: var(--icon-gap-default);
   overflow: hidden;
+  align-items: center;
+}
+
+.feedback[data-kind="toast"]:has(.feedback-desc) {
   align-items: flex-start;
 }
 
 .feedback-mark {
   width: var(--size-icon-nav);
   height: var(--size-icon-nav);
-  margin-top: var(--stroke-default);
   border-radius: var(--radius-pill);
   background: var(--feedback-solid);
   color: var(--text-on-action);
@@ -432,6 +437,20 @@
 .feedback[data-kind="toast"] .feedback-title {
   font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
+  line-height: var(--type-body-small-line);
+}
+
+.feedback[data-kind="toast"] .feedback-close {
+  margin: 0;
+}
+
+/* With a second line, the mark and the close button stay centred on the title line. */
+.feedback[data-kind="toast"]:has(.feedback-desc) .feedback-mark {
+  margin-top: calc((var(--type-body-small-line) - var(--size-icon-nav)) / 2);
+}
+
+.feedback[data-kind="toast"]:has(.feedback-desc) .feedback-close {
+  margin-top: calc((var(--type-body-small-line) - var(--space-28)) / 2);
 }
 
 /* Figma toast: the action sits on the same line, at the end. */

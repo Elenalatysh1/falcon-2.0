@@ -103,6 +103,17 @@
     return svg;
   }
 
+  /* Figma Toast, Type=Loading: three quarters of a ring, 16 wide with a 2 line, in the 22 mark. */
+  function loadingArc() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 22 22");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("hala-icon");
+    svg.innerHTML = '<path d="M19 11a8 8 0 1 1-8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+    return svg;
+  }
+
   function createFeedback(options = {}) {
     const {
       kind = "alert",
@@ -143,6 +154,7 @@
     const glyphName = loading ? "refresh" : icon || (kind === "toast" ? toastGlyph[tone] : kind === "snackbar" ? (tone === "error" ? "error" : "success") : toneIcon[tone]);
     let glyph = icon === false ? null : drawIcon(glyphName);
     if (kind === "toast" && tone === "info" && !loading && !icon) glyph = letterI();
+    if (kind === "toast" && loading) glyph = loadingArc();
 
     if (kind === "toast") {
       const mark = el("span", "feedback-mark");

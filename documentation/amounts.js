@@ -32,7 +32,7 @@
       balance: "Available balance", balanceCaption: "received today", sales: "Total sales · 7 days", count: "Transactions",
       previous: "vs previous period", recent: "Recent activity", settled: "Settled", pending: "Pending", total: "Total sales",
       spent: "Spent this month", resets: "resets in 20 days", send: "Send money", activity: "Activity", available: "Available",
-      to: "To", account: "SA44 2000 •••• 8812 · Al Rajhi",
+      to: "To", account: "SA44 8000 •••• 8812 · Al Rajhi",
     },
     ar: {
       balance: "الرصيد المتاح", balanceCaption: "استلمت اليوم", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
@@ -56,7 +56,7 @@
     return window.createListItem({
       title: lang === "ar" ? row.nameAr : row.name,
       subtitle: lang === "ar" ? row.detailAr : row.detail,
-      leading: { initials: row.initials, tone: row.tone },
+      leading: { initials: lang === "ar" && row.nameAr ? window.dataTableInitials(row.nameAr, lang) : row.initials, tone: row.tone },
       side,
       trailing: "none",
     });
@@ -105,8 +105,8 @@
   /* Phones: Send money on iOS and Activity on Android. */
   const RECIPIENTS = [
     { initials: "AS", name: "Almarai", tone: 1, account: T.en.account },
-    { initials: "ST", name: "STC", tone: 2, account: "SA12 1000 •••• 4410 · STC Bank" },
-    { initials: "KT", name: "Khamis", tone: 3, account: "SA70 4500 •••• 1190 · Al Inma" },
+    { initials: "ST", name: "STC", tone: 2, account: "SA12 2000 •••• 4410 · Riyad Bank" },
+    { initials: "KT", name: "Khamis", tone: 3, account: "SA61 0500 •••• 0457 · Alinma" },
   ];
 
   function sendBody(lang) {

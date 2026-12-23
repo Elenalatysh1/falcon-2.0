@@ -4,10 +4,10 @@
 
   const BALANCE = 45000;
   const RECIPIENTS = [
-    { name: "Almarai", nameAr: "المراعي", initials: "AS", tone: 1, account: "SA44 2000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 2000 •••• 8812" },
-    { name: "STC", initials: "ST", tone: 2, account: "SA03 8000 •••• 2210 · SNB", accountAr: "الأهلي · SA03 8000 •••• 2210" },
-    { name: "Khamis", nameAr: "خميس", initials: "KT", tone: 3, account: "SA61 0500 •••• 0457 · Alinma", accountAr: "الإنماء · SA61 0500 •••• 0457" },
-    { name: "Faisal", nameAr: "فيصل", initials: "FA", tone: 4, account: "SA12 1000 •••• 3391 · Riyad Bank", accountAr: "بنك الرياض · SA12 1000 •••• 3391" },
+    { name: "Almarai", nameAr: "المراعي", initials: "AS", initialsAr: "م", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
+    { name: "STC", initials: "ST", initialsAr: "س", tone: 2, account: "SA03 1000 •••• 2210 · SNB", accountAr: "الأهلي · SA03 1000 •••• 2210" },
+    { name: "Khamis", nameAr: "خميس", initials: "KT", initialsAr: "خ", tone: 3, account: "SA61 0500 •••• 0457 · Alinma", accountAr: "الإنماء · SA61 0500 •••• 0457" },
+    { name: "Faisal", nameAr: "فيصل", initials: "FA", initialsAr: "ف", tone: 4, account: "SA12 2000 •••• 3391 · Riyad Bank", accountAr: "بنك الرياض · SA12 2000 •••• 3391" },
   ];
   const CONTACTS = {
     en: [

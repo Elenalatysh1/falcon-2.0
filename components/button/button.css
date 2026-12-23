@@ -308,10 +308,10 @@
 .button[data-loading="true"] .button-spinner::before {
   content: "";
   box-sizing: border-box;
-  width: var(--button-icon);
-  height: var(--button-icon);
-  /* Figma icon Essential/loading: a 1.5 line on the 16 grid, a soft track and a quarter turn on top. */
-  background: conic-gradient(currentColor 25%, color-mix(in srgb, currentColor 25%, transparent) 0);
+  /* Figma _Button / Spinner: a 16 icon in the 20 box, with a 1.5 line, a soft track and a quarter turn on top. */
+  width: calc(var(--button-icon) * 0.8);
+  height: calc(var(--button-icon) * 0.8);
+  background: conic-gradient(currentColor 25%, color-mix(in srgb, var(--icon-secondary, currentColor) 25%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
   mask: radial-gradient(farthest-side, transparent 68.25%, #000 69.25% 87%, transparent 88%);
   animation: button-spin var(--motion-spin) linear infinite;

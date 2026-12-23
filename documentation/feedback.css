@@ -562,7 +562,7 @@
 
 [data-page="feedback"] .fb-lines { align-items: start; }
 [data-page="feedback"] .fb-lines > .spec-items > :not(.fb-compacts):not(.spec-items) { flex: 0 1 calc(var(--space-56) * 10); min-width: 0; }
-[data-page="feedback"] .fb-lines > .spec-items > .fb-compacts { flex: 1; }
+[data-page="feedback"] .fb-lines > .spec-items > .fb-compacts { flex: 1; min-width: 0; }
 [data-page="feedback"] .fb-lines > .spec-items > .spec-items { flex-direction: column; align-items: flex-start; }
 [data-page="feedback"] .fb-stack { display: flex; flex-direction: column; gap: var(--space-12); }
 [data-page="feedback"] .fb-matrix { align-items: start; justify-items: stretch; }

@@ -4,7 +4,7 @@
   [data-page="empty-states"] .es-charts,
   [data-page="empty-states"] .es-anatomy,
   [data-page="empty-states"] .es-wrow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

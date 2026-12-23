@@ -328,7 +328,7 @@
       if (chosenRows.length) {
         const count = chosenRows.length;
         bar.replaceChildren(window.createBulkBar({
-          lang, count,
+          lang, count, every: count === t.payments.filter((item, id) => !done[id]).length,
           text: beside(el("span", "", `${t.picked(count)} ·`), money(total(), { size: "s" })),
           actions: [
             { label: t.export, variant: "secondary" },
@@ -699,7 +699,7 @@
       pay: ["createListItem({", `  title: "Nour Trading Co",`, `  subtitle: "Al Rajhi Bank · •• 7519",`, `  leading: { initials: "NT", tone: 2 },`, `  side: createBadge({ label: "Verified", tone: "settled", size: "sm" }),`, "  selected: true,", "  onClick: () => pick(beneficiary),", "});"],
       card: ["createCardDetails({", `  product: "purchase",`, `  last4: "3399",`, "  authenticate: askForPasskey, // before anything is loaded", "  load: () => getCardDetails(cardId),", "  seconds: 30,", "});", "", `createSpendMeter({ label: "Monthly limit", spent: 12000, limit: 20000, note: "Resets 1 Nov" });`],
       limits: ["// Near from 80%, over after 100%.", `createSpendMeter({ label: "Monthly limit", spent: 8600, limit: 10000 });`, "", `createProgressRing({ value: 78, tone: "warning", size: "l", label: "October payroll" });`],
-      bulk: ["createColumnTable({", "  columns, rows, // locked: true for a row that is already settled", "  onSelect: (ids) => {", "    bar.replaceChildren(createBulkBar({", "      count: ids.length,", "      text: countAndTotal(ids),", "      actions: [", `        { label: "Export", variant: "secondary", onClick: exportRows },`, "        { label: `Approve ${ids.length}`, variant: \"secondary\", onClick: approve },", `        { label: "Reject", variant: "destructive", onClick: reject },`, "      ],", "      onClear: clearRows,", "    }));", "  },", "});"],
+      bulk: ["createColumnTable({", "  columns, rows, // locked: true for a row that is already settled", "  onSelect: (ids) => {", "    bar.replaceChildren(createBulkBar({", "      count: ids.length,", "      every: ids.length === openRows, // ticks the box when no row is left out", "      text: countAndTotal(ids),", "      actions: [", `        { label: "Export", variant: "secondary", onClick: exportRows },`, "        { label: `Approve ${ids.length}`, variant: \"secondary\", onClick: approve },", `        { label: "Reject", variant: "destructive", onClick: reject },`, "      ],", "      onClear: clearRows,", "    }));", "  },", "});"],
       upload: [`createImportStat({ tone: "ready", count: 45, label: "Ready to pay" });`, "", "createImportIssue({", "  row: 12,", `  name: "Khalid Al-Harbi",`, `  reason: "The IBAN has 23 characters. It needs 24.",`, "  onFix: openRow,", "  onSkip: skipRow,", "});"],
       fees: ["// Count in halalas, so the lines always add up to the total.", "const vat = Math.round((feeInHalalas * 15) / 100);", "", "createDetails([", `  { label: "Transfer amount", value: 1000, style: "amount" },`, `  { label: "Transfer fee", value: 0.5, style: "amount" },`, `  { label: "VAT (15%) on the fee", value: vat / 100, style: "amount" },`, `  { label: "You pay", value: 1000.58, style: "total" },`, "]);"],
       mask: ["// Ask the server for the full value only after the check.", "const value = await reveal(cardId, proof);", "show(value);", "setTimeout(hide, 30000);", "", `document.addEventListener("visibilitychange", () => {`, "  if (document.hidden) hide();", "});"],

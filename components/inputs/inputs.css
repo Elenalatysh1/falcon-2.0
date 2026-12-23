@@ -1039,10 +1039,12 @@ button.input-box {
 .otp-box {
   box-sizing: border-box;
   width: auto;
+  /* 40 in the 290 wide field, 70 at most, like Figma. A narrow dialog makes the boxes smaller, so all six stay in view. */
   min-width: 0;
   height: var(--size-otp);
   flex: 0 1 var(--size-otp-box);
   margin: 0;
+  padding: 0;
   border: var(--stroke-default) solid var(--border-input);
   border-radius: var(--radius-12);
   background: var(--background-primary);

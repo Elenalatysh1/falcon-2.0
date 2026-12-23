@@ -870,7 +870,7 @@
 .nv-control-label { font-size: var(--type-compact-size); font-weight: var(--font-weight-semibold); }
 
 /* Headers and footers */
-.nv-cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 6), 1fr)); gap: var(--space-12); }
+.nv-cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 6)), 1fr)); gap: var(--space-12); }
 .nv-panel { background: var(--background-primary); border-radius: var(--radius-24); padding: var(--space-20) var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); }
 .nv-panel > header { display: flex; justify-content: space-between; gap: var(--space-12); align-items: flex-start; }
 .nv-panel h3 { margin: 0; font-size: var(--type-body-large-size); font-weight: var(--font-weight-bold); }

@@ -207,7 +207,6 @@
 .choice[data-kind="switch"]:hover .choice-box,
 .choice[data-kind="switch"][data-state="hover"] .choice-box {
   background: var(--control-track-hover);
-  box-shadow: var(--shadow-control-hover);
 }
 
 .choice[data-kind="switch"][data-checked="true"]:hover .choice-box,
@@ -268,13 +267,13 @@
 .choice[data-kind="radio"][data-error="true"][data-checked="true"] .choice-box {
   background: var(--error);
   border-color: var(--error);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 
 .choice[data-kind="checkbox"][data-error="true"][data-mixed="true"] .choice-box {
   background: var(--error);
   border-color: var(--error);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 
 .choice[data-kind="radio"][data-error="true"] .choice-box {

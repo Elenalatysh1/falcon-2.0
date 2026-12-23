@@ -25,10 +25,10 @@
     ["Cards inside a wallet", "payment-cards", "The new card art", "Older pictures", "code"],
     ["iOS and Android", "how-to-use/how-names", "Drawn for both platforms", "Suggested code on each page, no package yet", "code"],
     ["LinkedIn icon", "icons", "Not in the library", "Drawn from Lucide, for the web footer", "figma"],
-    ["Text on the Space board", "space", "Still shows the old code names", "Same names as the variables", "figma"],
-    ["Text on the Shadows board", "shadows", "Primary glow says 0 10 22. The style itself is 0 8 24", "0 8 24, like the style", "figma"],
-    ["Text on the Icons board", "icons", "Eight cards still say Lucide and 1.7", "Hala icons with a 1.5 line", "figma"],
-    ["Share bar description", "charts", "Says Other uses chart/bar-muted", "chart/average, like the component", "figma"],
+    ["Text on the Space board", "space", "Six phone sizes show a CSS name, and size/field-small says 0", "The phone sizes are native only, with no CSS variable. size/field-small is 36", "figma"],
+    ["Text on the Shadows board", "shadows", "Overlay and Dialog cards name modals, date pickers and the command menu. In Light, the Primary glow card says 0 10 22", "Each of those parts has its own shadow, like the Figma components. The Light glow is 0 8 24, like its Figma style", "figma"],
+    ["Text on the Icons board", "icons", "Says a 1.7 line", "A 1.5 line, like the drawings", "figma"],
+    ["Avatars in Arabic", "avatars", "Some parts still show Latin letters: side menu, top bar, account header, recipients", "One Arabic letter", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;

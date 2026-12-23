@@ -180,7 +180,6 @@
   padding-inline: calc(var(--card-unit) * 10) calc(var(--card-unit) * 12);
   border-radius: var(--radius-pill);
   background: var(--card-on-dark);
-  backdrop-filter: blur(var(--card-badge-blur));
   box-shadow: var(--shadow-1);
   color: var(--card-on-light);
   font-size: calc(var(--card-unit) * 14);

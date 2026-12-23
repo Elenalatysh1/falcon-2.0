@@ -306,7 +306,7 @@
     const actions = el("div", "br-actions");
 
     if (style === "greeting") {
-      const avatar = el("span", "br-avatar", options.initials || "AA");
+      const avatar = el("span", "br-avatar", options.initials || (lang === "ar" ? "ع" : "AA"));
       avatar.dataset.tone = String(options.tone || 4);
       avatar.setAttribute("aria-hidden", "true");
       const stack = el("div", "br-greeting");

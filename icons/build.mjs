@@ -61,9 +61,8 @@ for (const key of Object.keys(animatedSums)) {
   if (!animated[key.split("/")[1]]) throw new Error(`${key}: in animated-sums.json but not exported`);
 }
 
-/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can,
- * and "face-id" stays the scan frame; the keypad has its own Face ID icon in Figma. */
-const renamed = { delete: "backspace", "face-id": "face-id-keypad" };
+/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can. */
+const renamed = { delete: "backspace" };
 for (const [from, to] of Object.entries(renamed)) {
   hala[to] = hala[from];
   delete hala[from];
@@ -121,7 +120,7 @@ const catalog = {
   unlock: "unlock",
   verified: "verify",
   fingerprint: "finger-scan",
-  "face-id": "scan",
+  "face-id": "face-id",
   show: "eye",
   hide: "eye-slash",
   freeze: "snowflake",
@@ -156,8 +155,8 @@ const catalog = {
   back: "arrow-left",
   forward: "arrow-right",
   expand: "arrow-down",
-  next: "arrow-chevron-right",
-  previous: "arrow-chevron-left",
+  next: "chevron-right",
+  previous: "chevron-left",
   collapse: "arrow-up",
   sort: "sort",
   sidebar: "menu",
@@ -226,7 +225,7 @@ const aliases = {
   "qr-code": "scan-barcode",
   "receipt-text": "receipt",
   "refresh-cw": "refresh",
-  "scan-face": "scan",
+  "scan-face": "face-id",
   search: "search-normal",
   "search-x": "search-status",
   send: "send-2",

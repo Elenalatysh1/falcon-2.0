@@ -26,7 +26,7 @@
     dashboard: "category",
     transactions: "arrow-swap-horizontal",
     transfers: "send",
-    payroll: "calendar",
+    payroll: "calendar-2",
     cards: "credit-card",
     sadad: "receipt",
     pos: "smartphone",
@@ -113,7 +113,7 @@
     },
     ar: {
       lang: "ar", sidebar: "هلا للأعمال", search: "ابحث أو انتقل إلى…", company: "خميس العربية للتجارة", role: "مسؤول",
-      initials: "KA", user: "MA", userName: "منى الحربي", business: "الأعمال", home: "الرئيسية", export: "تصدير",
+      initials: "خ", user: "م", userName: "منى الحربي", business: "الأعمال", home: "الرئيسية", export: "تصدير",
       tabs: ["نظرة عامة", "النشاط", "الإعدادات"], collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي",
       notifications: "الإشعارات", switcher: "تبديل الحساب", desktop: "سطح المكتب", tablet: "الجهاز اللوحي",
       breakpoint: "نقطة التوقف", back: "رجوع", close: "إغلاق", done: "تم", tabbar: "التطبيق", time: "9:41", find: "بحث", main: "الرئيسية", manage: "الإدارة",

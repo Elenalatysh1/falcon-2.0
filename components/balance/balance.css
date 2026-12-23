@@ -123,6 +123,7 @@
 }
 
 .br-account {
+  position: relative; /* keeps the hidden status text inside a parent that scrolls */
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -14,7 +14,7 @@
       branches: "Branches", branchHelp: "Reports include these branches", all: "All branches", clear: "Clear all",
       count: (n, total) => `${n} of ${total} selected`,
       branchList: [["Olaya", "4 POS"], ["Al Malqa", "2 POS"], ["Jeddah Corniche", "3 POS"], ["Khobar Mall", "1 POS"], ["Online store", "0 POS"]],
-      contact: "Almarai Supply Co.", iban: "SA44 •••• 8812 · Al Rajhi", beneficiary: "Beneficiary",
+      contact: "Almarai Supply Co.", iban: "SA44 •••• 8812 · Al Rajhi", beneficiary: "Beneficiary", initials: "AS",
     },
     ar: {
       purpose: "غرض التحويل", value: "دفعة مورّد", helper: "يظهر في الإيصال",
@@ -24,7 +24,7 @@
       branches: "الفروع", branchHelp: "التقارير تشمل هذه الفروع", all: "كل الفروع", clear: "مسح الكل",
       count: (n, total) => `${n} من ${total} محددة`,
       branchList: [["العليا", "4 POS"], ["الملقا", "2 POS"], ["كورنيش جدة", "3 POS"], ["الخبر مول", "1 POS"], ["المتجر الإلكتروني", "0 POS"]],
-      contact: "شركة المراعي للتوريد", iban: "SA44 •••• 8812 · الراجحي", beneficiary: "المستفيد", reason: "غير متاح في باقتك",
+      contact: "شركة المراعي للتوريد", iban: "SA44 •••• 8812 · الراجحي", beneficiary: "المستفيد", initials: "م", reason: "غير متاح في باقتك",
     },
   };
 
@@ -68,7 +68,7 @@
   function contacts(lang) {
     const t = data[lang];
     const items = ["a", "b", "c", "d"].map((value, index) => ({
-      value, label: t.contact, code: t.iban, initials: "AS", disabled: index === 3, reason: index === 3 ? t.reason : undefined,
+      value, label: t.contact, code: t.iban, initials: t.initials, disabled: index === 3, reason: index === 3 ? t.reason : undefined,
     }));
     const node = window.createSelect({ kind: "combobox", label: t.beneficiary, options: items, value: "c", inline: true });
     const [first, hover] = node.querySelectorAll(".input-option");

@@ -63,7 +63,7 @@
     return createTransactionRow({
       merchant: ar ? row.ar : row.name,
       detail: `${row.time} · ${row.last ? `${ar ? (row.method === "visa" ? "فيزا" : "مدى") : row.method === "visa" ? "Visa" : "mada"} •• ${row.last}` : ar ? "تحويل بنكي" : "Bank transfer"}`,
-      initials: window.dataTableInitials(row.name),
+      initials: ar ? window.dataTableInitials(row.ar, "ar") : window.dataTableInitials(row.name),
       tone: row.tone,
       amount: Math.abs(row.amount),
       flow: declined ? "declined" : row.amount > 0 ? "in" : "out",

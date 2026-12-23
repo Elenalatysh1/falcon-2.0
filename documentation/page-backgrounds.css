@@ -7,7 +7,7 @@
 .pb-board { container-type: inline-size; display: grid; gap: var(--space-8); }
 .pb-row { display: grid; grid-template-columns: minmax(0, 200px) repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-8); }
 .pb-row > .sp-head { padding-inline-end: var(--space-16); }
-.pb-cell { box-sizing: border-box; display: grid; align-content: center; min-inline-size: 0; min-block-size: 232px; padding: var(--space-16); border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.pb-cell { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-inline-size: 0; min-block-size: 232px; padding: var(--space-16); border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
 .pb-cell[data-background="primary"] { background: var(--background-primary); }
 
 .pb-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }

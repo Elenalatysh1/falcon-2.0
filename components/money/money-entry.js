@@ -241,7 +241,7 @@
       key.append(el("span", "me-key-digit", "."));
       key.setAttribute("aria-label", copy.decimal);
     } else {
-      const glyph = icon(kind === "delete" ? "backspace" : "face-id-keypad", "nav");
+      const glyph = icon(kind === "delete" ? "backspace" : "face-id", "nav");
       if (glyph) key.append(glyph);
       key.setAttribute("aria-label", kind === "delete" ? copy.remove : copy.biometric);
     }
@@ -327,7 +327,7 @@
 
     const items = recipients.map((recipient, index) => {
       const item = createRecipientItem({
-        initials: recipient.initials,
+        initials: lang === "ar" ? recipient.initialsAr || recipient.initials : recipient.initials,
         tone: recipient.tone || (index % 4) + 1,
         name: lang === "ar" ? recipient.nameAr || recipient.name : recipient.name,
       });

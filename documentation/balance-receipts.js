@@ -77,7 +77,7 @@
       items: ACTIVITY.map((row) => createTransactionRow({
         merchant: lang === "ar" ? row.merchantAr : row.merchant,
         detail: lang === "ar" ? row.detailAr : row.detail,
-        initials: row.initials,
+        initials: lang === "ar" ? window.dataTableInitials(row.merchantAr, lang) : row.initials,
         tone: 1,
         amount: row.amount,
         flow: row.flow,

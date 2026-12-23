@@ -36,7 +36,7 @@
     return createTransactionRow({
       merchant: ar ? row.ar : row.merchant,
       detail: `${row.time} · ${ar ? row.method.replace("mada", "مدى").replace("Transfer", "تحويل") : row.method}`,
-      initials: row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
+      initials: ar ? window.dataTableInitials(row.ar, "ar") : row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
       tone: row.tone,
       amount: row.amount,
       flow: row.flow,
@@ -77,7 +77,7 @@
     const ar = options.ar;
     return createTransactionDetail({
       merchant: ar ? row.ar : row.merchant,
-      initials: row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
+      initials: ar ? window.dataTableInitials(row.ar, "ar") : row.merchant.split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase(),
       tone: row.tone,
       amount: row.amount,
       flow: row.flow,
