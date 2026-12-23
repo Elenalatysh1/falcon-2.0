@@ -77,7 +77,6 @@
   <link rel="stylesheet" href="tabs.css?v=nm-1223c">
   <link rel="stylesheet" href="lists.css?v=nm-1223c">
   <link rel="stylesheet" href="next-align.css?v=nm-1223c">
-  <link rel="stylesheet" href="banking.css?v=nm-1223c">
   <link rel="stylesheet" href="card.css?v=nm-1223c">
   <link rel="stylesheet" href="colors.css?v=nm-1223c">
   <link rel="stylesheet" href="typography.css?v=nm-1223c">
@@ -90,7 +89,8 @@
   <link rel="stylesheet" href="screens.css?v=wf-1223">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-1223">
   <link rel="stylesheet" href="workflows.css?v=wf-1223">
-  <link rel="stylesheet" href="fintech.css?v=ft-1223">
+  <link rel="stylesheet" href="fintech.css?v=bk-1223b">
+  <link rel="stylesheet" href="banking.css?v=bk-1223b">
   <link rel="stylesheet" href="dash.css?v=ic-1223">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="getting-started.css?v=nm-1223c">
@@ -2139,254 +2139,11 @@
         </article>
         <article class="doc-page" data-page="banking" hidden>
           <header class="wrap head">
-            <p class="kicker">Hala UI · Patterns</p>
-            <h1 class="type-display">Banking components</h1>
-            <p class="lede type-body-large">Seven jobs only a business bank has: choosing who to pay, controlling cards, watching limits, approving in bulk, checking uploads, showing fees, and protecting sensitive numbers. Every live example works, and the mobile frames share that state.</p>
-            <nav class="nav" aria-label="Banking components">
-              <a href="#bank-beneficiary"><span class="kicker">01</span> Beneficiary</a>
-              <a href="#bank-card"><span class="kicker">02</span> Card</a>
-              <a href="#bank-meters"><span class="kicker">03</span> Meters</a>
-              <a href="#bank-bulk"><span class="kicker">04</span> Bulk actions</a>
-              <a href="#bank-upload"><span class="kicker">05</span> Upload</a>
-              <a href="#bank-fees"><span class="kicker">06</span> Fees and VAT</a>
-              <a href="#bank-mask"><span class="kicker">07</span> Masked data</a>
-              <a href="#bank-mobile"><span class="kicker">08</span> Mobile</a>
-            </nav>
+            <p class="kicker">Hala DNA · Patterns</p>
+            <h1 class="type-display">Banking</h1>
+            <p class="lede type-body-large">Seven jobs of a business bank, from choosing who to pay to showing a private number.</p>
           </header>
-          <main>
-            <section class="wrap" id="bank-beneficiary">
-              <div class="titles">
-                <p class="kicker">01</p>
-                <h2 class="doc-h2">Beneficiary picker</h2>
-                <p class="sub type-body-regular">Search saved recipients by name, bank or last four digits. Add a new one without leaving the transfer. Verified means the name matched the account at the bank.</p>
-              </div>
-              <div class="bk-split">
-                <div class="card bk-stack">
-                  <div class="bk-head"><span class="kicker quiet">Pay to</span></div>
-                  <div data-bk="search"></div>
-                  <span class="bk-quiet bk-mono" data-bk="count"></span>
-                  <div data-bk="list"></div>
-                  <div class="bk-stack" data-bk="empty" hidden></div>
-                  <div data-bk="add"></div>
-                  <div class="card bk-stack" data-bk="add-form" hidden></div>
-                </div>
-                <div class="bk-stack">
-                  <div class="card bk-stack">
-                    <span class="kicker quiet">Selected</span>
-                    <div data-bk="selected"></div>
-                  </div>
-                  <div class="card">
-                    <span class="kicker quiet">States</span>
-                    <div class="bk-lines" data-bk="states"></div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-card">
-              <div class="titles">
-                <p class="kicker">02</p>
-                <h2 class="doc-h2">Card visual and controls</h2>
-                <p class="sub type-body-regular">Freeze, reveal and per-category limits sit next to the card. Freezing is instant and reversible. Showing the number asks for a PIN or Face ID.</p>
-              </div>
-              <div class="bk-split" data-flip="true">
-                <div class="card bk-stack">
-                  <div class="bk-head"><span class="kicker quiet">Marketing card · virtual</span></div>
-                  <div class="bk-card-art" data-bk="card-art"></div>
-                  <div class="bk-secrets">
-                    <div class="bk-stack"><span>Card number</span><strong class="bk-mono" data-bk="card-number"></strong></div>
-                    <div class="bk-stack"><span>Expiry</span><strong class="bk-mono" data-bk="card-expiry"></strong></div>
-                    <div class="bk-stack"><span>CVV</span><strong class="bk-mono" data-bk="card-cvv"></strong></div>
-                  </div>
-                  <div class="bk-actions" data-bk="card-actions"></div>
-                </div>
-                <div class="bk-stack" data-bk="controls">
-                  <div class="card">
-                    <span class="kicker quiet">Where it works</span>
-                    <div data-bk="toggles"></div>
-                  </div>
-                  <div class="card bk-stack">
-                    <div class="bk-head"><span class="kicker quiet">Category limits · monthly</span><span class="bk-mono" data-bk="limit-total"></span></div>
-                    <div data-bk="limits"></div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-meters">
-              <div class="titles">
-                <p class="kicker">03</p>
-                <h2 class="doc-h2">Limit and usage meters</h2>
-                <p class="sub type-body-regular">One meter per question: how much is left, where the budget went, and whether payroll is covered. Green until 75%, amber until 100%, red at the limit. Always show the amount, not only the bar.</p>
-              </div>
-              <div class="bk-meters">
-                <div class="card bk-stack">
-                  <div class="bk-head"><span class="kicker quiet">Spend vs limit</span></div>
-                  <div class="bk-head"><strong class="bk-mono type-title-small" data-bk="meter-spent"></strong><span class="bk-mono bk-quiet">/ <span class="list-amount" data-size="xs" data-kind="plain" aria-label="5,000.00 Saudi riyals"><span class="list-sar" aria-hidden="true"></span><span class="list-digits">5,000.00</span></span></span></div>
-                  <div class="bk-meter-track"><span class="bk-meter-fill" data-bk="meter-fill"></span></div>
-                  <div class="bk-meter-foot bk-head" data-bk="meter-foot"></div>
-                  <div data-bk="meter"></div>
-                </div>
-                <div class="card bk-stack">
-                  <span class="kicker quiet">Budget split · Q4 marketing</span>
-                  <div class="bk-head"><strong class="bk-mono type-title-small">97,500.00</strong><span class="bk-mono bk-quiet">/ <span class="list-amount" data-size="xs" data-kind="plain" aria-label="120,000.00 Saudi riyals"><span class="list-sar" aria-hidden="true"></span><span class="list-digits">120,000.00</span></span></span></div>
-                  <div class="bk-split-bar" data-bk="split-bar"></div>
-                  <div class="bk-stack" data-bk="split-legend"></div>
-                </div>
-                <div class="card bk-stack">
-                  <div class="bk-head"><span class="kicker quiet">Payroll funded · 25 Oct</span></div>
-                  <div class="bk-fund">
-                    <div class="bk-ring" data-bk="ring"><span></span></div>
-                    <div class="bk-stack">
-                      <strong data-bk="payroll-title"></strong>
-                      <span class="bk-mono bk-quiet" data-bk="payroll-have"></span>
-                      <span class="bk-note" data-bk="payroll-msg"></span>
-                    </div>
-                  </div>
-                  <div data-bk="payroll-slot"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-bulk">
-              <div class="titles">
-                <p class="kicker">04</p>
-                <h2 class="doc-h2">Bulk action bar</h2>
-                <p class="sub type-body-regular">Appears when one or more rows are selected. It always shows the count and the total, so approvers know exactly what they're signing.</p>
-              </div>
-              <div class="card bk-stack">
-                <div class="bk-head">
-                  <span class="kicker quiet">Pending approvals</span>
-                  <div class="bk-head"><span data-bk="bulk-reset"></span></div>
-                </div>
-                <div class="bk-table">
-                  <div class="bk-grid" data-head="true">
-                    <span data-bk="bulk-all"></span>
-                    <span>Beneficiary</span>
-                    <span>Reference</span>
-                    <span class="bk-end">Amount</span>
-                    <span class="bk-end">Status</span>
-                  </div>
-                  <div data-bk="bulk-rows"></div>
-                  <div class="bk-bar-slot" data-bk="bulk-bar" data-open="false">
-                    <div class="bk-bar">
-                      <strong data-count></strong>
-                      <span class="bk-mono" data-total></span>
-                      <span class="bk-grow"></span>
-                      <div class="bk-head" data-bk="bulk-actions"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-upload">
-              <div class="titles">
-                <p class="kicker">05</p>
-                <h2 class="doc-h2">File upload with validation report</h2>
-                <p class="sub type-body-regular">After a payroll or invoice file is checked, show a summary first, then each error with its row, column and fix. People can continue with the valid rows or download the errors.</p>
-              </div>
-              <div class="card bk-stack">
-                <div class="bk-head"><span class="kicker quiet">Payroll · October</span></div>
-                <div data-bk="up-idle"></div>
-                <div class="bk-stack" data-bk="up-checking" hidden>
-                  <div class="bk-head"><strong>Checking payroll_oct.csv</strong><span class="bk-quiet">48 rows</span></div>
-                  <div class="bk-meter-track"><span class="bk-meter-fill" data-tone="success" data-indeterminate="true"></span></div>
-                  <span class="bk-quiet">Checking IBANs, amounts and duplicate employees.</span>
-                </div>
-                <div class="bk-stack" data-bk="up-report" hidden>
-                  <div class="bk-stats" data-bk="up-stats"></div>
-                  <div class="bk-errors">
-                    <div class="bk-error-head"><span>3 rows need fixing. They won't be paid until fixed.</span></div>
-                    <div data-bk="up-errors"></div>
-                  </div>
-                  <div class="bk-head" data-bk="up-actions"></div>
-                </div>
-                <div class="bk-done" data-bk="up-done" hidden></div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-fees">
-              <div class="titles">
-                <p class="kicker">06</p>
-                <h2 class="doc-h2">Fee and VAT breakdown</h2>
-                <p class="sub type-body-regular">One list, reused in confirmations, receipts and invoices. VAT at 15% applies to the fee, not to the transfer amount. Each line is rounded to 2 decimals, and the total is the sum of those lines.</p>
-              </div>
-              <div class="bk-split">
-                <div class="card bk-stack">
-                  <div class="bk-head"><span class="kicker quiet">Transfer confirmation</span></div>
-                  <div class="bk-head"><div data-bk="fee-input"></div><div data-bk="fee-type"></div></div>
-                  <div class="card" data-bk="fee-rows"></div>
-                  <p class="bk-quiet" data-bk="fee-note"></p>
-                </div>
-                <div class="card bk-stack">
-                  <span class="kicker quiet">Invoice · tax invoice</span>
-                  <div data-bk="invoice"></div>
-                  <p class="bk-quiet">VAT number <span class="bk-mono">300 1234 5678 9003</span>. Show the VAT number and the QR code on every tax invoice.</p>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-mask">
-              <div class="titles">
-                <p class="kicker">07</p>
-                <h2 class="doc-h2">Masked data and reveal</h2>
-                <p class="sub type-body-regular">Sensitive numbers are hidden by default. The check depends on what is being shown. Revealed values hide again after 30 seconds, or when the page goes to the background.</p>
-              </div>
-              <div class="card" data-bk="mask"></div>
-            </section>
-            <section class="wrap" id="bank-mobile">
-              <div class="titles">
-                <p class="kicker">08</p>
-                <h2 class="doc-h2">Mobile · iOS and Android</h2>
-                <p class="sub type-body-regular">The picker opens as a sheet, card controls stack under the card, and the bulk bar sits above the tab bar. These share state with the examples above.</p>
-              </div>
-              <div class="bk-phones">
-                <div class="bk-phone" data-scrim="true">
-                  <div class="bk-sheet">
-                    <span class="bk-handle"></span>
-                    <strong>Pay to</strong>
-                    <div class="bk-mobile-list" data-bk="mobile-list"></div>
-                  </div>
-                </div>
-                <div class="bk-phone bk-phone-pad">
-                  <strong class="bk-center">Marketing card</strong>
-                  <div class="bk-card-art" data-bk="mobile-art"></div>
-                  <div class="bk-icon-row" data-bk="mobile-actions"></div>
-                  <div class="card bk-stack" data-bk="mobile-meter">
-                    <div class="bk-head"><strong>This month</strong><span class="bk-mono" data-spent></span></div>
-                    <div class="bk-meter-track"><span class="bk-meter-fill" data-fill></span></div>
-                    <span class="bk-quiet" data-state></span>
-                  </div>
-                  <span class="bk-mono bk-center" data-bk="mobile-card-number"></span>
-                </div>
-                <div class="bk-phone">
-                  <div class="bk-head bk-pad">
-                    <button class="button" type="button" data-variant="ghost" data-size="sm" data-bk="mobile-select">Select</button>
-                    <strong>Approvals</strong>
-                    <span></span>
-                  </div>
-                  <div class="card bk-inset"><div data-bk="mobile-bulk"></div></div>
-                  <div class="bk-mobile-bar" data-bk="mobile-bar" hidden>
-                    <strong data-count></strong>
-                    <div class="bk-actions" data-bk="mobile-bulk-actions"></div>
-                  </div>
-                  <div class="bk-tabbar"><span>Home</span><span data-on="true">Approvals</span><span>Cards</span><span>More</span></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="bank-rules">
-              <div class="titles"><h2 class="doc-h2">Rules</h2></div>
-              <div class="auto-grid" data-bk="rules"></div>
-            </section>
-          </main>
-          <div class="bk-dialog" data-bk="pin" hidden>
-            <div class="bk-pin" role="dialog" aria-modal="true" aria-labelledby="bank-pin-title">
-              <div class="bk-stack">
-                <h3 class="type-title-small" id="bank-pin-title" data-bk="pin-title"></h3>
-                <p class="bk-quiet" data-bk="pin-copy"></p>
-              </div>
-              <div class="bk-dots" data-bk="pin-dots"><span class="bk-dot"></span><span class="bk-dot"></span><span class="bk-dot"></span><span class="bk-dot"></span></div>
-              <div class="bk-keys" data-bk="pin-keys"></div>
-              <div data-bk="pin-face"></div>
-              <div data-bk="pin-cancel"></div>
-            </div>
-          </div>
-          <div class="bk-toast" data-bk="toast"></div>
+          <main></main>
         </article>
         <article class="doc-page" data-page="card" hidden>
           <header class="wrap head">
@@ -2707,10 +2464,10 @@
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=fx-1222b"></script>
   <script src="../components/date-pickers/date-pickers.js?v=nm-1223b"></script>
-  <script src="../components/overlays/overlays.js?v=mo-1223"></script>
+  <script src="../components/overlays/overlays.js?v=bk-1223b"></script>
   <script src="../components/filters/filters.js?v=nm-1223b"></script>
   <script src="../components/tables/tables.js?v=nm-1223b"></script>
-  <script src="../components/tables/data-table.js?v=rv-1222q"></script>
+  <script src="../components/tables/data-table.js?v=bk-1223b"></script>
   <script src="../components/textarea/textarea.js?v=nm-1223b"></script>
   <script src="../components/time-picker/time-picker.js?v=nm-1223b"></script>
   <script src="../components/breadcrumbs/breadcrumbs.js?v=nm-1223b"></script>
@@ -2763,7 +2520,6 @@
   <script src="navigation.js?v=nv-1"></script>
   <script src="tabs.js?v=tb-6"></script>
   <script src="lists.js?v=sh-1223"></script>
-  <script src="banking.js?v=mo-1223"></script>
   <script src="card.js?v=bc-1222"></script>
   <script src="dash.js?v=mo-1223"></script>
   <script src="summary-confirm.js?v=nm-1223b"></script>
@@ -2782,7 +2538,8 @@
   <script src="screens.js?v=wf-1223"></script>
   <script src="page-backgrounds.js?v=pb-1223"></script>
   <script src="workflows.js?v=wf-1223"></script>
-  <script src="fintech.js?v=ft-1223"></script>
+  <script src="fintech.js?v=bk-1223b"></script>
+  <script src="banking.js?v=bk-1223b"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>

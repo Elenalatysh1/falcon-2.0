@@ -13,6 +13,8 @@
  *   lang, label, text, items, tabs, open, contained, inline, fixed, onSelect, onClose, onSubmit
  * })
  *
+ * title, text, content, actions: your own words, nodes for the Body slot and buttons, on "modal" and "sheet".
+ *
  * inline: the panel sits in the page at its own size, with no scrim (specimens).
  * fixed: contained specimen that stays open.
  * Escape, the scrim and the close button dismiss modals, drawers, menus and sheets.
@@ -307,12 +309,17 @@
     root.dataset.type = type;
     root.dataset.size = { small: "s", large: "l", confirm: "confirm" }[type] || "m";
     if (type === "submitting") root.dataset.busy = "true";
-    const parts = modalParts(root, type);
+    const parts = options.content ? { head: [options.title, options.text], fields: options.content } : modalParts(root, type);
     const mark = parts.danger && window.createIconTile ? window.createIconTile({ icon: "trash-2", tone: "error" }) : null;
     const head = header(root, parts.head, { close: !parts.danger, mark });
     const body = el("div", "overlay-body");
     body.append(...parts.fields);
     if (!parts.fields.length) body.hidden = true;
+    if (options.content) {
+      root.panel.append(head, body);
+      if (options.actions) root.panel.append(foot(...options.actions));
+      return root;
+    }
     const cancel = btn(parts.cancel || root.copy.cancel, "secondary");
     const submit = btn(parts.primary, parts.danger ? "destructive" : "primary", { loading: !!parts.loading });
     cancel.addEventListener("click", () => {
@@ -532,17 +539,21 @@
     const t = root.copy;
     let snap = Math.max(0, snaps.indexOf(type === "web" ? "full" : options.state || "half"));
     root.dataset.type = type;
-    root.dataset.snap = type === "methods" ? "auto" : snaps[snap];
+    const own = options.content;
+    root.dataset.snap = type === "methods" || (own && !options.state) ? "auto" : snaps[snap];
     const handle = el("button", "overlay-handle");
     handle.type = "button";
     handle.setAttribute("aria-label", t.resize);
     handle.append(el("span"));
-    const copy = type === "web" ? t.web : type === "methods" ? t.methods : options.pay ? t.payFrom : t.transfer;
+    const copy = own ? [options.title, options.text] : type === "web" ? t.web : type === "methods" ? t.methods : options.pay ? t.payFrom : t.transfer;
     const head = header(root, [copy[0], copy[1]]);
     const list = el("div", "overlay-sheet-list");
     root.panel.append(handle, head, list);
 
-    if (type === "web") {
+    if (own) {
+      list.append(...own);
+      if (options.actions) root.panel.append(foot(...options.actions));
+    } else if (type === "web") {
       const domain = el("span", "overlay-domain");
       const lock = drawIcon("lock");
       if (lock) domain.append(lock);
@@ -582,7 +593,7 @@
       root.panel.append(foot(confirm));
     }
     handle.addEventListener("click", () => {
-      if (type !== "standard") return;
+      if (type !== "standard" || root.dataset.snap === "auto") return;
       snap = (snap + 1) % snaps.length;
       root.dataset.snap = snaps[snap];
     });

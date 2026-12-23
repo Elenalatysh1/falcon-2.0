@@ -268,7 +268,8 @@
   }
 
   /* The Bulk bar. scope: "selected" (some rows), "page" (the header box is ticked)
-     or "all" (every result, across pages). */
+     or "all" (every result, across pages).
+     text: your own words or a node in place of "3 selected". actions: [{ label, variant, onClick }], destructive last. */
   function createBulkBar(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = COPY[lang];
@@ -280,18 +281,23 @@
     wrap.setAttribute("aria-label", copy.selected(count));
     const bar = el("div", "dt-bulk-bar");
     const mark = createChoice({ kind: "checkbox", visual: true, mixed: true });
-    const text = el("strong", "dt-bulk-count", copy.selected(count));
+    const text = el("strong", "dt-bulk-count");
+    text.append(options.text || copy.selected(count));
     text.setAttribute("aria-live", "polite");
     const actions = el("div", "dt-bulk-actions");
     const clear = createButton({ label: copy.clear, variant: "ghost", size: "sm" });
     clear.dataset.key = "bulk-clear";
     if (onClear) clear.addEventListener("click", onClear);
-    actions.append(
-      createButton({ label: copy.export, variant: "secondary", size: "sm" }),
-      createButton({ label: copy.approve, variant: "secondary", size: "sm" }),
-      createButton({ label: copy.remove, variant: "destructive", size: "sm" }),
-      clear,
-    );
+    const own = options.actions || [
+      { label: copy.export, variant: "secondary" },
+      { label: copy.approve, variant: "secondary" },
+      { label: copy.remove, variant: "destructive" },
+    ];
+    actions.append(...own.map(({ label, variant, onClick }) => {
+      const button = createButton({ label, variant, size: "sm" });
+      if (onClick) button.addEventListener("click", onClick);
+      return button;
+    }), clear);
     bar.append(mark, text, actions);
     wrap.append(bar);
     if (scope !== "selected") {
@@ -657,6 +663,8 @@
     slot: "max-content",
   };
 
+  /* onSelect(ids): called when the ticked rows change; the header box then ticks every row.
+     A row with locked: true cannot be ticked. */
   function createColumnTable(options = {}) {
     const { columns = [], rows = BASE, footer, label = "Table", lang = "en" } = options;
     const copy = COPY[lang];
@@ -673,6 +681,12 @@
     const MOBILE = { avatar: "minmax(0, 1fr)", amount: "max-content" };
     root.style.setProperty("--dt-cols-mobile", columns.filter((column) => !column.priority).map((column) => MOBILE[column.type] || WIDTH[column.type] || WIDTH.text).join(" "));
     const selected = new Set(options.selected || []);
+    const redraw = [];
+    const open = rows.filter((row) => !row.locked);
+    const changed = () => {
+      redraw.forEach((draw) => draw());
+      if (options.onSelect) options.onSelect([...selected]);
+    };
 
     function rowNode(kind) {
       const line = el("div", `dt-row${kind ? ` dt-${kind}` : ""}`);
@@ -686,7 +700,17 @@
       cell.dataset.type = column.type;
       if (column.priority) cell.dataset.priority = column.priority;
       cell.setAttribute("role", "columnheader");
-      if (column.type === "checkbox") cell.append(createChoice({ kind: "checkbox", visual: true }));
+      if (column.type === "checkbox" && options.onSelect) {
+        redraw.push(() => {
+          const all = open.length > 0 && open.every((row) => selected.has(row.id));
+          const focused = cell.contains(document.activeElement);
+          cell.replaceChildren(checkbox({
+            label: copy.selectAll, checked: all, mixed: !all && selected.size > 0, disabled: !open.length,
+            onChange: () => { open.forEach((row) => (all ? selected.delete(row.id) : selected.add(row.id))); changed(); },
+          }));
+          if (focused) cell.firstChild.focus();
+        });
+      } else if (column.type === "checkbox") cell.append(createChoice({ kind: "checkbox", visual: true }));
       else if (column.label) cell.append(createHeaderCell({ label: column.label, sort: column.sort || "off", align: column.type === "amount" ? "end" : "start" }));
       else cell.setAttribute("aria-label", copy.actions);
       head.append(cell);
@@ -711,21 +735,22 @@
           const draw = () => {
             const on = selected.has(row.id);
             line.dataset.selected = on ? "true" : "false";
-            const box = checkbox({ checked: on, label: copy.selectRow(row.name), onChange: () => { if (on) selected.delete(row.id); else selected.add(row.id); draw(); cell.firstChild.focus(); } });
+            const box = checkbox({ checked: on, disabled: row.locked, label: copy.selectRow(lang === "ar" ? row.ar : row.name), onChange: () => { if (on) selected.delete(row.id); else selected.add(row.id); changed(); cell.firstChild.focus(); } });
             cell.replaceChildren(box);
           };
-          draw();
+          redraw.push(draw);
+          if (row.locked) return line.append(cell);
           line.dataset.selectable = "true";
           line.addEventListener("click", (event) => {
             if (event.target.closest("button, a")) return;
             if (selected.has(row.id)) selected.delete(row.id);
             else selected.add(row.id);
-            draw();
+            changed();
           });
         }
         else if (column.type === "actions") cell.append(iconButton("more", copy.rowMenu(row.name)));
         else if (column.type === "slot" && column.render) cell.append(column.render(row));
-        line.append(cell);
+        return line.append(cell);
       });
       body.append(line);
     });
@@ -743,6 +768,7 @@
       });
       grid.append(foot);
     }
+    redraw.forEach((draw) => draw());
     card.append(grid);
     root.append(card);
     return root;

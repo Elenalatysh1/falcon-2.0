@@ -594,6 +594,9 @@
     return list;
   }
 
+  /* The other Patterns pages use the same helpers. */
+  window.halaPatterns = { el, button, group, badge, money, card, withId, pair, lines, segment, choose, rows, dos };
+
   /* ---------- Page ---------- */
 
   const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");

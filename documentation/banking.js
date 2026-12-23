@@ -1,927 +1,912 @@
+/* Banking docs page. Load after fintech.js, which shares its helpers.
+   Seven jobs of a business bank, each built once and used on the stage and in the Overview.
+   The card, its limit and the spending are the ones in the Figma templates (Cards, Card detail). */
 (function () {
-  const page = document.querySelector('[data-page="banking"]');
-  if (!page || !window.createButton || !window.createInput || !window.createBadge || !window.createChoice || !window.createButtonGroup || !window.createFeedback) return;
+  const studio = window.halaStudio;
+  const screens = window.halaScreens;
+  const shared = window.halaPatterns;
+  if (!studio || !screens || !shared || !document.querySelector('[data-page="banking"]')) return;
+  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { scope, pageHeader, web, phone, fit } = screens;
+  const { el, button, group, badge, money, card, withId, pair, lines, segment, choose, rows, dos } = shared;
+  const scroll = document.querySelector(".docs-scroll");
+  const code = (text) => ({ text, code: true });
+  const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
+  const alertBox = (options) => window.createFeedback({ kind: "alert", style: "subtle", ...options });
+  const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
 
-  const tones = ["brand", "info", "warning", "scheduled", "error"];
-  const banks = { "05": "Alinma Bank", 10: "SNB", 20: "Riyad Bank", 45: "SAB", 80: "Al Rajhi Bank" };
-  const seed = [
-    ["b1", "Nour Trading Co", "Al Rajhi Bank", "7519", true],
-    ["b2", "Jarir Bookstore", "SNB", "2210", true],
-    ["b3", "Omar Bakr", "Riyad Bank", "0846", true],
-    ["b4", "Gulf Logistics LLC", "Emirates NBD", "3391", false],
-    ["b5", "Sara Al-Qahtani", "Alinma Bank", "5127", true],
-  ];
-  const limits = [
-    ["ads", "Advertising", 3120],
-    ["travel", "Travel", 410],
-    ["soft", "Software", 1490],
-  ];
-  const toggles = [
-    ["online", "Online payments", "Websites and apps", "language"],
-    ["atm", "ATM withdrawals", "Cash in Saudi Arabia", "cash"],
-    ["abroad", "Payments abroad", "Foreign currency, 2.5% FX fee", "language"],
-  ];
-  const payments = [
-    ["p1", "Nour Trading Co", "INV-2041", 25000],
-    ["p2", "Gulf Logistics LLC", "INV-2052", 18400],
-    ["p3", "Jarir Bookstore", "PO-7781", 8900],
-    ["p4", "Al Safi Catering", "INV-118", 4650.5],
-    ["p5", "Elm Software", "SUB-OCT", 12000],
-    ["p6", "Omar Bakr", "Expense claim", 2349.75],
-  ];
-  const store = {
-    q: "",
-    sel: "b1",
-    adding: false,
-    extra: [],
-    frozen: false,
-    rev: {},
-    auth: "",
-    pin: "",
-    lim: { ads: 5000, travel: 3000, soft: 1500 },
-    tg: { online: true, atm: false, abroad: true },
-    spent: 3720,
-    funded: false,
-    rows: {},
-    done: {},
-    up: "idle",
-    ft: "local",
+  /* ---------- Copy ---------- */
+
+  const T = {
+    en: {
+      jobs: { pay: "Send money", card: "Purchase card", limits: "Limits", bulk: "Approvals", upload: "Upload payroll", fees: "Fees and VAT", mask: "Private details" },
+      home: "Home", cancel: "Cancel", reset: "Start again",
+      payTo: "Pay to", search: "Search by name, bank or last 4 digits", saved: (shown, all) => (shown === all ? `${all} saved` : `${shown} of ${all}`),
+      people: [
+        ["nour", "Nour Trading Co", "Al Rajhi Bank", "7519", "verified", "NT", 2],
+        ["jarir", "Jarir Bookstore", "SNB", "2210", "verified", "JB", 3],
+        ["omar", "Omar Bakr", "Riyad Bank", "0846", "verified", "OB", 1],
+        ["gulf", "Gulf Logistics LLC", "Emirates NBD", "3391", "unverified", "GL", 4],
+        ["sara", "Sara Al-Qahtani", "Alinma Bank", "5127", "verified", "SQ", 5],
+      ],
+      states: { verified: ["Verified", "The name matches the account at the bank."], unverified: ["Unverified", "The bank has not confirmed this name. Check the details before you pay."], fresh: ["New", "First payment to this person. We are checking the name with the bank."] },
+      none: ["No one matches", "Check the spelling, or add a new beneficiary."], add: "Add beneficiary",
+      name: "Name", nameHint: "As it is on their account", iban: "IBAN", example: "Fill example", save: "Save and select", newName: "Al Safi Catering", badIban: "This IBAN is not correct. Look for a wrong digit.", needName: "Enter the name on their account", goodIban: "We check the name after you save.", ibanCount: (n) => `${n} of 24 characters`,
+      selected: "Selected", bank: "Bank",
+      noDetails: "Unfreeze the card to show its number.", freeze: ["Freeze card", "Stop new payments right away"], unfreeze: ["Unfreeze card", "New payments are declined"], monthly: "Monthly limit", resets: "Resets 1 Nov",
+      where: "Where it works", channels: [["ecommerce", "Online payments", "Websites and apps", true], ["cash", "ATM withdrawals", "Cash in Saudi Arabia", false], ["language", "Payments abroad", "Foreign currency, 2.5% fee", true]],
+      categories: "Limits by category", categoryNames: ["Advertising", "Travel", "Software"], total: "Total", less: (name) => `Lower the ${name} limit`, more: (name) => `Raise the ${name} limit`,
+      spend: "Card spending", spendWays: [["6200", "On track"], ["8600", "Near"], ["10400", "Over"]],
+      budget: "Marketing budget, Q4", used: "Used", parts: ["Advertising", "Events", "Travel", "Software", "Left"],
+      payroll: "October payroll", funded: ["Not fully funded", "Fully funded"], of: "of", fundNote: [["Add ", " by 24 Oct, 11:59 PM."], "42 salaries are paid on 25 Oct."], addMoney: "Add",
+      approvals: "Waiting for you", beneficiary: "Beneficiary", status: "Status", amount: "Amount", picked: (n) => `${n} selected`, export: "Export", approve: (n) => `Approve ${n}`, reject: "Reject", results: { yes: "Approved", no: "Rejected", wait: "Pending" }, said: { yes: (n) => `${n} approved. They are sent now.`, no: (n) => `${n} rejected. The people who asked were told.` }, waiting: (n) => `${n} payments`, doneAll: "Nothing is waiting",
+      payments: [["Nour Trading Co", "INV-2041", 25000, 2], ["Gulf Logistics LLC", "INV-2052", 18400, 4], ["Jarir Bookstore", "PO-7781", 8900, 3], ["Al Safi Catering", "INV-118", 4650.5, 5], ["Elm Software", "SUB-OCT", 12000, 1], ["Omar Bakr", "Expense claim", 2349.75, 2]],
+      drop: ["Upload the October payroll", "CSV or XLSX, up to 2,000 rows", "Try payroll_oct.csv"], checking: "Checking IBANs, amounts and repeated employees", checked: "48 rows checked",
+      stats: ["Ready to pay", "To fix", "Skipped"], issues: [[12, "Khalid Al-Harbi", "The IBAN has 23 characters. It needs 24.", 6500], [27, "Reem Al-Otaibi", "The amount is empty. Add the salary.", 7200], [41, "Fahad Al-Dossari", "Same employee ID as row 18. Remove one.", 5800]],
+      readyTotal: "Total ready", errors: "Download errors", go: (n) => `Continue with ${n} rows`, again: "Upload again", sent: (n) => `${n} salaries are ready for approval`, draft: (n) => (n ? `${n} rows are saved as a draft to fix later.` : "Every row is included."), csv: "Row,Name,Problem",
+      transfer: "Transfer amount", kinds: [["local", "Local"], ["intl", "International"]], kind: "Transfer type", fee: ["Transfer fee", "SWIFT fee"], vat: "VAT (15%) on the fee", debit: "You pay", feeNotes: { local: "Arrives in seconds, at any hour.", intl: "The other bank may take its own fee. The exchange rate is on the next step.", over: "One instant transfer can be up to SAR 20,000.00. Lower the amount to continue." },
+      invoice: "Tax invoice", invoiceRows: ["Invoice", "VAT number", "Subtotal", "Discount", "Before VAT", "VAT (15%)", "Total"], scan: "Tax QR code",
+      secrets: [["iban", "Account IBAN", "low"], ["card", "Card number, Purchase card", "medium"], ["salary", "Salary, Omar Bakr", "high"]], atOnce: "Shows at once", ways: { web: "Passkey or PIN", ios: "Face ID or PIN", android: "Fingerprint or PIN" }, log: ", and the view is logged", show: "Show", hide: "Hide", hides: (n) => `Hides in ${n} s`, logged: "This view is saved in the audit log",
+      pin: "Enter your PIN", pinNote: { card: "To show the card number. Any 4 digits work in this example.", salary: "To show the salary. This view is logged. Any 4 digits work in this example." }, digits: (n) => `${n} of 4 digits`,
+    },
+    ar: {
+      jobs: { pay: "إرسال الأموال", card: "بطاقة المشتريات", limits: "الحدود", bulk: "الموافقات", upload: "رفع الرواتب", fees: "الرسوم والضريبة", mask: "البيانات الخاصة" },
+      home: "الرئيسية", cancel: "إلغاء", reset: "من البداية",
+      payTo: "الدفع إلى", search: "ابحث بالاسم أو البنك أو آخر 4 أرقام", saved: (shown, all) => (shown === all ? `المحفوظون: ${all}` : `${shown} من ${all}`),
+      people: [
+        ["nour", "نور للتجارة", "مصرف الراجحي", "7519", "verified", "ن", 2],
+        ["jarir", "مكتبة جرير", "البنك الأهلي", "2210", "verified", "ج", 3],
+        ["omar", "عمر بكر", "بنك الرياض", "0846", "verified", "ع", 1],
+        ["gulf", "الخليج للخدمات اللوجستية", "الإمارات دبي الوطني", "3391", "unverified", "خ", 4],
+        ["sara", "سارة القحطاني", "مصرف الإنماء", "5127", "verified", "س", 5],
+      ],
+      states: { verified: ["موثّق", "الاسم مطابق للحساب لدى البنك."], unverified: ["غير موثّق", "لم يؤكد البنك هذا الاسم. تحقق من البيانات قبل الدفع."], fresh: ["جديد", "أول دفعة لهذا المستفيد. نتحقق من الاسم مع البنك."] },
+      none: ["لا توجد نتائج", "تحقق من الكتابة، أو أضف مستفيداً جديداً."], add: "إضافة مستفيد",
+      name: "الاسم", nameHint: "كما هو في الحساب البنكي", iban: "الآيبان", example: "تعبئة مثال", save: "حفظ واختيار", newName: "الصافي للتموين", badIban: "الآيبان غير صحيح. ابحث عن رقم خاطئ.", needName: "أدخل الاسم كما في الحساب", goodIban: "نتحقق من الاسم بعد الحفظ.", ibanCount: (n) => `${n} من 24 خانة`,
+      selected: "المستفيد المختار", bank: "البنك",
+      noDetails: "ألغِ التجميد لإظهار رقم البطاقة.", freeze: ["تجميد البطاقة", "إيقاف الدفعات الجديدة فوراً"], unfreeze: ["إلغاء التجميد", "الدفعات الجديدة مرفوضة"], monthly: "الحد الشهري", resets: "يتجدد في 1 نوفمبر",
+      where: "أين تعمل البطاقة", channels: [["ecommerce", "الدفع عبر الإنترنت", "المواقع والتطبيقات", true], ["cash", "السحب من الصراف", "نقداً داخل السعودية", false], ["language", "الدفع خارج السعودية", "بعملة أجنبية، رسوم 2.5%", true]],
+      categories: "الحدود حسب الفئة", categoryNames: ["الإعلانات", "السفر", "البرامج"], total: "الإجمالي", less: (name) => `خفض حد ${name}`, more: (name) => `رفع حد ${name}`,
+      spend: "إنفاق البطاقة", spendWays: [["6200", "طبيعي"], ["8600", "قريب"], ["10400", "تجاوز"]],
+      budget: "ميزانية التسويق، الربع الرابع", used: "المستخدم", parts: ["الإعلانات", "الفعاليات", "السفر", "البرامج", "المتبقي"],
+      payroll: "رواتب أكتوبر", funded: ["التمويل غير مكتمل", "التمويل مكتمل"], of: "من", fundNote: [["أضف ", " قبل 24 أكتوبر، 11:59 م."], "تُصرف 42 راتباً في 25 أكتوبر."], addMoney: "إضافة",
+      approvals: "بانتظار موافقتك", beneficiary: "المستفيد", status: "الحالة", amount: "المبلغ", picked: (n) => `المحدد: ${n}`, export: "تصدير", approve: (n) => `موافقة (${n})`, reject: "رفض", results: { yes: "تمت الموافقة", no: "مرفوض", wait: "معلّق" }, said: { yes: (n) => `تمت الموافقة على ${n}، وتُرسل الآن.`, no: (n) => `تم رفض ${n}، ووصل إشعار إلى أصحاب الطلبات.` }, waiting: (n) => `عدد الدفعات: ${n}`, doneAll: "لا يوجد ما ينتظرك",
+      payments: [["نور للتجارة", "INV-2041", 25000, 2], ["الخليج للخدمات اللوجستية", "INV-2052", 18400, 4], ["مكتبة جرير", "PO-7781", 8900, 3], ["الصافي للتموين", "INV-118", 4650.5, 5], ["علم للبرمجيات", "SUB-OCT", 12000, 1], ["عمر بكر", "مطالبة مصروفات", 2349.75, 2]],
+      drop: ["ارفع ملف رواتب أكتوبر", "CSV أو XLSX، حتى 2,000 صف", "جرّب payroll_oct.csv"], checking: "نتحقق من الآيبان والمبالغ والموظفين المكررين", checked: "تم فحص 48 صفاً",
+      stats: ["جاهز للدفع", "يحتاج تصحيحاً", "تم تخطيه"], issues: [[12, "خالد الحربي", "الآيبان 23 خانة، والمطلوب 24.", 6500], [27, "ريم العتيبي", "المبلغ فارغ. أضف الراتب.", 7200], [41, "فهد الدوسري", "رقم الموظف مكرر مع الصف 18. احذف أحدهما.", 5800]],
+      readyTotal: "إجمالي الجاهز", errors: "تنزيل الأخطاء", go: (n) => `متابعة (${n})`, again: "رفع ملف آخر", sent: (n) => `الرواتب الجاهزة للموافقة: ${n}`, draft: (n) => (n ? `الصفوف المحفوظة كمسودة لتصحيحها لاحقاً: ${n}.` : "كل الصفوف مشمولة."), csv: "الصف,الاسم,المشكلة",
+      transfer: "مبلغ التحويل", kinds: [["local", "محلي"], ["intl", "دولي"]], kind: "نوع التحويل", fee: ["رسوم التحويل", "رسوم سويفت"], vat: "ضريبة القيمة المضافة (15%) على الرسوم", debit: "المبلغ المخصوم", feeNotes: { local: "يصل خلال ثوانٍ في أي وقت.", intl: "قد يخصم البنك الآخر رسومه. يظهر سعر الصرف في الخطوة التالية.", over: "الحد الأعلى للتحويل الفوري الواحد SAR 20,000.00. قلّل المبلغ للمتابعة." },
+      invoice: "فاتورة ضريبية", invoiceRows: ["الفاتورة", "الرقم الضريبي", "المجموع", "الخصم", "قبل الضريبة", "ضريبة القيمة المضافة (15%)", "الإجمالي"], scan: "رمز الفاتورة الضريبية",
+      secrets: [["iban", "آيبان الحساب", "low"], ["card", "رقم بطاقة المشتريات", "medium"], ["salary", "راتب عمر بكر", "high"]], atOnce: "يظهر مباشرة", ways: { web: "مفتاح المرور أو الرقم السري", ios: "بصمة الوجه أو الرقم السري", android: "بصمة الإصبع أو الرقم السري" }, log: "، ويُسجّل الاطلاع", show: "إظهار", hide: "إخفاء", hides: (n) => `يختفي خلال ${n} ث`, logged: "سُجّل هذا الاطلاع في سجل التدقيق",
+      pin: "أدخل الرقم السري", pinNote: { card: "لإظهار رقم البطاقة. أي 4 أرقام تعمل في هذا المثال.", salary: "لإظهار الراتب. يُسجّل هذا الاطلاع. أي 4 أرقام تعمل في هذا المثال." }, digits: (n) => `${n} من 4 أرقام`,
+    },
   };
-  let toastTimer;
-  let uploadTimer;
-  let nameField;
-  let ibanField;
-  let amountField;
-  let feeGroup;
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function mount(name) {
-    return page.querySelector(`[data-bk="${name}"]`);
-  }
-
-  function money(value) {
-    return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  /* Copy with "SAR 25,000.00" in it, drawn with the Riyal sign. */
-  const moneyText = (text) => (window.createMoneyText ? window.createMoneyText(text) : text);
-  function moneySpan(text, className) {
-    const node = el("span", className || "");
-    node.append(moneyText(text));
-    return node;
-  }
-
-  function initials(name) {
-    return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  }
-
-  function icon(name) {
-    const iconSet = window.halaIcons;
-    const map = { confirm: "check", error: "x" };
-    const kebab = map[name] || name;
-    const pascal = kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-    if (!iconSet || !iconSet.icons[pascal]) return null;
-    const svg = iconSet.createElement(iconSet.icons[pascal]);
-    svg.classList.add("hala-icon");
-    svg.dataset.size = "inline";
-    svg.setAttribute("aria-hidden", "true");
-    return svg;
-  }
-
-  function button(options, onClick) {
-    const node = createButton(options);
-    if (onClick) node.addEventListener("click", onClick);
-    return node;
-  }
-
-  function live(label) {
-    return createBadge({ label: label || "Live", variant: "feature", tone: "brand", size: "sm" });
-  }
-
-  function people() {
-    return seed.concat(store.extra).map((row, index) => ({
-      id: row[0], name: row[1], bank: row[2], last4: row[3], verified: row[4], tone: tones[index % tones.length],
-    }));
-  }
-
-  function filtered() {
-    const q = store.q.trim().toLowerCase();
-    return people().filter((person) => !q || person.name.toLowerCase().includes(q) || person.bank.toLowerCase().includes(q) || person.last4.includes(q));
-  }
-
-  function selected() {
-    return people().find((person) => person.id === store.sel) || people()[0];
-  }
-
-  function revealed(key) {
-    return store.rev[key] > Date.now();
-  }
-
-  function secs(key) {
-    return Math.max(0, Math.ceil((store.rev[key] - Date.now()) / 1000));
-  }
-
-  function toast(message) {
-    const slot = mount("toast");
-    const note = createFeedback({ kind: "toast", tone: "success", title: moneyText(message), enter: true });
-    slot.replaceChildren(note);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => note.leave(), 2600);
-  }
-
-  function grant(key) {
-    store.auth = "";
-    store.pin = "";
-    store.rev[key] = Date.now() + 30000;
-    paintPin();
-    paintCard();
-    paintMask();
-  }
-
-  function hide(key) {
-    delete store.rev[key];
-    paintCard();
-    paintMask();
-  }
-
-  function ask(key) {
-    if (revealed(key)) {
-      hide(key);
-      return;
-    }
-    store.auth = key;
-    store.pin = "";
-    paintPin();
-  }
-
-  function meterTone(ratio, warnAt) {
-    if (ratio >= 1) return "error";
-    if (ratio >= warnAt) return "warning";
-    return "success";
-  }
-
-  function personButton(person, compact) {
-    const row = el("button", compact ? "bk-mobile-row" : "bk-person");
-    row.type = "button";
-    row.dataset.on = person.id === store.sel ? "true" : "false";
-    const face = el("span", "bk-avatar", initials(person.name));
-    face.dataset.tone = person.tone;
-    const copy = el("div", "bk-person-copy");
-    copy.append(el("strong", compact ? "" : "bk-ellipsis", person.name));
-    copy.append(el("span", "", compact ? `${person.verified ? "Verified" : "Unverified"} · •• ${person.last4}` : `${person.bank} · •• ${person.last4}`));
-    row.append(face, copy);
-    if (!compact) {
-      row.append(createBadge({
-        label: person.verified ? "Verified" : "Unverified",
-        tone: person.verified ? "settled" : "warning",
-        size: "sm",
-      }));
-    } else if (person.id === store.sel) {
-      const mark = icon("confirm");
-      if (mark) row.append(mark);
-    }
-    row.addEventListener("click", () => {
-      store.sel = person.id;
-      paintPeople();
-    });
+  const heading = (text, end) => {
+    const row = el("div", "ft-head");
+    row.append(el("h3", "scr-section", text));
+    if (end) row.append(end);
     return row;
-  }
+  };
+  const stack = (...nodes) => {
+    const node = el("div", "bk-stack");
+    node.append(...nodes);
+    return node;
+  };
+  const latin = (text) => {
+    const node = el("bdi", "", text);
+    node.dir = "ltr";
+    return node;
+  };
+  const beside = (...nodes) => {
+    const node = el("span", "ft-inline");
+    node.append(...nodes);
+    return node;
+  };
+  const said = (text = "") => {
+    const node = el("p", "ft-note", text);
+    node.setAttribute("role", "status");
+    return node;
+  };
 
-  function paintPeople() {
-    const list = filtered();
-    const count = mount("count");
-    count.textContent = store.q.trim() ? `${list.length} of ${people().length}` : `${people().length} saved`;
-    const box = mount("list");
-    box.replaceChildren();
-    list.forEach((person) => box.append(personButton(person)));
-    const empty = mount("empty");
-    empty.hidden = list.length > 0;
-    empty.replaceChildren(el("strong", "", `No beneficiary matches “${store.q}”`), el("span", "bk-quiet", "Check the spelling or add them as a new beneficiary."));
-    const mobile = mount("mobile-list");
-    mobile.replaceChildren();
-    list.forEach((person) => mobile.append(personButton(person, true)));
-    const person = selected();
-    const card = mount("selected");
-    card.replaceChildren();
-    const who = el("div", "bk-selected");
-    const face = el("span", "bk-avatar", initials(person.name));
-    face.dataset.tone = person.tone;
-    const copy = el("div", "bk-person-copy");
-    copy.append(el("strong", "", person.name), el("span", "", person.bank));
-    who.append(face, copy);
-    const note = createFeedback({
-      kind: "alert",
-      tone: person.verified ? "success" : "warning",
-      title: person.verified ? "The name matches the account holder at the bank." : "The name isn't confirmed with their bank yet. You can still pay after you confirm the details.",
-    });
-    card.append(who, el("span", "bk-mono", `SA•• •••• •••• •••• •••• ${person.last4}`), note);
-  }
+  /* ---------- Pay to ---------- */
 
-  function paintAdd() {
-    mount("add-form").hidden = !store.adding;
-    const label = mount("add-label");
-    if (label) label.textContent = store.adding ? "Cancel new beneficiary" : "Add new beneficiary";
-  }
+  const TONE = { verified: "settled", unverified: "warning", fresh: "info" };
+  const stateBadge = (lang, state) => badge({ label: T[lang].states[state][0], tone: TONE[state], size: "sm" });
 
-  function saveBeneficiary() {
-    const name = nameField.querySelector("input").value.trim();
-    const raw = ibanField.querySelector("input").value.replace(/\s/g, "").toUpperCase();
-    nameField.querySelector("input").dispatchEvent(new Event("blur", { bubbles: true }));
-    ibanField.querySelector("input").dispatchEvent(new Event("blur", { bubbles: true }));
-    if (!name || !/^SA\d{22}$/.test(raw)) return;
-    const id = `n${Date.now()}`;
-    const bank = banks[raw.slice(4, 6)] || "Saudi bank";
-    store.extra.push([id, name, bank, raw.slice(-4), false]);
-    store.sel = id;
-    store.adding = false;
-    store.q = "";
-    const search = mount("search").querySelector("input");
-    if (search) search.value = "";
-    nameField.querySelector("input").value = "";
-    ibanField.querySelector("input").value = "";
-    paintAdd();
-    paintPeople();
-    toast("Beneficiary added. Name check in progress.");
-  }
+  /* The search stays in place while the list under it changes. */
+  function picker(lang, { onPick = () => {}, start = "nour" } = {}) {
+    const t = T[lang];
+    const people = [...t.people];
+    let query = "";
+    let chosen = start;
+    const count = said();
+    const list = el("div", "bk-list");
+    const foot = el("div");
+    const field = window.createInput({ label: t.payTo, placeholder: t.search, leadingIcon: "search", size: "md", onChange: (value) => { query = String(value).trim().toLowerCase(); paint(); } });
+    const input = field.querySelector("input");
 
-  function fillExample() {
-    const name = nameField.querySelector("input");
-    const iban = ibanField.querySelector("input");
-    name.value = "Al Safi Catering";
-    name.dispatchEvent(new Event("input", { bubbles: true }));
-    iban.value = "SA4480000001234567890123";
-    iban.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  function paintCard() {
-    const on = revealed("card");
-    const art = mount("card-art");
-    art.dataset.frozen = store.frozen ? "true" : "false";
-    art.querySelector("[data-bk-frozen]").hidden = !store.frozen;
-    const number = mount("card-number");
-    const expiry = mount("card-expiry");
-    const cvv = mount("card-cvv");
-    number.textContent = on ? "4532 8810 2290 4417" : "•••• •••• •••• 4417";
-    expiry.textContent = on ? "09/29" : "••/••";
-    cvv.textContent = on ? "382" : "•••";
-    const show = mount("card-show");
-    const showLabel = show.querySelector(".button-label");
-    if (showLabel) showLabel.textContent = on ? `Hide · ${secs("card")}s` : "Show details";
-    const freeze = mount("card-freeze");
-    const freezeLabel = freeze.querySelector(".button-label");
-    if (freezeLabel) freezeLabel.textContent = store.frozen ? "Unfreeze" : "Freeze";
-    freeze.dataset.variant = store.frozen ? "ink" : "secondary";
-    mount("controls").dataset.muted = store.frozen ? "true" : "false";
-    const mobileShow = mount("mobile-show");
-    const mobileShowLabel = mobileShow && mobileShow.querySelector(".button-label");
-    if (mobileShowLabel) mobileShowLabel.textContent = on ? `Hide · ${secs("card")}s` : "Details";
-    const mobileFreeze = mount("mobile-freeze");
-    const mobileFreezeLabel = mobileFreeze && mobileFreeze.querySelector(".button-label");
-    if (mobileFreezeLabel) mobileFreezeLabel.textContent = store.frozen ? "Unfreeze" : "Freeze";
-    const mobileNumber = mount("mobile-card-number");
-    if (mobileNumber) mobileNumber.textContent = number.textContent;
-    const mobileArt = mount("mobile-art");
-    if (mobileArt) {
-      mobileArt.dataset.frozen = store.frozen ? "true" : "false";
-      const veil = mobileArt.querySelector("[data-bk-frozen]");
-      if (veil) veil.hidden = !store.frozen;
+    function pick(id, focus) {
+      chosen = id;
+      paint();
+      if (focus) list.querySelector('[aria-pressed="true"]')?.focus();
+      onPick(people.find((person) => person[0] === id));
     }
-  }
-
-  function paintToggles() {
-    const root = mount("toggles");
-    root.replaceChildren();
-    toggles.forEach(([key, label, sub, glyph]) => {
-      const row = el("div", "bk-switch");
-      const choice = createChoice({
-        kind: "switch",
-        label,
-        sub,
-        icon: glyph,
-        checked: store.tg[key],
-        disabled: store.frozen,
-        onChange() {
-          store.tg[key] = !store.tg[key];
-          paintToggles();
-        },
-      });
-      row.append(choice);
-      root.append(row);
-    });
-  }
-
-  function paintLimits() {
-    const root = mount("limits");
-    const total = Object.values(store.lim).reduce((sum, value) => sum + value, 0);
-    mount("limit-total").replaceChildren(moneyText(`SAR ${money(total)}`));
-    root.replaceChildren();
-    limits.forEach(([key, label, spent]) => {
-      const cap = store.lim[key];
-      const ratio = cap ? spent / cap : 1;
-      const tone = ratio >= 1 ? "error" : ratio >= 0.85 ? "warning" : "success";
-      const block = el("div", "bk-limit");
-      const line = el("div", "bk-limit-line");
-      line.append(el("strong", "", label));
-      const step = el("div", "bk-step");
-      step.append(
-        button({ label: "−", variant: "secondary", size: "sm", ariaLabel: `Decrease ${label}` }, () => changeLimit(key, -500)),
-        el("span", "bk-mono", cap.toLocaleString("en-US")),
-        button({ label: "+", variant: "secondary", size: "sm", ariaLabel: `Increase ${label}` }, () => changeLimit(key, 500))
+    function paint() {
+      const found = people.filter(([, name, bank, last]) => [name.toLowerCase(), bank.toLowerCase(), last].some((text) => text.includes(query)));
+      count.textContent = t.saved(found.length, people.length);
+      list.replaceChildren(found.length
+        ? window.createList({ items: found.map(([id, title, bank, last, state, initials, tone]) => window.createListItem({
+          title, subtitle: `${bank} · •• ${last}`, leading: { initials, tone }, side: stateBadge(lang, state), selected: id === chosen, trailing: id === chosen ? "check" : "none", onClick: () => pick(id, true),
+        })) })
+        : window.createEmptyState({ lang, icon: "search", title: t.none[0], body: t.none[1], showAction: false }));
+    }
+    function closed(focus) {
+      const open = button(t.add, { variant: "secondary", icon: "add" }, form);
+      foot.replaceChildren(open);
+      if (focus) open.focus();
+    }
+    function form() {
+      const box = el("div", "bk-add");
+      const name = window.createInput({ label: t.name, placeholder: t.nameHint });
+      const iban = window.createInput({ label: t.iban, format: "iban", placeholder: "SA00 0000 0000 0000 0000 0000", iban: { check: true, banks: {}, match: t.goodIban, invalid: t.badIban, count: t.ibanCount } });
+      const fields = [name, iban].map((node) => node.querySelector("input"));
+      const fill = (node, value) => {
+        node.value = value;
+        node.dispatchEvent(new Event("input", { bubbles: true }));
+        node.dispatchEvent(new Event("blur", { bubbles: true }));
+      };
+      const problem = said();
+      problem.dataset.tone = "error";
+      const tools = el("div", "ft-tools");
+      tools.append(
+        button(t.cancel, { variant: "secondary" }, () => closed(true)),
+        button(t.example, { variant: "secondary" }, () => { fill(fields[0], t.newName); fill(fields[1], "SA0380000000608010167519"); problem.textContent = ""; }),
+        button(t.save, {}, () => {
+          const title = fields[0].value.trim();
+          const number = fields[1].value.replace(/\s/g, "").toUpperCase();
+          problem.textContent = !title ? t.needName : !validIban(number) ? t.badIban : "";
+          if (problem.textContent) return fields[title ? 1 : 0].focus();
+          const id = `new-${people.length}`;
+          people.push([id, title, bankOf(number, lang), number.slice(-4), "fresh", window.dataTableInitials(title, lang), 5]);
+          fill(input, "");
+          query = "";
+          closed();
+          return pick(id, true);
+        }),
       );
-      line.append(step);
-      const track = el("span", "bk-meter-track");
-      const fill = el("span", "bk-meter-fill");
-      fill.dataset.tone = tone;
-      fill.style.width = `${Math.min(100, ratio * 100)}%`;
-      track.append(fill);
-      const copy = ratio >= 1
-        ? `SAR ${money(spent)} spent. Limit reached, payments declined.`
-        : `SAR ${money(spent)} of ${money(cap)}. ${Math.round(ratio * 100)}% used.`;
-      block.append(line, track, moneySpan(copy));
-      root.append(block);
-    });
-  }
-
-  function changeLimit(key, delta) {
-    if (store.frozen) return;
-    store.lim[key] = Math.max(0, Math.min(20000, store.lim[key] + delta));
-    paintLimits();
-  }
-
-  function paintMeter() {
-    const spent = store.spent;
-    const ratio = spent / 5000;
-    const tone = meterTone(ratio, 0.75);
-    mount("meter-spent").textContent = money(spent);
-    const fill = mount("meter-fill");
-    fill.dataset.tone = tone;
-    fill.style.width = `${Math.min(100, ratio * 100)}%`;
-    const foot = mount("meter-foot");
-    foot.dataset.tone = tone;
-    foot.replaceChildren(
-      el("strong", "", ratio >= 1 ? "Limit reached. Payments declined." : ratio >= 0.75 ? "Close to limit" : "On track"),
-      moneySpan(ratio >= 1 ? `SAR ${money(spent - 5000)} over` : `SAR ${money(5000 - spent)} left`)
-    );
-    const mobile = mount("mobile-meter");
-    if (mobile) {
-      mobile.querySelector("[data-fill]").style.width = fill.style.width;
-      mobile.querySelector("[data-fill]").dataset.tone = tone;
-      mobile.querySelector("[data-spent]").textContent = money(spent);
-      mobile.querySelector("[data-state]").textContent = `${foot.querySelector("strong").textContent} · ${foot.querySelector("span").textContent}`;
+      box.append(name, iban, problem, tools);
+      foot.replaceChildren(box);
+      fields[0].focus();
     }
+    paint();
+    closed();
+    return [field, count, list, foot];
   }
 
-  function paintPayroll() {
-    const have = store.funded ? 340000 : 268400;
-    const pct = Math.round((have / 340000) * 100);
-    const ring = mount("ring");
-    ring.style.setProperty("--pct", `${pct}%`);
-    ring.style.setProperty("--tone", store.funded ? "var(--success)" : "var(--status-warning-solid)");
-    ring.querySelector("span").textContent = `${pct}%`;
-    mount("payroll-title").textContent = store.funded ? "Payroll fully funded" : "Payroll not fully funded";
-    mount("payroll-have").textContent = `${money(have)} of 340,000.00`;
-    const msg = mount("payroll-msg");
-    msg.replaceChildren(moneyText(store.funded ? "42 salaries will be paid on 25 Oct." : "Add SAR 71,600.00 by 24 Oct, 11:59 PM."));
-    msg.dataset.tone = store.funded ? "success" : "warning";
-    const action = mount("payroll-action");
-    const label = action.querySelector(".button-label");
-    if (label) label.replaceChildren(moneyText(store.funded ? "Reset demo" : "Add SAR 71,600.00"));
-    action.dataset.variant = store.funded ? "secondary" : "primary";
+  /* ISO 13616: the first four characters move to the end, letters become numbers, and the rest of 97 is 1. */
+  function validIban(text) {
+    if (!/^SA\d{22}$/.test(text)) return false;
+    const digits = `${text.slice(4)}${text.slice(0, 4)}`.replace(/[A-Z]/g, (letter) => String(letter.charCodeAt(0) - 55));
+    return [...digits].reduce((rest, digit) => (rest * 10 + Number(digit)) % 97, 0) === 1;
   }
+  const BANKS = { "05": ["Alinma Bank", "مصرف الإنماء"], 10: ["SNB", "البنك الأهلي"], 20: ["Riyad Bank", "بنك الرياض"], 45: ["SAB", "البنك السعودي الأول"], 80: ["Al Rajhi Bank", "مصرف الراجحي"] };
+  const bankOf = (iban, lang) => (BANKS[iban.slice(4, 6)] || ["Bank", "البنك"])[lang === "ar" ? 1 : 0];
 
-  function pending() {
-    return payments.filter((row) => !store.done[row[0]]);
-  }
-
-  function selectedPayments() {
-    return pending().filter((row) => store.rows[row[0]]);
-  }
-
-  function paintBulk() {
-    const open = pending();
-    const chosen = selectedPayments();
-    const allOn = open.length > 0 && chosen.length === open.length;
-    const some = chosen.length > 0 && !allOn;
-    const head = mount("bulk-all");
-    head.replaceChildren(createChoice({
-      kind: "checkbox",
-      bare: true,
-      label: "Select all",
-      checked: allOn,
-      mixed: some,
-      onChange() {
-        store.rows = {};
-        if (!allOn) open.forEach((row) => { store.rows[row[0]] = true; });
-        paintBulk();
-      },
-    }));
-    const body = mount("bulk-rows");
-    body.replaceChildren();
-    payments.forEach((row) => body.append(bulkRow(row)));
-    const count = chosen.length;
-    const total = chosen.reduce((sum, row) => sum + row[3], 0);
-    const bar = mount("bulk-bar");
-    bar.dataset.open = count ? "true" : "false";
-    bar.querySelector("[data-count]").textContent = `${count} selected`;
-    bar.querySelector("[data-total]").replaceChildren(moneyText(`SAR ${money(total)}`));
-    bar.querySelector("[data-approve]").textContent = `Approve ${count}`;
-    mount("bulk-reset").hidden = Object.keys(store.done).length === 0;
-    const mobile = mount("mobile-bulk");
-    mobile.replaceChildren();
-    payments.forEach((row) => mobile.append(bulkRow(row, true)));
-    const mobileBar = mount("mobile-bar");
-    mobileBar.hidden = count === 0;
-    mobileBar.querySelector("[data-count]").replaceChildren(moneyText(`${count} selected · SAR ${money(total)}`));
-    mount("mobile-select").textContent = count ? "Clear" : "Select";
-  }
-
-  function bulkRow(row, compact) {
-    const [id, name, ref, amount] = row;
-    const done = store.done[id];
-    const on = !!store.rows[id];
-    const line = el("div", compact ? "bk-mobile-row" : "bk-row bk-grid");
-    line.dataset.on = on ? "true" : "false";
-    line.dataset.done = done ? "true" : "false";
-    const choice = createChoice({
-      kind: "checkbox",
-      bare: true,
-      label: name,
-      checked: on,
-      disabled: !!done,
-      onChange() { toggleRow(id); },
-    });
-    choice.addEventListener("click", (event) => event.stopPropagation());
-    const amountNode = el("span", "bk-mono", money(amount));
-    if (compact) {
-      const copy = el("div", "bk-person-copy");
-      copy.append(el("strong", "", name), el("span", "", ref));
-      line.append(choice, copy, amountNode);
-    } else {
-      line.append(choice, el("span", "bk-ellipsis", name), el("span", "bk-mono bk-quiet", ref), amountNode);
-      amountNode.classList.add("bk-end");
-      const badge = createBadge({
-        label: done || "Pending",
-        tone: done === "Approved" ? "settled" : done === "Rejected" ? "declined" : "pending",
-        size: "sm",
-      });
-      badge.classList.add("bk-end");
-      line.append(badge);
-      line.addEventListener("click", () => toggleRow(id));
-    }
-    if (compact) line.addEventListener("click", () => toggleRow(id));
-    return line;
-  }
-
-  function toggleRow(id) {
-    if (store.done[id]) return;
-    store.rows[id] = !store.rows[id];
-    if (!store.rows[id]) delete store.rows[id];
-    paintBulk();
-  }
-
-  function act(status, message) {
-    const chosen = selectedPayments();
-    const total = chosen.reduce((sum, row) => sum + row[3], 0);
-    chosen.forEach((row) => { store.done[row[0]] = status; });
-    store.rows = {};
-    paintBulk();
-    toast(message.replace("{n}", String(chosen.length)).replace("{t}", money(total)));
-  }
-
-  function paintUpload() {
-    ["idle", "checking", "report", "done"].forEach((state) => {
-      mount(`up-${state}`).hidden = store.up !== state;
-    });
-  }
-
-  function readAmount() {
-    const input = amountField && amountField.querySelector("input");
-    return parseFloat(String(input ? input.value : "0").replace(/,/g, "")) || 0;
-  }
-
-  function paintFee() {
-    const amount = readAmount();
-    const intl = store.ft === "intl";
-    const fee = intl ? 35 : 0.5;
-    const vat = Math.round(fee * 15) / 100;
-    const rows = mount("fee-rows");
-    rows.replaceChildren();
-    [
-      ["Transfer amount", `SAR ${money(amount)}`],
-      [intl ? "SWIFT fee" : "Transfer fee (SARIE)", money(fee)],
-      ["VAT 15% on fee", money(vat)],
-    ].forEach(([key, value]) => {
-      const line = el("div", "bk-fee-line");
-      line.append(el("span", "", key), moneySpan(value, "bk-mono"));
-      rows.append(line);
-    });
-    const total = el("div", "bk-fee-line bk-total");
-    total.append(el("span", "", "Total debited"), moneySpan(`SAR ${money(amount + fee + vat)}`, "bk-mono"));
-    rows.append(total);
-    mount("fee-note").textContent = intl
-      ? "The recipient's bank may deduct its own charges. The exchange rate is on the next step."
-      : "Arrives in seconds, 24 hours a day.";
-  }
-
-  function paintMask() {
-    const root = mount("mask");
-    const rows = [
-      ["iban", "Account IBAN", "Your own main account", "SA03 8000 0000 6080 1016 7519", "SA03 •••• •••• •••• •••• 7519", "Low", "Tap to show", false],
-      ["card", "Card number · Marketing", "Full number, expiry and CVV", "4532 8810 2290 4417", "•••• •••• •••• 4417", "Medium", "PIN or Face ID", true],
-      ["salary", "Salary · Omar Bakr", "Payroll and HR data", "SAR 18,500.00", "SAR ••,•••.••", "High", "Re-auth, access logged", true],
+  function chosen(lang, [, name, bank, last, state]) {
+    const t = T[lang];
+    return [
+      heading(t.selected, stateBadge(lang, state)),
+      window.createDetails([{ label: t.name, value: name }, { label: t.bank, value: bank }, { label: t.iban, value: `SA•• •••• ${last}`, style: "mono" }]),
+      alertBox({ tone: state === "verified" ? "success" : state === "unverified" ? "warning" : "info", title: t.states[state][1] }),
     ];
-    root.replaceChildren();
-    rows.forEach(([key, label, how, full, masked, level, detail, auth]) => {
-      const on = revealed(key);
-      const tone = level === "Low" ? "settled" : level === "Medium" ? "warning" : "error";
-      const line = el("div", "bk-mask");
-      const copy = el("div", "bk-person-copy");
-      copy.append(el("strong", "", label), el("span", "", how));
-      line.append(
-        copy,
-        moneySpan(on ? full : masked, "bk-mono bk-ellipsis"),
-        createBadge({ label: `${level} · ${detail}`, tone, size: "sm" }),
-        button({
-          label: on ? `Hide · ${secs(key)}s` : "Show",
-          icon: on ? "hide" : "show",
-          variant: "secondary",
-          size: "sm",
-        }, () => (auth ? ask(key) : (on ? hide(key) : grant(key))))
+  }
+
+  function pay(lang, start = "nour") {
+    const side = card(...chosen(lang, T[lang].people.find(([id]) => id === start)));
+    return [card(...picker(lang, { start, onPick: (person) => side.replaceChildren(...chosen(lang, person)) })), side];
+  }
+
+  /* ---------- Card ---------- */
+
+  const SECRET = { number: "4847 2911 0283 3399", expiry: "08/29", cvv: "482", name: "SARA AL OTAIBI" };
+
+  function cardControls(lang, { platform = "web", frozen: start = false } = {}) {
+    const t = T[lang];
+    const caps = [5000, 3000, 1500];
+    const spent = [3120, 410, 1490];
+    const on = t.channels.map((item) => item[3]);
+    let frozen = start;
+    const main = card();
+    const places = card();
+    const limits = card();
+
+    function paintCard(focus) {
+      const [title, subtitle] = frozen ? t.unfreeze : t.freeze;
+      const item = window.createListItem({ title, subtitle, leading: { icon: frozen ? "unlock" : "freeze" }, trailing: "none", onClick: () => { frozen = !frozen; paint(true); } });
+      const plain = { product: "purchase", last4: "3399", lang };
+      main.replaceChildren(
+        frozen ? stack(window.createPaymentCard({ ...plain, state: "frozen" }), said(t.noDetails)) : window.createCardDetails({ ...plain, platform, authenticate: () => wait(1100).then(() => true), load: () => Promise.resolve(SECRET) }),
+        window.createList({ items: [item] }),
+        window.createSpendMeter({ label: t.monthly, spent: 12000, limit: 20000, status: frozen ? "frozen" : undefined, note: t.resets, lang }),
       );
-      root.append(line);
+      if (focus) main.querySelector(".list-item").focus();
+    }
+    function paintPlaces(focus) {
+      const items = t.channels.map(([icon, label, sub], index) => window.createChoice({ kind: "switch", icon, label, sub, checked: on[index], disabled: frozen, onChange: () => { on[index] = !on[index]; paintPlaces(index); } }));
+      places.replaceChildren(heading(t.where), ...items);
+      if (typeof focus === "number") items[focus].focus();
+    }
+    function paintLimits(focus) {
+      const items = t.categoryNames.map((label, index) => {
+        const row = el("div", "bk-limit");
+        const step = (change, icon, name) => {
+          const node = window.createButton({ icon, iconOnly: true, ariaLabel: name(label), variant: "secondary", size: "sm", disabled: frozen || caps[index] + change < 500 });
+          node.addEventListener("click", () => { caps[index] += change; paintLimits([index, change]); });
+          node.dataset.step = `${index}${change}`;
+          return node;
+        };
+        row.append(window.createSpendMeter({ label, spent: spent[index], limit: caps[index], status: frozen ? "frozen" : undefined, lang }), step(-500, "minus", t.less), step(500, "add", t.more));
+        return row;
+      });
+      limits.replaceChildren(heading(t.categories, beside(el("span", "ft-near", t.total), money(sum(caps, (cap) => cap), { size: "s" }))), ...items);
+      if (focus) {
+        const same = limits.querySelector(`[data-step="${focus.join("")}"]`);
+        (same.disabled ? limits.querySelector(`[data-step="${focus[0]}500"]`) : same).focus();
+      }
+    }
+    function paint(focus) {
+      paintCard(focus);
+      paintPlaces();
+      paintLimits();
+    }
+    paint();
+    return [main, stack(places, limits)];
+  }
+
+  /* ---------- Limits ---------- */
+
+  function meters(lang) {
+    const t = T[lang];
+    const spend = card();
+    const slot = el("div");
+    const show = (value) => slot.replaceChildren(window.createSpendMeter({ label: t.monthly, spent: Number(value), limit: 10000, note: t.resets, lang }));
+    show("6200");
+    spend.append(heading(t.spend), slot, group({ kind: "choice", size: "sm", label: t.spend, value: "6200", options: t.spendWays.map(([value, label]) => ({ value, label })), onChange: show }));
+
+    const values = [52000, 21500, 14200, 9800, 22500];
+    const budget = card(
+      heading(t.budget),
+      beside(el("span", "ft-near", t.used), money(97500, { size: "s" }), el("span", "ft-near", t.of), money(120000, { size: "s", kind: "muted" })),
+      window.createShareBar({ legend: "list", lang, segments: values.map((value, index) => ({ label: t.parts[index], labelAr: t.parts[index], value, amount: value, percent: Math.round(value / 1200), tone: ["1", "2", "3", "inverse", "muted"][index] })) }),
+    );
+
+    const payroll = card();
+    let full = false;
+    function paint(focus) {
+      const have = full ? 340000 : 268400;
+      const line = el("div", "bk-fund");
+      const words = el("div", "ft-words");
+      const note = el("span");
+      if (full) note.append(t.fundNote[1]);
+      else note.append(t.fundNote[0][0], money(71600, { size: "xs" }), t.fundNote[0][1]);
+      words.append(el("b", "", t.funded[Number(full)]), beside(money(have, { size: "s" }), el("span", "", t.of), money(340000, { size: "s", kind: "muted" })), note);
+      words.setAttribute("aria-live", "polite");
+      line.append(window.createProgressRing({ value: Math.floor((have / 340000) * 100), tone: full ? "success" : "warning", size: "l", label: t.payroll }), words);
+      const action = full ? button(t.reset, { variant: "secondary" }) : button(t.addMoney, { amount: "71600", amountLabel: lang === "ar" ? "ريال" : undefined });
+      action.addEventListener("click", () => { full = !full; paint(true); });
+      payroll.replaceChildren(heading(t.payroll), line, action);
+      if (focus) action.focus();
+    }
+    paint();
+    return [stack(spend, payroll), budget];
+  }
+
+  /* ---------- Approvals ---------- */
+
+  const RESULT = { yes: "settled", no: "declined", wait: "pending" };
+
+  function approvals(lang, { picked = [] } = {}) {
+    const t = T[lang];
+    const done = {};
+    let chosenRows = [...picked];
+    let list;
+    const bar = el("div", "bk-bar");
+    const note = said();
+    const host = el("div", "bk-list");
+
+    const total = () => sum(chosenRows, (id) => t.payments[id][2]);
+    function finish(result) {
+      const count = chosenRows.length;
+      chosenRows.forEach((id) => { done[id] = result; });
+      chosenRows = [];
+      note.textContent = t.said[result](count);
+      paint();
+      bar.querySelector("button")?.focus();
+    }
+    function paintBar() {
+      if (chosenRows.length) {
+        const count = chosenRows.length;
+        bar.replaceChildren(window.createBulkBar({
+          lang, count,
+          text: beside(el("span", "", `${t.picked(count)} ·`), money(total(), { size: "s" })),
+          actions: [
+            { label: t.export, variant: "secondary" },
+            { label: t.approve(count), variant: "secondary", onClick: () => finish("yes") },
+            { label: t.reject, variant: "destructive", onClick: () => finish("no") },
+          ],
+          onClear: () => { chosenRows = []; paint(); host.querySelector('[role="checkbox"]')?.focus(); },
+        }));
+        return;
+      }
+      const left = t.payments.filter((item, id) => !done[id]);
+      const line = el("div", "bk-bar-idle");
+      line.append(el("span", "ft-near", left.length ? `${t.waiting(left.length)} ·` : t.doneAll));
+      if (left.length) line.append(money(sum(left, (item) => item[2]), { size: "s" }));
+      if (Object.keys(done).length) line.append(button(t.reset, { variant: "ghost", size: "sm" }, () => { Object.keys(done).forEach((id) => delete done[id]); note.textContent = ""; paint(); }));
+      bar.replaceChildren(line);
+    }
+    function paint() {
+      list = window.createColumnTable({
+        lang, label: t.approvals, selected: chosenRows,
+        columns: [
+          { type: "checkbox" },
+          { type: "avatar", label: t.beneficiary },
+          { type: "slot", label: t.status, priority: "tablet", render: (row) => badge({ label: t.results[done[row.id] || "wait"], tone: RESULT[done[row.id] || "wait"], size: "sm", icon: true }) },
+          { type: "amount", label: t.amount },
+        ],
+        rows: t.payments.map(([name, ref, amount, tone], id) => ({ id, name, ar: name, sub: ref, subAr: ref, amount: -amount, tone, locked: Boolean(done[id]) })),
+        onSelect: (ids) => { chosenRows = ids; note.textContent = ""; paintBar(); },
+      });
+      host.replaceChildren(list);
+      paintBar();
+    }
+    paint();
+    return [bar, host, note];
+  }
+
+  /* The same job on a phone: one tap picks a row, and the actions stay above the tab bar. */
+  function approvalsPhone(lang, picked) {
+    const t = T[lang];
+    const done = {};
+    let ids = [...picked];
+    const list = el("section", "scr-card");
+    list.dataset.kind = "list";
+    const foot = el("div");
+    function finish(result) {
+      ids.forEach((id) => { done[id] = result; });
+      ids = [];
+      paint();
+    }
+    function paint(focus) {
+      const items = t.payments.map(([title, subtitle, amount], id) => {
+        const on = ids.includes(id);
+        const result = done[id];
+        const item = window.createListItem({
+          title, subtitle, trailing: "none",
+          leadingNode: window.createChoice({ kind: "checkbox", visual: true, checked: on, disabled: Boolean(result) }),
+          side: result ? badge({ label: t.results[result], tone: RESULT[result], size: "sm" }) : money(-amount, { size: "s", signed: true }),
+          ...(result ? {} : { onClick: () => { ids = on ? ids.filter((one) => one !== id) : [...ids, id]; paint(id); } }),
+        });
+        if (!result) {
+          item.setAttribute("role", "checkbox");
+          item.setAttribute("aria-checked", String(on));
+        }
+        return item;
+      });
+      list.replaceChildren(...items);
+      if (typeof focus === "number") items[focus].focus({ preventScroll: true });
+      foot.replaceChildren();
+      if (!ids.length) return;
+      const bar = screens.actionBar({ actions: [button(t.reject, { variant: "destructive" }, () => finish("no")), button(t.approve(ids.length), {}, () => finish("yes"))] });
+      const words = beside(el("b", "", t.picked(ids.length)), money(sum(ids, (id) => t.payments[id][2]), { size: "s" }));
+      words.classList.add("bk-picked");
+      bar.prepend(words);
+      foot.append(bar);
+    }
+    paint();
+    return { list, foot };
+  }
+
+  /* ---------- Upload ---------- */
+
+  function upload(lang, step = "idle") {
+    const t = T[lang];
+    const host = card();
+    let timer;
+    let left = [];
+    let ready = 45;
+    let skipped = 0;
+    let total = 318250;
+    const file = (options) => window.createFileRow({ lang, type: "csv", name: "payroll_oct.csv", ...options });
+
+    function idle() {
+      clearInterval(timer);
+      left = [...t.issues];
+      ready = 45;
+      skipped = 0;
+      total = 318250;
+      host.replaceChildren(heading(t.payroll), window.createDropzone({ lang, title: t.drop[0], hint: t.drop[1], onFiles: check }), button(t.drop[2], { variant: "secondary" }, () => check()));
+    }
+    function check() {
+      let progress = 10;
+      const draw = () => host.replaceChildren(heading(t.payroll), file({ state: "uploading", progress, meta: t.checking, onCancel: idle }));
+      draw();
+      timer = setInterval(() => {
+        progress += 15;
+        if (!host.isConnected) return clearInterval(timer);
+        if (progress <= 100) return draw();
+        clearInterval(timer);
+        return report(true);
+      }, 220);
+    }
+    function report(focus) {
+      const stats = el("div", "bk-stats");
+      [["ready", ready], ["fix", left.length], ["skipped", skipped]].forEach(([tone, count], index) => stats.append(window.createImportStat({ tone, count, label: t.stats[index] })));
+      stats.setAttribute("role", "status");
+      const settle = (item, fixed) => {
+        left = left.filter((other) => other !== item);
+        if (fixed) { ready += 1; total += item[3]; } else skipped += 1;
+        report(true);
+      };
+      const issues = el("div", "bk-issues");
+      issues.append(...left.map((item) => window.createImportIssue({ lang, row: item[0], name: item[1], reason: item[2], onFix: () => settle(item, true), onSkip: () => settle(item, false) })));
+      const tools = el("div", "ft-tools");
+      tools.append(button(t.again, { variant: "secondary" }, idle));
+      if (left.length) tools.append(button(t.errors, { variant: "secondary", icon: "download" }, download));
+      const next = button(t.go(ready), {}, finish);
+      tools.append(next);
+      host.replaceChildren(heading(t.payroll), file({ meta: t.checked, onRemove: idle }), stats, ...(left.length ? [issues] : []), window.createDetails([{ label: t.readyTotal, value: total, style: "total" }]), tools);
+      if (focus) (issues.querySelector("button") || next).focus({ preventScroll: true });
+    }
+    /* A real file, so the person can fix the rows in a spreadsheet. The first mark keeps Arabic readable in Excel. */
+    function download() {
+      const lineOf = (cells) => cells.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",");
+      const text = [t.csv, ...left.map(([row, name, reason]) => lineOf([row, name, reason]))].join("\r\n");
+      const link = el("a");
+      link.href = URL.createObjectURL(new Blob([`\uFEFF${text}`], { type: "text/csv" }));
+      link.download = "payroll_oct_errors.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    function finish() {
+      const words = el("span");
+      words.append(money(total, { size: "xs" }), ` · ${t.draft(48 - ready)}`);
+      const again = button(t.again, { variant: "secondary" }, idle);
+      host.replaceChildren(heading(t.payroll), alertBox({ tone: "success", title: t.sent(ready), description: words }), again);
+      again.focus();
+    }
+    idle();
+    if (step === "report") report();
+    return [host];
+  }
+
+  /* ---------- Fees ---------- */
+
+  /* Every line is a whole number of halalas, so the total is always the sum of the lines. */
+  function feesOf(kind, amount) {
+    const main = Math.round(amount * 100);
+    const fee = kind === "intl" ? 3500 : main <= 250000 ? 50 : 100;
+    const vat = Math.round((fee * 15) / 100);
+    return { fee: fee / 100, vat: vat / 100, total: (main + fee + vat) / 100 };
+  }
+
+  function transferFees(lang) {
+    const t = T[lang];
+    let kind = "local";
+    let amount = 1000;
+    const slot = el("div");
+    const note = said();
+    const paint = () => {
+      const { fee, vat, total } = feesOf(kind, amount);
+      const over = kind === "local" && amount > 20000;
+      if (over) slot.replaceChildren();
+      else slot.replaceChildren(window.createDetails([
+        { label: t.transfer, value: amount, style: "amount" },
+        { label: t.fee[kind === "intl" ? 1 : 0], value: fee, style: "amount" },
+        { label: t.vat, value: vat, style: "amount" },
+        { label: t.debit, value: total, style: "total" },
+      ]));
+      note.dataset.tone = over ? "error" : "";
+      note.replaceChildren(window.createMoneyText(t.feeNotes[over ? "over" : kind]));
+    };
+    const field = window.createInput({ label: t.transfer, value: "1000", format: "amount", onChange: (value) => { amount = Number(String(value).replace(/[^\d.]/g, "")) || 0; paint(); } });
+    paint();
+    return card(group({ kind: "choice", size: "sm", label: t.kind, value: kind, options: t.kinds.map(([value, label]) => ({ value, label })), onChange: (value) => { kind = value; paint(); } }), field, slot, note);
+  }
+
+  /* The code on a Saudi tax invoice: seller, VAT number, time, total and VAT, each with its number and length. */
+  function invoiceCode() {
+    const bytes = ["Hala Business", "300123456789003", "2026-10-19T12:41:00Z", "13800.00", "1800.00"].flatMap((text, index) => {
+      const value = [...new TextEncoder().encode(text)];
+      return [index + 1, value.length, ...value];
     });
+    return btoa(String.fromCharCode(...bytes));
   }
 
-  function paintPin() {
-    const dialog = mount("pin");
-    dialog.hidden = !store.auth;
-    if (!store.auth) return;
-    mount("pin-title").textContent = store.auth === "salary" ? "Show salary" : "Show card details";
-    mount("pin-copy").textContent = store.auth === "salary"
-      ? "Enter your PIN. This view is recorded in the audit log."
-      : "Enter your 4-digit PIN. Any 4 digits work in this demo.";
-    [...mount("pin-dots").children].forEach((dot, index) => {
-      dot.dataset.on = index < store.pin.length ? "true" : "false";
+  function invoice(lang) {
+    const t = T[lang];
+    const [number, vatNumber, subtotal, discount, before, vat, total] = t.invoiceRows;
+    const qr = el("div", "bk-qr");
+    const image = window.createQrCode({ data: invoiceCode(), size: "s", logo: false, lang });
+    image.setAttribute("aria-label", t.scan);
+    qr.append(image);
+    return card(heading(t.invoice), window.createDetails([
+      { label: number, value: "INV-2041", style: "mono" },
+      { label: vatNumber, value: "300 1234 5678 9003", style: "mono" },
+      { label: subtotal, value: 12400, style: "amount" },
+      { label: discount, value: -400, style: "amount", signed: true },
+      { label: before, value: 12000, style: "amount" },
+      { label: vat, value: 1800, style: "amount" },
+      { label: total, value: 13800, style: "total" },
+    ]), qr);
+  }
+
+  /* ---------- Private details ---------- */
+
+  /* Asks for the PIN. place(overlay) puts it over the screen it belongs to. */
+  function askPin(lang, id, platform, place, onDone) {
+    const t = T[lang];
+    let typed = 0;
+    const dots = el("span", "ft-dots bk-dots");
+    dots.setAttribute("role", "img");
+    const paint = () => {
+      dots.replaceChildren(...Array.from({ length: 4 }, (_, index) => {
+        const dot = el("span", "ft-dot");
+        dot.dataset.on = String(index < typed);
+        return dot;
+      }));
+      dots.setAttribute("aria-label", t.digits(typed));
+    };
+    paint();
+    let overlay;
+    const finish = () => { overlay.requestClose(); onDone(); };
+    const press = (kind) => {
+      if (kind === "biometric") return finish();
+      typed = Math.max(0, Math.min(4, typed + (kind === "delete" ? -1 : 1)));
+      paint();
+      if (typed === 4) wait(200).then(finish);
+      return undefined;
+    };
+    const pad = window.createKeypad({ type: "pin", lang, onKey: press });
+    overlay = window.createOverlay({
+      kind: platform === "web" ? "modal" : "sheet", ...(platform === "web" ? { type: "small" } : {}), lang, open: false,
+      title: t.pin, text: t.pinNote[id], content: [dots, pad], ...place.options,
+      onClose: () => overlay.remove(),
     });
+    overlay.addEventListener("keydown", (event) => {
+      if (/^\d$/.test(event.key)) press("digit");
+      else if (event.key === "Backspace") press("delete");
+    });
+    place.host().append(overlay);
+    overlay.open();
   }
 
-  function pressPin(digit) {
-    if (digit === "del") {
-      store.pin = store.pin.slice(0, -1);
-      paintPin();
-      return;
-    }
-    store.pin = (store.pin + digit).slice(0, 4);
-    paintPin();
-    if (store.pin.length === 4) {
-      const key = store.auth;
-      setTimeout(() => grant(key), 180);
-    }
-  }
-
-  const search = createInput({
-    label: "Search beneficiaries",
-    type: "search",
-    size: "md",
-    leadingIcon: "search",
-    placeholder: "Search name, bank or last 4 digits",
-    onChange(value) {
-      store.q = value;
-      paintPeople();
-    },
-  });
-  mount("search").append(search);
-
-  mount("add").append(button({
-    label: "Add new beneficiary",
-    icon: "add",
-    variant: "ghost",
-    size: "md",
-  }, () => {
-    store.adding = !store.adding;
-    paintAdd();
-  }));
-  mount("add").querySelector(".button-label").dataset.bk = "add-label";
-
-  nameField = createInput({
-    label: "Beneficiary name",
-    placeholder: "As it appears on their account",
-    validate(value, ctx) {
-      if (!ctx.touched) return {};
-      if (!String(value).trim()) return { error: "Enter the name on their account." };
-      return {};
-    },
-  });
-  ibanField = createInput({
-    label: "IBAN",
-    format: "iban",
-    placeholder: "SA00 0000 0000 0000 0000 0000",
-    iban: { banks, check: true, done: "We'll check the name after saving." },
-  });
-  const form = mount("add-form");
-  form.append(nameField, ibanField);
-  const formActions = el("div", "bk-actions");
-  formActions.append(
-    button({ label: "Fill example", variant: "ghost", size: "sm" }, fillExample),
-    button({ label: "Save and select", variant: "primary", size: "md" }, saveBeneficiary)
-  );
-  form.append(formActions);
-
-  [
-    ["Verified", "settled", "Name matched with the receiving bank. Pay as normal."],
-    ["Unverified", "warning", "Name not confirmed yet or didn't match. Ask for confirmation before sending."],
-    ["New", "info", "First payment to this beneficiary. Show a one-time warning and a cooling-off notice if required."],
-  ].forEach(([label, tone, copy]) => {
-    const row = el("div", "bk-line");
-    row.append(createBadge({ label, tone, size: "sm" }), el("span", "bk-sub", copy));
-    mount("states").append(row);
-  });
-
-  const art = mount("card-art");
-  const image = el("img");
-  image.src = "../media/hala-purchase-card.svg";
-  image.alt = "Hala purchase card";
-  const frozen = el("div", "bk-frozen");
-  frozen.dataset.bkFrozen = "true";
-  frozen.hidden = true;
-  frozen.append(createBadge({ label: "Frozen", tone: "info", icon: "freeze" }));
-  art.append(image, frozen);
-  const mobileArt = mount("mobile-art");
-  const mobileImage = image.cloneNode(true);
-  const mobileFrozen = frozen.cloneNode(true);
-  mobileArt.append(mobileImage, mobileFrozen);
-
-  mount("card-actions").append(
-    button({ label: "Show details", icon: "show", variant: "secondary", size: "md" }, () => ask("card")),
-    button({ label: "Freeze", icon: "freeze", variant: "secondary", size: "md" }, () => {
-      store.frozen = !store.frozen;
-      toast(store.frozen ? "Card frozen. New payments are declined." : "Card unfrozen. Payments work again.");
-      paintCard();
-      paintToggles();
-    })
-  );
-  mount("card-actions").children[0].dataset.bk = "card-show";
-  mount("card-actions").children[1].dataset.bk = "card-freeze";
-
-  mount("mobile-actions").append(
-    button({ label: "Details", icon: "show", variant: "secondary", size: "sm" }, () => ask("card")),
-    button({ label: "Freeze", icon: "freeze", variant: "secondary", size: "sm" }, () => {
-      store.frozen = !store.frozen;
-      toast(store.frozen ? "Card frozen. New payments are declined." : "Card unfrozen. Payments work again.");
-      paintCard();
-      paintToggles();
-    }),
-    button({ label: "Limits", icon: "adjust", variant: "secondary", size: "sm" })
-  );
-  mount("mobile-actions").children[0].dataset.bk = "mobile-show";
-  mount("mobile-actions").children[1].dataset.bk = "mobile-freeze";
-
-  mount("meter").append(Object.assign(document.createElement("input"), {
-    className: "bk-range",
-    type: "range",
-    min: "0",
-    max: "5400",
-    step: "20",
-    value: String(store.spent),
-    ariaLabel: "Spent amount",
-  }));
-  mount("meter").querySelector("input").addEventListener("input", (event) => {
-    store.spent = Number(event.target.value);
-    paintMeter();
-  });
-
-  const segments = [
-    ["Advertising", 52000, "success"],
-    ["Events", 21500, "info"],
-    ["Travel", 14200, "scheduled"],
-    ["Software", 9800, "warning"],
-    ["Remaining", 22500, "neutral"],
-  ];
-  const splitBar = mount("split-bar");
-  const legend = mount("split-legend");
-  segments.forEach(([label, value, tone]) => {
-    const seg = el("span", "bk-seg");
-    seg.dataset.tone = tone;
-    seg.style.width = `${(value / 120000) * 100}%`;
-    seg.title = label;
-    splitBar.append(seg);
-    const item = el("div", "bk-legend");
-    const swatch = el("span", "bk-swatch");
-    swatch.dataset.tone = tone;
-    item.append(swatch, el("span", "", label), el("span", "bk-mono", money(value)), el("span", "bk-mono bk-quiet", `${Math.round((value / 120000) * 100)}%`));
-    legend.append(item);
-  });
-
-  mount("payroll-slot").append(button({ label: "Add SAR 71,600.00", variant: "primary", block: true }, () => {
-    store.funded = !store.funded;
-    if (store.funded) toast("SAR 71,600.00 moved from Savings. Payroll is funded.");
-    paintPayroll();
-  }));
-  mount("payroll-slot").querySelector(".button").dataset.bk = "payroll-action";
-  mount("payroll-slot").querySelector(".button-label").replaceChildren(moneyText("Add SAR 71,600.00"));
-
-  mount("bulk-actions").append(
-    button({ label: "Clear", variant: "ghost", size: "sm" }, () => { store.rows = {}; paintBulk(); }),
-    button({ label: "Export", variant: "secondary", size: "sm" }, () => toast(`${selectedPayments().length} payments exported to CSV`)),
-    button({ label: "Reject", variant: "destructive", size: "sm" }, () => act("Rejected", "{n} payments rejected. Requesters were notified.")),
-    button({ label: "Approve", variant: "primary", size: "sm" }, () => act("Approved", "{n} payments approved · SAR {t}"))
-  );
-  mount("bulk-actions").lastElementChild.querySelector(".button-label").dataset.approve = "true";
-
-  mount("bulk-reset").append(button({ label: "Reset demo", variant: "ghost", size: "sm" }, () => {
-    store.done = {};
-    store.rows = {};
-    paintBulk();
-  }));
-
-  mount("mobile-bulk-actions").append(
-    button({ label: "Reject", variant: "destructive", size: "md" }, () => act("Rejected", "{n} payments rejected. Requesters were notified.")),
-    button({ label: "Approve", variant: "primary", size: "md" }, () => act("Approved", "{n} payments approved · SAR {t}"))
-  );
-  mount("mobile-select").addEventListener("click", () => {
-    if (selectedPayments().length) store.rows = {};
-    else pending().forEach((row) => { store.rows[row[0]] = true; });
-    paintBulk();
-  });
-
-  mount("up-idle").append(button({
-    label: "Upload payroll_oct.csv",
-    icon: "upload",
-    variant: "secondary",
-    size: "lg",
-  }, () => {
-    store.up = "checking";
-    paintUpload();
-    clearTimeout(uploadTimer);
-    uploadTimer = setTimeout(() => {
-      store.up = "report";
-      paintUpload();
-    }, 1500);
-  }));
-  const idle = mount("up-idle").querySelector(".button");
-  idle.classList.add("bk-drop");
-  idle.append(el("span", "bk-quiet", "CSV or XLSX, up to 2,000 rows. Click to try."));
-
-  [
-    ["Rows checked", "48", ""],
-    ["Ready to pay", "45", "success"],
-    ["Need fixing", "3", "error"],
-    ["Total (ready)", "318,250.00", ""],
-  ].forEach(([label, value, tone]) => {
-    const stat = el("div", "bk-stat");
-    if (tone) stat.dataset.tone = tone;
-    stat.append(el("span", "", label), el("strong", "", value));
-    mount("up-stats").append(stat);
-  });
-  [
-    ["12", "IBAN", "SA44 2000 0001 2345 6789 012", "Has 23 characters. Saudi IBANs have 24."],
-    ["27", "Amount", "(empty)", "Add the salary amount."],
-    ["41", "Employee ID", "E-1033", "Same employee as row 18. Remove one."],
-  ].forEach(([row, column, value, message]) => {
-    const line = el("div", "bk-error");
-    line.append(el("span", "bk-mono", `Row ${row}`), el("span", "bk-quiet", column), el("span", "bk-mono bk-ellipsis", value), el("span", "bk-fix", message));
-    mount("up-errors").append(line);
-  });
-  mount("up-actions").append(
-    button({ label: "Upload again", variant: "ghost", size: "md" }, () => { store.up = "idle"; paintUpload(); }),
-    button({ label: "Download errors", icon: "download", variant: "secondary", size: "md" }, () => toast("payroll_oct_errors.csv downloaded")),
-    button({ label: "Continue with 45 rows", variant: "primary", size: "md" }, () => {
-      store.up = "done";
-      paintUpload();
-      toast("45 salaries sent for approval");
-    })
-  );
-  mount("up-done").append(
-    createFeedback({ kind: "alert", tone: "success", title: "45 salaries ready for approval", description: moneyText("SAR 318,250.00. 3 rows saved as a draft to fix later.") }),
-    button({ label: "Reset demo", variant: "ghost", size: "sm" }, () => { store.up = "idle"; paintUpload(); })
-  );
-
-  amountField = createInput({
-    label: "Amount",
-    value: "25000",
-    format: "amount",
-    emphasis: true,
-    onChange() { paintFee(); },
-  });
-  mount("fee-input").append(amountField);
-  feeGroup = createButtonGroup({
-    kind: "segment",
-    size: "sm",
-    label: "Transfer type",
-    value: "local",
-    options: [
-      { label: "Local · instant", value: "local" },
-      { label: "International", value: "intl" },
-    ],
-    onChange(value) {
-      store.ft = value;
-      paintFee();
-    },
-  });
-  mount("fee-type").append(feeGroup);
-
-  [
-    ["Subtotal", "12,400.00", ""],
-    ["Discount", "− 400.00", "success"],
-    ["Taxable amount", "12,000.00", ""],
-    ["VAT 15%", "1,800.00", ""],
-  ].forEach(([label, value, tone]) => {
-    const line = el("div", "bk-fee-line");
-    const sign = value.startsWith("−") ? -1 : 1;
-    const amount = el("span", "bk-mono");
-    amount.append(window.createAmount(sign * Number(value.replace(/[^\d.]/g, "")), { size: "s", signed: sign < 0 }));
-    if (tone === "success") amount.dataset.tone = "success";
-    line.append(el("span", "", label), amount);
-    mount("invoice").append(line);
-  });
-  const invoiceTotal = el("div", "bk-fee-line bk-total");
-  invoiceTotal.append(el("span", "", "Total incl. VAT"), moneySpan("SAR 13,800.00", "bk-mono"));
-  mount("invoice").append(invoiceTotal);
-
-  const keys = mount("pin-keys");
-  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].forEach((key) => {
-    if (!key) {
-      keys.append(el("span", ""));
-      return;
-    }
-    keys.append(button({
-      label: key === "del" ? "Delete" : key,
-      variant: "secondary",
-      size: "md",
-      ariaLabel: key === "del" ? "Delete" : key,
-    }, () => pressPin(key)));
-  });
-  mount("pin-face").append(button({ label: "Use Face ID", icon: "lock", variant: "secondary", block: true }, () => grant(store.auth)));
-  mount("pin-cancel").append(button({ label: "Cancel", variant: "ghost", size: "sm" }, () => {
-    store.auth = "";
-    store.pin = "";
-    paintPin();
-  }));
-  mount("pin").addEventListener("click", (event) => {
-    if (event.target === mount("pin")) {
-      store.auth = "";
-      store.pin = "";
-      paintPin();
-    }
-  });
-
-  [
-    [true, "Beneficiary", "Search name, bank and last 4 digits. Show the verification state on every row."],
-    [false, "Beneficiary", "Don't make people leave the transfer to add a new beneficiary."],
-    [true, "Card", "Put freeze, reveal and limits next to the card. Freeze takes effect instantly."],
-    [false, "Card", "Don't show the full card number or CVV without PIN or Face ID."],
-    [true, "Meters", "Always show the amount and what's left, not just a bar. Change color at 75% and 100%."],
-    [false, "Meters", "Don't use more than 5 segments in a split. Group the rest as Other."],
-    [true, "Bulk", "Show the count and the total in the bar. Name the action with the count: Approve 3."],
-    [false, "Bulk", "Don't let people select rows that can't be acted on."],
-    [true, "Upload", "Summary first, then errors with the row, column and how to fix. Allow continuing with the valid rows."],
-    [true, "Fees", "Show the amount, the fee, VAT at 15% on the fee, and the total before confirming."],
-    [true, "Masking", "Hide sensitive numbers by default. Hide them again after 30 seconds or when the app goes to the background."],
-    [false, "Masking", "Don't mask what people need to check, like the last 4 digits or the beneficiary name."],
-  ].forEach(([ok, name, text]) => {
-    const card = el("div", "rule bk-do");
-    const mark = el("span", "bk-do-mark");
-    mark.dataset.ok = ok ? "true" : "false";
-    const glyph = icon(ok ? "confirm" : "error");
-    if (glyph) mark.append(glyph);
-    const copy = el("div", "bk-person-copy");
-    copy.append(el("span", "kicker quiet", name), el("span", "", text));
-    card.append(mark, copy);
-    mount("rules").append(card);
-  });
-
+  const masks = new Set();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden") return;
-    store.rev = {};
-    paintCard();
-    paintMask();
+    masks.forEach((mask) => { if (mask.node.isConnected) mask.hide(); else masks.delete(mask); });
   });
-  setInterval(() => {
-    if (!Object.keys(store.rev).length) return;
-    const now = Date.now();
-    Object.keys(store.rev).forEach((key) => {
-      if (store.rev[key] <= now) delete store.rev[key];
-    });
-    paintCard();
-    paintMask();
-  }, 1000);
 
-  paintPeople();
-  paintAdd();
-  paintCard();
-  paintToggles();
-  paintLimits();
-  paintMeter();
-  paintPayroll();
-  paintBulk();
-  paintUpload();
-  paintFee();
-  paintMask();
-  paintPin();
+  function privateRows(lang, { platform = "web", place }) {
+    const t = T[lang];
+    const host = card();
+    host.dataset.kind = "list";
+    const until = {};
+    let timer;
+    const VALUE = {
+      iban: (on) => latin(on ? "SA03 8000 0000 6080 1016 7519" : "SA03 •••• 7519"),
+      card: (on) => latin(on ? SECRET.number : "•••• 3399"),
+      salary: (on) => money(18500, { size: "s", masked: !on }),
+    };
+    const isOn = (id) => until[id] > Date.now();
+    function paint(focus) {
+      const items = t.secrets.map(([id, title, level]) => {
+        const on = isOn(id);
+        const action = button(on ? t.hide : t.show, { variant: "secondary", size: "sm" }, () => {
+          if (on) { delete until[id]; paint(id); } else if (level === "low") show(id);
+          else askPin(lang, id, platform, place, () => show(id));
+        });
+        action.dataset.secret = id;
+        action.setAttribute("aria-label", `${on ? t.hide : t.show}: ${title}`);
+        const logged = on && id === "salary" ? ` · ${t.logged}` : "";
+        const item = window.createListItem({ title, subtitle: " ", meta: on ? `${t.hides(Math.max(1, Math.ceil((until[id] - Date.now()) / 1000)))}${logged}` : (level === "low" ? t.atOnce : `${t.ways[platform]}${level === "high" ? t.log : ""}`), end: action });
+        item.querySelector(".list-subtitle").replaceChildren(VALUE[id](on));
+        item.classList.add("bk-secret");
+        return item;
+      });
+      host.replaceChildren(...items);
+      if (focus) host.querySelector(`[data-secret="${focus}"]`)?.focus({ preventScroll: true });
+    }
+    function show(id) {
+      until[id] = Date.now() + 30000;
+      paint(id);
+      clearInterval(timer);
+      timer = setInterval(() => {
+        const open = Object.keys(until);
+        open.forEach((key) => { if (!isOn(key)) delete until[key]; });
+        if (!host.isConnected || !open.length) return clearInterval(timer);
+        const active = host.contains(document.activeElement) ? document.activeElement.dataset.secret : "";
+        return paint(active);
+      }, 1000);
+    }
+    masks.add({ node: host, hide: () => { Object.keys(until).forEach((key) => delete until[key]); paint(); } });
+    paint();
+    return [host];
+  }
+
+  /* ---------- Screens ---------- */
+
+  const NAMES = { pay: "Pay to", card: "Card", limits: "Limits", bulk: "Approvals", upload: "Upload", fees: "Fees", mask: "Private details" };
+  const ACTIVE = { pay: "transfers", card: "cards", limits: "cards", bulk: "transactions", upload: "payroll", fees: "transfers", mask: "settings" };
+
+  function split(nodes, kind) {
+    const node = el("div", "bk-split");
+    if (kind) node.dataset.kind = kind;
+    node.append(...nodes);
+    return node;
+  }
+
+  function parts(id, lang, platform, place) {
+    if (id === "pay") return pay(lang);
+    if (id === "card") return cardControls(lang, { platform });
+    if (id === "limits") return meters(lang);
+    if (id === "bulk") return approvals(lang, { picked: [0, 2, 4] });
+    if (id === "upload") return upload(lang, "report");
+    if (id === "fees") return [transferFees(lang), invoice(lang)];
+    return privateRows(lang, { platform, place });
+  }
+
+  function webScreen(id, { lang, theme }) {
+    const t = T[lang];
+    let root;
+    const place = { options: { contained: true }, host: () => root };
+    const body = parts(id, lang, "web", place);
+    root = web({ lang, theme, active: ACTIVE[id], body: [pageHeader({ lang, crumbs: [t.home, t.jobs[id]], title: t.jobs[id] }), ...(["bulk", "upload", "mask"].includes(id) ? body : [split(body, id)])] });
+    return root;
+  }
+
+  function appScreen(id, { lang, theme, platform }) {
+    const t = T[lang];
+    const common = { lang, platform, theme };
+    let frame;
+    const inScreen = () => frame.querySelector(".studio-screen");
+    if (id === "pay") {
+      const entry = window.createAmountEntry({ lang, value: 1000, balance: 45000, keypad: true });
+      frame = phone({ ...common, background: "primary", bar: { type: "modal", title: t.jobs.pay }, body: [entry], footer: [window.createKeypad({ type: "amount", lang, onKey: (kind, digit) => entry.press(kind, digit) })] });
+      const [field, count, list, foot] = picker(lang);
+      field.querySelector(".input-label")?.remove();
+      inScreen().append(window.createOverlay({ kind: "sheet", contained: true, open: true, fixed: true, state: "full", lang, title: t.payTo, content: [field, count, list, foot] }));
+      return frame;
+    }
+    if (id === "bulk") {
+      const { list, foot } = approvalsPhone(lang, [0, 2, 4]);
+      frame = phone({ ...common, bar: { type: "standard", title: t.jobs.bulk }, body: [list], footer: [foot], tabs: "home" });
+      return frame;
+    }
+    const place = { options: { contained: true }, host: inScreen };
+    frame = phone({ ...common, bar: { type: "standard", title: t.jobs[id] }, body: parts(id, lang, platform, place) });
+    return frame;
+  }
+
+  /* ---------- Page ---------- */
+
+  const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");
+  const state = { platform: now(), job: "card", lang: "en", theme: scroll?.dataset.theme === "dark" ? "dark" : "light" };
+
+  const SNIPPETS = {
+    web: {
+      pay: ["createListItem({", `  title: "Nour Trading Co",`, `  subtitle: "Al Rajhi Bank · •• 7519",`, `  leading: { initials: "NT", tone: 2 },`, `  side: createBadge({ label: "Verified", tone: "settled", size: "sm" }),`, "  selected: true,", "  onClick: () => pick(beneficiary),", "});"],
+      card: ["createCardDetails({", `  product: "purchase",`, `  last4: "3399",`, "  authenticate: askForPasskey, // before anything is loaded", "  load: () => getCardDetails(cardId),", "  seconds: 30,", "});", "", `createSpendMeter({ label: "Monthly limit", spent: 12000, limit: 20000, note: "Resets 1 Nov" });`],
+      limits: ["// Near from 80%, over after 100%.", `createSpendMeter({ label: "Monthly limit", spent: 8600, limit: 10000 });`, "", `createProgressRing({ value: 78, tone: "warning", size: "l", label: "October payroll" });`],
+      bulk: ["createColumnTable({", "  columns, rows, // locked: true for a row that is already settled", "  onSelect: (ids) => {", "    bar.replaceChildren(createBulkBar({", "      count: ids.length,", "      text: countAndTotal(ids),", "      actions: [", `        { label: "Export", variant: "secondary", onClick: exportRows },`, "        { label: `Approve ${ids.length}`, variant: \"secondary\", onClick: approve },", `        { label: "Reject", variant: "destructive", onClick: reject },`, "      ],", "      onClear: clearRows,", "    }));", "  },", "});"],
+      upload: [`createImportStat({ tone: "ready", count: 45, label: "Ready to pay" });`, "", "createImportIssue({", "  row: 12,", `  name: "Khalid Al-Harbi",`, `  reason: "The IBAN has 23 characters. It needs 24.",`, "  onFix: openRow,", "  onSkip: skipRow,", "});"],
+      fees: ["// Count in halalas, so the lines always add up to the total.", "const vat = Math.round((feeInHalalas * 15) / 100);", "", "createDetails([", `  { label: "Transfer amount", value: 1000, style: "amount" },`, `  { label: "Transfer fee", value: 0.5, style: "amount" },`, `  { label: "VAT (15%) on the fee", value: vat / 100, style: "amount" },`, `  { label: "You pay", value: 1000.58, style: "total" },`, "]);"],
+      mask: ["// Ask the server for the full value only after the check.", "const value = await reveal(cardId, proof);", "show(value);", "setTimeout(hide, 30000);", "", `document.addEventListener("visibilitychange", () => {`, "  if (document.hidden) hide();", "});"],
+    },
+    ios: {
+      pay: ["List(results) { beneficiary in", "    Button { pick(beneficiary) } label: {", "        HalaListItem(beneficiary)", "    }", "    .accessibilityAddTraits(beneficiary == selected ? .isSelected : [])", "}", `.searchable(text: $query, prompt: "Name, bank or last 4 digits")`],
+      card: [`Toggle("Freeze card", isOn: $isFrozen)`, "", "Section(\"Where it works\") {", `    Toggle("Online payments", isOn: $allowsOnline)`, `    Toggle("ATM withdrawals", isOn: $allowsATM)`, `    Toggle("Payments abroad", isOn: $allowsAbroad)`, "}", ".disabled(isFrozen)"],
+      limits: ["ProgressView(value: spent, total: limit) {", `    Text("Monthly limit")`, "} currentValueLabel: {", "    HalaAmountText(limit - spent)", "}", ".tint(meterColor)"],
+      bulk: ["List(payments, selection: $selected) { payment in", "    HalaListItem(payment)", "        .selectionDisabled(payment.isSettled)", "}", ".toolbar { EditButton() }", ".safeAreaInset(edge: .bottom) {", "    if !selected.isEmpty {", "        HalaBulkBar(count: selected.count, total: selectedTotal)", "    }", "}"],
+      upload: [".fileImporter(", "    isPresented: $isPicking,", "    allowedContentTypes: [.commaSeparatedText, .spreadsheet]", ") { result in", "    guard case .success(let url) = result else { return }", "    guard url.startAccessingSecurityScopedResource() else { return }", "    defer { url.stopAccessingSecurityScopedResource() }", "    check(url)", "}"],
+      fees: ["LabeledContent(\"Transfer fee\") { HalaAmountText(quote.fee) }", "LabeledContent(\"VAT (15%) on the fee\") { HalaAmountText(quote.vat) }", "LabeledContent(\"You pay\") { HalaAmountText(quote.total) }", "    .fontWeight(.semibold)"],
+      mask: ["Text(isShown ? iban : maskedIBAN)", "    .monospaced()", "    .privacySensitive()", "    .onChange(of: scenePhase) { _, phase in", "        if phase != .active { isShown = false }", "    }", "    .task(id: isShown) {", "        guard isShown else { return }", "        try? await Task.sleep(for: .seconds(30))", "        isShown = false", "    }"],
+    },
+    android: {
+      pay: ["ListItem(", "    headlineContent = { Text(beneficiary.name) },", "    supportingContent = { Text(beneficiary.bankAndLast4) },", "    trailingContent = { HalaBadge(beneficiary.state) },", "    modifier = Modifier.selectable(", "        selected = beneficiary == selected,", "        role = Role.RadioButton,", "        onClick = { onPick(beneficiary) },", "    ),", ")"],
+      card: ["ListItem(", "    headlineContent = { Text(stringResource(R.string.online_payments)) },", "    trailingContent = {", "        Switch(checked = isOnline, onCheckedChange = null, enabled = !isFrozen)", "    },", "    modifier = Modifier.toggleable(", "        value = isOnline,", "        enabled = !isFrozen,", "        role = Role.Switch,", "        onValueChange = onOnlineChange,", "    ),", ")"],
+      limits: ["LinearProgressIndicator(", "    progress = { (spent / limit).toFloat().coerceIn(0f, 1f) },", "    color = meterColor,", "    modifier = Modifier.semantics { stateDescription = amountLeft },", ")"],
+      bulk: ["ListItem(", "    headlineContent = { Text(payment.name) },", "    leadingContent = { Checkbox(checked = isPicked, onCheckedChange = null) },", "    trailingContent = { HalaAmountText(payment.amount) },", "    modifier = Modifier.toggleable(", "        value = isPicked,", "        enabled = !payment.isSettled,", "        role = Role.Checkbox,", "        onValueChange = { onPick(payment) },", "    ),", ")"],
+      upload: ["val picker = rememberLauncherForActivityResult(", "    ActivityResultContracts.OpenDocument()", ") { uri -> uri?.let(onCheckFile) }", "", "Button(onClick = {", "    picker.launch(arrayOf(", `        "text/csv",`, `        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",`, "    ))", "}) { Text(stringResource(R.string.upload_payroll)) }"],
+      fees: ["HalaDetailRow(stringResource(R.string.transfer_fee)) { HalaAmountText(quote.fee) }", "HalaDetailRow(stringResource(R.string.vat_on_fee)) { HalaAmountText(quote.vat) }", "HalaDetailRow(stringResource(R.string.you_pay)) { HalaAmountText(quote.total) }"],
+      mask: ["LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { isShown = false }", "", "LaunchedEffect(isShown) {", "    if (isShown) {", "        delay(30.seconds)", "        isShown = false", "    }", "}", "", "Text(if (isShown) iban else maskedIban, fontFamily = HalaMono)"],
+    },
+  };
+  const snippets = () => Object.fromEntries(Object.entries(SNIPPETS).map(([platform, jobs]) => [platform, jobs[state.job].join("\n")]));
+  const codeNotes = {
+    web: "Limits, fees and permissions are checked again on the server.",
+    ios: "The Hala names are suggested until the iOS library is ready.",
+    android: "The Hala names are suggested until the Android library is ready.",
+  };
+
+  build({
+    page: "banking",
+    group: ["Patterns", "#card"],
+    title: "Banking",
+    updated: "23 Dec 2026",
+    lede: "Seven jobs of a business bank, from choosing who to pay to showing a private number.",
+    figma: `${FIGMA_FILE}?node-id=435-383`,
+    source: `${REPO}/documentation/banking.js`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
+
+      function draw() {
+        api.props.replaceChildren();
+        choose(api.props, "Job", Object.entries(NAMES), state.job, (value) => { state.job = value; draw(); });
+        const bar = el("div", "studio-stage-bar");
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          segment("Platform", [["web", "Web"], ["ios", "iOS"], ["android", "Android"]], state.platform, (value) => { state.platform = value; codeTab.setPlatform(value); draw(); }),
+          segment("Language", [["en", "English"], ["ar", "العربية"]], state.lang, (value) => { state.lang = value; draw(); }),
+          segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
+        );
+        bar.append(tools);
+        const shot = el("div", "ft-shot");
+        shot.append(state.platform === "web" ? fit(webScreen(state.job, state), 1120) : appScreen(state.job, state));
+        const stage = el("div", "ty-stage ft-stage");
+        stage.append(shot);
+        api.stage.replaceChildren(bar, stage);
+        codeTab.refresh();
+      }
+
+      /* Overview */
+      const both = (id, title, sub, make) => {
+        const block = withId(id, section(title, sub));
+        ["en", "ar"].forEach((lang) => {
+          const cell = scope(el("div", "bk-both"), lang);
+          cell.append(...[].concat(make(lang)));
+          block.append(cell);
+        });
+        return block;
+      };
+      const people = pair("bank-beneficiary", "Pay to", "Search by name, bank or last 4 digits. Add someone new without leaving the transfer.", (lang) => pay(lang));
+      people.append(lines([
+        ["Verified", "The name matches the account at the bank. Pay as normal.", beside(stateBadge("en", "verified"), stateBadge("ar", "verified"))],
+        ["Unverified", "The name did not match, or is not confirmed yet. Ask the person to check it before sending.", beside(stateBadge("en", "unverified"), stateBadge("ar", "unverified"))],
+        ["New", "The first payment to this person. Show one warning.", beside(stateBadge("en", "fresh"), stateBadge("ar", "fresh"))],
+      ]));
+      const controls = both("bank-card", "Card and controls", "Freeze, limits and private numbers sit next to the card.", (lang) => split(cardControls(lang), "card"));
+      const limits = both("bank-meters", "Limits", "One meter for one question, always with the amount left.", (lang) => split(meters(lang), "limits"));
+      const bulk = both("bank-bulk", "Approvals", "The bar shows when a row is ticked, with the count and the total.", (lang) => approvals(lang, { picked: lang === "en" ? [0, 2, 4] : [] }));
+      const files = pair("bank-upload", "Upload", "The summary comes first, then each problem with its row and how to fix it.", (lang) => upload(lang, lang === "en" ? "report" : "idle"));
+      const fees = pair("bank-fees", "Fees and VAT", "The VAT is on the fee, not on the money sent. The same list is used in reviews, receipts and invoices.", (lang) => [transferFees(lang), invoice(lang)]);
+      const hidden = pair("bank-mask", "Private details", "Hidden first. A shown number hides after 30 seconds, or when the page goes to the background.", (lang) => {
+        const cell = el("div");
+        cell.append(...privateRows(lang, { place: { options: {}, host: () => cell } }));
+        return cell;
+      });
+
+      const modes = { theme: state.theme, platform: state.platform };
+      const phones = withId("bank-mobile", section("In the app", "Pay to opens as a sheet, the controls sit under the card, and the actions stay above the tab bar."));
+      const host = el("div", "ft-phones bk-phones");
+      phones.append(host);
+      const paintPhones = () => host.replaceChildren(...["en", "ar"].flatMap((lang) => ["pay", "card", "bulk"].map((id) => {
+        const cell = el("div", "ft-phone");
+        cell.append(appScreen(id, { lang, theme: modes.theme, platform: modes.platform === "android" ? "android" : "ios" }));
+        return cell;
+      })));
+
+      const list = withId("bank-rules", section("Do and don't", ""));
+      list.append(dos([
+        [true, "Show on every row if the name is verified."],
+        [false, "Make people leave the transfer to add someone new."],
+        [true, "Keep freeze, limits and the number next to the card. A freeze works at once."],
+        [false, "Show the full card number or CVV without a PIN or Face ID."],
+        [true, "Show the amount used and the amount left, not only the bar."],
+        [false, "Use more than 5 parts in a split. Put the rest in Other."],
+        [true, "Put the count in the button: Approve 3."],
+        [false, "Let people tick a row that has no action."],
+        [true, "Let people continue with the good rows of a file."],
+        [false, "Hide a fee until after the person confirms."],
+        [true, "Hide private numbers again after 30 seconds."],
+        [false, "Hide what people need to check, such as the name or the last 4 digits."],
+      ]));
+      panes.overview.append(people, controls, limits, bulk, files, fees, hidden, phones, list);
+
+      /* Usage */
+      const secrets = section("What needs a check", "");
+      secrets.append(table(["Detail", "Risk", "To show it"], [
+        ["Your own IBAN", "Low", "One press"],
+        ["Card number, expiry and CVV", "Medium", "PIN or Face ID"],
+        ["A salary, and other payroll data", "High", "PIN or Face ID each time. The view is saved in the audit log."],
+      ]));
+      panes.usage.replaceChildren(
+        rows("Which meter", "", [
+          ["Bar", "How much of one limit is used."],
+          ["Split bar", "Where one budget went. Up to 5 parts."],
+          ["Ring", "How close something is to complete, such as the money for payroll."],
+        ]),
+        rows("Approving many at once", "", [
+          ["Count and total", "Both are in the bar, so the approver knows what they sign."],
+          ["Order", "Export, Approve, then Reject. The red action is last."],
+          ["After", "Each row keeps its result, and cannot be ticked again."],
+        ]),
+        rows("Checking a file", "", [
+          ["Before", "Say the file types and the most rows it can have."],
+          ["Problem", "The row number, the name, what is wrong and what to do."],
+          ["Continue", "The good rows go on. The others are saved as a draft."],
+        ]),
+        rows("Tax invoice", "", [
+          ["Always there", "The VAT number and the QR code."],
+          ["Discount", "It comes off before the VAT."],
+          ["Rounding", "Each line has two decimals. The total is the sum of the lines."],
+        ]),
+        secrets,
+      );
+
+      /* Code */
+      const codeSection = section("Code", "The job chosen above.");
+      codeSection.append(codeTab);
+      panes.code.append(codeSection);
+
+      /* Specs */
+      const meterSpec = section("Meter levels", "The same for a card, a category and a budget.");
+      meterSpec.append(table(["Level", "From", "Colour"], [
+        ["Normal", "0%", "Green"],
+        ["Near", "80%", "Amber, with the share used"],
+        ["Over", "Above 100%", "Red, with the amount over"],
+        ["Frozen", "Any", "Grey"],
+      ]));
+      const feeSpec = section("Fees in the example", "Take the real fees from the server. Local fees follow the SAMA tariff.");
+      feeSpec.append(table(["Transfer", "Fee", "VAT on the fee"], [
+        ["Local, up to SAR 2,500", money(0.5, { size: "s" }), money(0.08, { size: "s" })],
+        ["Local, over SAR 2,500 and up to SAR 20,000", money(1, { size: "s" }), money(0.15, { size: "s" })],
+        ["International (example)", money(35, { size: "s" }), money(5.25, { size: "s" })],
+      ].map(([name, ...cells]) => [window.createMoneyText(name), ...cells])));
+      const limitSpec = section("Values", "");
+      limitSpec.append(table(["Item", "Value"], [
+        ["A shown number hides after", "30 seconds"],
+        ["PIN", "4 digits"],
+        ["One step of a category limit", money(500, { size: "s" })],
+        ["Rows in one file", "2,000"],
+        ["VAT number", "15 digits, starts and ends with 3"],
+        ["Masked IBAN", code("SA03 •••• 7519")],
+      ]));
+      panes.specs.append(meterSpec, feeSpec, limitSpec);
+
+      /* Accessibility */
+      panes.accessibility.append(rows("For screen readers and keyboards", "", [
+        ["Pay to", "The number of results is read after each search. The chosen row is marked as pressed."],
+        ["Freeze", "The focus stays on the button, and its name changes to Unfreeze card."],
+        ["Meter", "Read as the amount used and the limit, not as a percentage alone."],
+        ["Approvals", "Each box says whose payment it is. The header box ticks every open row."],
+        ["Results", "“3 approved” is read when it happens, without moving the focus away from the table."],
+        ["Private details", "Each button says what it shows. The focus goes back to it after the PIN."],
+        ["PIN", "The digits are never read, only how many were typed. The number keys work too."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const entries = el("div", "studio-log");
+      const entry = el("div");
+      const time = el("time", "", "2026-12-23");
+      time.dateTime = "2026-12-23";
+      entry.append(time, el("b", "", "Docs"), el("span", "", "Page rebuilt from the real components, now also in Arabic. The meters turn amber at 80%, as in Figma, not 75%. The local transfer fees follow the new SAMA tariff."));
+      entries.append(entry);
+      log.append(entries);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        state.platform = event.detail.platform;
+        state.theme = event.detail.theme === "dark" ? "dark" : "light";
+        Object.assign(modes, { theme: state.theme, platform: state.platform });
+        codeTab.setPlatform(state.platform);
+        draw();
+        paintPhones();
+      });
+      draw();
+      paintPhones();
+    },
+  });
 })();
