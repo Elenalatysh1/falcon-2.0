@@ -12,6 +12,8 @@
  *
  * action: { label, onClick } shows a small button inside the field.
  *
+ * iban: { banks, check, length, done, invalid, match, count }  match: the text once the number passes. count(n): the text while typing.
+ *
  * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive,
  *   digitLabel, onResend })  description: text or a node. digitLabel(index, total) names each box for screen readers.
  * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel,
@@ -409,12 +411,12 @@
         }
         if (iban.check && done && ibanValid(raw)) {
           return {
-            success: bank ? `${bank} · checksum matches` : "Checksum matches",
+            success: iban.match || (bank ? `${bank} · checksum matches` : "Checksum matches"),
             status: "success",
           };
         }
         return {
-          hint: done ? (iban.done || "24 characters · bank detected from the IBAN") : `${raw.length}/${length} characters`,
+          hint: done ? (iban.done || "24 characters · bank detected from the IBAN") : (iban.count || ((n) => `${n}/${length} characters`))(raw.length),
         };
       }
       if (format === "amount") {

@@ -1026,6 +1026,8 @@ button.input-box {
   gap: var(--icon-gap-default);
 }
 
+[dir="rtl"] .otp-boxes { justify-content: flex-end; }
+
 .otp-box {
   box-sizing: border-box;
   width: auto;

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../components/selection/selection.css?v=mo-1223">
   <link rel="stylesheet" href="../components/feedback/feedback.css?v=mo-1223">
   <link rel="stylesheet" href="../components/badges/badges.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/inputs/inputs.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/inputs/inputs.css?v=ft-1223">
   <link rel="stylesheet" href="../components/accordions/accordions.css?v=mo-1223">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=mo-1223">
@@ -77,7 +77,6 @@
   <link rel="stylesheet" href="tabs.css?v=nm-1223c">
   <link rel="stylesheet" href="lists.css?v=nm-1223c">
   <link rel="stylesheet" href="next-align.css?v=nm-1223c">
-  <link rel="stylesheet" href="fintech.css?v=nm-1223c">
   <link rel="stylesheet" href="banking.css?v=nm-1223c">
   <link rel="stylesheet" href="card.css?v=nm-1223c">
   <link rel="stylesheet" href="colors.css?v=nm-1223c">
@@ -91,6 +90,7 @@
   <link rel="stylesheet" href="screens.css?v=wf-1223">
   <link rel="stylesheet" href="page-backgrounds.css?v=pb-1223">
   <link rel="stylesheet" href="workflows.css?v=wf-1223">
+  <link rel="stylesheet" href="fintech.css?v=ft-1223">
   <link rel="stylesheet" href="dash.css?v=ic-1223">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="getting-started.css?v=nm-1223c">
@@ -2131,225 +2131,11 @@
         </article>
         <article class="doc-page" data-page="fintech" hidden>
           <header class="wrap head">
-            <p class="kicker">Hala UI · Patterns</p>
-            <h1 class="type-display">Money components</h1>
-            <p class="lede type-body-large">The eight components behind “Money first” and “Say what happens”: how amounts look, how they're typed, how a payment is reviewed, approved, confirmed and tracked. Teams build on these instead of making their own. The amount you type flows into the review.</p>
-            <nav class="nav" aria-label="Money components">
-              <a href="#fintech-amount"><span class="kicker">01</span> Amount display</a>
-              <a href="#fintech-input"><span class="kicker">02</span> Amount input</a>
-              <a href="#fintech-rows"><span class="kicker">03</span> Transaction row</a>
-              <a href="#fintech-review"><span class="kicker">04</span> Review summary</a>
-              <a href="#fintech-timeline"><span class="kicker">05</span> Status timeline</a>
-              <a href="#fintech-approval"><span class="kicker">06</span> Approval chain</a>
-              <a href="#fintech-otp"><span class="kicker">07</span> OTP and Nafath</a>
-              <a href="#fintech-iban"><span class="kicker">08</span> IBAN field</a>
-            </nav>
+            <p class="kicker">Hala DNA · Patterns</p>
+            <h1 class="type-display">Fintech core</h1>
+            <p class="lede type-body-large">How money is typed, checked, approved and followed.</p>
           </header>
-          <div class="ft-bar">
-            <div class="ft-bar-inner" data-ft="settings"></div>
-          </div>
-          <main>
-            <section class="wrap" id="fintech-amount">
-              <div class="titles">
-                <p class="kicker">01</p>
-                <h2 class="doc-h2">Amount display</h2>
-                <p class="sub type-body-regular">The single way money renders. IBM Plex Mono with tabular figures, a true minus sign, thousands separators, always two decimals, and the currency before the number.</p>
-              </div>
-              <div class="card ft-lines" data-ft="sizes"></div>
-              <div class="ft-variants" data-ft="variants"></div>
-              <div class="card ft-sign-row">
-                <div>
-                  <span class="kicker quiet">Saudi Riyal sign</span>
-                  <div class="ft-signs">
-                    <span class="ft-sign" data-tone="subtle"><span class="ft-sar"></span></span>
-                    <span class="ft-sign" data-tone="brand"><span class="ft-sar"></span></span>
-                    <span class="ft-sign" data-tone="ink"><span class="ft-sar"></span></span>
-                    <span class="ft-sign" data-tone="gradient"><span class="ft-sar"></span></span>
-                  </div>
-                  <p class="ft-spec">media/sar-symbol.svg</p>
-                </div>
-                <div class="ft-lines" data-ft="sign-rules"></div>
-              </div>
-              <div class="ft-pair">
-                <div class="card ft-lines" data-ft="formats"></div>
-                <div class="card ft-arabic" data-ft="arabic"></div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-input">
-              <div class="titles">
-                <p class="kicker">02</p>
-                <h2 class="doc-h2">Amount input</h2>
-                <p class="sub type-body-regular">The amount field, not a plain text input. It adds separators as you type, limits the decimals, shows the available balance, and warns before the approval limit. Web and mobile share the same value.</p>
-              </div>
-              <div class="ft-split">
-                <div class="card">
-                  <div class="ft-card-head"><span class="kicker quiet">Web · transfer amount</span></div>
-                  <div data-ft="input"></div>
-                </div>
-                <div class="card">
-                  <div class="ft-card-head"><span class="kicker quiet">Mobile · keypad</span></div>
-                  <div class="ft-phone" data-ft="keypad"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-rows">
-              <div class="titles">
-                <p class="kicker">03</p>
-                <h2 class="doc-h2">Transaction row</h2>
-                <p class="sub type-body-regular">The most repeated element in Hala. Counterparty, method and time, a status only when it isn't settled, and the signed amount at the end. Click a row to select it.</p>
-              </div>
-              <div class="card">
-                <div class="ft-card-head"><span class="kicker quiet">Web · row</span></div>
-                <div class="ft-tx-head"><span>Description</span><span>Method</span><span>Status</span><span>Amount</span><span></span></div>
-                <div data-ft="rows"></div>
-              </div>
-              <div class="ft-split">
-                <div class="card">
-                  <span class="kicker quiet">Mobile · today</span>
-                  <div class="ft-phone">
-                    <span class="kicker quiet">Today</span>
-                    <div class="card ft-mobile-list" data-ft="mobile-rows"></div>
-                  </div>
-                </div>
-                <div class="card">
-                  <span class="kicker quiet">Anatomy and rules</span>
-                  <div class="ft-lines" data-ft="row-rules"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-review">
-              <div class="titles">
-                <p class="kicker">04</p>
-                <h2 class="doc-h2">Review summary</h2>
-                <p class="sub type-body-regular">The check before you send: a key-value list, the total set apart, and the arrival time in plain words. Change the amount in section 02 and this updates.</p>
-              </div>
-              <div class="ft-split">
-                <div class="card" data-ft="review"></div>
-                <div class="card">
-                  <span class="kicker quiet">Mobile · sheet</span>
-                  <div class="ft-sheet"><div class="ft-sheet-card" data-ft="sheet"></div></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-timeline">
-              <div class="titles">
-                <p class="kicker">05</p>
-                <h2 class="doc-h2">Payment status timeline</h2>
-                <p class="sub type-body-regular">Created, approved, sent, received. Each step has a time and a person. The headline says what happens next. Step through it, or simulate a return.</p>
-              </div>
-              <div class="card">
-                <div class="ft-card-head">
-                  <div>
-                    <p class="ft-quiet" data-ft="timeline-caption">Transfer TRF-88213</p>
-                    <h3 class="type-title-small" data-ft="timeline-head"></h3>
-                  </div>
-                  <div class="ft-actions" data-ft="timeline-actions"></div>
-                </div>
-                <div class="ft-track" data-ft="timeline"></div>
-              </div>
-              <div class="ft-split">
-                <div class="card">
-                  <span class="kicker quiet">Mobile · vertical</span>
-                  <div class="ft-phone"><div class="card" data-ft="timeline-mobile"></div></div>
-                </div>
-                <div class="card">
-                  <span class="kicker quiet">Step states</span>
-                  <div class="ft-lines" data-ft="step-states"></div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-approval">
-              <div class="titles">
-                <p class="kicker">06</p>
-                <h2 class="doc-h2">Approval chain</h2>
-                <p class="sub type-body-regular">Who has approved, whose turn it is, and what happens after. The rule that triggered the approval is always shown. Act as the current approver.</p>
-              </div>
-              <div class="ft-split">
-                <div class="card">
-                  <div class="ft-card-head">
-                    <div>
-                      <h3 class="type-title-small">Approvals · 2 required</h3>
-                      <p class="ft-use">Rule: transfers over <span class="list-amount" data-size="xs" data-kind="plain" aria-label="20,000 Saudi riyals"><span class="list-sar" aria-hidden="true"></span><span class="list-digits">20,000</span></span> need Finance, then Owner.</p>
-                    </div>
-                    <span data-ft="approval-status"></span>
-                  </div>
-                  <div class="ft-chain" data-ft="approval"></div>
-                  <div data-ft="approval-comment"></div>
-                  <div class="ft-card-head">
-                    <p class="ft-use" data-ft="approval-hint"></p>
-                    <div class="ft-actions" data-ft="approval-actions"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="card">
-                    <span class="kicker quiet">Compact · in tables and rows</span>
-                    <div data-ft="compact"></div>
-                  </div>
-                  <div class="card">
-                    <span class="kicker quiet">Chain types</span>
-                    <div class="ft-lines" data-ft="chain-types"></div>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-otp">
-              <div class="titles">
-                <p class="kicker">07</p>
-                <h2 class="doc-h2">OTP, PIN and Nafath</h2>
-                <p class="sub type-body-regular">Six digits, auto-check on the last one, paste, a resend timer, and an error when the code is wrong. The live code is 123456. Nafath is the alternative for a high-risk action.</p>
-              </div>
-              <div class="ft-pair">
-                <div class="card" data-ft="otp"></div>
-                <div>
-                  <div class="card">
-                    <span class="kicker quiet">States</span>
-                    <div class="ft-otp-states" data-ft="otp-states"></div>
-                  </div>
-                  <div class="card">
-                    <span class="kicker quiet">Card PIN · mobile · 4 digits</span>
-                    <div class="ft-dots" aria-hidden="true">
-                      <span class="ft-dot-pin" data-on="true"></span>
-                      <span class="ft-dot-pin" data-on="true"></span>
-                      <span class="ft-dot-pin"></span>
-                      <span class="ft-dot-pin"></span>
-                    </div>
-                    <p class="ft-use">Dots, never digits. Confirm by entering it again. Block 1234, 0000 and birth years.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-iban">
-              <div class="titles">
-                <p class="kicker">08</p>
-                <h2 class="doc-h2">IBAN and account field</h2>
-                <p class="sub type-body-regular">Saudi IBANs are SA plus 22 digits. The field groups them in fours, detects the bank from digits 5–6, and checks the checksum when you leave the field. Try the samples.</p>
-              </div>
-              <div class="ft-split">
-                <div class="card">
-                  <div class="ft-card-head"><span class="kicker quiet">New beneficiary</span></div>
-                  <div data-ft="iban-field"></div>
-                  <div class="ft-chips" data-ft="iban-samples"></div>
-                </div>
-                <div>
-                  <div class="card">
-                    <span class="kicker quiet">Structure</span>
-                    <div class="ft-parts" data-ft="iban-parts"></div>
-                  </div>
-                  <div class="card">
-                    <span class="kicker quiet">Bank codes detected</span>
-                    <div class="ft-banks" data-ft="banks"></div>
-                    <p class="ft-use">Initials are placeholders. Use each bank's approved logo, and confirm the code list with SAMA before launch.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-            <section class="wrap" id="fintech-rules">
-              <div class="titles">
-                <h2 class="doc-h2">Rules</h2>
-              </div>
-              <div class="auto-grid" data-ft="rules"></div>
-            </section>
-          </main>
+          <main></main>
         </article>
         <article class="doc-page" data-page="banking" hidden>
           <header class="wrap head">
@@ -2916,7 +2702,7 @@
   <script src="../components/lists/lists.js?v=sh-1223"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
   <script src="../components/upload/upload.js?v=fu-1"></script>
-  <script src="../components/inputs/inputs.js?v=nm-1223b"></script>
+  <script src="../components/inputs/inputs.js?v=ft-1223"></script>
   <script src="../components/accordions/accordions.js?v=ic-1223"></script>
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=fx-1222b"></script>
@@ -2977,7 +2763,6 @@
   <script src="navigation.js?v=nv-1"></script>
   <script src="tabs.js?v=tb-6"></script>
   <script src="lists.js?v=sh-1223"></script>
-  <script src="fintech.js?v=sp-1223"></script>
   <script src="banking.js?v=mo-1223"></script>
   <script src="card.js?v=bc-1222"></script>
   <script src="dash.js?v=mo-1223"></script>
@@ -2997,6 +2782,7 @@
   <script src="screens.js?v=wf-1223"></script>
   <script src="page-backgrounds.js?v=pb-1223"></script>
   <script src="workflows.js?v=wf-1223"></script>
+  <script src="fintech.js?v=ft-1223"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>
