@@ -728,6 +728,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-23", "Figma", "The Sidebar and the web header on a phone use the written sizes: 22, 28 and 24. The Logos page says 22 px high for the smallest wordmark."],
         ["2026-12-23", "Code", "Navigation: the wordmark is 22 high in the open sidebar and 24 in a header. The closed sidebar has the symbol, 28 high. The smallest wordmark is 22 high."],
         ["2026-12-23", "Docs", "Green tiles use green/700, as in Figma. Clear space is drawn at its real size, and the payment networks have their official marks."],
         ["2026-12-23", "Docs", "Page rebuilt: choose the logo, its colour and its height, see each place at real size, and copy iOS, Android and web code."],
