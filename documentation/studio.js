@@ -7,6 +7,27 @@
   const FIGMA_FILE = "https://www.figma.com/design/hE5eJlOYwcbR5hHDbDxbxg";
   const REPO = "https://github.com/Elenalatysh1/falcon-2.0/tree/main";
 
+  /* A playground choice draws the bar and the options again. This puts the keyboard back on the same choice. */
+  const CHOICES = ".studio-stage-bar :is(button, input, select), .studio-prop :is(button, input, select)";
+  const nameOf = (node) => node.getAttribute("aria-label") || (node.tagName === "BUTTON" ? node.textContent.trim() : "") || node.type;
+  const samePlace = (page, node) => [...page.querySelectorAll(CHOICES)].filter((item) => nameOf(item) === nameOf(node));
+
+  function keepFocus(event) {
+    const choice = event.target instanceof Element && event.target.closest(CHOICES);
+    if (!choice || document.activeElement !== choice) return;
+    const page = choice.closest("[data-page]");
+    if (!page) return;
+    const place = samePlace(page, choice).indexOf(choice);
+    setTimeout(() => {
+      if (choice.isConnected || document.activeElement !== document.body) return;
+      const next = samePlace(page, choice)[place];
+      if (next) next.focus({ preventScroll: true });
+    });
+  }
+
+  document.addEventListener("click", keepFocus, true);
+  document.addEventListener("change", keepFocus, true);
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
