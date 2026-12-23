@@ -756,7 +756,7 @@
     panel("ar-radio").append(createChoice({ kind: "radio", label: "يومي", sub: "يوم العمل التالي", checked: true }));
     panel("ar-toggle", "sel-list sel-w").append(
       createChoice({ kind: "switch", label: "المدفوعات الإلكترونية", sub: "المواقع والتطبيقات", checked: true }),
-      createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولًا", danger: true }),
+      createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولاً", danger: true }),
     );
     fillCardText(panel("ar-cards", "sel-states"), true);
     fillSizeRows(panel("ar-sizes", "sel-list"), ["صغير", "وسط", "كبير"]);

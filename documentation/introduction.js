@@ -213,7 +213,7 @@
     ["One main action", "Each screen has one primary button, so the next step is clear.", () => row(button("Cancel", { variant: "secondary" }), button("Send", { amount: "25000.00" }))],
     ["Calm by default", "White cards on a grey page, or grey cards on a white page. Colour only shows meaning.", pages],
     ["Say what happens", "Buttons are verbs, errors say how to fix them, and money always says what comes next.", () => window.createFeedback({ kind: "alert", tone: "info", style: "subtle", title: "Arrives the next business day" })],
-    ["Made for Saudi business", "Arabic and English get the same care. The week starts on Sunday and VAT is always shown.", () => box("gs-two", window.createListItem({ title: "Send money", leading: { icon: "transfers" }, trailing: "chevron" }), arabic(window.createListItem({ title: "حوّل فلوس", leading: { icon: "transfers" }, trailing: "chevron" })))],
+    ["Made for Saudi business", "Arabic and English get the same care. The week starts on Sunday and VAT is always shown.", () => box("gs-two", window.createListItem({ title: "Send money", leading: { icon: "transfers" }, trailing: "chevron" }), arabic(window.createListItem({ title: "إرسال أموال", leading: { icon: "transfers" }, trailing: "chevron" })))],
     ["Same on every platform", "One set of parts for web, iOS and Android. Each follows the habits of its platform.", () => row(...["Web", "iOS", "Android"].map((name) => badge({ variant: "feature", label: name, tone: "brand" })))],
   ];
 

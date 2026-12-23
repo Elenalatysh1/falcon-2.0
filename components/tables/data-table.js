@@ -67,7 +67,7 @@
       emptyTitle: "لا توجد عمليات تطابق هذه الفلاتر", emptyBody: "جرّب فترة أخرى أو امسح الفلاتر.", emptyAction: "مسح الفلاتر",
       errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال وحاول مرة أخرى.", errorAction: "حاول مجدداً",
       loading: "جارٍ تحميل العمليات",
-      pageSelected: (count) => `كل المعاملات الـ${count} في هذه الصفحة محددة.`, allSelected: (total) => `كل النتائج الـ${total} محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
+      pageSelected: (count) => `كل العمليات الـ${count} في هذه الصفحة محددة.`, allSelected: (total) => `كل النتائج الـ${total} محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
       methods: { mada: "مدى", visa: "فيزا", bank: "تحويل بنكي", sadad: "سداد" },
       statuses: { Settled: "مُسدَّد", Pending: "معلّق", Processing: "قيد المعالجة", Scheduled: "مجدولة", Declined: "مرفوضة", Refunded: "مُسترد" },
     },

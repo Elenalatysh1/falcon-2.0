@@ -23,7 +23,7 @@
       { label: "وقت الفتح", hint: "بتوقيت الرياض (GMT+3)", trailingIcon: "clock", state: "empty" }],
     ["Typing",
       { ...clock, label: "Opening time", value: "09:3", hint: "The colon is added for you", state: "focus" },
-      { ...clock, label: "وقت الفتح", value: "09:3", hint: "تُضاف النقطتان تلقائيًا", state: "focus" }],
+      { ...clock, label: "وقت الفتح", value: "09:3", hint: "تُضاف النقطتان تلقائياً", state: "focus" }],
     ["Filled",
       { ...clock, label: "Opening time", value: "09:30 AM", hint: "Riyadh time (GMT+3)", state: "filled" },
       { ...clock, label: "وقت الفتح", value: "09:30 ص", hint: "بتوقيت الرياض (GMT+3)", state: "filled" }],

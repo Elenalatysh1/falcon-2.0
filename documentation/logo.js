@@ -185,7 +185,7 @@
   function webHeader(arabic) {
     const links = el("div", "lo-links");
     (arabic ? ["الحسابات", "البطاقات", "الأسعار"] : ["Accounts", "Cards", "Pricing"]).forEach((text) => links.append(el("span", "", text)));
-    const node = frame("header", mark("word", 40, "", "Hala"), links, push(window.createButton({ label: arabic ? "افتح حسابًا" : "Open account", size: "sm" })));
+    const node = frame("header", mark("word", 40, "", "Hala"), links, push(window.createButton({ label: arabic ? "افتح حساباً" : "Open account", size: "sm" })));
     if (arabic) {
       node.dir = "rtl";
       node.lang = "ar";

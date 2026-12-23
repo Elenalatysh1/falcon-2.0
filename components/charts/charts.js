@@ -57,7 +57,7 @@
   };
 
   const DAYS = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
-  const DAYS_AR = ["جمعة", "سبت", "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس"];
+  const DAYS_AR = ["جمعة", "سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس"];
   const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
   const MONTHS_AR = ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل"];
   /* Bar heights as the Figma Bar chart sets them: 92, 115, 108, 77, 81, 90 and 148 of 160. */
@@ -681,7 +681,7 @@
         value: String(range),
         options: [
           { label: lang === "ar" ? "6 أشهر" : "6 months", value: "6" },
-          { label: lang === "ar" ? "12 شهرًا" : "12 months", value: "12" },
+          { label: lang === "ar" ? "12 شهراً" : "12 months", value: "12" },
         ],
         onChange(value) {
           range = Number(value);

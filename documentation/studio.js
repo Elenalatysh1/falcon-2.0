@@ -1360,7 +1360,7 @@
     ar: {
       title: { text: "المنشأة", password: "كلمة المرور", otp: "التحقق", formatted: "تحويل جديد", compact: "العمليات" },
       name: "اسم المنشأة", nameValue: "شركة خميس العربية للتجارة", nameHint: "كما هو في السجل التجاري",
-      nameError: "أدخل الاسم كما هو في السجل", nameOk: "تم التحقق مع وثق",
+      nameError: "أدخل الاسم كما هو في السجل", nameOk: "تم التحقق عبر واثق",
       cr: "رقم السجل التجاري", password: "أنشئ كلمة مرور", sign: "كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
       code: "أدخل الرمز", sent: "أُرسل برسالة نصية إلى +966 50 ••• •• 26", prompt: "لم يصلك الرمز؟", resend: "إعادة الإرسال", resendIn: "إعادة الإرسال",
       wrong: "رمز خاطئ. بقيت محاولتان.", verified: "تم التحقق",
@@ -1767,7 +1767,7 @@
 
   const words = {
     en: { title: "New transfer", label: "Note to beneficiary", value: "Invoice INV-2041, September supplies", long, more: ", due by the end of October", help: "Shown on their statement", error: "Note is too long", to: "To", name: "Nour Trading", amount: "Amount", next: "Review transfer" },
-    ar: { title: "تحويل جديد", label: "ملاحظة للمستفيد", value: "فاتورة INV-2041، توريدات سبتمبر", long: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا في الرياض، الدفعة الثانية من ثلاث دفعات حسب عقد التوريد الموقّع، أمر الشراء رقم 118", more: "، تستحق قبل نهاية شهر أكتوبر القادم", help: "تظهر في كشف حسابه", error: "الملاحظة طويلة", to: "إلى", name: "مؤسسة نور التجارية", amount: "المبلغ", next: "مراجعة التحويل" },
+    ar: { title: "تحويل جديد", label: "ملاحظة للمستفيد", value: "فاتورة INV-2041، توريدات سبتمبر", long: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا في الرياض، الدفعة الثانية من ثلاث دفعات حسب عقد التوريد الموقّع، أمر الشراء رقم 118", more: "، تستحق قبل نهاية شهر أكتوبر القادم", help: "تظهر في كشف حسابه", error: "الملاحظة طويلة", to: "إلى", name: "نور للتجارة", amount: "المبلغ", next: "مراجعة التحويل" },
   };
 
   function fieldNode() {
@@ -2067,7 +2067,7 @@
       title: { checkbox: "الأجهزة", radio: "التسوية", toggle: "البطاقة", row: "المقاس", card: "نوع الحساب", plan: "باقة الجهاز", image: "نوع النشاط", nav: "الرئيسية" },
       checks: ["العليا · كاشير 1", "العليا · كاشير 2", "الملقا"], radios: ["يومي", "أسبوعي", "فوري"], toggles: ["المدفوعات الإلكترونية", "الدفع اللاتلامسي", "الدولي"], sizes: ["صغير", "وسط", "كبير"],
       cards: [["أعمال", "للشركات المسجلة"], ["عمل حر", "لحاملي وثيقة العمل الحر"]],
-      plans: [["إيجار سنوي", "تُدفع سنويًا، أقل بـ 20%", "79", "شهريًا"], ["إيجار شهري", "ألغِ في أي وقت", "99", "شهريًا"]],
+      plans: [["إيجار سنوي", "تُدفع سنوياً، أقل بـ 20%", "79", "شهرياً"], ["إيجار شهري", "ألغِ في أي وقت", "99", "شهرياً"]],
       images: [["مطعم", "مطاعم ومقاهٍ ومطابخ سحابية"], ["متجر", "متاجر التجزئة والأزياء"]],
       tiles: [["نقاط البيع", "12 جهازاً", "pos"], ["البطاقات", "3 نشطة", "cards"]],
       next: "متابعة",
@@ -2423,7 +2423,7 @@
   const statuses = [["placeholder", "Placeholder"], ["filled", "Filled"], ["open", "Open"], ["error", "Error"], ["disabled", "Disabled"]];
   const caption = { web: "Web app", ios: "iOS app", android: "Android app" };
   const titles = { en: { select: "Transfer", combobox: "Add beneficiary", multi: "Reports" }, ar: { select: "التحويل", combobox: "إضافة مستفيد", multi: "التقارير" } };
-  const errors = { en: { select: "Choose a purpose to continue", combobox: "Choose a bank to continue", multi: "Choose a branch to continue" }, ar: { select: "اختر الغرض للمتابعة", combobox: "اختر البنك للمتابعة", multi: "اختر فرعًا للمتابعة" } };
+  const errors = { en: { select: "Choose a purpose to continue", combobox: "Choose a bank to continue", multi: "Choose a branch to continue" }, ar: { select: "اختر الغرض للمتابعة", combobox: "اختر البنك للمتابعة", multi: "اختر فرعاً للمتابعة" } };
 
   /* The rest of the screen around the field: two rows and the primary action. */
   const forms = {
@@ -2693,7 +2693,7 @@
       ] },
     },
     ar: {
-      inbox: { title: "الوارد", tabs: [["المهام", 3, [["اعتماد تحويل", "نور التجارية"], ["مراجعة فاتورة", "INV-2041"], ["تأكيد مستفيد", "النور اللوجستية"]]], ["التحديثات", 4, [["رفع حد البطاقة", "بطاقة المشتريات"], ["كشف الحساب جاهز", "سبتمبر 2026"], ["صرف الرواتب", "42 موظفًا"]]]] },
+      inbox: { title: "الوارد", tabs: [["المهام", 3, [["اعتماد تحويل", "نور للتجارة"], ["مراجعة فاتورة", "INV-2041"], ["تأكيد مستفيد", "النور اللوجستية"]]], ["التحديثات", 4, [["رفع حد البطاقة", "بطاقة المشتريات"], ["كشف الحساب جاهز", "سبتمبر 2026"], ["صرف الرواتب", "42 موظفاً"]]]] },
       card: { title: "بطاقة المشتريات", tabs: [
         ["نظرة عامة", 0, [["المتاح", { sar: "18,400.00" }], ["الحالة", "نشطة"], ["البطاقة", "•••• 4821"]]],
         ["الحدود", 0, [["الحد الشهري", { sar: "25,000.00" }], ["لكل عملية", { sar: "5,000.00" }], ["المصروف هذا الشهر", { sar: "6,600.00" }]]],
@@ -4491,7 +4491,7 @@
     },
     ar: {
       send: "إرسال أموال", to: "إلى", supplier: "شركة المراعي", from: "من", account: "الحساب الرئيسي •• 4410", amount: "المبلغ", next: "متابعة",
-      limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "على المسار", limitNote: "قريب من الحد",
+      limits: "حدود البطاقة", card: "تفعيل البطاقة", goals: "الأهداف", savings: "هدف الادخار", setup: "إعداد الحساب", done: "تم 3 من 4", goalNote: "حسب الخطة", limitNote: "قريب من الحد",
       steps: ["المستفيد", "المبلغ", "المراجعة", "الموافقة"],
       check: [["تم الطلب", "تم في 14 أكتوبر", "done"], ["طُبعت البطاقة", "تم في 18 أكتوبر", "done"], ["فعّل بطاقتك", "اضغط تفعيل عند وصول البطاقة.", "current", "تفعيل"], ["عيّن الرقم السري", "متاح بعد التفعيل.", "upcoming"]],
     },
@@ -4971,7 +4971,7 @@
   const names = { divided: "Divided", card: "Card", compact: "Compact", grouped: "Grouped", detail: "Detail" };
   const titles = {
     en: { divided: "Help", card: "Card", compact: "Filters", grouped: "Help", detail: "Payment" },
-    ar: { divided: "المساعدة", card: "البطاقة", compact: "التصفية", grouped: "المساعدة", detail: "الدفعة" },
+    ar: { divided: "المساعدة", card: "البطاقة", compact: "الفلاتر", grouped: "المساعدة", detail: "الدفعة" },
   };
 
   function items() {
@@ -5225,7 +5225,7 @@
     const card = el("div", "lst-screen-card");
     if (state.component === "item") {
       const rows = ar
-        ? [["cards", "البطاقة", "الحدود والرمز"], ["bell", "الإشعارات", "المدفوعات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "دخول اليوم"]]
+        ? [["cards", "البطاقة", "الحدود والرقم السري"], ["bell", "الإشعارات", "المدفوعات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "دخول اليوم"]]
         : [["cards", "Cards", "Limits and PIN"], ["bell", "Alerts", "Payments"], ["users", "Team", "6 members"], ["shield-check", "Security", "Sign-in today"]];
       card.append(window.createList({ divided: true, items: rows.map(([icon, title, subtitle]) => window.createListItem({
         title, leading: { icon }, subtitle: state.lines === "1" ? "" : subtitle, meta: state.lines === "3" ? (ar ? "منذ يومين" : "2 days ago") : "", onClick: () => {},
@@ -5919,7 +5919,7 @@
     screen.dir = ar ? "rtl" : "ltr";
     screen.lang = lang;
     const names = ar
-      ? [["البيك", 12], ["بنده", -105.7], ["الدانوب", -199.4], ["اس تي سي", 293.1], ["كودو", -386.8]]
+      ? [["البيك", 12], ["بنده", -105.7], ["الدانوب", -199.4], ["إس تي سي باي", 293.1], ["كودو", -386.8]]
       : [["Al Baik", 12], ["Panda", -105.7], ["Danube", -199.4], ["STC Pay", 293.1], ["Kudu", -386.8]];
     /* Fewer rows on a phone, so the loading rows below them are never cut. */
     const rows = window.createList({
@@ -5940,7 +5940,7 @@
       else if (state.pattern === "step") screen.append(window.createPagination({ kind: "step", lang, page: state.page, pages: 248, total: 248, size: 1, onPage: go }));
       else screen.append(window.createPagination({ kind: "more", lang, page: 1, pages: 25, total: 248, size: 5 }));
     }
-    return { title: ar ? "المعاملات" : "Transactions", address: "business.hala.com", node: screen };
+    return { title: ar ? "العمليات" : "Transactions", address: "business.hala.com", node: screen };
   }
 
   const WEB = {
@@ -6157,7 +6157,7 @@
     const overCards = state.pattern === "menu" || MOBILE.includes(state.pattern);
     const names = overCards
       ? (ar ? ["التسويق •• 4417", "العمليات •• 2086", "السفر •• 7731", "الوقود •• 9902"] : ["Marketing •• 4417", "Operations •• 2086", "Travel •• 7731", "Fuel •• 9902"])
-      : (ar ? ["البيك", "مكتبة جرير", "شركة نور", "كريم", "بنده"] : ["Al Baik", "Jarir Bookstore", "Nour Trading", "Careem", "Panda"]);
+      : (ar ? ["البيك", "مكتبة جرير", "نور للتجارة", "كريم", "بنده"] : ["Al Baik", "Jarir Bookstore", "Nour Trading", "Careem", "Panda"]);
     names.forEach((name) => stage.append(el("div", "ov-web-row", name)));
     if (!MOBILE.includes(state.pattern)) {
       if (state.pattern === "menu") {

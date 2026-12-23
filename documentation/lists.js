@@ -132,7 +132,7 @@
 
   function settings(ar) {
     const rows = ar
-      ? [["cards", "إعدادات البطاقة", "الحدود والرمز والتجميد"], ["bell", "الإشعارات", "المدفوعات والموافقات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "آخر تسجيل دخول اليوم", "حُدّث قبل يومين"]]
+      ? [["cards", "إعدادات البطاقة", "الحدود والرقم السري والتجميد"], ["bell", "الإشعارات", "المدفوعات والموافقات"], ["users", "الفريق", "6 أعضاء"], ["shield-check", "الأمان", "آخر تسجيل دخول اليوم", "حُدّث قبل يومين"]]
       : [["cards", "Card settings", "Limits, PIN and freeze"], ["bell", "Notifications", "Payments and approvals"], ["users", "Team", "6 members"], ["shield-check", "Security", "Last sign-in today", "Updated 2 days ago"]];
     return createList({
       label: ar ? "الإعدادات" : "Settings",
@@ -207,7 +207,7 @@
       )],
       [label("List item · hidden value", "A masked amount with its own button."), box(masked())],
       [label("List item · Arabic"), arabic(
-        createListItem({ title: "إعدادات البطاقة", subtitle: "الحدود والرمز والتجميد", leading: lead, onClick: () => {} }),
+        createListItem({ title: "إعدادات البطاقة", subtitle: "الحدود والرقم السري والتجميد", leading: lead, onClick: () => {} }),
         createListItem({ title: "استخدام دولي", subtitle: "بطاقة المشتريات", value: "مفعّل", leading: { icon: "wallet" } }),
       )],
       [label("Transaction row", "In is green with +, Out is primary with −, Declined is struck through and keeps its badge."), box(

@@ -112,7 +112,7 @@
     host.append(matrix(Object.keys(SIZES), TONES, (column, tone) => box(createProgressBar({ tone, size: SIZES[column], value: 60, label: `${tone} ${column}` }))));
     host.append(lines([
       ...[0, 20, 40, 60, 80, 100].map((value) => [`Value ${value}`, box(createProgressBar({ value, label: `${value}%` }))]),
-      ["Arabic", rtl(box(createProgressBar({ value: 60, label: "٦٠%" })))],
+      ["Arabic", rtl(box(createProgressBar({ value: 60, label: "60%" })))],
     ]));
   }
 
