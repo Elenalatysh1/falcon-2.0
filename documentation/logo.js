@@ -21,10 +21,10 @@
 
   /* place, logo, height, unit, notes */
   const PLACES = [
-    ["Web header", "word", 40, "px", "At the start of the bar. Opens the home page"],
-    ["Sidebar, open", "word", 40, "px", "Next to the button that closes it"],
-    ["Sidebar, closed", "app", 32, "px", "Opens the sidebar"],
-    ["Website header on a phone", "word", 32, "px", "At the start of the bar. Opens the home page"],
+    ["Web header", "word", 24, "px", "At the start of the bar. Opens the home page"],
+    ["Sidebar, open", "word", 22, "px", "Next to the button that closes it"],
+    ["Sidebar, closed", "symbol", 28, "px", "Opens the sidebar"],
+    ["Website header on a phone", "word", 24, "px", "At the start of the bar. Opens the home page"],
     ["App, sign in", "word", 32, "pt / dp", "Above the first field"],
     ["App, home", "symbol", 28, "pt / dp", "Before the greeting"],
     ["App, launch", "symbol", 64, "pt / dp", "In the centre. No text"],
@@ -32,7 +32,8 @@
   const LOGOS = [["word", "Wordmark"], ["symbol", "Symbol"], ["app", "App icon"]];
   const nameOf = (kind) => LOGOS.find(([key]) => key === kind)[1];
   const RATIO = { word: 126 / 40, symbol: 1 };
-  const HEIGHTS = { word: [40, 32], symbol: [64, 28], app: [32, 24] };
+  const SMALLEST = 22;
+  const HEIGHTS = { word: [24, 22, 32], symbol: [28, 64], app: [32, 24] };
 
   /* Logo / App icon in Figma: surface, outline, brand mark, mono mark */
   const SURFACES = [
@@ -185,7 +186,7 @@
   function webHeader(arabic) {
     const links = el("div", "lo-links");
     (arabic ? ["الحسابات", "البطاقات", "الأسعار"] : ["Accounts", "Cards", "Pricing"]).forEach((text) => links.append(el("span", "", text)));
-    const node = frame("header", mark("word", 40, "", "Hala"), links, push(window.createButton({ label: arabic ? "افتح حساباً" : "Open account", size: "sm" })));
+    const node = frame("header", mark("word", 24, "", "Hala"), links, push(window.createButton({ label: arabic ? "افتح حساباً" : "Open account", size: "sm" })));
     if (arabic) {
       node.dir = "rtl";
       node.lang = "ar";
@@ -404,7 +405,7 @@
     colour: "green",
     surface: "white",
     tone: "brand",
-    height: 40,
+    height: 24,
     clear: "on",
     platform: startPlatform,
     theme: scroll?.dataset.theme === "dark" ? "dark" : "light",
@@ -472,7 +473,7 @@
           ["Name in Figma", figmaName],
           ["Size", `${width} × ${state.height}`],
           isApp ? ["Corner", "6"] : ["Clear space", `${state.height / 4} on every side`],
-          isApp ? ["For", "Closed sidebar, link chip, account header"] : ["Smallest", state.logo === "word" ? "80 wide" : "20 high"],
+          isApp ? ["For", "Notification, link chip, account header"] : ["Smallest", state.logo === "word" ? `${SMALLEST} high, ${widthOf("word", SMALLEST)} wide` : "20 high"],
           ["Colour", isApp ? `${state.tone === "mono" ? surface[5] : surface[4]} on ${surface[2]}` : tokens],
           ["In Arabic", "Stays the same"],
         ].forEach(([term, text]) => {
@@ -520,23 +521,23 @@
       smallest.style.inlineSize = "100%";
       smallest.style.minBlockSize = "112px";
       smallest.append(
-        specimen(mark("word", 80 / RATIO.word, "", "Hala, smallest wordmark"), "Wordmark", "80 px, 20 mm in print"),
-        specimen(mark("symbol", 20, "", "Hala, smallest symbol"), "Symbol", "20 px, 6 mm in print"),
+        specimen(mark("word", SMALLEST, "", "Hala, smallest wordmark"), "Wordmark", "22 px high, 20 mm wide in print"),
+        specimen(mark("symbol", 20, "", "Hala, smallest symbol"), "Symbol", "20 px high, 6 mm in print"),
         specimen(tile(16, { part: 0.75, radius: "4px" }), "Favicon", "16 px, on a green tile"),
       );
       space.append(board([
         ["Clear space", "2x is a quarter of the height of the logo.", zone],
-        ["Smallest size", "Drawn at real size. Under 80 px use the symbol, under 24 px put it on a green tile.", smallest],
+        ["Smallest size", "Drawn at real size. When the wordmark would be under 22 px high, use the symbol. Under 24 px, put the symbol on a green tile.", smallest],
       ]));
 
       const product = withId("logo-product", section("In the product", "One logo on a screen, at the start of the bar."));
       const panel = (name) => window.createButton({ label: name, icon: "sidebar", iconOnly: true, variant: "ghost", size: "sm" });
-      const rail = frame("rail", appIcon(32, "white", "brand"));
+      const rail = frame("rail", mark("symbol", 28, "", "Hala"));
       const launches = [launch(false), launch(true)];
       product.append(board([
-        ["Web header", "Wordmark, 40 high. Opens the home page.", webHeader(false)],
+        ["Web header", "Wordmark, 24 high. Opens the home page.", webHeader(false)],
         ["Web header in Arabic", "The same logo, at the right.", webHeader(true)],
-        ["Sidebar", "Wordmark, 40 high. When it closes, the app icon, 32.", frame("side", mark("word", 40, "", "Hala"), panel("Close sidebar")), rail],
+        ["Sidebar", "Wordmark, 22 high. When it closes, the symbol, 28 high.", frame("side", mark("word", 22, "", "Hala"), panel("Close sidebar")), rail],
         ["App, sign in", "Wordmark, 32 high.", signIn()],
         ["App, home", "Symbol, 28 high.", appHome()],
         ["App, launch", "Symbol, 64 high, in the centre. No text.", ...launches],
@@ -601,8 +602,8 @@
       [
         [true, "Use the files as they are.", () => well(mark("word", 40))],
         [false, "Stretch, redraw or recolour the logo.", () => well(stretched(), mark("symbol", 40, "--ref-warning-350"))],
-        [true, "Use the symbol when there is no room for 80 px.", () => well(mark("symbol", 28))],
-        [false, "Make the wordmark smaller than 80 px.", () => well(mark("word", 14))],
+        [true, "Use the symbol when the wordmark does not fit at 22 px high.", () => well(mark("symbol", 28))],
+        [false, "Make the wordmark smaller than 22 px high.", () => well(mark("word", 14))],
         [true, "Put white on green, on ink or on a calm photo.", () => colourWell("on-green")],
         [false, "Put green on a busy photo or on another strong colour.", () => {
           const node = well(mark("word", 40));
@@ -629,9 +630,9 @@
 
       panes.usage.replaceChildren(
         rows("Which one to use", "Start with the wordmark.", [
-          ["Wordmark", "When there is room for 80 px or more: website, sign in, documents, emails."],
+          ["Wordmark", "When it fits at 22 px high or more: website, sidebar, sign in, documents, emails."],
           ["Symbol", "When the place is small, or people already know that they are in Hala."],
-          ["App icon", "The symbol on a tile: closed sidebar, link chips, notifications, the phone home screen."],
+          ["App icon", "The symbol on a tile: link chips, notifications, the phone home screen."],
         ]),
         rows("Where it goes", "The logo says where people are. It does not decorate.", [
           ["Header", "At the start of the bar: left in English, right in Arabic. It opens the home page."],
@@ -670,7 +671,7 @@
         ["Width at 40 high", "126", "40"],
         ["x, the H stem", "1/8 of the height", "1/8 of the height"],
         ["Clear space, 2x", "1/4 of the height", "1/4 of the height"],
-        ["Smallest on a screen", "80 px wide", "20 px high"],
+        ["Smallest on a screen", "22 px high, 69 px wide", "20 px high"],
         ["Smallest in print", "20 mm wide", "6 mm high"],
       ]));
 
@@ -727,7 +728,7 @@
       ]));
 
       panes.changelog.append(changelog([
-        ["2026-12-23", "Code", "Navigation: the wordmark is 40 high on the web and 32 on a phone, as drawn in Figma. The closed sidebar has the app icon."],
+        ["2026-12-23", "Code", "Navigation: the wordmark is 22 high in the open sidebar and 24 in a header. The closed sidebar has the symbol, 28 high. The smallest wordmark is 22 high."],
         ["2026-12-23", "Docs", "Green tiles use green/700, as in Figma. Clear space is drawn at its real size, and the payment networks have their official marks."],
         ["2026-12-23", "Docs", "Page rebuilt: choose the logo, its colour and its height, see each place at real size, and copy iOS, Android and web code."],
       ]));

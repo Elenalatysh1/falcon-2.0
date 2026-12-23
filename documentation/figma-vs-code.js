@@ -30,7 +30,7 @@
     ["Text on the Icons board", "icons", "Eight cards still say Lucide and 1.7", "Hala icons with a 1.5 line", "figma"],
     ["Share bar description", "charts", "Says Other uses chart/bar-muted", "chart/average, like the component", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
-    ["Logo in the side menu", "logo", "The text says 22 and 28, the component is 40 and 32", "40 and 32", "decision"],
+    ["Logo in the sidebar and header", "logo", "The text says 22, 28 and 24. The components are still 40 and 32", "22, 28 and 24", "figma"],
     ["Spinners with Reduce Motion", "motion", "One board says stop, another says keep turning", "They keep turning", "decision"],
     ["Cards on the web summary", "summary-confirm", "glass/edge-tint, which disappears in Dark", "background/sunken", "decision"],
   ];

@@ -70,7 +70,7 @@
 .scr-phone .scr-flow-content { flex: none; padding: 0; }
 .scr-flow-top { display: grid; flex: none; }
 .scr-flow-top .scr-flow-bar { block-size: var(--layout-topbar); padding-inline: var(--space-20); border-block-end: var(--stroke-default) solid var(--border-quiet); }
-.scr-flow-top .nv-word { block-size: var(--space-32); }
+.scr-flow-top .nv-word { block-size: var(--space-24); }
 .scr-flow-top .scr-flow-steps { padding: var(--space-16) var(--space-16) 0; }
 .scr-url { display: grid; place-items: center; margin-inline: var(--space-12); padding-block: var(--space-8); border-radius: var(--radius-12); background: var(--background-sunken); color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 

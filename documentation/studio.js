@@ -5671,7 +5671,7 @@
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
       [["2026-12-23", "Code", "The backdrop of the menu drawer fades in 200 ms and out 130 ms, like Figma."],
-        ["2026-12-23", "Code", "The logo is as drawn in Figma: wordmark 40 on the web and 32 on a phone, app icon 32 in the closed sidebar."],
+        ["2026-12-23", "Code", "Logo sizes: wordmark 22 in the open sidebar and 24 in a header, symbol 28 in the closed sidebar."],
         ["2026-12-23", "Code", "The icon of the open page in the sidebar is green, like Figma. Other dark icons have a lighter second tone."],
         ["2026-12-22", "Code", "The red counter is darker, so its number reads. Same change in Figma."],
         ["2026-12-14", "Code", "Sidebar matches Figma: flush panel, selected fill without a side bar, dark focus ring, neutral counters, search moved to the web top bar, sans account line. Plain close icon and Android arrow back."],
