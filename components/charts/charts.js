@@ -18,6 +18,7 @@
  * createLegendItem({ label, labelAr, value, tone }, { lang, percent })
  * createLineChart({ values, labels, low, high, threshold, thresholdLabel, crosshair, label, describe, lang, onHover })
  *   values are amounts. low and high are the amounts at the bottom and the top of the plot, threshold is an amount or false.
+ *   thresholdLabel is the words only, the amount follows by itself.
  *   label and describe(index, value) make it a slider for the keyboard and screen readers. onHover(index, value), then onHover(null) on leave.
  *
  * Amounts and percents stay left to right in Arabic.
@@ -83,8 +84,8 @@
   }
 
   /* A figure below zero keeps its minus, such as the net of a month that spent more than it made. */
-  function amount(value, size) {
-    return window.createAmount ? createAmount(value, { size: size || "s", signed: value < 0 }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
+  function amount(value, size, kind) {
+    return window.createAmount ? createAmount(value, { size: size || "s", signed: value < 0, kind }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
   }
 
   /* tone says good (up) or bad (down); direction is the arrow, when it differs: less spend is good news. */
@@ -96,10 +97,10 @@
       : el("span", "ch-mono", label);
   }
 
-  /* "Payroll due · ⃁ 340,000": the label of a threshold, with the Riyal sign. */
-  function dueLabel(className, lang, value) {
+  /* "Payroll due ⃁ 340,000": the label of a threshold, then its amount with the Riyal sign. */
+  function dueLabel(className, lang, value, text) {
     const node = el("span", className);
-    node.append(el("span", "", lang === "ar" ? "الرواتب · " : "Payroll due · "), window.createAmount ? createAmount(value, { size: "xs", whole: true }) : String(value));
+    node.append(el("span", "", text || (lang === "ar" ? "الرواتب" : "Payroll due")), window.createAmount ? createAmount(value, { size: "xs", whole: true }) : String(value));
     return node;
   }
 
@@ -266,12 +267,13 @@
     const totals = el("div", "flt-total-wrap");
     const kicker = el("span", "flt-kicker", options.title || copy.appTitle);
     const total = el("span", "ch-total");
-    total.append(amount(options.state === "empty" ? 0 : options.total == null ? 288410 : options.total, "l"));
+    const empty = options.state === "empty";
+    total.append(amount(empty ? 0 : options.total == null ? 288410 : options.total, "l", empty ? "muted" : undefined));
     const delta = el("span", "ch-delta");
     delta.append(trend(`${options.trend == null ? "6.2" : options.trend}%`, "up"), el("span", "", copy.vs));
     totals.append(kicker, total);
     /* No sales, so nothing to compare. */
-    if (options.state !== "empty") totals.append(delta);
+    if (!empty) totals.append(delta);
     const tools = el("div", "flt-chart-tools");
     const periods = lang === "ar" ? ["أسبوع", "شهر", "3 أشهر", "سنة"] : ["7D", "1M", "3M", "1Y"];
     let period = options.period || 0;
@@ -378,7 +380,7 @@
     }
     const total = el("div", "ch-app-total");
     total.append(el("span", "ch-caption", options.title || copy.appTitle));
-    total.append(amount(empty ? 0 : (options.total == null ? 288410 : options.total), "l"));
+    total.append(amount(empty ? 0 : (options.total == null ? 288410 : options.total), "l", empty ? "muted" : undefined));
     if (!empty) {
       const row = el("div", "ch-trend-row");
       row.append(trend(`${options.trend == null ? "6.2" : options.trend}%`, "up"), el("span", "ch-caption", copy.vs));
@@ -551,7 +553,7 @@
     if (threshold !== false) {
       const rule = el("div", "ch-threshold");
       rule.style.insetBlockEnd = `${((threshold - low) / (high - low || 1)) * 100}%`;
-      rule.append(options.thresholdLabel ? el("span", "ch-threshold-label", options.thresholdLabel) : dueLabel("ch-threshold-label", lang, threshold));
+      rule.append(dueLabel("ch-threshold-label", lang, threshold, options.thresholdLabel));
       plot.append(rule);
     }
     const cross = el("div", "ch-cross");

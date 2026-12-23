@@ -391,6 +391,9 @@
 
 .ch-threshold-label {
   position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
   inset-inline-end: 0;
   inset-block-end: calc(var(--space-4) / 2);
   padding-inline: var(--space-4);
@@ -611,6 +614,9 @@
 
 .ch-line-payroll {
   position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
   inset-inline-end: 0;
   padding-inline: var(--space-4);
   background: var(--background-primary);

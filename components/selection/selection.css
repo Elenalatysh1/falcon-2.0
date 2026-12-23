@@ -64,7 +64,7 @@
   border: var(--stroke-1-5) solid var(--control-border);
   border-radius: var(--radius-5);
   background: var(--background-primary);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
   transition:
     background var(--motion-fast) var(--ease-out),
     border-color var(--motion-fast) var(--ease-out),
@@ -98,7 +98,7 @@
 .choice[data-kind="checkbox"][data-mixed="true"] .choice-box {
   background: var(--action-primary);
   border-color: var(--action-primary);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 
 .choice[data-kind="radio"][data-checked="true"] .choice-box {
@@ -268,11 +268,13 @@
 .choice[data-kind="radio"][data-error="true"][data-checked="true"] .choice-box {
   background: var(--error);
   border-color: var(--error);
+  color: var(--text-on-action);
 }
 
 .choice[data-kind="checkbox"][data-error="true"][data-mixed="true"] .choice-box {
   background: var(--error);
   border-color: var(--error);
+  color: var(--text-on-action);
 }
 
 .choice[data-kind="radio"][data-error="true"] .choice-box {
@@ -312,12 +314,14 @@
 .choice:disabled[data-checked="true"] .choice-box {
   background: var(--border-button);
   border-color: var(--border-button);
+  color: var(--text-on-action);
 }
 
 .choice[data-kind="checkbox"][data-disabled="true"][data-mixed="true"] .choice-box,
 .choice[data-kind="checkbox"]:disabled[data-mixed="true"] .choice-box {
   background: var(--border-button);
   border-color: var(--border-button);
+  color: var(--text-on-action);
 }
 
 .choice[data-kind="radio"][data-disabled="true"] .choice-box,

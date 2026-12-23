@@ -532,7 +532,7 @@ button.input-box {
   height: var(--size-badge-feature);
   border-radius: var(--radius-pill);
   background: var(--success);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 
 .input-status[data-status="error"] {
@@ -659,7 +659,7 @@ button.input-box {
   border: var(--stroke-1-5) solid var(--input-border-quiet);
   border-radius: var(--radius-pill);
   background: var(--background-primary);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -802,6 +802,14 @@ button.input-box {
   background: transparent;
 }
 
+.input-option:disabled .input-mark {
+  opacity: var(--opacity-45);
+}
+
+.input-option:disabled .input-option-code {
+  color: inherit;
+}
+
 .input-option:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--gap-input-label);
@@ -882,7 +890,7 @@ button.input-box {
   border: var(--stroke-1-5) solid var(--control-border);
   border-radius: var(--radius-4);
   background: var(--background-primary);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
   display: inline-flex;
   align-items: center;
   justify-content: center;

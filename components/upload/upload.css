@@ -120,7 +120,7 @@
   height: var(--space-20);
   border-radius: var(--radius-pill);
   background: var(--success);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 .upl-done .hala-icon { width: var(--type-overline-size); height: var(--type-overline-size); }
 

@@ -347,7 +347,7 @@
   width: var(--size-check);
   height: var(--size-check);
   background: var(--success);
-  color: var(--text-on-action);
+  color: var(--text-on-inverse);
 }
 
 .badge[data-variant="presence"][data-tone="verified"] .hala-icon {

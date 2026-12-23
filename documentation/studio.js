@@ -1363,7 +1363,7 @@
       nameError: "أدخل الاسم كما هو في السجل", nameOk: "تم التحقق عبر واثق",
       cr: "رقم السجل التجاري", password: "أنشئ كلمة مرور", sign: "كلمة المرور", mismatch: "كلمتا المرور غير متطابقتين",
       code: "أدخل الرمز", sent: "أُرسل برسالة نصية إلى +966 50 ••• •• 26", prompt: "لم يصلك الرمز؟", resend: "إعادة الإرسال", resendIn: "إعادة الإرسال",
-      wrong: "رمز خاطئ. بقيت محاولتان.", verified: "تم التحقق",
+      wrong: "رمز خاطئ. بقيت محاولتان.", verified: "تم التحقق من الرمز",
       phone: "رقم الجوال", phoneError: "أدخل 9 أرقام تبدأ بـ 5", phoneOk: "مطابق لسجل أبشر",
       amount: "المبلغ", available: "المتاح  175,000.00", over: "أكثر من رصيدك  175,000.00",
       date: "تاريخ الميلاد", link: "رابط المتجر", linkHint: "يفتح العملاء متجرك بهذا الرابط.", linkOk: "الرابط متاح",
@@ -1554,7 +1554,7 @@
   build({
     page: "inputs",
     title: "Input fields",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=650-1379`,
     source: `${REPO}/components/inputs`,
     fill(panes, api) {
@@ -1656,6 +1656,7 @@
           ["Password field", "Masked", "On, Off", code('type: "password" (show and hide button)')],
           ["Password strength, rule", "Level, Value", "Weak to Strong, Off, On", code("strength: true")],
           ["OTP code, OTP box", "Title, Description, State", "Empty, Active, Filled, Error, Success, Disabled", code("createOtp({ title, description, status })")],
+          ["OTP code", "Message, Success message", "Text (Arabic pairs)", code("wrong, verified")],
           ["Formatted field", "Type", "Phone, IBAN, Amount, Date, Link", code("format, prefix, mono")],
           ["Formatted field", "Show action", "On, Off", code("action: { label, onClick }")],
           ["Formatted field", "Show helper amount", "On, Off", code("amount: { available, limit }")],
@@ -1716,7 +1717,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "Success messages, the strength word and the reason under a disabled option use darker words. Same change in Figma."],
+      [["2026-12-23", "Code", "The check mark on a field, the password rules and the OTP reads in the dark theme, and a disabled option fades its picture too. Same change in Figma."],
+        ["2026-12-22", "Code", "Success messages, the strength word and the reason under a disabled option use darker words. Same change in Figma."],
         ["2026-12-14", "Code", "Fields match Figma: body and caption type, mono numbers, success green, status mark on success only, compact radius 8, OTP borders, and the Riyal sign in amounts."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."],
         ["2026-10-24", "Docs", "Page aligned with HALA DNA."],
@@ -2374,7 +2376,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma. The ring in a loading toggle turns once a second."],
+      [["2026-12-23", "Code", "The empty checkbox and radio have a darker line (3.6:1), and the check mark reads in the dark theme. Same change in Figma."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma. The ring in a loading toggle turns once a second."],
         ["2026-12-22", "Code", "Checkbox corner is 5, like Figma."],
         ["2026-12-14", "Code", "Controls match Figma: checkbox radius, hover colours, toggle knob and track, vertical Nav tiles, and the Riyal sign in amounts."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."]].forEach(([date, where, text]) => {
@@ -3030,7 +3033,7 @@
   build({
     page: "badges",
     title: "Badges",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4120-1094`,
     source: `${REPO}/components/badges`,
     fill(panes, api) {
@@ -3175,7 +3178,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "The red counter is darker (count, 4.7:1). The frosted badge on a light card keeps its dark words in the dark theme. Same change in Figma."],
+      [["2026-12-23", "Code", "The check mark on a presence badge reads in the dark theme. Same change in Figma."],
+        ["2026-12-22", "Code", "The red counter is darker (count, 4.7:1). The frosted badge on a light card keeps its dark words in the dark theme. Same change in Figma."],
         ["2026-12-14", "Code", "Badge colours, type and sizes now follow Figma."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -3308,7 +3312,7 @@
   build({
     page: "avatars",
     title: "Avatars",
-    updated: "14 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4245-27443`,
     source: `${REPO}/components/lists`,
     fill(panes, api) {
@@ -3443,7 +3447,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-14", "Code", "Avatar types, sizes, badges and Recipient item states now follow Figma."],
+      [["2026-12-23", "Code", "The status dot sits on the edge of the picture in M, L and XL. Same change in Figma."],
+        ["2026-12-14", "Code", "Avatar types, sizes, badges and Recipient item states now follow Figma."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic next to each group."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
@@ -4061,7 +4066,7 @@
   build({
     page: "feedback",
     title: "Feedback",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=757-30608`,
     source: `${REPO}/components/feedback`,
     fill(panes, api) {
@@ -4160,7 +4165,7 @@
         [
           ["Inline alert", "radius/12, padding 12 and 16, gap 12", code("--radius-12, --space-12, --space-16")],
           ["Alert title", "Label/Medium, status text", code("--type-label-medium-size")],
-          ["Alert action", "Label/Small, status solid; Warning uses strong", code("--status-*-solid, --status-warning-strong")],
+          ["Alert icon and action", "Icon 20 and Label/Small in status text; on Filled, text/on-action", code("--status-*-text, --text-on-action")],
           ["Alert filled", "status strong, text/on-action", code("--status-*-strong, --text-on-action")],
           ["Compact alert", "40 high, radius/8, padding 12, gap 8", code("--size-md, --radius-8, --space-12, --space-8")],
           ["Page banner", "radius/12, padding 12 and 20", code("--radius-12, --space-12, --space-20")],
@@ -4190,7 +4195,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Toasts rise 16 px in 300 ms and fade out in 200 ms, like Figma."],
+      [["2026-12-23", "Code", "Alert icons and the link in a compact alert use the darker words colour of their tone, so they read on the tint. Same change in Figma."],
+        ["2026-12-23", "Code", "Toasts rise 16 px in 300 ms and fade out in 200 ms, like Figma."],
         ["2026-12-22", "Code", "Times use text/label, the link in an inline alert uses the colour of its text, and the snackbar action and icon read in the dark theme. Same change in Figma."],
         ["2026-12-14", "Code", "Tone colours, radii, spacing, shadows and toast icons now follow Figma. Notifications can use links."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
@@ -4698,7 +4704,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "The check mark on a finished step reads in the dark theme. Same change in Figma."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-22", "Code", "The title of the current step is 15, like the other steps."],
         ["2026-12-14", "Code", "Added Progress ring, the Scheduled step status, the horizontal checklist and the Tablet stepper, all from Figma."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
@@ -5428,7 +5435,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons in the Quantity stepper have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "The check mark on a selected row reads in the dark theme. Same change in Figma."],
+        ["2026-12-23", "Code", "Dark icons in the Quantity stepper have a lighter second tone, like Figma."],
         ["2026-12-22", "Code", "Quantity stepper matches Figma: 28 buttons, a green plus, and a lowest and highest value. It can be used on its own. Product card: 12 from the edges, and in Arabic the stepper sits on the left."],
         ["2026-12-14", "Code", "Added Transaction detail, Product row and Product card from Figma; status, hidden amount and action on List item."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and one row per component."]].forEach(([date, where, text]) => {
@@ -6782,7 +6790,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "The drawer and the sheet start 50 ms after the backdrop, and fade with Reduce Motion."],
+      [["2026-12-23", "Code", "The check mark in a menu reads in the dark theme. Same change in Figma."],
+        ["2026-12-23", "Code", "The drawer and the sheet start 50 ms after the backdrop, and fade with Reduce Motion."],
         ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-22", "Code", "The filter sheet uses Shadow/Overlay, like Figma."],
         ["2026-12-14", "Code", "Filters match Figma: pills, popovers, applied tags, filter bar, drawer, chart and card headers, mobile row and sheet, with Arabic."],
@@ -6843,7 +6852,7 @@
   build({
     page: "data-tables",
     title: "Data tables",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4330-47702`,
     source: `${REPO}/components/tables`,
     fill(panes, api) {
@@ -6969,7 +6978,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "The row menu uses Shadow/Menu, like Figma."],
+      [["2026-12-23", "Code", "The check mark in a selected row reads in the dark theme. Same change in Figma."],
+        ["2026-12-22", "Code", "The row menu uses Shadow/Menu, like Figma."],
         ["2026-12-14", "Code", "Data table follows Figma: Bulk bar scopes, Skeleton rows, Empty and Error states, and Table filters from the Filters parts."],
         ["2026-12-14", "Docs", "New page layout: rules, parts and platforms moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -7205,7 +7215,7 @@
   build({
     page: "time-picker",
     title: "Time picker",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=6083-134221`,
     source: `${REPO}/components/time-picker`,
     fill(panes, api) {
@@ -7323,7 +7333,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "Closed, the summary and the note of the opening hours card use text/label. Same change in Figma."],
+      [["2026-12-23", "Code", "The note in the opening hours card has 12 more space above it, and Next day uses text/label. Same change in Figma."],
+        ["2026-12-22", "Code", "Closed, the summary and the note of the opening hours card use text/label. Same change in Figma."],
         ["2026-12-15", "Code", "Time picker follows Figma: field, slot list, columns, opening hours, wheel and dial, with Arabic copy."],
         ["2026-12-15", "Docs", "New page layout: which picker and do and don’t moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -7549,7 +7560,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "The check mark on an uploaded file reads in the dark theme. Same change in Figma."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-15", "Code", "File upload follows Figma: dropzone, file row, document slot, import check, with Arabic copy."],
         ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -7638,7 +7650,7 @@
   build({
     page: "charts",
     title: "Charts",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4403-109583`,
     source: `${REPO}/components/charts`,
     fill(panes, api) {
@@ -7742,6 +7754,7 @@
         ["Ranked row", "Style, Direction", "Bar, Sparkline, Sparkline stacked", code('createRankedRow({ style, label, amount, lang })')],
         ["Sparkline", "Shape, Tone", "Rising, Falling, Flat; Positive, Negative, Neutral", code('createSparkline({ shape, tone })')],
         ["Line chart", "Show threshold, Show crosshair, Direction", "On, Off; LTR, RTL", code('createLineChart({ threshold, crosshair, lang })')],
+        ["Line chart", "Threshold label, Amount text", "Text (Arabic pairs), amount", code('createLineChart({ thresholdLabel, threshold })')],
         ["Not in Figma", "Kept from the earlier page", "Cash flow with a hover tip, balance line, spark rows, category meter", code('createCashFlowChart(), createBalanceLine(), createSparkRows(), createCategoryMeter()')],
         ["Not in Figma", "Options on Bar chart", "Mute the other bars on select, values on the grid lines, In / Out / Net tip on a pair bar", code('createBarChart({ muteOthers, axisAmounts, flow })')],
       ]));
@@ -7771,7 +7784,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "Other in a Share bar uses chart/average, so it shows on the card. Same change in Figma."],
+      [["2026-12-23", "Code", "The threshold label is words and a real amount with the Riyal sign. With no sales, the total is grey. Same change in Figma."],
+        ["2026-12-22", "Code", "Other in a Share bar uses chart/average, so it shows on the card. Same change in Figma."],
         ["2026-12-15", "Code", "Charts follow Figma: single and pair bars, Bar chart counts, Chart card web and app, Share bar legends, three Ranked row styles, Sparkline shapes and tones, Line chart."],
         ["2026-12-15", "Docs", "New page layout: do and don't moved into the tabs, phone screens added, Arabic as a row in each group."]].forEach(([date, where, text]) => {
         const row = el("div");

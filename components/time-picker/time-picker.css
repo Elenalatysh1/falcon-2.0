@@ -110,7 +110,7 @@
 
 .tp-option-copy small,
 .tp-next {
-  color: var(--text-tertiary);
+  color: var(--text-label);
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
@@ -278,7 +278,7 @@
 }
 
 .tp-hours-note {
-  padding-top: var(--space-8);
+  padding-top: var(--space-12);
 }
 
 .tp-day {

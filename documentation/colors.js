@@ -39,7 +39,7 @@
     ["chart/4", "--chart-4", "scheduled/300", "", "#a78bfa", "", "Fourth"],
     ["chart/grid", "--chart-grid", "neutral/150-soft", "neutral/800", "#eef2f0", "#262626", "Grid lines"],
     ["text/on-action", "--text-on-action", "", "", "#ffffff", "", "Text and icons on the green button"],
-    ["text/on-inverse", "--text-on-inverse", "", "", "#ffffff", "#171717", "Text on ink buttons and tooltips"],
+    ["text/on-inverse", "--text-on-inverse", "", "", "#ffffff", "#171717", "Text on ink buttons and tooltips, and check marks"],
     ["background/inverse-hover", "--background-inverse-hover", "", "", "#1d332d", "#e5e5e5", "Ink button hover and pressed"],
     ["background/pressed", "--background-pressed", "", "", "#e9efec", "#333333", "Pressed secondary, quiet and ghost"],
     ["border/control-hover", "--border-control-hover", "", "", "#c3d0cb", "#a3a3a3", "Secondary button hover border"],
@@ -51,7 +51,7 @@
     ["background/selected", "--background-selected", "green/25", "", "#f3fbf8", "#1a3a30", "Selected row in menus and lists"],
     ["background/disabled", "--background-disabled", "", "", "#eef2f0", "#2a2a2a", "Disabled buttons, chips and tiles"],
     ["action/ghost-text", "--action-ghost-text", "green/800", "green/300", "#0e7c62", "#9dd3c2", "Ghost and text button label"],
-    ["control/border", "--control-border", "", "", "#8a9c96", "#7c8984", "Checkbox and radio border, off"],
+    ["control/border", "--control-border", "", "", "#7c8984", "#7c8984", "Checkbox and radio border, off"],
     ["control/on-pressed", "--control-on-pressed", "", "", "#086a51", "#4fbf9e", "Checked control while pressed"],
     ["control/track-pressed", "--control-track-pressed", "", "", "#bfc9c5", "#4a4f4d", "Toggle track while pressed, off"],
     ["error/track", "--error-track", "", "", "#f3c4c4", "#5a2a2e", "Toggle track in error, off"],
@@ -621,7 +621,7 @@ fun Sample() {
     page: "colors",
     group: ["Foundations", "#colors"],
     title: "Colors",
-    updated: "22 Dec 2026",
+    updated: "23 Dec 2026",
     lede: "Hala green is for the brand and primary actions only. Ink carries text, surfaces stay white and mint grey, and status colours only show status.",
     figma: `${FIGMA_FILE}?node-id=3-3`,
     source: `${REPO}/styles/foundations.css`,
@@ -751,6 +751,7 @@ fun Sample() {
         ["Scheduled badge", "status/scheduled/text", "status/scheduled/tint", 4.5],
         ["Expired badge", "status/expired/text", "status/expired/tint", 4.5],
         ["Checked control", "action/primary", "background/primary", 3],
+        ["Check mark", "text/on-inverse", "action/primary", 3],
         ["Checkbox border", "control/border", "background/primary", 3],
       ]));
       panes.accessibility.append(checks, rows("Rules", "What colour alone cannot do.", [
@@ -761,6 +762,7 @@ fun Sample() {
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-23", "Code", "control/border is darker in Light: #7C8984, 3.6:1 on white. Check marks use text/on-inverse, so they read in Dark. Same change in Figma."],
         ["2026-12-22", "Code", "Colour variables now have the same names as in Figma. The old names are in the table below."],
         ["2026-12-22", "Code", "Labels, times and the average line are darker in Light. The red count is the same in both themes. Icons on ink surfaces are darker in Dark, and the green gradients end darker."],
         ["2026-12-22", "Code", "The destructive button uses error/soft, which is lighter than the badge background in Dark. Chart bars in Dark and the selected tab on glass match Figma."],
