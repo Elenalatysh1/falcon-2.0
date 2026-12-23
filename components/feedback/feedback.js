@@ -9,8 +9,10 @@
  *   title, description, action, secondary, time, avatar, icon,
  *   loading, progress, unread, dismissible,
  *   actions: "buttons" | "links"   (notification),
+ *   enter,                          plays the entrance once
  *   onAction, onSecondary, onDismiss, onActivate
  * })
+ * .leave() fades the message out, then removes it.
  */
 (function () {
   const catalog = {
@@ -118,6 +120,7 @@
       unread = false,
       dismissible = false,
       actions = "buttons",
+      enter = false,
       onAction,
       onSecondary,
       onDismiss,
@@ -234,6 +237,14 @@
       if (progress != null) root.style.setProperty("--feedback-progress", String(progress));
       root.append(bar);
     }
+
+    /* enter: plays the entrance once. leave(): plays the exit, then removes the message. */
+    if (enter) root.dataset.entering = "true";
+    root.leave = () => {
+      delete root.dataset.entering;
+      root.dataset.leaving = "true";
+      return Promise.allSettled(root.getAnimations().map((animation) => animation.finished)).then(() => root.remove());
+    };
 
     return root;
   }

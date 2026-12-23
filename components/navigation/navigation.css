@@ -1067,10 +1067,10 @@
 .nv-link[aria-expanded="true"] .hala-icon { transform: rotate(180deg); }
 
 /* Phone-browser drawer: slides in on the standard curve, leaves faster; rows rise in. */
-.nv-drawer { transition: translate var(--motion-drawer-exit) var(--ease-exit); }
+.nv-drawer { transition: translate var(--motion-drawer-exit) var(--ease-standard); }
 .nv-drawer[data-open="true"] { transition: translate var(--motion-drawer) var(--ease-standard); }
-.nv-scrim { transition: opacity var(--motion-backdrop-exit) var(--ease-exit); }
-.nv-scrim[data-open="true"] { transition: opacity var(--motion-drawer) var(--ease-standard); }
+.nv-scrim { transition: opacity var(--motion-backdrop-exit) var(--ease-in-out); }
+.nv-scrim[data-open="true"] { transition: opacity var(--motion-fast) var(--ease-in-out); }
 .nv-drawer[data-motion="open"][data-open="true"] .nv-item {
   animation: motion-rise-in var(--motion-standard) var(--ease-standard) both;
   animation-delay: calc(var(--motion-drawer) / 3 + var(--nv-order, 0) * var(--motion-stagger) / 2);

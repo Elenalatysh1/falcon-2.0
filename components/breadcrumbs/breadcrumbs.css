@@ -423,10 +423,8 @@ button.bc-row {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bc-heading,
-  .bc-tile,
   .bc-menu,
   .bc-screen {
-    animation: none;
+    animation-name: bc-fade;
   }
 }

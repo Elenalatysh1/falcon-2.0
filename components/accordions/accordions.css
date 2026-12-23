@@ -267,6 +267,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.accordion[data-variant="card"] .accordion-body { padding: var(--space-4) var(--space-12) var(--space-16); }
+
 .accordion[data-variant="card"] .accordion-lines {
   padding: var(--space-4) var(--space-16) var(--space-16);
   padding-inline-start: var(--space-56);
@@ -423,10 +425,8 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion-chevron,
   .accordion-panel,
-  .accordion-spinner,
   .accordion[data-variant="card"] .accordion-item,
   .accordion[data-variant="grouped"] .accordion-chevron {
     transition: none;
-    animation: none;
   }
 }

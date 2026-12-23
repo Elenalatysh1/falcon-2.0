@@ -129,9 +129,10 @@
 
   function toast(message) {
     const slot = mount("toast");
-    slot.replaceChildren(createFeedback({ kind: "toast", tone: "success", title: moneyText(message) }));
+    const note = createFeedback({ kind: "toast", tone: "success", title: moneyText(message), enter: true });
+    slot.replaceChildren(note);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => slot.replaceChildren(), 2600);
+    toastTimer = setTimeout(() => note.leave(), 2600);
   }
 
   function grant(key) {

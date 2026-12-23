@@ -604,7 +604,7 @@
   border: 0;
   padding: 0;
   background: var(--overlay-scrim-drawer);
-  animation: flt-fade var(--motion-fast) var(--ease-out);
+  animation: flt-fade var(--motion-fast) var(--ease-in-out);
   cursor: pointer;
 }
 
@@ -629,7 +629,7 @@
   top: 0;
   bottom: 0;
   inset-inline-end: 0;
-  animation: flt-drawer var(--motion-standard) var(--ease-standard);
+  animation: flt-drawer var(--motion-drawer) var(--ease-standard) var(--motion-stagger) backwards;
 }
 
 .flt-drawer-sample .flt-drawer {
@@ -903,7 +903,7 @@
   bottom: 0;
   z-index: 6;
   max-height: 100%;
-  animation: flt-sheet var(--motion-sheet) var(--ease-standard);
+  animation: flt-sheet var(--motion-sheet) var(--ease-sheet) var(--motion-stagger) backwards;
 }
 
 .flt-activity-screen > .flt-scrim {
@@ -1166,11 +1166,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flt-pop,
-  .flt-drawer,
-  .flt-sheet,
-  .flt-scrim,
+  .flt-layer .flt-drawer,
+  .flt-activity-screen .flt-sheet,
   .flt-row,
-  .flt-card,
+  .flt-card { animation-name: flt-fade; }
+
   .flt-tag,
   .flt-part,
   .flt-prev,

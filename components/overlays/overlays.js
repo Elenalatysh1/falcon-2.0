@@ -209,6 +209,7 @@
     const specimen = inline || options.fixed;
 
     function finishClose() {
+      if (root.dataset.leaving !== "true") return;
       root.dataset.open = "false";
       root.dataset.leaving = "false";
       const index = stack.indexOf(root);
@@ -218,14 +219,15 @@
     }
 
     root.requestClose = () => {
-      if (root.dataset.open !== "true") return;
+      if (root.dataset.open !== "true" || root.dataset.leaving === "true") return;
       if (dirty && root.showAsk) {
         root.showAsk();
         return;
       }
       if (specimen) return;
       root.dataset.leaving = "true";
-      window.setTimeout(finishClose, 180);
+      /* Close when the panel and the backdrop have left. */
+      Promise.allSettled([panel, scrim].flatMap((part) => part.getAnimations()).map((animation) => animation.finished)).then(finishClose);
     };
     root.open = () => {
       trigger = options.trigger || document.activeElement;
@@ -504,7 +506,10 @@
     let timer = 0;
     function show() {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => { bubble.hidden = false; }, 300);
+      timer = window.setTimeout(() => {
+        bubble.dataset.entering = "true";
+        bubble.hidden = false;
+      }, 300);
     }
     function hide() {
       window.clearTimeout(timer);

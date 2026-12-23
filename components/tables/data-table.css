@@ -277,7 +277,7 @@ span.dt-icon-btn { cursor: default; }
 .dt-row-bones .dt-cell { padding: 0; gap: var(--space-24); }
 .dt-row-bones .dt-cell-menu { display: none; }
 .dt-row-bones .dt-cell-amount { margin-inline-start: auto; }
-.dt-bone { display: block; height: var(--space-12); border-radius: var(--radius-4); background: var(--skeleton-base); animation: ld-pulse var(--motion-skeleton) var(--ease-standard) infinite; }
+.dt-bone { display: block; height: var(--space-12); border-radius: var(--radius-4); background: var(--skeleton-base); animation: ld-pulse var(--motion-skeleton) var(--ease-in-out) infinite; }
 .dt-bone-check { width: var(--space-16); height: var(--space-16); }
 .dt-bone-date { width: calc(var(--space-48) + var(--space-40)); }
 .dt-bone-merchant { width: calc(var(--space-56) * 4 - var(--space-4)); }

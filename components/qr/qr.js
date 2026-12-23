@@ -104,11 +104,11 @@
   function toast(message, lang, tone = "success") {
     if (!window.createFeedback) return;
     const host = document.querySelector("[data-qr-toast]") || document.body;
-    const note = createFeedback({ kind: "toast", tone, title: message });
+    const note = createFeedback({ kind: "toast", tone, title: message, enter: true });
     note.lang = lang;
     note.dir = lang === "ar" ? "rtl" : "ltr";
     host.replaceChildren(note);
-    window.setTimeout(() => { if (note.parentNode === host) note.remove(); }, 2400);
+    window.setTimeout(() => note.leave(), 2400);
   }
 
   function copyText(text, lang) {

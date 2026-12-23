@@ -1,0 +1,65 @@
+/* Motion docs page. The stage card, facts and heads come from typography.css and space.css. */
+
+/* A demo rests on its last frame until Play. */
+[data-page="motion"] [data-still="true"] * { animation: none !important; }
+
+.mo-stage { grid-template-rows: auto auto; }
+.mo-stage .mo-demo { min-block-size: 440px; border-radius: 0; }
+
+.mo-demo { position: relative; isolation: isolate; box-sizing: border-box; display: grid; align-content: center; justify-items: center; min-inline-size: 0; min-block-size: 200px; padding: var(--space-24) var(--space-16); overflow: hidden; border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.mo-demo:is([data-demo="modal"], [data-demo="drawer"], [data-demo="sheet"]) { align-content: start; justify-items: stretch; min-block-size: 400px; padding: var(--space-16); }
+.mo-demo > .list { inline-size: 100%; max-inline-size: 440px; justify-self: center; border-radius: var(--radius-16); background: var(--background-primary); }
+.mo-demo > .accordion { inline-size: 100%; max-inline-size: 440px; }
+.mo-demo[data-demo="chevron"] { align-content: start; }
+.mo-demo > .feedback { max-inline-size: 100%; }
+.mo-demo[data-demo="loader"] { min-block-size: 112px; }
+.mo-demo > .ld-skeleton { inline-size: 100%; max-inline-size: 360px; }
+.mo-demo .overlay { z-index: 1; }
+.mo-tip { display: flex; align-items: center; gap: var(--space-8); font-size: var(--type-body-small-size); }
+
+.mo-board { container-type: inline-size; display: grid; gap: var(--space-8); }
+.mo-board + .mo-board { margin-block-start: var(--space-8); }
+.mo-row { display: grid; grid-template-columns: minmax(0, 200px) repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-8); }
+.mo-row > .mo-demo { align-self: stretch; }
+.mo-row .sp-head { justify-items: start; padding-inline-end: var(--space-16); }
+.mo-row .sp-head .button { margin-block-start: var(--space-12); }
+
+/* Durations and curves */
+.mo-bar { display: flex; margin-block-end: var(--space-8); }
+.mo-times { display: grid; }
+.mo-time { display: grid; grid-template-columns: minmax(0, 240px) 72px minmax(0, 1fr); align-items: center; gap: var(--space-16); padding-block: var(--space-12); border-block-start: var(--stroke-default) solid var(--border-quiet); }
+.mo-ms { font-size: var(--type-body-regular-size); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+
+.mo-track { container-type: inline-size; position: relative; block-size: var(--space-24); border-radius: var(--radius-pill); background: var(--background-subtle); }
+.mo-track > i { position: absolute; inset-block-start: var(--space-4); inset-inline-start: var(--space-4); inline-size: var(--space-16); block-size: var(--space-16); border-radius: var(--radius-pill); background: var(--action-primary); translate: calc(100cqi - var(--space-24)) 0; }
+.mo-track[data-run="true"] > i { animation: mo-travel var(--mo-time) var(--mo-ease) var(--motion-standard) backwards; }
+@keyframes mo-travel { from { translate: 0 0; } }
+
+.mo-curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-8); }
+.mo-curve { display: grid; align-content: start; gap: var(--space-16); min-inline-size: 0; padding: var(--space-20); border-radius: var(--radius-16); background: var(--background-subtle); }
+.mo-curve svg { inline-size: 100%; block-size: auto; overflow: visible; }
+.mo-curve > p { margin: 0; color: var(--text-secondary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+.mo-line { fill: none; stroke: var(--action-primary); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mo-guide { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.mo-curve-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
+.mo-curve .mo-track { background: var(--background-primary); }
+
+@media (max-width: 800px) {
+  .mo-time { grid-template-columns: minmax(0, 1fr) auto; }
+  .mo-time .mo-track { grid-column: 1 / -1; }
+  [data-page="motion"] .studio-table { min-inline-size: 720px; }
+}
+
+/* Narrow boards: the name goes above the two demos, then the demos stack. */
+@container (max-width: 740px) {
+  .mo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--space-16); }
+  .mo-row > .sp-head { grid-column: 1 / -1; }
+}
+@container (max-width: 560px) {
+  .mo-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Nothing travels when Reduce Motion is on: the dot fades in at the end. */
+@media (prefers-reduced-motion: reduce) {
+  .mo-track[data-run="true"] > i { animation-name: motion-fade-in; }
+}

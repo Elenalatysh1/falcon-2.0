@@ -143,7 +143,7 @@
   display: none;
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
-  animation: command-menu-spin 1s linear infinite;
+  animation: command-menu-spin var(--motion-spin) linear infinite;
 }
 
 .command-menu-spin[data-on="true"] {
@@ -489,11 +489,5 @@
 @keyframes command-menu-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .command-menu-spin {
-    animation: none;
   }
 }

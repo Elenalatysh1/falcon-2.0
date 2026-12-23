@@ -426,7 +426,7 @@
 .feedback[data-loading="true"] .feedback-mark .hala-icon {
   width: var(--size-icon-nav);
   height: var(--size-icon-nav);
-  animation: feedback-spin var(--motion-emphasis) linear infinite;
+  animation: feedback-spin var(--motion-spin) linear infinite;
 }
 
 .feedback[data-kind="toast"] .feedback-title {
@@ -569,12 +569,24 @@
   font-weight: var(--font-weight-bold);
 }
 
-@keyframes feedback-spin {
-  to { transform: rotate(360deg); }
+/* A message fades in and rises 16 px; it leaves with a fade only. */
+.feedback[data-entering="true"] {
+  animation:
+    motion-fade-in var(--motion-standard) var(--ease-in-out),
+    feedback-rise var(--motion-standard) var(--ease-standard);
+}
+
+.feedback[data-leaving="true"] { animation: motion-fade-out var(--motion-fast) var(--ease-in-out) forwards; }
+
+@keyframes feedback-rise {
+  from { translate: 0 var(--space-16); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .feedback[data-loading="true"] .feedback-mark .hala-icon {
-    animation: none;
-  }
+  .feedback[data-entering="true"] { animation-name: motion-fade-in; }
+}
+[data-reduce-motion="true"] .feedback[data-entering="true"] { animation-name: motion-fade-in; }
+
+@keyframes feedback-spin {
+  to { transform: rotate(360deg); }
 }

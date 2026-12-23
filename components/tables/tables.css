@@ -1380,10 +1380,11 @@ button.tbl-density button:focus-visible,
   .tbl-bulk,
   .tbl-menu,
   .tbl-detail,
+  .tbl-entry { animation-name: motion-fade-in; }
+
   .tbl-swipe-face,
   .tbl-bone,
-  .tbl-expander .hala-icon,
-  .tbl-entry {
+  .tbl-expander .hala-icon {
     animation: none;
     transition: none;
   }

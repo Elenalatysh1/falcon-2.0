@@ -2325,7 +2325,7 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma. The ring in a loading toggle turns once a second."],
         ["2026-12-22", "Code", "Checkbox corner is 5, like Figma."],
         ["2026-12-14", "Code", "Controls match Figma: checkbox radius, hover colours, toggle knob and track, vertical Nav tiles, and the Riyal sign in amounts."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic inside each group."]].forEach(([date, where, text]) => {
@@ -4133,6 +4133,7 @@
       ax.append(rowList([
         ["Announcing", "Errors use role=\"alert\"; everything else uses role=\"status\"."],
         ["Colour", "Every tone has its own icon, so colour is never the only signal."],
+        ["Reduce Motion", "Toasts fade in and out in place."],
         ["Timing", "Errors stay until closed. Hovering a toast pauses its timer."],
         ["Arabic and RTL", "Everything mirrors: icon on the right, close and actions on the left, progress lines empty towards the left. The Riyal sign stays left of the number; times and IBANs stay in Latin."],
       ]));
@@ -4140,7 +4141,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-22", "Code", "Times use text/label, the link in an inline alert uses the colour of its text, and the snackbar action and icon read in the dark theme. Same change in Figma."],
+      [["2026-12-23", "Code", "Toasts rise 16 px in 300 ms and fade out in 200 ms, like Figma."],
+        ["2026-12-22", "Code", "Times use text/label, the link in an inline alert uses the colour of its text, and the snackbar action and icon read in the dark theme. Same change in Figma."],
         ["2026-12-14", "Code", "Tone colours, radii, spacing, shadows and toast icons now follow Figma. Notifications can use links."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -4252,7 +4254,7 @@
   const rules = [
     ["Match skeletons to the real layout and replace them in place.", "Put a spinner over a whole table, or let the layout jump when data lands."],
     ["Show skeletons after 300 ms; switch to an error state after 10 s.", "Keep skeletons on screen forever when a request fails."],
-    ["Pulse slowly (1.2 s) and stop under Reduce motion.", "Use a fast shimmer or skeletons for buttons and actions."],
+    ["Pulse slowly (1.2 s) and stop under Reduce Motion.", "Use a fast shimmer or skeletons for buttons and actions."],
   ];
 
   function rowList(items) {
@@ -4354,7 +4356,7 @@
         ["Part", "Figma (HALA DNA)", "Code token"],
         [
           ["Skeleton fill", "skeleton/base", code("--skeleton-base")],
-          ["Pulse", "1.2 s, 100% to 55%; still under Reduce motion", code("--motion-skeleton")],
+          ["Pulse", "1.2 s, 100% to 55%; still under Reduce Motion", code("--motion-skeleton")],
           ["Line", "12 high (meta 10), radius/4", code("--space-12, --radius-4")],
           ["Circle", "38, size/avatar-small", code("--size-avatar-small")],
           ["Block", "radius/12", code("--radius-12")],
@@ -4377,7 +4379,7 @@
       const ax = section("Accessibility", "What waiting must do for everyone.");
       ax.append(rowList([
         ["Announcing", "A spinner or skeleton area is a status named Loading; the shapes themselves are hidden from screen readers."],
-        ["Reduce motion", "Skeletons and spinners hold still."],
+        ["Reduce Motion", "Skeletons, dots and the loading bar hold still. Spinners keep turning, so loading stays visible."],
         ["Buttons", "A loading button keeps its width and cannot be pressed twice."],
         ["Arabic and RTL", "Skeleton rows mirror with the content they stand in for: avatar and text on the right, amount on the left; the table row puts the checkbox on the right. Spinners never mirror."],
       ]));
@@ -4385,7 +4387,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "The loading ring has the Figma line and shape: a quarter turn on a pale ring."],
+      [["2026-12-23", "Code", "Spinners keep turning with Reduce Motion."],
+        ["2026-12-23", "Code", "The loading ring has the Figma line and shape: a quarter turn on a pale ring."],
         ["2026-12-14", "Code", "Skeletons use skeleton/base with a 1.2 s pulse; spinners use icon colours, 16, 20 and 24, with a 1 s turn."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and Arabic under each group."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -5094,7 +5097,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "The loading ring is the same one as in Loading, like Figma."],
+      [["2026-12-23", "Code", "The loading ring keeps turning with Reduce Motion. Text inside a Card item lines up with its title."],
+        ["2026-12-23", "Code", "The loading ring is the same one as in Loading, like Figma."],
         ["2026-12-22", "Code", "Focus is the 2 px green ring with a 4 px gap, like Figma."],
         ["2026-12-14", "Code", "Sizes, type, meta badge and rows follow the Figma Accordion item; amounts use the Riyal sign."],
         ["2026-12-14", "Docs", "New page layout: Figma properties at the top, a device, and a states matrix."]].forEach(([date, where, text]) => {
@@ -5594,7 +5598,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "The logo is as drawn in Figma: wordmark 40 on the web and 32 on a phone, app icon 32 in the closed sidebar."],
+      [["2026-12-23", "Code", "The backdrop of the menu drawer fades in 200 ms and out 130 ms, like Figma."],
+        ["2026-12-23", "Code", "The logo is as drawn in Figma: wordmark 40 on the web and 32 on a phone, app icon 32 in the closed sidebar."],
         ["2026-12-23", "Code", "The icon of the open page in the sidebar is green, like Figma. Other dark icons have a lighter second tone."],
         ["2026-12-22", "Code", "The red counter is darker, so its number reads. Same change in Figma."],
         ["2026-12-14", "Code", "Sidebar matches Figma: flush panel, selected fill without a side bar, dark focus ring, neutral counters, search moved to the web top bar, sans account line. Plain close icon and Android arrow back."],
@@ -6216,7 +6221,7 @@
         ["Full-screen modal", "Header", "× at the start and the step count beside it, with the title above the fields."],
         ["Full-screen modal", "Leaving", "× with typed data asks before discarding."],
         ["Full-screen modal", "Steps", "Each step is a screen inside the modal; Back goes to the previous one."],
-        ["Full-screen modal", "Motion", "Slides up in 320 ms; the page behind scales to 96%."],
+        ["Full-screen modal", "Motion", "Slides up in 480 ms with a light spring, and down in 310 ms."],
         ["Alert dialog", "Buttons", "Stacked full width, the action on top and Cancel below."],
         ["Alert dialog", "Copy", "The title is the question; one sentence says what happens."],
         ["Alert dialog", "Not for", "Forms, lists or more than two buttons."],
@@ -6276,7 +6281,9 @@
       const layers = section("Backdrop and motion", "Shared by every overlay.");
       layers.append(table(["Layer", "Value"], [
         ["Modal backdrop", "45% ink"], ["Drawer backdrop", "22% ink"], ["Sheet backdrop", "42% ink"],
-        ["Modal motion", "320 ms, fade and scale 96 → 100%"], ["Drawer motion", "380 ms glide"], ["Sheet motion", "480 ms light spring"],
+        ["Backdrop motion", "Fades in 200 ms and out 130 ms. The panel follows 50 ms later."],
+        ["Modal and alert motion", "In 320 ms, fade and scale 96 → 100%. Out 200 ms."], ["Drawer motion", "In 380 ms. Out 250 ms."], ["Sheet and full-screen motion", "In 480 ms, light spring. Out 310 ms."],
+        ["Tooltip motion", "Fades in and rises 4 px, 200 ms"],
       ]));
       panes.specs.append(specs, layers);
 
@@ -6286,7 +6293,7 @@
         ["Escape", "Esc closes modals, drawers and menus. Android back does the same on mobile."],
         ["Scroll lock", "The page behind doesn’t scroll while a modal or sheet is open."],
         ["Labels", "role=\"dialog\", aria-modal and aria-labelledby on the title."],
-        ["Motion", "Smooth springs, no overshoot; respect reduced motion."],
+        ["Motion", "Smooth springs, no overshoot. With Reduce Motion, every overlay fades in and out in place."],
         ["Backdrop", "Never blur the page behind."],
         ["Leaving", "Closing with unsaved changes asks first."],
         ["Order of actions", "Most used first, destructive last."],
@@ -6300,7 +6307,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "Overlays leave with their own shorter motion, the panel starts 50 ms after the backdrop, and Reduce Motion gives a fade. Tooltips rise 4 px."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-14", "Code", "Overlays match Figma: modal, drawer, row menu, tooltip, sheet, action sheet, full-screen modal and alert dialog, with Arabic."],
         ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
         const row = el("div");
@@ -6499,7 +6507,7 @@
         ["Keyboard", "↑ ↓ to move, Enter to run, Esc clears the text and then the scope, Tab picks a scope, Shift + Tab leaves the field."],
         ["Status", "The result count and what Enter started are announced."],
         ["Money", "Enter never moves money on its own; it opens the flow pre-filled."],
-        ["Motion", "Only the loading spinner moves, and it stops with reduced motion."],
+        ["Motion", "Only the loading spinner moves. It keeps turning with Reduce Motion, so loading stays visible."],
         ["Arabic and RTL", "The menu mirrors: the search icon sits on the right, ESC and the result count on the left, tiles on the right of each row. Keycaps and amounts stay Latin and mono."]].forEach(([h, text]) => {
         const row = el("div");
         row.append(el("b", "", h), el("span", "", text));
@@ -6510,7 +6518,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "The spinner turns once a second, and keeps turning with Reduce Motion."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-22", "Code", "Arabic avatars show one letter. On phones a long subtitle ends in … before the amount."],
         ["2026-12-14", "Code", "Command menu matches Figma: menu, rows, keycaps, search entry and the mobile search screen, with Arabic."],
         ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {
@@ -6690,7 +6699,7 @@
         ["Keyboard", "↓ opens a popover, ↑ ↓ move between options, Esc closes and returns focus to the pill."],
         ["Status", "The result count is announced when it changes."],
         ["Remove", "Every × has its own name, such as “Remove Settled”."],
-        ["Motion", "Popovers, the drawer and the sheet stop moving with reduced motion."],
+        ["Motion", "With Reduce Motion, popovers, the drawer and the sheet fade instead of moving."],
         ["Arabic and RTL", "Filters mirror: search on the start (right), pills read right to left, More filters and the result count move to the left. Tags keep “label: value” order. Amounts stay Latin and mono."]].forEach(([h, text]) => {
         const row = el("div");
         row.append(el("b", "", h), el("span", "", text));
@@ -6701,7 +6710,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
+      [["2026-12-23", "Code", "The drawer and the sheet start 50 ms after the backdrop, and fade with Reduce Motion."],
+        ["2026-12-23", "Code", "Dark icons have a lighter second tone, like Figma."],
         ["2026-12-22", "Code", "The filter sheet uses Shadow/Overlay, like Figma."],
         ["2026-12-14", "Code", "Filters match Figma: pills, popovers, applied tags, filter bar, drawer, chart and card headers, mobile row and sheet, with Arabic."],
         ["2026-12-14", "Docs", "New page layout: rules and sizes moved into the tabs."]].forEach(([date, where, text]) => {

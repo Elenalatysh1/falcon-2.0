@@ -165,7 +165,7 @@
 .choice-knob .hala-icon {
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
-  animation: choice-spin var(--motion-emphasis) linear infinite;
+  animation: choice-spin var(--motion-spin) linear infinite;
 }
 
 .choice:hover .choice-box,
@@ -429,9 +429,7 @@
 @media (prefers-reduced-motion: reduce) {
   .choice-box,
   .choice-knob,
-  .choice-knob .hala-icon,
   .choice-nav {
     transition: none;
-    animation: none;
   }
 }

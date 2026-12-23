@@ -829,7 +829,7 @@
 .es-mark[data-ok="false"] { background: var(--status-error-tint); color: var(--danger); }
 .es-rule span:last-child { font-size: var(--type-compact-size); line-height: var(--type-body-small-line); }
 
-.es-pulse { animation: es-pulse var(--motion-skeleton) var(--ease-standard) infinite; }
+.es-pulse { animation: es-pulse var(--motion-skeleton) var(--ease-in-out) infinite; }
 
 .es-tab:focus-visible,
 .es-search:focus-within {

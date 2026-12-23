@@ -5,28 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
-  <link rel="stylesheet" href="../styles/foundations.css?v=ic-1223">
-  <link rel="stylesheet" href="page.css?v=ic-1223">
+  <link rel="stylesheet" href="../styles/foundations.css?v=mo-1223">
+  <link rel="stylesheet" href="page.css?v=mo-1223">
   <link rel="stylesheet" href="illustrations.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/button/button.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/button/button.css?v=mo-1223">
   <link rel="stylesheet" href="../components/link/link.css?v=nm-1223b">
   <link rel="stylesheet" href="../components/button-groups/button-groups.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/selection/selection.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/feedback/feedback.css?v=nm-1223c">
+  <link rel="stylesheet" href="../components/selection/selection.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/feedback/feedback.css?v=mo-1223">
   <link rel="stylesheet" href="../components/badges/badges.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/inputs/inputs.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/accordions/accordions.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/accordions/accordions.css?v=mo-1223">
   <link rel="stylesheet" href="../components/dividers/dividers.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/command-menu/command-menu.css?v=mo-1223">
   <link rel="stylesheet" href="../components/date-pickers/date-pickers.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/overlays/overlays.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/filters/filters.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/tables/tables.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/tables/data-table.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/textarea/textarea.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/overlays/overlays.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/filters/filters.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/tables/tables.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/tables/data-table.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/textarea/textarea.css?v=mo-1223">
   <link rel="stylesheet" href="../components/time-picker/time-picker.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=ic-1223">
-  <link rel="stylesheet" href="../components/loading/loading.css?v=ic-1223">
+  <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/loading/loading.css?v=mo-1223">
   <link rel="stylesheet" href="../components/progress/progress.css?v=ic-1223">
   <link rel="stylesheet" href="../components/cards/payment-cards.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/cards/card-patterns.css?v=nm-1223b">
@@ -36,8 +36,8 @@
   <link rel="stylesheet" href="../components/charts/charts.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/key-stat/key-stat.css?v=nm-1223b">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=nm-1223c">
-  <link rel="stylesheet" href="../components/navigation/navigation.css?v=lo-1223">
+  <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=mo-1223">
+  <link rel="stylesheet" href="../components/navigation/navigation.css?v=mo-1223">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=nm-1223c">
   <link rel="stylesheet" href="../components/lists/lists.css?v=ic-1223">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=nm-1223c">
@@ -88,6 +88,7 @@
   <link rel="stylesheet" href="shadows.css?v=sh-1223">
   <link rel="stylesheet" href="icons.css?v=ic-1223">
   <link rel="stylesheet" href="logo.css?v=lo-1223">
+  <link rel="stylesheet" href="motion.css?v=mo-1223">
   <link rel="stylesheet" href="dash.css?v=ic-1223">
   <link rel="stylesheet" href="summary-confirm.css?v=nm-1223c">
   <link rel="stylesheet" href="page-backgrounds.css?v=nm-1223c">
@@ -268,60 +269,10 @@
   <header class="wrap head">
     <p class="kicker">Hala DNA · Foundations</p>
     <h1 class="type-display">Motion</h1>
-    <p class="lede type-body-large">Calm and smooth, like iOS. Small feedback (hover, press) stays instant; big surfaces glide on smooth springs and settle without overshoot. Exits take about 65% of the enter time. Respect reduce motion: swap movement for a short fade.</p>
+    <p class="lede type-body-large">Calm and smooth. Small feedback is instant, large surfaces glide and settle.</p>
   </header>
 
-  <main>
-    <section id="motion-durations" class="wrap">
-      <div class="section-head">
-        <div class="titles">
-          <h2 class="doc-h2">Durations</h2>
-          <p class="sub type-body-regular">Seven durations. Each dot moves on the standard curve at its token’s time.</p>
-        </div>
-        <button class="play" type="button" data-play>Play all</button>
-      </div>
-      <div class="table-card" data-motion></div>
-    </section>
-
-    <section id="motion-curves" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Curves</h2>
-        <p class="sub type-body-regular">Smooth springs for entering and moving; the same spring at about 65% of the time for exits; a light spring with a hint of bounce for mobile sheets.</p>
-      </div>
-      <div class="auto-grid" data-curves></div>
-    </section>
-
-    <section id="motion-styles" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Animation styles</h2>
-        <p class="sub type-body-regular">Reusable styles saved in Figma. Backdrops fade first; panels follow 50 ms later.</p>
-      </div>
-      <div class="table-card" data-anim></div>
-    </section>
-
-    <section id="motion-reduce" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Reduce motion</h2>
-        <p class="sub type-body-regular">When the system asks for reduced motion, nothing moves: every entrance becomes a 200 ms fade (Motion/Reduced/In). Spinners stop; progress stays.</p>
-      </div>
-      <div class="auto-grid" data-reduce></div>
-    </section>
-
-    <section id="motion-rtl" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Arabic and RTL</h2>
-        <p class="sub type-body-regular">Direction follows the reading start: in Arabic the drawer enters from the left (Motion/Drawer/In · RTL). Vertical motion — sheets, toasts, tooltips — is the same in both directions.</p>
-      </div>
-    </section>
-
-    <section id="motion-rules" class="wrap">
-      <div class="titles">
-        <h2 class="doc-h2">Use / Don’t</h2>
-        <p class="sub type-body-regular">Four habits that keep motion calm and useful.</p>
-      </div>
-      <div class="dd-list" data-rules="motion"></div>
-    </section>
-  </main>
+  <main></main>
         </article>
         <article class="doc-page" data-page="icons" hidden>
   <header class="wrap head">
@@ -3140,12 +3091,11 @@
     </div>
   </div>
   <script src="../vendor/hala-icons.js?v=ic-1223"></script>
-  <script src="foundations.js?v=sh-1223"></script>
   <script src="../components/button/button.js?v=nm-1223b"></script>
   <script src="../components/link/link.js?v=1"></script>
   <script src="../components/button-groups/button-groups.js?v=nm-1223b"></script>
   <script src="../components/selection/selection.js?v=nm-1223b"></script>
-  <script src="../components/feedback/feedback.js?v=nm-1223b"></script>
+  <script src="../components/feedback/feedback.js?v=mo-1223"></script>
   <script src="../components/badges/badges.js?v=nm-1223b"></script>
   <script src="../components/lists/lists.js?v=sh-1223"></script>
   <script src="../components/pagination/pagination.js?v=pg-1"></script>
@@ -3155,7 +3105,7 @@
   <script src="../components/dividers/dividers.js?v=me-5"></script>
   <script src="../components/command-menu/command-menu.js?v=fx-1222b"></script>
   <script src="../components/date-pickers/date-pickers.js?v=nm-1223b"></script>
-  <script src="../components/overlays/overlays.js?v=nm-1223b"></script>
+  <script src="../components/overlays/overlays.js?v=mo-1223"></script>
   <script src="../components/filters/filters.js?v=nm-1223b"></script>
   <script src="../components/tables/tables.js?v=nm-1223b"></script>
   <script src="../components/tables/data-table.js?v=rv-1222q"></script>
@@ -3169,7 +3119,7 @@
   <script src="../components/money/money-entry.js?v=ic-1223"></script>
   <script src="../components/balance/balance.js?v=ca-1222b"></script>
   <script src="../components/qr/encode.js?v=qr-1222f"></script>
-  <script src="../components/qr/qr.js?v=qr-1222f"></script>
+  <script src="../components/qr/qr.js?v=mo-1223"></script>
   <script src="../components/charts/charts.js?v=rv-1222q"></script>
   <script src="../components/key-stat/key-stat.js?v=ks-1"></script>
   <script src="../components/confirm/confirm.js?v=nm-1223b"></script>
@@ -3213,14 +3163,14 @@
   <script src="lists.js?v=sh-1223"></script>
   <script src="workflows.js?v=nm-1223b"></script>
   <script src="fintech.js?v=sp-1223"></script>
-  <script src="banking.js?v=nm-1223c"></script>
+  <script src="banking.js?v=mo-1223"></script>
   <script src="card.js?v=bc-1222"></script>
-  <script src="dash.js?v=me-5r"></script>
+  <script src="dash.js?v=mo-1223"></script>
   <script src="summary-confirm.js?v=nm-1223b"></script>
   <script src="page-backgrounds.js?v=nm-1223b"></script>
   <script src="introduction.js?v=ic-1223"></script>
   <script src="how-to-use.js?v=nm-1223c"></script>
-  <script src="studio.js?v=lo-1223"></script>
+  <script src="studio.js?v=mo-1223"></script>
   <script src="renames.js?v=sp-1223"></script>
   <script src="colors.js?v=sp-1223"></script>
   <script src="typography.js?v=sp-1223"></script>
@@ -3228,6 +3178,7 @@
   <script src="shadows.js?v=sh-1223"></script>
   <script src="icons.js?v=ic-1223"></script>
   <script src="logo.js?v=lo-1223"></script>
+  <script src="motion.js?v=mo-1223"></script>
   <script src="docs.js?v=nm-1223b"></script>
 </body>
 </html>

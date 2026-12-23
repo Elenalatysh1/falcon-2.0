@@ -111,9 +111,10 @@
 
   function toast(message) {
     const slot = mount("toast");
-    slot.replaceChildren(createFeedback({ kind: "snackbar", tone: "success", title: message }));
+    const note = createFeedback({ kind: "snackbar", tone: "success", title: message, enter: true });
+    slot.replaceChildren(note);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => slot.replaceChildren(), 2200);
+    toastTimer = setTimeout(() => note.leave(), 2200);
   }
 
   function series() {

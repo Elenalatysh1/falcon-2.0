@@ -145,7 +145,7 @@
   flex: none;
   border-radius: var(--radius-4);
   background: var(--skeleton-base);
-  animation: ld-pulse var(--motion-skeleton) var(--ease-standard) infinite;
+  animation: ld-pulse var(--motion-skeleton) var(--ease-in-out) infinite;
 }
 
 /* Figma Skeleton: Shape = Line, Circle, Block, List row, Table row. */
@@ -516,7 +516,7 @@
   height: var(--size-badge-dot-large);
   border-radius: var(--radius-pill);
   background: var(--action-primary);
-  animation: ld-dot var(--motion-dots) var(--ease-standard) infinite;
+  animation: ld-dot var(--motion-dots) var(--ease-in-out) infinite;
   animation-delay: calc(var(--ld-i, 0) * var(--motion-fast));
 }
 
@@ -605,7 +605,7 @@
   bottom: 0;
   border-radius: inherit;
   background: var(--gradient-primary);
-  animation: ld-bar var(--motion-progress) var(--ease-standard) infinite;
+  animation: ld-bar var(--motion-progress) var(--ease-in-out) infinite;
 }
 
 .ld-actions {
@@ -976,15 +976,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Spinners keep turning, so loading stays visible. */
   .ld-bone,
-  .ld-spin,
   .ld-dots .ld-dot,
-  .ld-bar-fill,
-  .ld-fade,
-  .ld-btn[data-busy="true"][data-variant="icon"] .hala-icon {
+  .ld-bar-fill {
     animation: none;
   }
 }
+[data-reduce-motion="true"] :is(.ld-bone, .ld-dot, .ld-bar-fill) { animation: none; }
 
 .ld-btn .list-amount,
 .ld-kpi .list-amount,

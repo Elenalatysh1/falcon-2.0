@@ -617,31 +617,45 @@
 
 /* Motion */
 
-.overlay[data-open="true"]:not([data-inline="true"]) .overlay-scrim { animation: overlay-fade var(--motion-fast) var(--ease-out); }
+/* The backdrop fades first, the panel follows 50 ms later. Leaving is faster and both go together. */
+.overlay[data-open="true"]:not([data-inline="true"]) .overlay-scrim { animation: motion-fade-in var(--motion-fast) var(--ease-in-out); }
 
-.overlay[data-kind="modal"][data-open="true"]:not([data-inline="true"]) .overlay-panel { animation: overlay-modal var(--motion-modal) var(--ease-standard); }
+.overlay:is([data-kind="modal"], [data-kind="alert"])[data-open="true"]:not([data-inline="true"]) .overlay-panel { animation: overlay-modal var(--motion-modal) var(--ease-standard) var(--motion-stagger) backwards; }
 
-.overlay[data-kind="drawer"][data-open="true"]:not([data-inline="true"]) .overlay-panel { animation: overlay-drawer var(--motion-drawer) var(--ease-standard); }
+.overlay[data-kind="drawer"][data-open="true"]:not([data-inline="true"]) .overlay-panel { animation: overlay-drawer var(--motion-drawer) var(--ease-standard) var(--motion-stagger) backwards; }
 
 .overlay[data-kind="sheet"][data-open="true"] .overlay-panel,
 .overlay[data-kind="fullscreen"][data-open="true"] .overlay-panel,
-.overlay[data-kind="action"][data-open="true"] .overlay-panel { animation: overlay-sheet var(--motion-sheet) var(--ease-sheet); }
+.overlay[data-kind="action"][data-open="true"] .overlay-panel { animation: overlay-sheet var(--motion-sheet) var(--ease-sheet) var(--motion-stagger) backwards; }
 
-.overlay[data-leaving="true"] .overlay-scrim { animation: overlay-fade var(--motion-fast) var(--ease-out) reverse; }
+.overlay[data-open="true"][data-leaving="true"] .overlay-scrim { animation: motion-fade-out var(--motion-backdrop-exit) var(--ease-in-out) forwards; }
 
-@keyframes overlay-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+.overlay[data-open="true"][data-leaving="true"][data-kind] .overlay-panel { animation: overlay-sheet-out var(--motion-sheet-exit) var(--ease-standard) forwards; }
+
+.overlay[data-open="true"][data-leaving="true"]:is([data-kind="modal"], [data-kind="alert"]) .overlay-panel { animation: overlay-modal-out var(--motion-modal-exit) var(--ease-standard) forwards; }
+
+.overlay[data-open="true"][data-leaving="true"][data-kind="drawer"] .overlay-panel { animation: overlay-drawer-out var(--motion-drawer-exit) var(--ease-standard) forwards; }
 
 @keyframes overlay-modal {
   from { opacity: 0; transform: translate(-50%, -50%) scale(var(--overlay-scale)); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
+@keyframes overlay-modal-out {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(var(--overlay-scale)); }
+}
+
 @keyframes overlay-drawer {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
+}
+
+@keyframes overlay-drawer-out {
+  to { transform: translateX(100%); }
+}
+
+@keyframes overlay-sheet-out {
+  to { transform: translateY(100%); }
 }
 
 @keyframes overlay-sheet {
@@ -652,6 +666,9 @@
 .overlay[dir="rtl"][data-kind="drawer"][data-open="true"] .overlay-panel,
 [dir="rtl"] .overlay[data-kind="drawer"][data-open="true"] .overlay-panel { animation-name: overlay-drawer-rtl; }
 
+.overlay[dir="rtl"][data-kind="drawer"][data-open="true"][data-leaving="true"] .overlay-panel,
+[dir="rtl"] .overlay[data-kind="drawer"][data-open="true"][data-leaving="true"] .overlay-panel { animation-name: overlay-drawer-out-rtl; }
+
 .overlay[data-inline="true"] .overlay-panel { animation: none !important; }
 
 @keyframes overlay-drawer-rtl {
@@ -659,12 +676,31 @@
   to { transform: translateX(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .overlay-scrim,
-  .overlay-panel {
-    animation: none !important;
-    transition: none;
-  }
+@keyframes overlay-drawer-out-rtl {
+  to { transform: translateX(-100%); }
 }
+
+/* The hint fades in and rises 4 px. */
+.overlay-tip-bubble[data-entering] {
+  animation:
+    motion-fade-in var(--motion-fast) var(--ease-out),
+    overlay-tip-rise var(--motion-fast) var(--ease-standard);
+}
+
+@keyframes overlay-tip-rise {
+  from { translate: 0 var(--space-4); }
+}
+
+/* Reduce Motion: every panel fades in and out in place. */
+@media (prefers-reduced-motion: reduce) {
+  .overlay[data-kind][data-open="true"]:not([data-inline="true"]) .overlay-panel { animation-name: motion-fade-in !important; }
+  .overlay[data-kind][data-open="true"][data-leaving="true"] .overlay-panel { animation-name: motion-fade-out !important; }
+  .overlay-tip-bubble[data-entering] { animation-name: motion-fade-in; }
+  .overlay-panel { transition: none !important; }
+}
+[data-reduce-motion="true"] .overlay[data-kind][data-open="true"]:not([data-inline="true"]) .overlay-panel { animation-name: motion-fade-in !important; }
+[data-reduce-motion="true"] .overlay[data-kind][data-open="true"][data-leaving="true"] .overlay-panel { animation-name: motion-fade-out !important; }
+[data-reduce-motion="true"] .overlay-tip-bubble[data-entering] { animation-name: motion-fade-in; }
+[data-reduce-motion="true"] .overlay-panel { transition: none !important; }
 .overlay-sheet-list .list-title,
 .overlay-sheet-list .list-subtitle { white-space: normal; }

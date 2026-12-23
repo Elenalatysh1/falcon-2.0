@@ -798,9 +798,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ta-caret,
   .ta-comment,
-  .ta-keys,
+  .ta-keys { animation-name: motion-fade-in; }
+
+  .ta-caret,
   .ta-phone-body,
   .ta-phone-foot {
     animation: none;
