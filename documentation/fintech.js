@@ -662,7 +662,7 @@
         ".monospacedDigit()",
         `.accessibilityLabel("Amount in Saudi riyals")`,
       ],
-      review: () => ["HalaReceiptCard(transfer) {", "    // Asks for Face ID or Touch ID. See Confirm & auth.", "    BiometricConfirmButton(onConfirmed: send, onUsePIN: askForPIN)", "}"],
+      review: () => ["HalaReceiptCard(transfer: transfer) {", "    // Asks for Face ID or Touch ID. See Confirm & auth.", "    BiometricConfirmButton(onConfirmed: send, onUsePIN: askForPIN)", "}"],
       approval: () => ["HalaResultHero(", "    tone: .info,", `    title: "Waiting for approval",`, `    message: "Faisal A. has been asked to approve it."`, ")", `HalaProgressChecklist(title: "Approval", steps: transfer.approvalSteps)`],
       status: () => ["HalaProgressChecklist(title: transfer.headline, steps: transfer.events)", "", "// Say the change out loud when it happens on the open screen.", ".onChange(of: transfer.headline) { _, headline in", "    AccessibilityNotification.Announcement(headline).post()", "}"],
     },

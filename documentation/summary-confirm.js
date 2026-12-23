@@ -388,7 +388,7 @@
   const IOS = {
     review: () => (isTransfer(state.example) ? [
       "ScrollView {",
-      "    HalaReceiptCard(transfer) {",
+      "    HalaReceiptCard(transfer: transfer) {",
       "        // Asks for Face ID or Touch ID. See Confirm & auth.",
       "        BiometricConfirmButton(onConfirmed: send, onUsePIN: askForPIN)",
       "    }",
@@ -414,7 +414,7 @@
       `// Shown in place of the review, so “back” can never send it again.`,
       "NavigationStack {",
       "    ScrollView {",
-      `        ${{ transfer: "HalaReceiptCard(transfer)", approval: "WaitingForApproval(transfer)" }[state.example] || `HalaResultHero(tone: ${state.example === "request" ? ".info" : ".success"}, title: ${quote(label().doneTitle)}, message: ${quote(label().done)})`}`,
+      `        ${{ transfer: "HalaReceiptCard(transfer: transfer)", approval: "WaitingForApproval(transfer: transfer)" }[state.example] || `HalaResultHero(tone: ${state.example === "request" ? ".info" : ".success"}, title: ${quote(label().doneTitle)}, message: ${quote(label().done)})`}`,
       "            .padding(16)",
       "    }",
       "    .toolbar {",

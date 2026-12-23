@@ -185,7 +185,11 @@
 
   /* names: [key, label] pairs for a block that switches between files or tools, not platforms. */
   const PLATFORM_TABS = [["web", "Web"], ["ios", "iOS · SwiftUI"], ["android", "Android · Compose"]];
+  /* Swift and Kotlin use four spaces for each step. Short snippets are written here with two. */
+  const native = (text) => (/^ {2}\S/m.test(text) ? text.replace(/^ +/gm, (space) => space + space) : text);
+
   function codeBlock(getSnippets, notes, initial, names = PLATFORM_TABS) {
+    const snippet = () => (current === "ios" || current === "android" ? native(getSnippets()[current]) : getSnippets()[current]);
     const block = el("div", "studio-code");
     const bar = el("div", "studio-code-bar");
     const pre = el("pre");
@@ -208,7 +212,7 @@
     const copyButton = el("button", "studio-copy", "Copy");
     copyButton.type = "button";
     copyButton.addEventListener("click", () => {
-      const text = getSnippets()[current];
+      const text = snippet();
       const done = () => {
         copyButton.textContent = "Copied";
         setTimeout(() => { copyButton.textContent = "Copy"; }, 1400);
@@ -220,7 +224,7 @@
     block.append(bar, pre, note);
     function paint() {
       if (names.length > 1) tabs.forEach((tab) => tab.setAttribute("aria-pressed", tab.dataset.platform === current ? "true" : "false"));
-      pre.innerHTML = highlight(getSnippets()[current]);
+      pre.innerHTML = highlight(snippet());
       note.textContent = notes?.[current] || "";
       note.hidden = !note.textContent;
     }
@@ -492,7 +496,7 @@
       "HalaButton(\"Pay\",",
       `  variant: .${s.variant},`,
       `  size: .${s.size === "lg" ? "l" : s.size === "md" ? "m" : s.size === "sm" ? "s" : "xs"}${amountOn || loading ? "," : ""}`,
-      amountOn ? `  amount: 44.00${loading ? "," : ""}` : null,
+      amountOn ? `  amount: 44${loading ? "," : ""}` : null,
       loading ? "  isLoading: true" : null,
       ") {",
       "  submit()",
@@ -504,10 +508,10 @@
       '  text = "Pay",',
       `  variant = HalaButtonVariant.${variantName(s.variant)},`,
       `  size = HalaButtonSize.${sizeName[s.size]},`,
-      amountOn ? "  amount = 44.00," : null,
+      amountOn ? "  amount = 44.toBigDecimal()," : null,
       loading ? "  loading = true," : null,
       `  enabled = ${disabled ? "false" : "true"},`,
-      "  onClick = { submit() }",
+      "  onClick = onPay,",
       ")",
     ].filter(Boolean).join("\n");
     return { web, ios, android };
@@ -1029,18 +1033,18 @@
       choice: 'HalaChoiceChips(["5k", "10k", "25k", "50k"],\n  selection: $limit\n)',
       filter: 'HalaFilterChips(["mada", "Visa", "Apple Pay"],\n  selection: $methods\n)',
       icon: "HalaIconToggle([.barChart, .lineChart],\n  selection: $view\n)",
-      attached: 'HalaAttachedButtons([\n  .init("Edit", icon: .edit),\n  .init("Delete", icon: .delete, tone: .danger)\n])',
+      attached: 'HalaAttachedButtons([\n  HalaAction("Edit", icon: .edit) { edit() },\n  HalaAction("Delete", icon: .delete, role: .destructive) { delete() }\n])',
       split: 'HalaSplitButton("Export",\n  variant: .primary,\n  options: ["PDF", "CSV", "MT940"]\n) { format in\n  export(format)\n}',
-      pair: 'HalaActionPair(\n  primary: "Confirm transfer",\n  secondary: "Cancel",\n  layout: .stack\n)',
+      pair: 'HalaActionPair(\n  primary: HalaAction("Confirm transfer") { confirm() },\n  secondary: HalaAction("Cancel", role: .cancel) { cancel() },\n  layout: .stack\n)',
     };
     const android = {
       segment: `HalaSegmentedControl(\n  options = listOf(${views}),\n  selected = range,\n  size = HalaSegmentSize.${androidSize},\n  enabled = ${s.status === "disabled" ? "false" : "true"},\n  onSelect = { range = it }\n)`,
       choice: 'HalaChoiceChips(\n  options = listOf("5k", "10k", "25k", "50k"),\n  selected = limit,\n  onSelect = { limit = it }\n)',
       filter: 'HalaFilterChips(\n  options = listOf("mada", "Visa", "Apple Pay"),\n  selected = methods,\n  onChange = { methods = it }\n)',
-      icon: "HalaIconToggle(\n  options = listOf(BarChart, LineChart),\n  selected = view,\n  onSelect = { view = it }\n)",
-      attached: 'HalaAttachedButtons(\n  actions = listOf(\n    HalaAction("Edit", icon = Edit),\n    HalaAction("Delete", icon = Delete, danger = true)\n  )\n)',
-      split: 'HalaSplitButton(\n  text = "Export",\n  variant = HalaButtonVariant.Primary,\n  options = listOf("PDF", "CSV", "MT940"),\n  onClick = { format -> export(format) }\n)',
-      pair: 'HalaActionPair(\n  primary = "Confirm transfer",\n  secondary = "Cancel",\n  layout = HalaPairLayout.Stack\n)',
+      icon: "HalaIconToggle(\n  options = listOf(R.drawable.bar_chart, R.drawable.line_chart),\n  selected = view,\n  onSelect = { view = it }\n)",
+      attached: 'HalaAttachedButtons(\n  actions = listOf(\n    HalaAction("Edit", icon = R.drawable.edit, onClick = onEdit),\n    HalaAction("Delete", icon = R.drawable.delete, isDestructive = true, onClick = onDelete),\n  ),\n)',
+      split: 'HalaSplitButton(\n  text = "Export",\n  variant = HalaButtonVariant.Primary,\n  options = listOf("PDF", "CSV", "MT940"),\n  onSelect = { format -> export(format) },\n)',
+      pair: 'HalaActionPair(\n  primary = HalaAction("Confirm transfer", onClick = onConfirm),\n  secondary = HalaAction("Cancel", onClick = onCancel),\n  layout = HalaPairLayout.Stack,\n)',
     };
     return { web: webCode(), ios: ios[s.type], android: android[s.type] };
   }
@@ -1516,17 +1520,17 @@
     const error = s.status === "error";
     const ios = {
       text: `HalaTextField("Company name (English)",\n  text: $name,\n  helper: "As written on your CR"${error ? ',\n  error: "Enter the name as written on your CR"' : ""}\n)${s.status === "disabled" ? "\n.disabled(true)" : ""}`,
-      password: 'HalaPasswordField("Password",\n  text: $password,\n  showsStrength: true\n)',
-      otp: 'HalaOTPField(code: $code, length: 6)\n  .textContentType(.oneTimeCode)',
+      password: 'HalaPasswordField("Password",\n  text: $password,\n  showsStrength: true\n)\n.textContentType(.newPassword)',
+      otp: 'HalaOTPField(code: $code, length: 6)\n  .keyboardType(.numberPad)\n  .textContentType(.oneTimeCode) // offers the code from Messages',
       formatted: `HalaFormattedField(.${s.type},\n  text: $value\n)`,
       compact: `HalaCompactField("Status",\n  value: status,\n  shape: .${s.shape}\n)`,
     };
     const android = {
       text: `HalaTextField(\n  value = name,\n  onValueChange = { name = it },\n  label = "Company name (English)",\n  helper = "As written on your CR",\n  isError = ${error},\n  enabled = ${s.status !== "disabled"}\n)`,
-      password: "HalaPasswordField(\n  value = password,\n  onValueChange = { password = it },\n  showStrength = true\n)",
-      otp: "HalaOtpField(\n  value = code,\n  onValueChange = { code = it },\n  length = 6\n)",
+      password: "HalaPasswordField(\n  value = password,\n  onValueChange = { password = it },\n  showStrength = true,\n  modifier = Modifier.semantics { contentType = ContentType.NewPassword },\n)",
+      otp: "HalaOtpField(\n  value = code,\n  onValueChange = { code = it },\n  length = 6,\n  modifier = Modifier.semantics { contentType = ContentType.SmsOtpCode }, // offers the code from the message\n)",
       formatted: `HalaFormattedField(\n  type = HalaFieldType.${types.find(([key]) => key === s.type)[1].replace("IBAN", "Iban")},\n  value = value,\n  onValueChange = { value = it }\n)`,
-      compact: `HalaCompactField(\n  label = "Status",\n  value = status,\n  shape = HalaFieldShape.${s.shape === "pill" ? "Pill" : "Rect"},\n  onClick = { open() }\n)`,
+      compact: `HalaCompactField(\n  label = "Status",\n  value = status,\n  shape = HalaFieldShape.${s.shape === "pill" ? "Pill" : "Rect"},\n  onClick = onOpen,\n)`,
     };
     return { web: webCode(), ios: ios[s.set], android: android[s.set] };
   }
@@ -2178,9 +2182,22 @@
     } else {
       web = "// No shared web component yet for this card.\n// The page builds it from the tokens listed in Specs.";
     }
-    const swift = { checkbox: "HalaCheckbox", radio: "HalaRadio", toggle: "HalaToggle", row: "HalaChoiceRow", card: "HalaSelectionCard", plan: "HalaPlanCard", image: "HalaImageCard", nav: "HalaNavTile" }[s.set];
-    const ios = `${swift}("Online payments",\n  isOn: $isOn\n)${s.status === "disabled" ? "\n.disabled(true)" : ""}`;
-    const android = `${swift}(\n  label = "Online payments",\n  checked = isOn,\n  onCheckedChange = { isOn = it },\n  enabled = ${s.status !== "disabled"}\n)`;
+    const name = { checkbox: "HalaCheckbox", radio: "HalaRadio", toggle: "HalaToggle", row: "HalaChoiceRow", card: "HalaSelectionCard", plan: "HalaPlanCard", image: "HalaImageCard", nav: "HalaNavTile" }[s.set];
+    const off = s.status === "disabled";
+    let ios;
+    let android;
+    if (s.set === "nav") {
+      ios = `HalaNavTile("POS", icon: .pos, count: "12 terminals") {\n  open()\n}`;
+      android = `HalaNavTile(\n  title = "POS",\n  icon = R.drawable.pos,\n  count = "12 terminals",\n  enabled = ${!off},\n  onClick = onOpen,\n)`;
+    } else if (["radio", "card", "plan", "image"].includes(s.set)) {
+      /* One choice out of a group: the group keeps the value. */
+      ios = `${name}("Send now",\n  value: .now,\n  selection: $timing\n)`;
+      android = `// Put the group in a Column with Modifier.selectableGroup().\n${name}(\n  label = "Send now",\n  selected = timing == Timing.Now,\n  onClick = { onTimingChange(Timing.Now) },\n  enabled = ${!off},\n)`;
+    } else {
+      ios = `${name}("Online payments",\n  isOn: $isOn\n)`;
+      android = `${name}(\n  label = "Online payments",\n  checked = isOn,\n  onCheckedChange = { isOn = it },\n  enabled = ${!off},\n)`;
+    }
+    if (off) ios += "\n.disabled(true)";
     return { web, ios, android };
   }
 
@@ -2472,7 +2489,7 @@
     ].filter(Boolean).join("\n");
     const name = { select: "HalaSelect", combobox: "HalaCombobox", multi: "HalaMultiSelect" }[state.kind];
     const ios = `${name}("Transfer purpose",\n  selection: $purpose,\n  options: options\n)${s === "disabled" ? "\n.disabled(true)" : ""}`;
-    const android = `${name}(\n  label = "Transfer purpose",\n  selected = purpose,\n  options = options,\n  enabled = ${s !== "disabled"}\n)`;
+    const android = `${name}(\n  label = "Transfer purpose",\n  selected = purpose,\n  options = options,\n  onSelect = { purpose = it },\n  enabled = ${s !== "disabled"},\n)`;
     return { web, ios, android };
   }
 
@@ -2729,7 +2746,7 @@
     const list = tabs.map((tab, index) => `    { label: "${tab[0]}"${badge(tab, index) ? `, count: ${badge(tab, index)}` : ""} },`);
     const web = ["const tabs = createTabs({", `  label: "${title}",`, `  fit: "${state.fit}",`, "  options: [", ...list, "  ],", "  onChange: (value) => show(value),", "});"].join("\n");
     const ios = `HalaTabs(selection: $tab, fit: .${state.fit}) {\n${labels.map((label) => `  HalaTab("${label}")`).join("\n")}\n}`;
-    const android = `HalaTabs(selected = tab, onSelect = { tab = it }, fit = TabFit.${state.fit === "fill" ? "Fill" : "Hug"}) {\n${labels.map((label) => `  HalaTab("${label}")`).join("\n")}\n}`;
+    const android = `HalaTabs(selected = tab, onSelect = { tab = it }, fit = HalaTabFit.${state.fit === "fill" ? "Fill" : "Hug"}) {\n${labels.map((label) => `  HalaTab("${label}")`).join("\n")}\n}`;
     return { web, ios, android };
   }
 
@@ -2981,9 +2998,9 @@
     const icon = state.style !== "dot" && state.icon === "on";
     const size = { lg: "large", md: "medium", sm: "small" }[state.size];
     const web = ["const badge = createBadge({", `  tone: "${state.status}",`, `  variant: "${state.style}",`, `  size: "${state.size}",`, `  icon: ${icon},`, `  label: "${label}",`, "});"].join("\n");
-    const ios = `HalaStatusBadge("${label}", status: .${state.status},\n                style: .${state.style}, size: .${size}, showIcon: ${icon})`;
+    const ios = `HalaStatusBadge("${label}",\n  status: .${state.status},\n  style: .${state.style},\n  size: .${size},\n  showsIcon: ${icon}\n)`;
     const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-    const android = `HalaStatusBadge(\n  label = "${label}",\n  status = BadgeStatus.${Name(state.status)},\n  style = BadgeStyle.${Name(state.style)},\n  size = BadgeSize.${Name(size)},\n  showIcon = ${icon},\n)`;
+    const android = `HalaStatusBadge(\n  label = "${label}",\n  status = HalaBadgeStatus.${Name(state.status)},\n  style = HalaBadgeStyle.${Name(state.style)},\n  size = HalaBadgeSize.${Name(size)},\n  showIcon = ${icon},\n)`;
     return { web, ios, android };
   }
 
@@ -3261,7 +3278,7 @@
       "});"].filter(Boolean).join("\n");
     const iosArgs = [state.type === "initials" ? `"AB"` : null, `type: .${state.type}`, `size: .${state.size}`, tinted ? `tone: ${state.tone}` : null, value !== undefined ? `badge: ${typeof value === "number" ? `.count(${value})` : `.${value}`}` : null].filter(Boolean);
     const ios = `HalaAvatar(${iosArgs.join(", ")})`;
-    const androidArgs = [state.type === "initials" ? `initials = "AB"` : null, `type = AvatarType.${Name(state.type)}`, `size = AvatarSize.${state.size.toUpperCase()}`, tinted ? `tone = ${state.tone}` : null, value !== undefined ? `badge = ${typeof value === "number" ? `AvatarBadge.Count(${value})` : `AvatarBadge.${Name(value)}`}` : null].filter(Boolean);
+    const androidArgs = [state.type === "initials" ? `initials = "AB"` : null, `type = HalaAvatarType.${Name(state.type)}`, `size = HalaAvatarSize.${state.size.toUpperCase()}`, tinted ? `tone = ${state.tone}` : null, value !== undefined ? `badge = ${typeof value === "number" ? `HalaAvatarBadge.Count(${value})` : `HalaAvatarBadge.${Name(value)}`}` : null].filter(Boolean);
     const android = `HalaAvatar(\n  ${androidArgs.join(",\n  ")},\n)`;
     return { web, ios, android };
   }
@@ -3503,8 +3520,8 @@
     const Name = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     const tone = state.tone;
     const web = ["const tile = createIconTile({", `  icon: "cards",`, `  size: "${state.size}",`, tone === "neutral" ? null : `  tone: "${tone}",`, "});"].filter(Boolean).join("\n");
-    const ios = `HalaIconTile("cards", size: .${state.size === "default" ? "`default`" : state.size}, tone: .${tone === "grey" ? "onGrey" : tone})`;
-    const android = `HalaIconTile(\n  icon = HalaIcons.Cards,\n  size = IconTileSize.${Name(state.size)},\n  tone = IconTileTone.${tone === "grey" ? "OnGrey" : Name(tone)},\n)`;
+    const ios = `HalaIconTile(.cards, size: .${state.size}, tone: .${tone === "grey" ? "onGrey" : tone})`;
+    const android = `HalaIconTile(\n  icon = R.drawable.cards,\n  size = HalaIconTileSize.${Name(state.size)},\n  tone = HalaIconTileTone.${tone === "grey" ? "OnGrey" : Name(tone)},\n)`;
     return { web, ios, android };
   }
 
@@ -3750,7 +3767,7 @@
     ].filter((line) => line !== null).join("\n");
     const tone = state.tone === "tint" ? "onTint" : state.tone === "inverse" ? "onDark" : state.tone;
     const ios = [`HalaDivider(tone: .${tone}, style: .${state.weight})`, "", `HalaDivider("${copy.en.label[state.labelStyle]}", style: .${state.labelStyle}, align: .${state.align})`].join("\n");
-    const android = [`HalaDivider(tone = DividerTone.${Name(tone)}, style = DividerStyle.${Name(state.weight)})`, "", `HalaLabelledDivider(\n  label = "${copy.en.label[state.labelStyle]}",\n  style = LabelStyle.${Name(state.labelStyle)},\n  align = DividerAlign.${Name(state.align)},\n)`].join("\n");
+    const android = [`HalaDivider(tone = HalaDividerTone.${Name(tone)}, style = HalaDividerStyle.${Name(state.weight)})`, "", `HalaLabelledDivider(\n  label = "${copy.en.label[state.labelStyle]}",\n  style = HalaLabelStyle.${Name(state.labelStyle)},\n  align = HalaDividerAlign.${Name(state.align)},\n)`].join("\n");
     return { web, ios, android };
   }
 
@@ -4006,13 +4023,13 @@
       "  dismissible: true,",
       "});",
     ].join("\n");
-    const ios = `HalaInlineAlert("${title}", message: "${message}", tone: .${state.tone}, style: .${state.style})`;
+    const ios = `HalaInlineAlert(\n  tone: .${state.tone},\n  title: "${title}",\n  message: "${message}",\n  style: .${state.style}\n)`;
     const android = [
       "HalaInlineAlert(",
       `  title = "${title}",`,
       `  message = "${message}",`,
-      `  tone = FeedbackTone.${Name(state.tone)},`,
-      `  style = AlertStyle.${Name(state.style)},`,
+      `  tone = HalaTone.${Name(state.tone)},`,
+      `  style = HalaAlertStyle.${Name(state.style)},`,
       ")",
     ].join("\n");
     return { web, ios, android };
@@ -4267,13 +4284,13 @@
       return {
         web: 'createSkeleton({ shape: "list-row" });',
         ios: "HalaSkeleton(shape: .listRow)",
-        android: "HalaSkeleton(shape = SkeletonShape.ListRow)",
+        android: "HalaSkeleton(shape = HalaSkeletonShape.ListRow)",
       };
     }
     return {
       web: `createSpinner({ size: "${size}" });`,
       ios: `HalaSpinner(size: .${size})`,
-      android: `HalaSpinner(size = SpinnerSize.${size.toUpperCase()})`,
+      android: `HalaSpinner(size = HalaSpinnerSize.${size.toUpperCase()})`,
     };
   }
 
@@ -4524,7 +4541,7 @@
       meter: {
         web: "createSpendMeter({ spent: 18000, limit: 20000 });",
         ios: "HalaSpendMeter(spent: 18_000, limit: 20_000)",
-        android: "HalaSpendMeter(spent = 18_000, limit = 20_000)",
+        android: "HalaSpendMeter(spent = 18_000.toBigDecimal(), limit = 20_000.toBigDecimal())",
       },
       checklist: {
         web: 'createProgressChecklist({ layout: "vertical", steps });',
@@ -4534,7 +4551,7 @@
       ring: {
         web: 'createProgressRing({ value: 80, tone: "brand", size: "m" });',
         ios: "HalaProgressRing(value: 80, tone: .brand, size: .m)",
-        android: "HalaProgressRing(value = 80, tone = Tone.Brand, size = RingSize.M)",
+        android: "HalaProgressRing(value = 80, tone = HalaTone.Brand, size = HalaRingSize.M)",
       },
     }[state.component];
   }
@@ -4744,9 +4761,32 @@
     const icon = state.icon === "on";
     const action = state.action === "on";
     return {
-      web: `createEmptyState({ size: "${size}"${icon ? "" : ", showIcon: false"}${action ? "" : ", showAction: false"} });`,
-      ios: `HalaEmptyState(size: .${size}${icon ? "" : ", showIcon: false"}${action ? "" : ", showAction: false"})`,
-      android: `HalaEmptyState(size = EmptySize.${size === "page" ? "Page" : "Inline"}${icon ? "" : ", showIcon = false"}${action ? "" : ", showAction = false"})`,
+      web: [
+        "createEmptyState({",
+        `  size: "${size}",`,
+        '  title: "No transactions yet",',
+        '  body: "Payments and transfers show up here as they happen.",',
+        icon ? '  icon: "arrow-left-right",' : "  showIcon: false,",
+        action ? '  action: "Send money",' : "  showAction: false,",
+        action ? "  onAction: () => sendMoney()," : null,
+        "});",
+      ].filter(Boolean).join("\n"),
+      ios: [
+        'HalaEmptyState("No transactions yet",',
+        '  message: "Payments and transfers show up here as they happen.",',
+        icon ? "  icon: .transfers," : null,
+        `  size: .${size}`,
+        action ? ') {\n  HalaButton("Send money") { sendMoney() }\n}' : ")",
+      ].filter(Boolean).join("\n"),
+      android: [
+        "HalaEmptyState(",
+        '  title = "No transactions yet",',
+        '  message = "Payments and transfers show up here as they happen.",',
+        icon ? "  icon = R.drawable.transfers," : null,
+        `  size = HalaEmptySize.${size === "page" ? "Page" : "Inline"},`,
+        action ? '  action = { HalaButton(text = "Send money", onClick = onSendMoney) },' : null,
+        ")",
+      ].filter(Boolean).join("\n"),
     };
   }
 
@@ -4986,7 +5026,7 @@
     return {
       web: `createAccordion({ variant: "${state.style}", items: [{ title: "Card limits", body: "…" }] });`,
       ios: `HalaAccordion(style: .${state.style}, title: "Card limits") { … }`,
-      android: `HalaAccordion(style = AccordionStyle.${style}, title = "Card limits") { … }`,
+      android: `HalaAccordion(style = HalaAccordionStyle.${style}, title = "Card limits") { … }`,
     };
   }
 
@@ -5214,18 +5254,18 @@
     const c = state.component;
     if (c === "item") return {
       web: `createListItem({ title: "Cards", subtitle: "Limits and PIN", leading: { icon: "cards" }, onClick });`,
-      ios: `HalaListItem(title: "Cards", subtitle: "Limits and PIN", icon: .cards)`,
-      android: `HalaListItem(title = "Cards", subtitle = "Limits and PIN", icon = HalaIcon.Cards)`,
+      ios: `NavigationLink(value: Route.cards) {\n  HalaListItem(title: "Cards", subtitle: "Limits and PIN", icon: .cards)\n}`,
+      android: `HalaListItem(\n  title = "Cards",\n  subtitle = "Limits and PIN",\n  icon = R.drawable.cards,\n  onClick = onOpenCards,\n)`,
     };
     if (c === "tx") return {
       web: `createTransactionRow({ merchant: "Al Baik", detail: "12:41 · mada", amount: 64, flow: "${state.flow}", density: "${state.density}" });`,
-      ios: `HalaTransactionRow(merchant: "Al Baik", amount: 64, flow: .${state.flow === "in" ? "in" : state.flow}, density: .${state.density})`,
-      android: `HalaTransactionRow(merchant = "Al Baik", amount = 64.toBigDecimal(), flow = Flow.${state.flow[0].toUpperCase() + state.flow.slice(1)})`,
+      ios: `HalaTransactionRow(\n  merchant: "Al Baik",\n  amount: 64,\n  flow: .${state.flow},\n  density: .${state.density}\n)`,
+      android: `HalaTransactionRow(\n  merchant = "Al Baik",\n  amount = 64.toBigDecimal(),\n  flow = HalaFlow.${state.flow[0].toUpperCase() + state.flow.slice(1)},\n  density = HalaDensity.${state.density[0].toUpperCase() + state.density.slice(1)},\n)`,
     };
     return {
       web: `createProductRow({ kind: "${state.kind}", name: "Croissant", sub: "Butter", price: 18 });`,
-      ios: `HalaProductRow(kind: .${state.kind}, name: "Croissant", price: 18)`,
-      android: `HalaProductRow(kind = ProductKind.${state.kind === "cart" ? "Cart" : "Select"}, name = "Croissant", price = 18.toBigDecimal())`,
+      ios: `HalaProductRow(kind: .${state.kind}, name: "Croissant", sub: "Butter", price: 18)`,
+      android: `HalaProductRow(kind = HalaProductKind.${state.kind === "cart" ? "Cart" : "Select"}, name = "Croissant", sub = "Butter", price = 18.toBigDecimal())`,
     };
   }
 
@@ -5461,17 +5501,17 @@
     if (state.component === "sidebar") return {
       web: "createNavShell();",
       ios: "HalaSidebar(selection: $page)",
-      android: "HalaNavigationRail(selected = page)",
+      android: "HalaNavigationRail(selected = page, onSelect = { page = it })",
     };
     if (state.component === "tabbar") return {
       web: 'createNavMobile({ layout: "' + state.layout + '" });',
       ios: "HalaTabBar(selection: $tab, layout: ." + state.layout + ")",
-      android: "HalaNavigationBar(selected = tab, layout = TabLayout." + pick(state.layout) + ")",
+      android: "HalaNavigationBar(selected = tab, onSelect = { tab = it }, layout = HalaTabBarLayout." + pick(state.layout) + ")",
     };
     return {
       web: 'createNavMobile({ type: "' + state.type + '" });',
       ios: 'HalaTopBar("Cards", type: .' + state.type + ")",
-      android: 'HalaTopBar(title = "Cards", type = TopBarType.' + pick(state.type) + ")",
+      android: 'HalaTopBar(title = "Cards", type = HalaTopBarType.' + pick(state.type) + ")",
     };
   }
 
@@ -5700,7 +5740,7 @@
   const snippets = () => ({
     web: 'createBreadcrumbs({ items: [{ label: "Home", onClick }, { label: "Review" }]' + (state.count === "back" ? ", back: true" : "") + " });",
     ios: '// No breadcrumbs on iOS: the top bar back button goes up.\nHalaTopBar("Review", type: .standard)',
-    android: '// No breadcrumbs on Android: the top bar back button goes up.\nHalaTopBar(title = "Review", type = TopBarType.Standard)',
+    android: '// No breadcrumbs on Android: the top bar back button goes up.\nHalaTopBar(title = "Review", type = HalaTopBarType.Standard)',
   });
   const codeNotes = {
     web: "Real API from components/breadcrumbs/breadcrumbs.js.",
@@ -5914,10 +5954,10 @@
     web: WEB[state.pattern] + (state.pattern === "dots" && state.tone === "neutral" ? ' // tone: "neutral"' : ""),
     ios: state.pattern === "dots"
       ? "HalaPageDots(count: 4, current: $page)"
-      : "// No page numbers on iOS. Load the next batch near the end.\nList {\n  ForEach(items) { row($0) }\n  HalaListEnd(state: .loading)\n}",
+      : "// No page numbers on iOS. Load the next batch near the end.\nList {\n  ForEach(items) { HalaTransactionRow($0) }\n  HalaListEnd(state: .loading)\n}",
     android: state.pattern === "dots"
-      ? "HalaPageDots(count = 4, current = page)"
-      : "// No page numbers on Android. Load the next batch near the end.\nLazyColumn {\n  items(items) { Row(it) }\n  item { HalaListEnd(state = ListEndState.Loading) }\n}",
+      ? "HalaPageDots(count = 4, current = pagerState.currentPage)"
+      : "// No page numbers on Android. Load the next batch near the end.\nLazyColumn {\n  items(transactions, key = { it.id }) { HalaTransactionRow(it) }\n  item { HalaListEnd(state = HalaListEndState.Loading) }\n}",
   });
   const codeNotes = {
     web: "Real API from components/pagination/pagination.js.",
@@ -6150,15 +6190,15 @@
   };
   const IOS = {
     sheet: 'content.sheet(isPresented: $show) {\n  HalaSheet("Pay from") { AccountChoices() }\n    .presentationDetents([.medium, .large])\n}',
-    action: 'content.confirmationDialog("Marketing card", isPresented: $show) {\n  Button("Freeze card") { }\n  Button("Cancel card", role: .destructive) { }\n}',
+    action: 'content.confirmationDialog("Marketing card", isPresented: $show, titleVisibility: .visible) {\n  Button("Freeze card", action: freeze)\n  Button("Cancel card", role: .destructive, action: cancelCard)\n}',
     fullscreen: 'content.fullScreenCover(isPresented: $show) {\n  NewTransferFlow()\n}',
-    alert: 'content.alert("Leave without saving?", isPresented: $show) {\n  Button("Discard changes", role: .destructive) { }\n  Button("Keep editing", role: .cancel) { }\n}',
+    alert: 'content.alert("Leave without saving?", isPresented: $show) {\n  Button("Discard changes", role: .destructive, action: discard)\n  Button("Keep editing", role: .cancel) { }\n}',
   };
   const ANDROID = {
     sheet: 'ModalBottomSheet(onDismissRequest = onClose) {\n  HalaSheet(title = "Pay from") { AccountChoices() }\n}',
     action: 'ModalBottomSheet(onDismissRequest = onClose) {\n  HalaActionSheet(title = "Marketing card", actions = actions)\n}',
-    fullscreen: 'Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {\n  NewTransferFlow()\n}',
-    alert: 'HalaAlertDialog(\n  title = "Leave without saving?",\n  confirm = "Discard changes",\n  dismiss = "Keep editing",\n)',
+    fullscreen: 'Dialog(\n  onDismissRequest = onClose,\n  properties = DialogProperties(usePlatformDefaultWidth = false),\n) {\n  NewTransferFlow()\n}',
+    alert: 'AlertDialog(\n  onDismissRequest = onKeepEditing,\n  title = { Text("Leave without saving?") },\n  confirmButton = { TextButton(onClick = onDiscard) { Text("Discard changes") } },\n  dismissButton = { TextButton(onClick = onKeepEditing) { Text("Keep editing") } },\n)',
   };
   const webOnly = "// Web pattern. On mobile use a bottom sheet, action sheet or full-screen modal.";
   const snippets = () => ({
@@ -6400,8 +6440,8 @@
   };
   const snippets = () => ({
     web: WEB_CODE[state.web],
-    ios: 'content.searchable(text: $query, prompt: "Search Hala")\n  .searchScopes($scope) {\n    ForEach(HalaSearchScope.allCases) { Text($0.title).tag($0) }\n  }',
-    android: 'HalaSearchScreen(\n  query = query,\n  scope = scope,\n  onQueryChange = { query = it },\n  onClose = onBack,\n)',
+    ios: 'content.searchable(text: $query, prompt: "Search Hala")\n  .searchScopes($scope) {\n    ForEach(HalaSearchScope.allCases, id: \\.self) { Text($0.title).tag($0) }\n  }',
+    android: 'HalaSearchScreen(\n  query = query,\n  scope = scope,\n  onQueryChange = { query = it },\n  onScopeChange = { scope = it },\n  onClose = onBack,\n)',
   });
   const codeNotes = {
     web: "Real API from components/command-menu/command-menu.js.",
@@ -6597,8 +6637,8 @@
 
   const snippets = () => ({
     web: `createTransactionFilters({ preset: "${state.web}" });`,
-    ios: '.sheet(isPresented: $showFilters) {\n  HalaFilterSheet(filters: $draft, results: count) { apply() }\n}',
-    android: 'HalaFilterSheet(\n  filters = draft,\n  results = count,\n  onApply = { apply() },\n)',
+    ios: 'content.sheet(isPresented: $showFilters) {\n  HalaFilterSheet(filters: $draft, results: count, onApply: apply)\n}',
+    android: 'HalaFilterSheet(\n  filters = draft,\n  results = count,\n  onApply = onApply,\n  onDismissRequest = onClose,\n)',
   });
   const codeNotes = {
     web: "Real API from components/filters/filters.js.",
@@ -6974,8 +7014,8 @@
 
   const snippets = () => ({
     web: state.web === "range" ? "createDateRange({ start: [2026, 9, 1], end: [2026, 9, 14] });" : "createDatePicker({ value: [2026, 9, 18] });",
-    ios: 'DatePicker("Transfer date", selection: $date,\n           in: Date.now..., displayedComponents: .date)\n  .datePickerStyle(.graphical)',
-    android: "DatePickerDialog(onDismissRequest = close, confirmButton = confirm) {\n  DatePicker(state = dateState)\n}",
+    ios: 'DatePicker(\n  "Transfer date",\n  selection: $date,\n  in: Date.now...,\n  displayedComponents: .date\n)\n.datePickerStyle(.graphical)',
+    android: 'val dateState = rememberDatePickerState()\n\nDatePickerDialog(\n  onDismissRequest = onClose,\n  confirmButton = {\n    TextButton(onClick = { onPick(dateState.selectedDateMillis) }) { Text("Done") }\n  },\n  dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },\n) {\n  DatePicker(state = dateState)\n}',
   });
   const codeNotes = {
     web: "Real API from components/date-pickers/date-pickers.js.",
@@ -7153,8 +7193,8 @@
 
   const snippets = () => ({
     web: state.web === "columns" ? "createTimeColumns();" : "createTimeSlots({ value: 10 * 60 });",
-    ios: 'DatePicker("Run at", selection: $time,\n           displayedComponents: .hourAndMinute)\n  .datePickerStyle(.wheel)',
-    android: "val time = rememberTimePickerState(initialHour = 16, is24Hour = false)\nTimePicker(state = time)",
+    ios: 'DatePicker(\n  "Run at",\n  selection: $time,\n  displayedComponents: .hourAndMinute\n)\n.datePickerStyle(.wheel)',
+    android: "// 12 or 24 hours follows the setting of the phone.\nval time = rememberTimePickerState(initialHour = 16)\n\nTimePicker(state = time)",
   });
   const codeNotes = {
     web: "Real API from components/time-picker/time-picker.js.",
@@ -7346,13 +7386,42 @@
       slot: `createDocumentSlot({ title: "Owner ID / Iqama", detail: "PDF, JPG or PNG · up to 10 MB", status: "${state.value.slot}" });`,
       stat: `createImportStat({ tone: "${state.value.stat}", count: 39, label: "Ready to pay" });`,
     }[state.part],
-    ios: 'PhotosPicker(selection: $items, matching: .images) { Label("Add photo", systemImage: "arrow.up.circle") }',
-    android: 'val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> upload(uris) }',
+    ios: [
+      "// Files, such as a PDF",
+      'Button("Choose a file") { isImporting = true }',
+      "  .fileImporter(",
+      "    isPresented: $isImporting,",
+      "    allowedContentTypes: [.pdf, .jpeg, .png],",
+      "    allowsMultipleSelection: true",
+      "  ) { result in",
+      "    upload(result)",
+      "  }",
+      "",
+      "// Photos",
+      "PhotosPicker(selection: $items, matching: .images) {",
+      '  Label("Add photo", image: "upload")',
+      "}",
+    ].join("\n"),
+    android: [
+      "// Files, such as a PDF",
+      "val pickFiles = rememberLauncherForActivityResult(",
+      "  ActivityResultContracts.OpenMultipleDocuments(),",
+      ") { uris -> onUpload(uris) }",
+      "",
+      'pickFiles.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))',
+      "",
+      "// Photos",
+      "val pickPhotos = rememberLauncherForActivityResult(",
+      "  ActivityResultContracts.PickMultipleVisualMedia(),",
+      ") { uris -> onUpload(uris) }",
+      "",
+      "pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))",
+    ].join("\n"),
   });
   const codeNotes = {
     web: "Real API from components/upload/upload.js.",
-    ios: "Suggested: the system photo picker, styled with Hala tokens. Not confirmed by the iOS developer.",
-    android: "Suggested: the system file picker, styled with Hala tokens. Not confirmed by the Android developer.",
+    ios: "The system file and photo pickers. Call startAccessingSecurityScopedResource() before you read a picked file. Not confirmed by the iOS developer.",
+    android: "The system file and photo pickers. The app needs no storage permission. Not confirmed by the Android developer.",
   };
 
   function node() {
@@ -7538,8 +7607,8 @@
       rank: `createRankedRow({ style: "${state.value.rank}", label: "Olaya, Riyadh", amount: 412600, share: 100 });`,
       spark: `createSparkline({ shape: "${state.value.spark}", tone: "positive" });`,
     }[state.part],
-    ios: 'Chart { ForEach(days) { BarMark(x: .value("Day", $0.day), y: .value("Sales", $0.total)) } }',
-    android: 'BarChart(values = days.map { it.total }, selected = selectedIndex, onSelect = { selectedIndex = it })',
+    ios: 'Chart(days) { day in\n  BarMark(\n    x: .value("Day", day.name),\n    y: .value("Sales", day.total)\n  )\n  .foregroundStyle(Color(.chart1))\n}\n.chartXSelection(value: $selectedDay)',
+    android: 'HalaBarChart(\n  values = days.map { it.total },\n  selected = selectedIndex,\n  onSelect = { selectedIndex = it },\n)',
   });
   const codeNotes = {
     web: "Real API from components/charts/charts.js.",
@@ -7776,12 +7845,12 @@
     web: state.part === "amount"
       ? `createAmount(${amountValue()}, ${JSON.stringify(amountOptions()).replace(/"(\w+)":/g, "$1: ").replace(/,/g, ", ")});`
       : `createKeyStat({ label: "Total sales", value: 1240, size: "${state.size.stat}", state: "${state.value.stat}", trend: "12.4%", caption: "vs previous period", sparkline: true });`,
-    ios: 'Text(amount, format: .currency(code: "SAR")).font(.halaNumber(.large)).monospacedDigit()',
-    android: 'AmountText(value = 1240.0, size = AmountSize.M, kind = AmountKind.Credit)',
+    ios: 'HalaAmountText(1240, size: .m, kind: .credit)',
+    android: 'HalaAmountText(1240.toBigDecimal(), size = HalaAmountSize.M, kind = HalaAmountKind.Credit)',
   });
   const codeNotes = {
     web: "Real API from components/lists/lists.js and components/key-stat/key-stat.js.",
-    ios: "Suggested: not confirmed by the iOS developer. The Riyal sign comes from the Hala font.",
+    ios: "Suggested: not confirmed by the iOS developer. HalaAmountText draws the riyal mark from the Hala font. The system currency format can print letters instead.",
     android: "Suggested: not confirmed by the Android developer.",
   };
 
@@ -7973,8 +8042,8 @@
       strip: `createRecipientStrip({ recipients, selected: "Almarai", showAccount: ${state.value.strip === "on"} });`,
       key: `createKey({ kind: "${state.value.key}", digit: "2", style: "${state.style.key}", state: "${state.keyState}" });`,
     }[state.part],
-    ios: 'AmountEntry(value: $amount, balance: 45_000) { KeypadView(type: .amount) }',
-    android: 'AmountEntry(value = amount, balance = 45000.0) { Keypad(type = KeypadType.Amount) }',
+    ios: 'HalaAmountEntry(value: $amount, balance: 45_000) {\n  HalaKeypad(type: .amount, value: $amount)\n}',
+    android: 'HalaAmountEntry(value = amount, balance = 45_000.toBigDecimal()) {\n  HalaKeypad(type = HalaKeypadType.Amount, onKey = onKey)\n}',
   });
   const codeNotes = {
     web: "Real API from components/money/money-entry.js.",
@@ -8199,8 +8268,8 @@
   }[state.part]);
   const snippets = () => ({
     web: snippet(),
-    ios: "PaymentCard(product: .purchase, size: .full, state: .active)",
-    android: "PaymentCard(product = Product.Purchase, size = Size.Full, state = State.Active)",
+    ios: "HalaPaymentCard(product: .purchase, size: .full, state: .active)",
+    android: "HalaPaymentCard(\n  product = HalaCardProduct.Purchase,\n  size = HalaCardSize.Full,\n  state = HalaCardState.Active,\n)",
   });
   const codeNotes = {
     web: "Real API from components/cards/payment-cards.js.",
@@ -8334,8 +8403,8 @@
       ]));
       const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
         ["Web", "Artwork is an image; label and last four are live text; the network mark is the official file from media/networks (createNetworkMark). Aspect ratio var(--card-aspect), corner var(--radius-card). The card is role img with “Purchase card, Visa ending 3399, Frozen”. Design option is a radiogroup with arrow keys. Placeholder is a button. The card stays left to right inside an RTL page."],
-        ["iOS", "PaymentCard, CardMini, TabView(.page) carousel, Picker rows. VoiceOver reads the card as one element. The carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots. Frozen uses .ultraThinMaterial under the badge. .aspectRatio(336/212) and a RoundedRectangle of 16 on Full (4.76% of the width). Network marks as PDF vector assets. Targets 44 pt."],
-        ["Android", "PaymentCard, CardMini, HorizontalPager, RadioButton rows. contentDescription on the card. The pager snaps with Material 3 emphasized easing and honours the animator duration scale. Ripple on Design option and Placeholder. Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(16.dp) on Full, 4.76% of the width at other sizes. Network marks as VectorDrawables. Targets 48 dp."],
+        ["iOS", "HalaPaymentCard, HalaCardMini, TabView(.page) carousel, Picker rows. VoiceOver reads the card as one element. The carousel pages with system paging and .spring(duration: 0.32, bounce: 0.2) dots. Frozen uses .ultraThinMaterial under the badge. .aspectRatio(336/212) and a RoundedRectangle of 16 on Full (4.76% of the width). Network marks as PDF vector assets. Targets 44 pt."],
+        ["Android", "HalaPaymentCard, HalaCardMini, HorizontalPager, RadioButton rows. contentDescription on the card. The pager snaps with Material 3 emphasized easing and honours the animator duration scale. Ripple on Design option and Placeholder. Modifier.aspectRatio(336f / 212f) with RoundedCornerShape(16.dp) on Full, 4.76% of the width at other sizes. Network marks as VectorDrawables. Targets 48 dp."],
       ]);
       panes.code.append(codeSection, mapping, platforms);
 
@@ -8417,8 +8486,8 @@
   }[state.part]);
   const snippets = () => ({
     web: snippet(),
-    ios: "BalanceHero(style: .card, balance: 45000, masked: false)",
-    android: "BalanceHero(style = Style.Card, balance = 45000, masked = false)",
+    ios: "HalaBalanceHero(style: .card, balance: 45_000, isHidden: $isHidden)",
+    android: "HalaBalanceHero(\n  style = HalaBalanceStyle.Card,\n  balance = 45_000.toBigDecimal(),\n  isHidden = isHidden,\n  onToggle = { isHidden = !isHidden },\n)",
   });
   const codeNotes = {
     web: "Real API from components/balance/balance.js.",
@@ -8536,8 +8605,8 @@
       ]));
       const platforms = rows("Platform notes", "Kept from the earlier page. Suggested, not confirmed by the iOS or Android developers.", [
         ["Web", "BalanceHeader, ReceiptCard, PerforatedDivider. Balance header sits in App shell Content. The eye is an icon button with aria-pressed. Receipt card fills the existing Overlay drawer. The printable A4 reuses Receipt card without actions. Amounts use createAmount so digits never mirror."],
-        ["iOS", "AccountHeader, BalanceHero, ReceiptCard. Account header Greeting on Home, Compact on inner tabs. Balance hero Card on Home, Plain on iPad. The eye is 44 pt including the hit area. VoiceOver reads “45,000.00 Saudi riyals” or “Balance hidden”. Notches sample the canvas behind the card."],
-        ["Android", "AccountHeader, BalanceHero, ReceiptCard. Same hierarchy. 48 dp targets. contentDescription on the eye and Copy IBAN. The confirm button says Confirm with fingerprint. The IBAN and reference set layoutDirection Ltr. Honours the animator duration scale."],
+        ["iOS", "HalaAccountHeader, HalaBalanceHero, HalaReceiptCard. Account header Greeting on Home, Compact on inner tabs. Balance hero Card on Home, Plain on iPad. The eye is 44 pt including the hit area. VoiceOver reads “45,000.00 Saudi riyals” or “Balance hidden”. Notches sample the canvas behind the card."],
+        ["Android", "HalaAccountHeader, HalaBalanceHero, HalaReceiptCard. Same hierarchy. 48 dp targets. contentDescription on the eye and Copy IBAN. The confirm button says Confirm with fingerprint. The IBAN and reference set layoutDirection Ltr. Honours the animator duration scale."],
       ]);
       panes.code.append(codeSection, mapping, platforms);
 
@@ -8657,16 +8726,16 @@
       "                    let x = CGFloat(col) + 0.5, y = CGFloat(row) + 0.5",
       "                    if showLogo && logo.contains(x) && logo.contains(y) { continue }",
       "                    let dot = CGRect(x: (x - 0.42) * m, y: (y - 0.42) * m, width: 0.84 * m, height: 0.84 * m)",
-      '                    context.fill(Path(ellipseIn: dot), with: .color(Color("qr/module")))',
+      '                    context.fill(Path(ellipseIn: dot), with: .color(Color(.qrModule)))',
       "                }",
       "            }",
       "            for (col, row) in [(0, 0), (n - 7, 0), (0, n - 7)] {",
       "                let eye = CGRect(x: CGFloat(col) * m, y: CGFloat(row) * m, width: 7 * m, height: 7 * m)",
       "                var ring = Path(roundedRect: eye, cornerRadius: 1.8 * m)",
       "                ring.addPath(Path(roundedRect: eye.insetBy(dx: m, dy: m), cornerRadius: m))",
-      '                context.fill(ring, with: .color(Color("qr/eye")), style: FillStyle(eoFill: true))',
+      '                context.fill(ring, with: .color(Color(.qrEye)), style: FillStyle(eoFill: true))',
       "                let centre = Path(roundedRect: eye.insetBy(dx: 2 * m, dy: 2 * m), cornerRadius: 0.9 * m)",
-      '                context.fill(centre, with: .color(Color("qr/eye-centre")))',
+      '                context.fill(centre, with: .color(Color(.qrEyeCentre)))',
       "            }",
       "        }",
       `        .frame(width: ${t.code}, height: ${t.code})`,
@@ -8676,7 +8745,7 @@
       "            }",
       "        }",
       `        .padding(${t.pad})`,
-      `        .background(Color("qr/surface"), in: RoundedRectangle(cornerRadius: ${t.radius}))`,
+      `        .background(Color(.qrSurface), in: RoundedRectangle(cornerRadius: ${t.radius}))`,
       "        .task(id: link) { modules = qrModules(for: link) }",
       "        .accessibilityElement(children: .ignore)",
       '        .accessibilityLabel(Text("QR code for \\(link)"))',
@@ -8753,16 +8822,16 @@
       '            Image("HalaWordmark").resizable().scaledToFit().frame(height: 40).accessibilityHidden(true)',
       "            VStack(spacing: 2) {",
       '                Text("Scan to pay").font(.halaTitleMedium)',
-      '                Text(payment.merchant).font(.halaBodySmall).foregroundStyle(Color("text/secondary"))',
+      '                Text(payment.merchant).font(.halaBodySmall).foregroundStyle(Color(.textSecondary))',
       "            }",
-      "            AmountText(payment.amount, size: .large)",
+      "            HalaAmountText(payment.amount, size: .large)",
       "            HalaQRCode(link: payment.link.absoluteString) // see QR code",
-      `                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color("border/default")))${state.pos ? "\n                .environment(\\.colorScheme, .light) // a POS scanner reads the light code" : ""}`,
-      '            Text(verbatim: "hala.link/albaik-64").font(.halaMonoCaption).foregroundStyle(Color("text/secondary"))',
+      `                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color(.borderDefault)))${state.pos ? "\n                .environment(\\.colorScheme, .light) // a POS scanner reads the light code" : ""}`,
+      '            Text(verbatim: "hala.link/albaik-64").font(.halaMonoCaption).foregroundStyle(Color(.textSecondary))',
       "        }",
       "        .padding([.top, .horizontal], 24)",
       "        .padding(.bottom, 20)",
-      '        .background(Color("background/primary"), in: RoundedRectangle(cornerRadius: 28))',
+      '        .background(Color(.backgroundPrimary), in: RoundedRectangle(cornerRadius: 28))',
       "    }",
       "}",
     ].join("\n"),
@@ -8778,14 +8847,14 @@
       "        } label: {",
       "            HStack(spacing: 10) {",
       '                Image("HalaAppIcon").resizable().frame(width: 32, height: 32)',
-      '                let domain = Text(verbatim: "\\(link.host() ?? "")/").foregroundStyle(Color("text/secondary"))',
+      '                let domain = Text(verbatim: "\\(link.host() ?? "")/").foregroundStyle(Color(.textSecondary))',
       '                let slug = Text(verbatim: link.lastPathComponent).fontWeight(.medium)',
       '                Text("\\(domain)\\(slug)")',
       state.copy ? '                Image("copy").frame(width: 36, height: 36)' : null,
       "            }",
       "            .font(.halaMonoBody)",
       "            .padding(6)",
-      '            .background(Color("action/soft"), in: Capsule())',
+      '            .background(Color(.actionSoft), in: Capsule())',
       "        }",
       "        .buttonStyle(.plain)",
       '        .accessibilityLabel("Copy link")',
@@ -8839,7 +8908,7 @@
       "            Text(stringResource(R.string.scan_to_pay), style = HalaTheme.typography.titleMedium)",
       "            Text(payment.merchant, style = HalaTheme.typography.bodySmall, color = colors.textSecondary)",
       "        }",
-      "        AmountText(payment.amount, size = AmountSize.L)",
+      "        HalaAmountText(payment.amount, size = HalaAmountSize.L)",
       state.pos ? "        HalaTheme(darkTheme = false) { // a POS scanner reads the light code" : null,
       `${state.pos ? "    " : ""}        HalaQrCode( // see QR code`,
       `${state.pos ? "    " : ""}            payment.link,`,
@@ -9226,7 +9295,7 @@
       "            }",
       "            .padding(16)",
       "        }",
-      '        .background(Color("background/canvas"))',
+      '        .background(Color(.backgroundCanvas))',
       '        .navigationTitle("Review transfer")',
       "        .navigationBarTitleDisplayMode(.inline)",
       "        .sheet(isPresented: $asksForPIN) {",

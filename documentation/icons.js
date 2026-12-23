@@ -273,11 +273,12 @@
       "    .accessibilityHidden(true)",
       "",
       "// A button with only an icon still has a name.",
-      "Button(action: open) {",
+      "Button(action: onOpen) {",
       `    Label("${labelOf(icon)}", image: "${icon}")`,
       "        .labelStyle(.iconOnly)",
+      "        .frame(minWidth: 44, minHeight: 44)",
+      "        .contentShape(.rect)",
       "}",
-      ".frame(minWidth: 44, minHeight: 44)",
     ].join("\n");
   }
 
@@ -306,7 +307,7 @@
 
   const codeNotes = {
     web: "Without a tone the whole icon takes the colour of the text around it.",
-    ios: "Export the icon from Figma as SVG and keep the name you see here.",
+    ios: "One tone: add the SVG from Figma as an image set. Two tones or motion: make a custom symbol from it in the SF Symbols app. Keep the name you see here.",
     android: "Export the icon from Figma as SVG, then import it as a Vector Asset.",
   };
 

@@ -442,7 +442,7 @@
     return [
       REDUCE, "",
       "ForEach(Array(transactions.enumerated()), id: \\.element.id) { index, transaction in",
-      "    TransactionRow(transaction)",
+      "    HalaTransactionRow(transaction)",
       "        .opacity(isShown ? 1 : 0)",
       "        .offset(y: isShown || reduceMotion ? 0 : 6)",
       whole(300).replace(/^/, "        "),
@@ -504,7 +504,7 @@
       "// Rows that are added, removed or moved in a lazy list.",
       "LazyColumn {",
       "    items(transactions, key = { it.id }) { transaction ->",
-      "        TransactionRow(",
+      "        HalaTransactionRow(",
       "            transaction,",
       "            modifier = Modifier.animateItem(",
       "                fadeInSpec = tween(300, easing = EaseInOut),",
@@ -518,8 +518,8 @@
 
   const codeNotes = {
     web: "Variables from styles/foundations.css. Our components already use them.",
-    ios: "Use the system movement when there is one. HalaToast and TransactionRow are proposed names until the iOS developer confirms them.",
-    android: "Use the Material movement when there is one. When the person turns animations off in Android, Compose jumps to the end by itself. HalaToast and TransactionRow are proposed names until the Android developer confirms them.",
+    ios: "Use the system movement when there is one. HalaToast and HalaTransactionRow are proposed names until the iOS developer confirms them.",
+    android: "Use the Material movement when there is one. When the person turns animations off in Android, Compose jumps to the end by itself. HalaToast and HalaTransactionRow are proposed names until the Android developer confirms them.",
   };
 
   /* ---------- Page ---------- */
