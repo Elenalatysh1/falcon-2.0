@@ -8,7 +8,8 @@
  *   status "normal" | "near" | "over" | "frozen"; without it, Near limit starts at 80%.
  * createStepper({ steps, current, lang, label })
  *   3–5 steps. Below 800 it becomes "Step 2 of 4" with segments. root.setCurrent(n).
- * createProgressChecklist({ title, steps, lang, layout, onAction })
+ * createProgressChecklist({ title, steps, lang, layout, showProgress, onAction })
+ *   showProgress: false hides the count and the bar, for steps that have not started (What happens next).
  *   layout "vertical" | "horizontal". steps [{ title, description, time, status, action }], one Current at a time.
  * createProgressRing({ value, tone, size, showValue, label })
  *   size "s" | "m" | "l". S never shows the value. The ring never mirrors.
@@ -264,11 +265,12 @@
     const titleRow = el("div", "pg-check-title-row");
     const title = el("h3", "pg-check-title", options.title || (lang === "ar" ? "جهّز بطاقتك" : "Get your card ready"));
     const count = el("span", "pg-check-count");
-    titleRow.append(title, count);
+    titleRow.append(title);
+    if (options.showProgress !== false) titleRow.append(count);
     const bar = createProgressBar({ size: "s", label: title.textContent });
     head.append(titleRow);
     /* Figma's horizontal layout shows the title over the steps, without the bar. */
-    if (root.dataset.layout === "vertical") head.append(bar);
+    if (root.dataset.layout === "vertical" && options.showProgress !== false) head.append(bar);
     const list = el("ol", "pg-check-steps");
     root.append(head, list);
 

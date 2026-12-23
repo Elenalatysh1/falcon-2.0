@@ -81,6 +81,7 @@
   };
 
   /* One step of a workflow on the web: its own top bar, the stepper, the content and the haze behind it.
+     action: the main button, or none when the body holds it.
      width: "one" (500) or "two" (two columns of 500). sticky: the main button stays at the bottom of a long step. */
   function flow({ lang = "en", theme = "light", crumbs = [], stepper, title, note, body, action, width = "one", sticky = false }) {
     const t = FLOW[lang];
@@ -109,6 +110,7 @@
     const words = el("div", "scr-flow-words");
     words.append(el("h4", "", title), el("p", "", note));
     content.append(words, ...body);
+    if (!action) return content;
     const foot = el("div", "scr-flow-next");
     if (sticky) foot.dataset.sticky = "true";
     foot.append(action);

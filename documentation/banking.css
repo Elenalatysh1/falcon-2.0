@@ -5,12 +5,12 @@
 .bk-both { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); min-inline-size: 0; }
 .bk-both + .bk-both { margin-block-start: var(--space-32); }
 .bk-both:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
-:is([data-page="banking"], [data-page="dash"]) .scr-card { grid-template-columns: minmax(0, 1fr); }
+:is([data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .scr-card { grid-template-columns: minmax(0, 1fr); }
 [data-page="banking"] .scr-card > .button { justify-self: start; }
 
 .bk-list { min-inline-size: 0; }
 /* The words of a row line up with the card, and its highlight reaches past them. */
-:is([data-page="banking"], [data-page="dash"]) .scr-card > .list, .scr-card > .bk-list > .list { inline-size: auto; margin-inline: calc(var(--space-16) * -1); }
+:is([data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .scr-card > .list, .scr-card > .bk-list > .list { inline-size: auto; margin-inline: calc(var(--space-16) * -1); }
 .bk-list .es-state { padding-block: var(--space-24); }
 .bk-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
 .ft-note[data-tone="error"] { color: var(--status-error-text); }
