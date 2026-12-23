@@ -1,16 +1,168 @@
+/* Workflows docs page. Load after screens.js.
+   The step screens follow the Workflows component and the Order card templates in Figma. The four journeys are written here. */
 (function () {
+  const studio = window.halaStudio;
+  const screens = window.halaScreens;
   const page = document.querySelector('[data-page="workflows"]');
-  if (!page || !window.createButton || !window.createBadge) return;
+  if (!studio || !screens || !page) return;
+  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { flow, flowPhone, phone, fit, actionBar } = screens;
+  const badge = (options) => window.createBadge(options);
+  const button = (label, extra = {}) => window.createButton({ label, variant: "primary", size: "md", ...extra });
+  const group = (options) => window.createButtonGroup(options);
+  const scroll = document.querySelector(".docs-scroll");
+  const code = (text) => ({ text, code: true });
 
-  const catalog = {
-    cards: "credit-card",
-    confirm: "check",
-    forward: "arrow-right",
-    pos: "smartphone",
-    transfers: "send",
-    users: "users",
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    /* "SAR 20,000" in the copy is drawn with the Riyal sign. */
+    if (text != null) node.append(window.createMoneyText(String(text)));
+    return node;
+  }
+
+  /* ---------- The step screens ---------- */
+
+  const T = {
+    en: {
+      crumbs: ["Users", "Invite new user"], steps: ["User details", "Permissions", "Summary"], next: "Next step", send: "Send invite",
+      details: "User details", detailsNote: "Enter the details as they are in the person’s documents.",
+      name: "Full name", id: "National ID or Iqama", birth: "Date of birth", mobile: "Mobile number", email: "Email",
+      last: "Last name", first: "First name", cr: "CR number", opened: "Account opening date", work: "Company number", workEmail: "Company email",
+      togo: (n) => `${n} digits to go`,
+      permissions: "Permissions", permissionsNote: "Choose what this person can do.", all: "Select all permissions", verify: "Can approve as well",
+      list: [["Internal transfers", "Between your own accounts"], ["Local transfers", "To any bank in the Kingdom"], ["SADAD", "Government payments and bills"], ["POS", "Request and manage terminals"], ["Users", "Add and remove people"]],
+      summary: "Summary", summaryNote: "Check the details before you send the invite.",
+      rows: [["Full name", "Mona Alharbi"], ["National ID or Iqama", "1098 •••• 12"], ["Mobile number", "+966 50 333 1212"], ["Email", "mona@khamis.sa"], ["Permissions", "5 of 5"]],
+      order: "Order card", orderSteps: ["Card type", "Design", "Review"],
+      types: [["Purchase card", "Physical or virtual · no issuance fee", "purchase"], ["Platinum purchase card", "Higher limits · issuance fee applies", "platinum"]],
+      designs: [["Sadu · Bedouin weave", "السدو · نسيج البادية", "hurr-sadu"], ["Najdi · Diriyah", "الشرفات النجدية · الدرعية", "hurr-najdi"], ["Nafud · Empty Quarter", "كثبان النفود · الربع الخالي", "hurr-nafud"]],
+      use: "Use this design", confirm: "Confirm request", agree: "I agree to the card terms and fees.",
+      offer: { name: "Platinum Purchase Card", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], fees: ["Issuance fee", "VAT (15%)", "Launch offer"] },
+    },
+    ar: {
+      crumbs: ["المستخدمون", "دعوة مستخدم"], steps: ["بيانات المستخدم", "الصلاحيات", "الملخص"], next: "الخطوة التالية", send: "إرسال الدعوة",
+      details: "بيانات المستخدم", detailsNote: "أدخل البيانات كما هي في مستندات الشخص.",
+      name: "الاسم الكامل", id: "رقم الهوية أو الإقامة", birth: "تاريخ الميلاد", mobile: "رقم الجوال", email: "البريد الإلكتروني",
+      last: "اسم العائلة", first: "الاسم الأول", cr: "رقم السجل التجاري", opened: "تاريخ فتح الحساب", work: "رقم المنشأة", workEmail: "بريد المنشأة",
+      togo: (n) => (n === 1 ? "بقي رقم واحد" : n === 2 ? "بقي رقمان" : `بقي ${n} أرقام`),
+      permissions: "الصلاحيات", permissionsNote: "اختر ما يمكن لهذا الشخص فعله.", all: "تحديد كل الصلاحيات", verify: "يمكنه الموافقة أيضًا",
+      list: [["التحويلات الداخلية", "بين حساباتك"], ["التحويلات المحلية", "إلى أي بنك في المملكة"], ["سداد", "المدفوعات الحكومية والفواتير"], ["نقاط البيع", "طلب الأجهزة وإدارتها"], ["المستخدمون", "إضافة الأشخاص وحذفهم"]],
+      summary: "الملخص", summaryNote: "راجع البيانات قبل إرسال الدعوة.",
+      rows: [["الاسم الكامل", "منى الحربي"], ["رقم الهوية أو الإقامة", "1098 •••• 12"], ["رقم الجوال", "+966 50 333 1212"], ["البريد الإلكتروني", "mona@khamis.sa"], ["الصلاحيات", "5 من 5"]],
+      order: "طلب بطاقة", orderSteps: ["نوع البطاقة", "التصميم", "المراجعة"],
+      types: [["بطاقة المشتريات", "فعلية أو افتراضية · بدون رسوم إصدار", "purchase"], ["بطاقة المشتريات البلاتينية", "حدود أعلى · تطبق رسوم الإصدار", "platinum"]],
+      designs: [["السدو · نسيج البادية", "Sadu · Najd", "hurr-sadu"], ["الشرفات النجدية · الدرعية", "Najdi · Diriyah", "hurr-najdi"], ["كثبان النفود · الربع الخالي", "Nafud · Empty Quarter", "hurr-nafud"]],
+      use: "استخدم هذا التصميم", confirm: "إرسال", agree: "أوافق على شروط البطاقة والرسوم.",
+      offer: { name: "بطاقة المشتريات البلاتينية", type: "فعلية · مطبوعة مسبقاً", facts: [["التوصيل", "3 أيام عمل"], ["رسوم التوصيل", "مجاناً"]], fees: ["رسوم الإصدار", "ضريبة القيمة المضافة (15%)", "عرض الإطلاق"] },
+    },
   };
-  const mirror = new Set(["arrow-right", "send"]);
+
+  const input = (label, extra = {}) => window.createInput({ label, size: "lg", ...extra });
+  const mobile = (t, label) => input(label, { value: "5033312", format: "phone", prefix: "+966", phone: { togo: t.togo } });
+
+  function fields(lang, two) {
+    const t = T[lang];
+    const wrap = el("div", "scr-fields");
+    const date = (label, value) => input(label, { value, mono: true });
+    if (!two) wrap.append(input(t.name), input(t.id), date(t.birth, "12/12/1999"), mobile(t, t.mobile), input(t.email));
+    else {
+      wrap.append(input(t.first), input(t.last), input(t.id), input(t.cr), date(t.birth, "12/12/1999"), date(t.opened, "12/12/2026"),
+        mobile(t, t.mobile), mobile(t, t.work), input(t.email), input(t.workEmail));
+    }
+    return wrap;
+  }
+
+  /* The switch at the top turns every permission on or off. */
+  function permissions(lang) {
+    const t = T[lang];
+    const wrap = el("div", "wf-permissions");
+    const on = t.list.map((_, index) => [true, index < 4]);
+    function paint() {
+      const all = on.every(([main, sub], index) => main && (index === 4 || sub));
+      const head = el("div", "wf-permission wf-permission-all");
+      const flip = window.createChoice({ kind: "switch", bare: true, label: t.all, checked: all, onChange: () => {
+        on.forEach((entry, index) => { entry[0] = !all; entry[1] = !all && index < 4; });
+        paint();
+      } });
+      head.append(el("span", "", t.all), flip);
+      wrap.replaceChildren(head, ...t.list.map(([label, sub], index) => {
+        const row = el("div", "wf-permission");
+        row.append(window.createChoice({ kind: "checkbox", label, sub, checked: on[index][0], onChange: () => {
+          on[index][0] = !on[index][0];
+          if (!on[index][0]) on[index][1] = false;
+          paint();
+        } }));
+        if (index < 4) {
+          const child = window.createChoice({ kind: "checkbox", label: t.verify, checked: on[index][1], disabled: !on[index][0], onChange: () => { on[index][1] = !on[index][1]; paint(); } });
+          child.classList.add("wf-permission-sub");
+          row.append(child);
+        }
+        return row;
+      }));
+    }
+    paint();
+    return wrap;
+  }
+
+  function summary(lang) {
+    const card = el("section", "scr-card");
+    card.append(window.createDetails(T[lang].rows.map(([label, value]) => ({ label, value, style: /^[+\d]/.test(value) && !/من|of/.test(value) ? "mono" : "text" }))));
+    return card;
+  }
+
+  const stepper = (lang, names, current) => window.createStepper({ steps: names, current, lang, label: T[lang].steps[current - 1] });
+
+  /* step: 1 details, 2 permissions, 3 summary. go(step) runs from the main button. */
+  function userStep(step, lang, { two, go, sticky } = {}) {
+    const t = T[lang];
+    const last = step === 3;
+    const action = last
+      ? button(t.send, { size: "lg" })
+      : window.createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: t.next });
+    if (go && !last) action.addEventListener("click", () => go(step + 1));
+    return {
+      lang, sticky, crumbs: t.crumbs, stepper: stepper(lang, t.steps, step), width: two && step === 1 ? "two" : "one", action,
+      title: [t.details, t.permissions, t.summary][step - 1],
+      note: [t.detailsNote, t.permissionsNote, t.summaryNote][step - 1],
+      body: [step === 1 ? fields(lang, two) : step === 2 ? permissions(lang) : summary(lang)],
+    };
+  }
+
+  /* The Order card steps in the app. */
+  function cardStep(step, lang, platform, theme, go) {
+    const t = T[lang];
+    const next = (label) => {
+      const node = button(label);
+      if (go && step < 3) node.addEventListener("click", () => go(step + 1));
+      return node;
+    };
+    const body = [stepper(lang, t.orderSteps, step)];
+    let footer;
+    if (step === 1) {
+      body.push(...t.types.map(([title, subtitle, product]) => window.createListItem({
+        title, subtitle, leadingNode: window.createCardMini({ product, size: "s" }), trailing: "chevron", onClick: go ? () => go(2) : undefined,
+      })));
+    } else if (step === 2) {
+      const face = el("div", "wf-face");
+      const draw = (product) => face.replaceChildren(window.createPaymentCard({ product, last4: "7710", lang }));
+      draw("hurr-najdi");
+      body.push(face, window.createDesignOptions({ lang, selected: "hurr-najdi", options: t.designs.map(([title, subtitle, product]) => ({ product, title, subtitle })), onChange: (option) => draw(option.product) }));
+      footer = [actionBar({ actions: [next(t.use)] })];
+    } else {
+      body.push(window.createCardOfferSummary({
+        lang, product: "platinum", ...t.offer, reference: "042917001824",
+        fees: [[100], [15], [-115, "success"]].map(([amount, tone], index) => ({ label: t.offer.fees[index], amount, tone })),
+      }));
+      const bar = actionBar({ actions: [next(t.confirm)] });
+      bar.prepend(window.createChoice({ kind: "checkbox", label: t.agree }));
+      footer = [bar];
+    }
+    return phone({ lang, platform, theme, background: step === 1 ? "primary" : "canvas", bar: { type: "standard", title: t.order }, body, footer, tabs: "cards" });
+  }
+
+  /* ---------- The journeys ---------- */
+
   const actors = {
     Employee: ["warning", "EM"],
     Manager: ["info", "MG"],
@@ -39,9 +191,9 @@
     Blocked: "declined",
   };
 
-  const web = ["Web", "Mobile"];
+  const web = ["Web", "App"];
   const desk = ["Web"];
-  const phone = ["Mobile"];
+  const app = ["App"];
 
   function step(title, summary, actor, platforms, screen, components, detail, rules, errors, type) {
     return { title, summary, actor, platforms, screen, components, detail, rules, errors, type };
@@ -60,7 +212,7 @@
         step("Review and submit", "Check details", "Employee", web, "Review", ["Review summary", "Primary button"], "Card type, holder, limit, merchant categories and who will approve.", ["Shows approver by name"], [["Network error", "Keep draft; retry button."]]),
         step("Approve?", "Manager decides", "Manager", web, "Approvals", ["Approval chain", "Drawer", "Text area"], "Manager gets a push and sees the request in Approvals with the reason.", ["Reject needs a reason", "Cannot approve own request"], [["No response 24 h", "Reminder, then escalate to Owner."]], "decision"),
         step("Issue card", "Hala creates it", "Hala", web, "—", ["Status timeline"], "Virtual card is created in seconds; physical card is produced and handed to courier.", ["Card frozen until activation"], [["Issuer down", 'Status "Delayed", notify both.']]),
-        step("Activate", "Set PIN, add to wallet", "Employee", phone, "Cards › Activate", ["OTP input", "PIN input"], "Confirm with OTP, set a 4-digit PIN, offer Apple Pay and Google Pay.", ["PIN not 1234 or 0000"], [["Wrong OTP 3×", "Locked 5 min; Nafath option."]]),
+        step("Activate", "Set PIN, add to wallet", "Employee", app, "Cards › Activate", ["OTP input", "PIN input"], "Confirm with OTP, set a 4-digit PIN, offer Apple Pay and Google Pay.", ["PIN not 1234 or 0000"], [["Wrong OTP 3×", "Locked 5 min; Nafath option."]]),
         step("Card active", "Ready to use", "Hala", web, "Cards › Detail", ["Badge", "Toast"], "Card shows Active; employee and manager are notified.", [], [], "end"),
       ],
       statuses: [["Draft", "Saved, not submitted"], ["Pending", "Waiting for approval"], ["Rejected", "With reason; can resubmit"], ["Processing", "Being issued"], ["Shipped", "Physical card on the way"], ["Active", "Ready to use"]],
@@ -79,7 +231,7 @@
         step("Assign branches", "Where each goes", "Admin", web, "POS › Order › Branches", ["Stepper", "Inline alert"], "Spread terminals across branches; on-site contact and delivery window.", ["Sum must equal ordered quantity"], [["Mismatch", "Amber alert; Continue disabled with reason."]]),
         step("Review and pay", "Agree to terms", "Admin", web, "POS › Order › Review", ["Review summary", "Checkbox", "OTP input"], "Full order, fees, VAT, payment account; confirm with OTP.", ["Terms must be accepted"], [["Low balance", 'Error with "Add money".']]),
         step("Prepare and ship", "Configured per branch", "Hala", web, "POS › Orders", ["Status timeline"], "Terminals are configured with branch names and shipped.", [], [["Delay", "New date and reason shown on the order."]]),
-        step("Install", "On-site activation", "Courier", phone, "—", ["SMS"], "Courier texts the contact, installs and runs a test transaction.", ["Contact confirms with code"], [["Nobody on site", "Reschedule link by SMS."]]),
+        step("Install", "On-site activation", "Courier", app, "—", ["SMS"], "Courier texts the contact, installs and runs a test transaction.", ["Contact confirms with code"], [["Nobody on site", "Reschedule link by SMS."]]),
         step("Terminals live", "Accepting payments", "Hala", web, "POS › Terminals", ["Badge", "Notification"], "Each terminal shows Active and its first sale.", [], [], "end"),
       ],
       statuses: [["Draft", "Order not placed"], ["Processing", "Being prepared"], ["Shipped", "With courier"], ["Delivered", "Installed"], ["Active", "Taking payments"]],
@@ -125,295 +277,427 @@
   ];
 
   const rules = [
-    ["01", "Show progress", "Every flow over 2 steps has a progress bar and a clear step name."],
-    ["02", "Review before commit", "Money, cards, users: always a review step before the final action."],
-    ["03", "Approval is visible", "Requester sees who must approve and the status, any time."],
-    ["04", "Save drafts", "Leaving mid-flow keeps a draft; closing asks only if something was entered."],
-    ["05", "OTP for risk", "New beneficiary, limit increase, new admin: confirm with OTP."],
-    ["06", "Notify both sides", "Requester and approver get push and in-app; email for final results."],
-    ["07", "Recoverable errors", "Explain the reason and the fix; keep what was entered."],
-    ["08", "Same flow, both platforms", "Same steps and names on web and mobile; only layout changes."],
+    ["Show progress", "Every flow over 2 steps has a progress bar and a clear step name."],
+    ["Review before commit", "Money, cards, users: always a review step before the final action."],
+    ["Approval is visible", "Requester sees who must approve and the status, any time."],
+    ["Save drafts", "Leaving mid-flow keeps a draft; closing asks only if something was entered."],
+    ["OTP for risk", "New beneficiary, limit increase, new admin: confirm with OTP."],
+    ["Notify both sides", "Requester and approver get push and in-app; email for final results."],
+    ["Recoverable errors", "Explain the reason and the fix; keep what was entered."],
+    ["Same flow, both platforms", "Same steps and names on web and mobile; only layout changes."],
   ];
 
-  const state = { workflow: 0, step: 0 };
 
-  function pascal(kebab) {
-    return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+  const kind = (item) => (item.type || (item.actor === "Hala" ? "system" : "step"));
+  const actorBadge = (name) => badge({ label: name, tone: (actors[name] || actors.Hala)[0], size: "sm" });
+
+  function lines(items) {
+    const list = el("div", "wf-lines");
+    list.append(...items);
+    return list;
   }
 
-  function icon(name, size) {
-    const iconSet = window.halaIcons;
-    const kebab = catalog[name] || name;
-    if (!iconSet || !iconSet.icons[pascal(kebab)]) return null;
-    const svg = iconSet.createElement(iconSet.icons[pascal(kebab)]);
-    svg.classList.add("hala-icon");
-    svg.dataset.icon = kebab;
-    if (size) svg.dataset.size = size;
-    if (mirror.has(kebab)) svg.dataset.mirror = "true";
-    svg.setAttribute("aria-hidden", "true");
-    return svg;
+  function journeys() {
+    const now = { workflow: 0, step: 0 };
+    const about = withId("workflows-summary", section("Full journeys", "Who does what, on which screen, and what happens when it fails."));
+    const flowPart = withId("workflows-flow", section("Steps", "Press a step to see its details."));
+    const detail = withId("workflows-step", section("The step", ""));
+    const records = withId("workflows-records", section("Status, notifications and permissions", ""));
+    const pick = el("div", "wf-pick");
+    const lead = el("div", "wf-lead");
+    const track = el("ol", "wf-track");
+    const panel = el("div", "wf-detail");
+    panel.setAttribute("aria-live", "polite");
+    const board = el("div", "wf-records");
+    const legend = el("div", "wf-legend");
+    [["step", "Person"], ["system", "Hala"], ["decision", "Decision"], ["end", "Done"]].forEach(([name, label]) => {
+      const item = el("span", "wf-legend-item");
+      const key = el("span", "wf-key");
+      key.dataset.kind = name;
+      item.append(key, el("span", "", label));
+      legend.append(item);
+    });
+    about.append(pick, lead);
+    flowPart.append(legend, track);
+    detail.append(panel);
+    records.append(board);
+
+    function paintStep() {
+      const current = workflows[now.workflow];
+      const item = current.steps[now.step];
+      [...track.querySelectorAll("button")].forEach((node, index) => node.setAttribute("aria-pressed", String(index === now.step)));
+      const main = el("div", "wf-detail-main");
+      const top = el("div", "wf-top");
+      top.append(el("span", "wf-index", `Step ${now.step + 1} of ${current.steps.length}`), actorBadge(item.actor));
+      if (item.screen !== "—") top.append(el("span", "wf-screen", item.screen));
+      const chips = el("div", "wf-top");
+      item.components.forEach((name) => chips.append(badge({ label: name, variant: "outline", tone: "neutral", size: "sm" })));
+      const move = el("div", "wf-top");
+      [["Previous", -1, "back", "leading"], ["Next step", 1, "forward", "trailing"]].forEach(([label, by, icon, iconPosition]) => {
+        const node = window.createButton({ label, variant: "secondary", size: "sm", icon, iconPosition, disabled: !current.steps[now.step + by] });
+        node.addEventListener("click", () => {
+          now.step += by;
+          paintStep();
+          const twin = [...panel.querySelectorAll(".wf-detail-main .button")];
+          const same = twin[by < 0 ? 0 : 1];
+          (same.disabled ? twin[by < 0 ? 1 : 0] : same).focus();
+        });
+        move.append(node);
+      });
+      main.append(top, el("h4", "", item.title), el("p", "", item.detail), chips, move);
+      const side = el("div", "wf-side");
+      if (item.rules.length) {
+        const block = el("div");
+        const list = el("ul", "wf-list");
+        list.append(...item.rules.map((text) => el("li", "", text)));
+        block.append(el("h5", "", "Rules"), list);
+        side.append(block);
+      }
+      if (item.errors.length) {
+        const block = el("div");
+        block.append(el("h5", "", "When it fails"), ...item.errors.map(([title, text]) => {
+          const row = el("p", "wf-error");
+          row.append(el("b", "", title), " ", el("span", "", text));
+          return row;
+        }));
+        side.append(block);
+      }
+      panel.replaceChildren(main, ...(side.childElementCount ? [side] : []));
+    }
+
+    function paint() {
+      const current = workflows[now.workflow];
+      pick.replaceChildren(group({
+        kind: "choice", size: "sm", label: "Journey", value: String(now.workflow),
+        options: workflows.map((item, index) => ({ value: String(index), label: item.name })),
+        onChange: (value) => { now.workflow = Number(value); now.step = 0; paint(); },
+      }));
+      const facts = el("dl", "wf-facts");
+      [...current.meta, ...current.actors].forEach(([term, value]) => {
+        const fact = el("div");
+        fact.append(el("dt", "", term), el("dd", "", value));
+        facts.append(fact);
+      });
+      lead.replaceChildren(el("p", "wf-goal", current.goal), facts);
+      track.replaceChildren(...current.steps.map((item, index) => {
+        const cell = el("li");
+        const node = el("button", "wf-step");
+        node.type = "button";
+        node.dataset.kind = kind(item);
+        const top = el("span", "wf-top");
+        top.append(el("span", "wf-index", String(index + 1)), actorBadge(item.actor));
+        node.append(top, el("span", "wf-step-title", item.title), el("span", "wf-step-copy", item.summary), el("span", "wf-step-copy wf-plats", item.platforms.join(" · ")));
+        node.addEventListener("click", () => { now.step = index; paintStep(); });
+        cell.append(node);
+        return cell;
+      }));
+      board.replaceChildren(...[
+        ["Statuses", current.statuses.map(([label, text]) => {
+          const row = el("div");
+          row.append(badge({ label, tone: statuses[label] || "neutral", size: "sm" }), el("span", "", text));
+          return row;
+        })],
+        ["Notifications", current.notifications.map(([label, to, channel]) => {
+          const row = el("div");
+          row.append(el("b", "", label), el("span", "", `${to} · ${channel}`));
+          return row;
+        })],
+        ["Permissions", current.permissions.map(([label, who]) => {
+          const row = el("div");
+          row.append(el("b", "", label), el("span", "", who));
+          return row;
+        })],
+      ].map(([title, items]) => {
+        const column = el("div", "wf-record");
+        column.append(el("h4", "", title), lines(items));
+        return column;
+      }));
+      paintStep();
+    }
+    paint();
+    return [about, flowPart, detail, records];
   }
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    /* "SAR 20,000" in the copy is drawn with the Riyal sign. */
-    if (text != null) node.append(window.createMoneyText ? window.createMoneyText(String(text)) : String(text));
+  /* ---------- Small helpers ---------- */
+
+  const segment = (label, options, value, onChange) => group({ kind: "segment", size: "sm", label, value, onChange, options: options.map(([key, text]) => ({ value: key, label: text })) });
+
+  function choose(host, title, options, value, onChange) {
+    const row = el("div", "studio-prop");
+    row.append(el("span", "", title), group({ kind: "choice", size: "sm", label: title, options: options.map(([key, text]) => ({ value: key, label: text })), value, onChange }));
+    host.append(row);
+  }
+
+  function rows(title, sub, items) {
+    const block = section(title, sub);
+    const list = el("div", "studio-rows");
+    items.forEach(([name, text]) => {
+      const row = el("div");
+      row.append(el("b", "", name), el("span", "", text));
+      list.append(row);
+    });
+    block.append(list);
+    return block;
+  }
+
+  function dos(items) {
+    const list = el("div", "bd-dd");
+    items.forEach(([ok, text]) => {
+      const entry = el("div", "bd-dd-item");
+      const mark = el("span", "bd-dd-mark", ok ? "✓" : "✕");
+      mark.dataset.ok = String(ok);
+      mark.setAttribute("aria-label", ok ? "Do" : "Don't");
+      entry.append(mark, el("span", "", text));
+      list.append(entry);
+    });
+    return list;
+  }
+
+  function withId(id, node) {
+    node.id = id;
     return node;
   }
 
-  function mount(name) {
-    return page.querySelector(`[data-wf="${name}"]`);
-  }
+  /* ---------- Page ---------- */
 
-  function actorTone(name) {
-    return (actors[name] || actors.Hala)[0];
-  }
+  const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");
+  const state = { platform: now(), step: 1, columns: "one", lang: "en", theme: scroll?.dataset.theme === "dark" ? "dark" : "light" };
 
-  function kind(item) {
-    if (item.type === "decision") return "decision";
-    if (item.type === "end") return "end";
-    if (item.actor === "Hala") return "system";
-    return "step";
-  }
+  const snippets = () => ({
+    web: state.platform === "web" && state.step === 3 ? [
+      `const stepper = createStepper({ steps: ["User details", "Permissions", "Summary"], current: 3 });`,
+      `const send = createButton({ label: "Send invite", size: "lg" });`,
+      "",
+      `send.addEventListener("click", sendInvite);`,
+    ].join("\n") : [
+      `const stepper = createStepper({ steps: ["User details", "Permissions", "Summary"], current: ${state.step === 3 ? 2 : state.step} });`,
+      "const next = createButton({",
+      `  icon: "forward", iconOnly: true, shape: "wide", size: "lg",`,
+      `  ariaLabel: "Next step",`,
+      "});",
+      "",
+      `next.addEventListener("click", () => stepper.setCurrent(${(state.step === 3 ? 2 : state.step) + 1}));`,
+    ].join("\n"),
+    ios: [
+      "NavigationStack(path: $path) {",
+      "    CardTypeStep(path: $path)",
+      "        .navigationDestination(for: OrderStep.self) { step in",
+      "            switch step {",
+      "            case .design: DesignStep(path: $path)",
+      "            case .review: ReviewStep()",
+      "            }",
+      "        }",
+      "}",
+      "",
+      "// Inside DesignStep",
+      "ScrollView {",
+      "    VStack(alignment: .leading, spacing: 24) {",
+      `        ProgressView("Step 2 of 3", value: 2, total: 3)`,
+      "            .tint(Color(.actionPrimary))",
+      "        // The designs",
+      "    }",
+      "    .padding(16)",
+      "}",
+      `.navigationTitle("Order card")`,
+      ".navigationBarTitleDisplayMode(.inline)",
+      ".safeAreaInset(edge: .bottom) {",
+      `    Button("Use this design") { path.append(OrderStep.review) }`,
+      "}",
+    ].join("\n"),
+    android: [
+      "@Serializable object CardType",
+      "@Serializable object Design",
+      "@Serializable object Review",
+      "",
+      "val navController = rememberNavController()",
+      "",
+      "NavHost(navController, startDestination = CardType) {",
+      "    composable<CardType> { CardTypeStep(onNext = { navController.navigate(Design) }) }",
+      "    composable<Design> { DesignStep(onNext = { navController.navigate(Review) }) }",
+      "    composable<Review> { ReviewStep() }",
+      "}",
+      "",
+      "// Inside DesignStep",
+      `Text("Step 2 of 3")`,
+      "LinearProgressIndicator(",
+      "    progress = { 2 / 3f },",
+      "    color = HalaTheme.colors.actionPrimary,",
+      ")",
+    ].join("\n"),
+  });
+  const codeNotes = {
+    web: "Below 520 px the stepper turns into “Step 2 of 3” by itself.",
+    ios: "The back button and the swipe back come with NavigationStack. Keep the values in one model, so nothing is lost.",
+    android: "The system back button works by itself. Keep the values in one ViewModel, so nothing is lost.",
+  };
 
-  function badge(options) {
-    return createBadge(options);
-  }
+  build({
+    page: "workflows",
+    group: ["Patterns", "#card"],
+    title: "Workflows",
+    updated: "23 Dec 2026",
+    lede: "One step on each screen: a title, a few fields and one main button.",
+    figma: `${FIGMA_FILE}?node-id=6957-48737`,
+    source: `${REPO}/documentation/workflows.js`,
+    fill(panes, api) {
+      lightReset();
+      const codeTab = codeBlock(snippets, codeNotes, state.platform);
 
-  function action(options, onClick) {
-    const button = createButton(options);
-    button.addEventListener("click", onClick);
-    return button;
-  }
+      function draw() {
+        const isWeb = state.platform === "web";
+        const names = isWeb ? T.en.steps : T.en.orderSteps;
+        const go = (step) => { state.step = step; draw(); };
+        api.props.replaceChildren();
+        choose(api.props, "Step", names.map((name, index) => [String(index + 1), name]), String(state.step), (value) => go(Number(value)));
+        if (isWeb && state.step === 1) choose(api.props, "Columns", [["one", "One"], ["two", "Two"]], state.columns, (value) => { state.columns = value; draw(); });
 
-  function reveal(node) {
-    const scroller = node.closest(".wf-flow");
-    if (!scroller) return;
-    const view = scroller.getBoundingClientRect();
-    const box = node.getBoundingClientRect();
-    if (box.left < view.left) scroller.scrollLeft -= view.left - box.left;
-    else if (box.right > view.right) scroller.scrollLeft += box.right - view.right;
-  }
-
-  function render(focus) {
-    const current = workflows[state.workflow];
-    const tabs = mount("tabs");
-    const summary = mount("summary");
-    const flow = mount("flow");
-    const detail = mount("step");
-    const records = mount("records");
-    tabs.replaceChildren();
-    summary.replaceChildren();
-    flow.replaceChildren();
-    detail.replaceChildren();
-    records.replaceChildren();
-
-    workflows.forEach((item, index) => {
-      const on = index === state.workflow;
-      const tab = action({
-        label: item.name,
-        variant: on ? "ink" : "secondary",
-        size: "md",
-        icon: item.icon,
-      }, () => {
-        state.workflow = index;
-        state.step = 0;
-        render(`tab-${index}`);
-      });
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", on ? "true" : "false");
-      tab.dataset.focus = `tab-${index}`;
-      tabs.append(tab);
-    });
-
-    const card = el("div", "card wf-summary wf-enter");
-    const lead = el("div", "wf-lead");
-    const title = el("div", "wf-title");
-    const mark = el("span", "wf-mark");
-    const glyph = icon(current.icon, "nav");
-    if (glyph) mark.append(glyph);
-    title.append(mark, el("h3", "wf-name type-title-large", current.name));
-    const meta = el("div", "wf-meta");
-    current.meta.forEach(([key, value]) => {
-      meta.append(badge({ variant: "tag", key, label: value }));
-    });
-    lead.append(title, el("p", "wf-goal type-body-regular", current.goal), meta);
-
-    const people = el("div", "wf-actors");
-    people.append(el("span", "kicker quiet", "Actors"));
-    current.actors.forEach(([name, description]) => {
-      const row = el("div", "wf-actor");
-      const avatar = el("span", "wf-avatar", (actors[name] || actors.Hala)[1]);
-      avatar.dataset.tone = actorTone(name);
-      const copy = el("div", "wf-person");
-      copy.append(el("strong", "", name), el("span", "", description));
-      row.append(avatar, copy);
-      people.append(row);
-    });
-    card.append(lead, people);
-    summary.append(card);
-
-    const track = el("div", "wf-track");
-    current.steps.forEach((item, index) => {
-      const wrap = el("div", "wf-step-wrap");
-      const on = index === state.step;
-      const node = el("button", "wf-step");
-      node.type = "button";
-      node.dataset.kind = kind(item);
-      node.dataset.focus = `step-${index}`;
-      node.setAttribute("aria-pressed", on ? "true" : "false");
-      const top = el("div", "wf-step-top");
-      top.append(
-        el("span", "wf-index", String(index + 1).padStart(2, "0")),
-        badge({ label: item.actor, tone: actorTone(item.actor), size: "sm" })
-      );
-      const platforms = el("div", "wf-plats");
-      item.platforms.forEach((platform) => {
-        platforms.append(badge({ label: platform, variant: "feature", tone: "neutral", size: "sm" }));
-      });
-      node.append(top, el("span", "wf-step-title", item.title), el("span", "wf-step-copy", item.summary), platforms);
-      node.addEventListener("click", () => {
-        state.step = index;
-        render(`step-${index}`);
-      });
-      wrap.append(node);
-      if (index < current.steps.length - 1) {
-        const arrow = el("span", "wf-arrow");
-        const forward = icon("forward", "default");
-        if (forward) arrow.append(forward);
-        wrap.append(arrow);
+        const bar = el("div", "studio-stage-bar");
+        const tools = el("div", "studio-stage-tools");
+        tools.append(
+          segment("Platform", [["web", "Web"], ["ios", "iOS"], ["android", "Android"]], state.platform, (value) => { state.platform = value; codeTab.setPlatform(value); draw(); }),
+          segment("Language", [["en", "English"], ["ar", "العربية"]], state.lang, (value) => { state.lang = value; draw(); }),
+          segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
+        );
+        bar.append(tools);
+        const two = isWeb && state.step === 1 && state.columns === "two";
+        const shot = el("div", "wf-shot");
+        shot.append(isWeb
+          ? fit(flow({ theme: state.theme, ...userStep(state.step, state.lang, { two, go }) }), 1120)
+          : cardStep(state.step, state.lang, state.platform, state.theme, go));
+        const background = !isWeb && state.step > 1 ? "background/canvas" : isWeb ? "Gradient/Haze" : "background/primary";
+        const facts = el("dl", "ty-facts sp-facts");
+        [["Background", code(background)], ["Width", isWeb ? (two ? "Two columns of 500" : "500") : "Full width"]].forEach(([term, value]) => {
+          const fact = el("div");
+          const dd = el("dd");
+          if (value.code) dd.append(el("code", "", value.text));
+          else dd.textContent = value;
+          fact.append(el("dt", "", term), dd);
+          facts.append(fact);
+        });
+        const stage = el("div", "ty-stage wf-stage");
+        stage.append(shot, facts);
+        api.stage.replaceChildren(bar, stage);
+        codeTab.refresh();
       }
-      track.append(wrap);
-    });
-    const scroller = el("div", "card wf-flow");
-    scroller.append(track);
-    flow.append(scroller);
 
-    const item = current.steps[state.step];
-    const panel = el("div", "card wf-detail wf-enter");
-    const copy = el("div", "wf-copy-stack");
-    const eyebrow = el("div", "wf-step-top");
-    eyebrow.append(
-      el("span", "kicker", `Step ${String(state.step + 1).padStart(2, "0")}`),
-      badge({ label: item.actor, tone: actorTone(item.actor), size: "sm" }),
-      el("span", "wf-screen", item.screen)
-    );
-    const chips = el("div", "wf-chips");
-    item.components.forEach((name) => {
-      chips.append(badge({ label: name, variant: "outline", tone: "neutral", size: "sm" }));
-    });
-    const components = el("div", "wf-copy-stack");
-    components.append(el("span", "kicker quiet", "Components"), chips);
-    const actions = el("div", "wf-actions");
-    const previous = action({
-      label: "Previous",
-      variant: "secondary",
-      size: "md",
-      icon: "back",
-      disabled: state.step === 0,
-    }, () => {
-      if (state.step === 0) return;
-      state.step -= 1;
-      render("previous");
-    });
-    previous.dataset.focus = "previous";
-    const next = action({
-      label: "Next step",
-      variant: "ink",
-      size: "md",
-      icon: "forward",
-      iconPosition: "trailing",
-      disabled: state.step === current.steps.length - 1,
-    }, () => {
-      if (state.step === current.steps.length - 1) return;
-      state.step += 1;
-      render("next");
-    });
-    next.dataset.focus = "next";
-    actions.append(previous, next);
-    copy.append(eyebrow, el("h3", "wf-step-name type-title-small", item.title), el("p", "wf-long type-body-regular", item.detail), components, actions);
+      /* Overview */
+      const modes = { theme: state.theme, platform: state.platform };
+      const live = [];
+      const stack = (title, sub, options) => {
+        const block = section(title, sub);
+        const host = el("div", "wf-stack");
+        live.push(() => host.replaceChildren(...["en", "ar"].map((lang) => fit(flow({ theme: modes.theme, ...userStep(options.step, lang, options) }), options.at))));
+        block.append(host);
+        return block;
+      };
+      const phones = (title, sub, draws) => {
+        const block = section(title, sub);
+        const host = el("div", "wf-phones");
+        live.push(() => host.replaceChildren(...["en", "ar"].flatMap((lang) => draws.map((make) => {
+          const cell = el("div", "wf-phone");
+          cell.append(make(lang));
+          return cell;
+        }))));
+        block.append(host);
+        return block;
+      };
+      panes.overview.append(
+        stack("One column", "For most steps. Up to six fields.", { step: 1, at: 1120 }),
+        stack("Two columns", "For a longer form. The fields read across, then down.", { step: 1, two: true, at: 1240 }),
+        stack("A long step", "The page scrolls. The main button stays in view.", { step: 2, sticky: true, at: 1120 }),
+        phones("Web on a phone", "One column. The logo takes the place of the path.", [1, 2, 3].map((step) => (lang) => flowPhone({ theme: modes.theme, ...userStep(step, lang) }))),
+        phones("In the app", "The same idea with the app bars. The button says what it does.", [1, 2, 3].map((step) => (lang) => cardStep(step, lang, modes.platform === "android" ? "android" : "ios", modes.theme))),
+        ...journeys(),
+        withId("workflows-rules", rows("Rules for every journey", "", rules)),
+      );
+      const list = section("Do and don't", "");
+      list.append(dos([
+        [true, "Name every step with one or two words."],
+        [false, "Use more than five steps. Join the short ones."],
+        [true, "Keep what the person entered when they go back."],
+        [false, "Put two main buttons on one step."],
+        [true, "End with a summary, and a button that says what will happen."],
+        [false, "Use the arrow button for the last step. It sends something."],
+      ]));
+      panes.overview.append(list);
 
-    const side = el("div", "wf-side");
-    if (item.rules.length) {
-      const well = el("div", "wf-well");
-      well.dataset.tone = "success";
-      well.append(el("span", "kicker", "Validation and rules"));
-      item.rules.forEach((rule) => {
-        const row = el("div", "wf-check");
-        const tick = icon("confirm", "inline");
-        if (tick) row.append(tick);
-        row.append(el("span", "", rule));
-        well.append(row);
+      /* Usage */
+      panes.usage.replaceChildren(
+        rows("When to use it", "", [
+          ["Use it", "Creating an account, adding a user, asking for a card or a terminal."],
+          ["Use a modal", "When everything fits in one short form."],
+          ["Use a drawer", "When the person needs to see the page behind."],
+        ]),
+        rows("Which layout", "", [
+          ["One column", "The first choice. It is quicker to read and to fill in."],
+          ["Two columns", "Only on a wide screen, and only when the fields come in pairs."],
+          ["Phone", "Always one column."],
+        ]),
+        rows("The parts", "", [
+          ["Top bar", "Back goes one step back. Close leaves the workflow and keeps a draft."],
+          ["Stepper", "Three to five steps. On a phone it shows “Step 2 of 3”."],
+          ["Title", "What this step asks for, with one line under it."],
+          ["Main button", "An arrow between the steps. Words on the last one."],
+        ]),
+      );
+
+      /* Code */
+      const codeSection = section("Code", "How to move from one step to the next.");
+      codeSection.append(codeTab);
+      panes.code.append(codeSection);
+
+      /* Specs */
+      const sizes = section("Sizes", "");
+      sizes.append(table(["Item", "Token", "Web", "Phone"], [
+        ["Top bar", code("layout/topbar"), "72", "72"],
+        ["Stepper", "–", "720 wide", "Full width"],
+        ["Around the stepper, top and bottom", code("space/16"), "16", "16"],
+        ["Column", "–", "500", "Full width"],
+        ["Between two columns", code("space/56"), "56", "–"],
+        ["Above the title", "–", "40", "24"],
+        ["Title to text", code("space/12"), "12", "12"],
+        ["Between fields", code("space/24"), "24", "24"],
+        ["Arrow button", code("size/control-mobile"), "120 × 52", "120 × 52"],
+      ]));
+      const type = section("Text", "");
+      type.append(table(["Item", "Style", "Web", "Phone"], [
+        ["Title", "Title/XLarge", "34 / 40", "28 / 34"],
+        ["Text under it", "Body/Regular", "16 / 22", "16 / 22"],
+      ]));
+      panes.specs.append(sizes, type);
+
+      /* Accessibility */
+      panes.accessibility.append(rows("Moving between steps", "", [
+        ["New step", "Move the focus to the title of the new step, so a screen reader starts there."],
+        ["Stepper", "The current step is marked for screen readers with aria-current."],
+        ["Arrow button", "It has no words, so it needs a label: “Next step”."],
+        ["Errors", "When a field is wrong, stay on the step and move the focus to that field."],
+        ["Back", "Going back never clears a field."],
+        ["Arabic", "The steps and the arrow run from right to left. The numbers in a field do not."],
+      ]));
+
+      const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
+      const entries = el("div", "studio-log");
+      [["2026-12-23", "Docs", "Page rebuilt. The step screens from Figma are new here, and the four journeys moved under them."]].forEach(([date, where, text]) => {
+        const row = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        row.append(time, el("b", "", where), el("span", "", text));
+        entries.append(row);
       });
-      side.append(well);
-    }
-    if (item.errors.length) {
-      const well = el("div", "wf-well");
-      well.dataset.tone = "error";
-      well.append(el("span", "kicker", "Errors and edge cases"));
-      item.errors.forEach(([titleText, body]) => {
-        const row = el("div", "wf-error");
-        row.append(el("strong", "", titleText), el("span", "", body));
-        well.append(row);
+      log.append(entries);
+      panes.changelog.append(log);
+
+      document.addEventListener("docs:modes", (event) => {
+        state.platform = event.detail.platform;
+        state.theme = event.detail.theme === "dark" ? "dark" : "light";
+        Object.assign(modes, { theme: state.theme, platform: state.platform });
+        codeTab.setPlatform(state.platform);
+        draw();
+        live.forEach((paint) => paint());
       });
-      side.append(well);
-    }
-    panel.append(copy);
-    if (side.childElementCount) panel.append(side);
-    detail.append(panel);
-
-    const columns = [
-      ["Statuses", current.statuses.map(([label, text]) => {
-        const row = el("div", "wf-line");
-        row.append(badge({ label, tone: statuses[label] || "neutral", size: "sm" }), el("span", "wf-status-copy", text));
-        return row;
-      })],
-      ["Notifications sent", current.notifications.map(([label, to, channel]) => {
-        const row = el("div", "wf-line");
-        row.dataset.layout = "start";
-        const note = el("div", "wf-note");
-        note.append(el("strong", "", label), el("span", "", `To ${to}`));
-        row.append(badge({ label: channel, variant: "feature", tone: "info", size: "sm" }), note);
-        return row;
-      })],
-      ["Permissions", current.permissions.map(([label, who]) => {
-        const row = el("div", "wf-line wf-perm");
-        row.append(el("span", "", label), el("b", "", who));
-        return row;
-      })],
-    ];
-    columns.forEach(([heading, lines]) => {
-      const column = el("div", "card wf-record");
-      const list = el("div", "wf-lines");
-      lines.forEach((line) => list.append(line));
-      column.append(el("span", "wf-card-title", heading), list);
-      records.append(column);
-    });
-
-    const selected = flow.querySelector('[aria-pressed="true"]');
-    if (selected) reveal(selected);
-    if (focus) {
-      const target = page.querySelector(`[data-focus="${focus}"]`);
-      if (target) target.focus();
-    }
-  }
-
-  const legend = mount("legend");
-  [["step", "Person does it"], ["system", "Hala does it"], ["decision", "Decision"], ["end", "End state"]].forEach(([name, label]) => {
-    const item = el("span", "wf-legend-item");
-    const key = el("span", "wf-key");
-    key.dataset.kind = name;
-    item.append(key, document.createTextNode(label));
-    legend.append(item);
+      draw();
+      live.forEach((paint) => paint());
+    },
   });
-
-  const ruleList = mount("rules");
-  rules.forEach(([number, title, text]) => {
-    const card = el("div", "rule");
-    card.append(el("span", "kicker", number), el("strong", "", title), el("span", "wf-rule-copy", text));
-    ruleList.append(card);
-  });
-
-  render();
 })();

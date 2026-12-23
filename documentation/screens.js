@@ -70,8 +70,67 @@
     return root;
   }
 
-  /* bar: options for the Mobile top bar, or none. tabs: the active tab, or none. */
-  function phone({ lang = "en", platform = "ios", theme = "light", background = "canvas", bar, body, footer, tabs, layout = "docked" }) {
+  const FLOW = {
+    en: { back: "Back", close: "Close", bell: "Notifications", actions: "Quick actions" },
+    ar: { back: "رجوع", close: "إغلاق", bell: "الإشعارات", actions: "إجراءات سريعة" },
+  };
+  const control = (options) => {
+    const node = window.createButton({ size: "sm", variant: "secondary", ...options });
+    node.tabIndex = -1;
+    return node;
+  };
+
+  /* One step of a workflow on the web: its own top bar, the stepper, the content and the haze behind it.
+     width: "one" (500) or "two" (two columns of 500). sticky: the main button stays at the bottom of a long step. */
+  function flow({ lang = "en", theme = "light", crumbs = [], stepper, title, note, body, action, width = "one", sticky = false }) {
+    const t = FLOW[lang];
+    const root = scope(el("div", `scr-flow${theme === "light" ? " studio-light" : ""}`), lang);
+    root.dataset.theme = theme;
+    root.dataset.width = width;
+    const bar = el("div", "scr-flow-bar");
+    const start = el("div", "scr-actions");
+    start.append(control({ label: t.back, icon: "previous" }));
+    if (crumbs.length) start.append(window.createBreadcrumbs({ items: crumbs.map((label) => ({ label })), locale: lang }));
+    const end = el("div", "scr-actions");
+    end.append(
+      control({ label: t.actions, variant: "primary", icon: "expand", iconPosition: "trailing" }),
+      control({ label: t.bell, icon: "notifications", iconOnly: true }),
+      control({ label: t.close, icon: "close", iconOnly: true }),
+    );
+    bar.append(start, end);
+    const steps = el("div", "scr-flow-steps");
+    steps.append(stepper);
+    root.append(bar, steps, flowBody({ title, note, body, action, sticky }));
+    return root;
+  }
+
+  function flowBody({ title, note, body, action, sticky }) {
+    const content = el("div", "scr-flow-content");
+    const words = el("div", "scr-flow-words");
+    words.append(el("h4", "", title), el("p", "", note));
+    content.append(words, ...body);
+    const foot = el("div", "scr-flow-next");
+    if (sticky) foot.dataset.sticky = "true";
+    foot.append(action);
+    content.append(foot);
+    return content;
+  }
+
+  /* The same step in the browser of a phone. */
+  function flowPhone({ lang = "en", theme = "light", stepper, ...rest }) {
+    const t = FLOW[lang];
+    const top = scope(el("div", "scr-flow-top"), lang);
+    const bar = el("div", "scr-flow-bar");
+    const logo = sidebar("en", "dashboard").querySelector(".nv-word");
+    bar.append(control({ label: t.back, icon: "previous", iconOnly: true }), logo, control({ label: t.close, icon: "close", iconOnly: true }));
+    const steps = el("div", "scr-flow-steps");
+    steps.append(stepper);
+    top.append(el("span", "scr-url", "business.hala.com"), bar, steps);
+    return phone({ lang, theme, background: "haze", top, body: [flowBody({ ...rest, sticky: true })] });
+  }
+
+  /* bar: options for the Mobile top bar, or none. top: a node in its place. tabs: the active tab, or none. */
+  function phone({ lang = "en", platform = "ios", theme = "light", background = "canvas", bar, top: custom, body, footer, tabs, layout = "docked" }) {
     const foot = footer || tabs ? el("div", "scr-foot") : undefined;
     if (footer) foot.append(...footer);
     if (tabs) foot.append(window.createNavPart("tabbar", { locale: lang, layout, current: tabs }));
@@ -83,7 +142,8 @@
     screen.dataset.background = background;
     screen.dataset.tabs = tabs ? layout : "none";
     const old = screen.querySelector(".studio-appbar");
-    if (!bar) old.remove();
+    if (custom) old.replaceWith(custom);
+    else if (!bar) old.remove();
     else {
       const top = window.createNavPart("topbar", { locale: lang, platform, scrolled: false, ...bar });
       top.classList.add("scr-topbar");
@@ -103,5 +163,5 @@
     return host;
   }
 
-  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, phone, fit };
+  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, flow, flowPhone, phone, fit };
 })();
