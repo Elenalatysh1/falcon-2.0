@@ -1,189 +1,32 @@
-/* Illustrations documentation. Visual values come from styles/foundations.css. */
+/* Illustrations docs page. The stage card, facts and heads come from typography.css and space.css. */
 
-[data-page="illustrations"] .il-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--layout-card-min), 1fr));
-  gap: var(--space-12);
+/* The pictures have a white ground, so they are a white tile in both themes. */
+.il-art { display: block; inline-size: 260px; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: var(--radius-20); }
+
+.il-screen { box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: var(--space-16); min-inline-size: 0; min-block-size: 440px; padding: var(--space-24) var(--space-16); background: var(--background-primary); color: var(--text-primary); }
+.il-screen > .es-state { inline-size: 100%; padding: 0; background: none; }
+.il-stage .il-screen { border-block-end: var(--stroke-default) solid var(--border-quiet); }
+
+.il-board { container-type: inline-size; display: grid; gap: var(--space-8); }
+.il-row { display: grid; grid-template-columns: minmax(0, 200px) repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-8); }
+.il-row > .sp-head { padding-inline-end: var(--space-16); }
+.il-board .il-screen { border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); }
+.il-board .il-art { inline-size: 200px; }
+
+.il-slot { display: grid; align-content: center; justify-items: center; gap: var(--space-4); min-block-size: 160px; border: var(--stroke-default) dashed var(--border-button); border-radius: var(--radius-12); background: var(--background-subtle); color: var(--text-secondary); font-size: var(--docs-type-body-s-size); }
+.il-slot b { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+
+.il-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-16); }
+.il-swatch { display: grid; gap: 2px; font-size: var(--docs-type-body-s-size); }
+.il-swatch i { block-size: 72px; margin-block-end: var(--space-8); border: var(--stroke-default) solid var(--border-default); border-radius: var(--radius-12); }
+.il-swatch b { font-weight: var(--font-weight-semibold); }
+.il-swatch code { color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
+
+/* Narrow boards: the name goes above the two cells, then the cells stack. */
+@container (max-width: 740px) {
+  .il-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--space-16); }
+  .il-row > .sp-head { grid-column: 1 / -1; }
 }
-
-[data-page="illustrations"] .il-card {
-  margin: 0;
-  background: var(--background-primary);
-  border-radius: var(--radius-24);
-  padding: var(--layout-card-padding-y) var(--layout-card-padding-x);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-16);
-  min-width: 0;
-}
-
-[data-page="illustrations"] .il-art {
-  display: block;
-  width: 100%;
-  max-width: var(--size-illustration);
-  aspect-ratio: 1;
-  height: auto;
-  mix-blend-mode: multiply;
-}
-
-[data-page="illustrations"] .il-card figcaption {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-[data-page="illustrations"] .il-card strong {
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-[data-page="illustrations"] .il-meta {
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="illustrations"] .il-scenes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-}
-
-[data-page="illustrations"] .il-scene {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-[data-page="illustrations"] .il-scene-name {
-  margin: 0;
-  font-size: var(--type-body-regular-size);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-[data-page="illustrations"] .il-modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12);
-}
-
-[data-page="illustrations"] .il-mode {
-  background: var(--background-primary);
-  border-radius: var(--radius-24);
-  padding: var(--space-16) var(--layout-card-padding-x) var(--layout-card-padding-x);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  color: var(--text-primary);
-}
-
-[data-page="illustrations"] .il-slot {
-  width: 100%;
-  max-width: var(--size-illustration-slot);
-  aspect-ratio: 2 / 1;
-  display: grid;
-  place-items: center;
-  border: var(--stroke-default) dashed var(--border-strong);
-  border-radius: var(--radius-12);
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  color: var(--text-tertiary);
-}
-
-[data-page="illustrations"] .il-pairs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-[data-page="illustrations"] .il-pair {
-  display: grid;
-  grid-template-columns: var(--space-24) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: start;
-}
-
-[data-page="illustrations"] .il-pair-index {
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  font-weight: var(--font-weight-semibold);
-  color: var(--docs-text-tertiary);
-  padding-top: var(--space-16);
-}
-
-[data-page="illustrations"] .il-pair-card {
-  background: var(--background-primary);
-  border-radius: var(--radius-20);
-  padding: var(--space-16) var(--space-20);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-[data-page="illustrations"] .il-pair-card p {
-  margin: 0;
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-small-line);
-}
-
-[data-page="illustrations"] .il-pair-label {
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-  color: var(--action-primary);
-}
-
-[data-page="illustrations"] .il-pair-card[data-kind="dont"] .il-pair-label {
-  color: var(--danger);
-}
-
-[data-page="illustrations"] .il-files {
-  background: var(--background-primary);
-  border-radius: var(--radius-24);
-  padding: var(--space-8) var(--layout-card-padding-x);
-  overflow-x: auto;
-}
-
-[data-page="illustrations"] .il-file {
-  display: grid;
-  grid-template-columns: minmax(var(--size-segment-medium), 0.6fr) minmax(var(--size-card-medium-width), 2fr) minmax(var(--size-card-stack), 1fr);
-  gap: var(--space-16);
-  padding: var(--space-12) 0;
-  align-items: center;
-  font-size: var(--docs-type-body-s-size);
-  border-top: var(--stroke-default) solid var(--border-quiet);
-}
-
-[data-page="illustrations"] .il-file span:not(:first-child) {
-  font-family: var(--font-mono);
-  font-size: var(--docs-type-caption-size);
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-
-[data-page="illustrations"] .il-file-head {
-  border-top: 0;
-  font-family: var(--font-mono);
-  font-size: var(--type-overline-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--type-overline-tracking);
-  text-transform: uppercase;
-  color: var(--docs-text-tertiary);
-}
-
-[data-page="illustrations"] .il-file-head span:not(:first-child) {
-  font-size: var(--type-overline-size);
-  color: var(--docs-text-tertiary);
-}
-
-@media (max-width: 720px) {
-  [data-page="illustrations"] .il-modes,
-  [data-page="illustrations"] .il-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@container (max-width: 480px) {
+  .il-row { grid-template-columns: minmax(0, 1fr); }
 }
