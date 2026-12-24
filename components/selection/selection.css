@@ -345,8 +345,10 @@
 
 .choice[data-disabled="true"],
 .choice[data-disabled="true"] .choice-sub,
+.choice[data-disabled="true"] .choice-glyph,
 .choice:disabled,
-.choice:disabled .choice-sub {
+.choice:disabled .choice-sub,
+.choice:disabled .choice-glyph {
   color: var(--text-disabled);
 }
 
@@ -417,15 +419,17 @@
   line-height: var(--type-label-medium-line);
 }
 
-.choice-nav[data-disabled="true"] .choice-sub {
-  color: var(--text-disabled);
-}
 
 .choice-nav-chevron {
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
   color: var(--text-tertiary);
   flex: none;
+}
+
+.choice-nav[data-disabled="true"] :is(.choice-sub, .choice-nav-well, .choice-nav-chevron) {
+  --icon-secondary: currentColor;
+  color: var(--text-disabled);
 }
 
 [dir="rtl"] .choice-nav-chevron {

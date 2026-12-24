@@ -64,7 +64,7 @@
 
 .ch-empty { min-height: var(--chart-empty); }
 .ch-empty strong,
-.ch-empty p { text-align: center; }
+.ch-empty p { text-align: center; text-wrap: balance; }
 
 /* Bar chart: two grid lines and a baseline, bars standing on it, a label under each. */
 .ch-bars {
@@ -144,16 +144,18 @@
   transition: background-color var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
 }
 
-.ch-part[data-series="online"] {
-  flex: 32;
-  background: var(--chart-2);
-  border-radius: var(--chart-bar-radius) var(--chart-bar-radius) 0 0;
+.ch-part[data-series="delivery"] { flex: 8; background: var(--chart-3); }
+.ch-part[data-series="online"] { flex: 32; background: var(--chart-2); }
+.ch-part[data-series="pos"] { flex: 68; background: var(--chart-1); }
+
+.ch-bar[data-series="single"] .ch-part:first-child {
+  border-start-start-radius: var(--chart-bar-radius);
+  border-start-end-radius: var(--chart-bar-radius);
 }
 
-.ch-part[data-series="pos"] {
-  flex: 68;
-  background: var(--chart-1);
-  border-radius: 0 0 calc(var(--radius-4) / 2) calc(var(--radius-4) / 2);
+.ch-bar[data-series="single"] .ch-part:last-child {
+  border-end-start-radius: calc(var(--radius-4) / 2);
+  border-end-end-radius: calc(var(--radius-4) / 2);
 }
 
 .ch-bar[data-series="pair"] .ch-fill {
@@ -180,6 +182,7 @@
 .ch-part[data-series="in"] { background: var(--chart-1); }
 .ch-part[data-series="out"] { background: var(--background-inverse); }
 
+.ch-bar[data-state="muted"] .ch-part[data-series="delivery"],
 .ch-bar[data-state="muted"] .ch-part[data-series="online"],
 .ch-bar[data-state="muted"] .ch-part[data-series="pos"] { background: var(--chart-bar-muted); }
 .ch-bar[data-series="pair"][data-state="muted"] .ch-part { opacity: 0.35; }
@@ -189,7 +192,7 @@
 .ch-tip {
   position: absolute;
   inset-block-end: calc(var(--ch-h, 100%) + var(--space-4));
-  inset-inline-start: 50%;
+  left: 50%;
   z-index: 1;
   display: none;
   padding: calc(var(--space-4) / 2) var(--space-4);
@@ -198,12 +201,12 @@
   translate: -50% 0;
 }
 
-.ch-bar:first-child .ch-tip { inset-inline-start: 0; translate: 0; }
-.ch-bar:last-child .ch-tip { inset-inline-start: auto; inset-inline-end: 0; translate: 0; }
-/* The tip is left to right, so its own start is always the left edge. */
-.ch-bars[dir="rtl"] .ch-bar:first-child .ch-tip { inset-inline-start: auto; inset-inline-end: 0; }
-.ch-bars[dir="rtl"] .ch-bar:last-child .ch-tip { inset-inline-start: 0; inset-inline-end: auto; }
-.ch-bar-solo .ch-tip { inset-inline-start: 50%; inset-inline-end: auto; translate: -50% 0; }
+/* An amount reads left to right in Arabic too, so the sides are left and right. */
+.ch-bar:first-child .ch-tip,
+.ch-bars[dir="rtl"] .ch-bar:last-child .ch-tip { left: 0; right: auto; translate: 0; }
+.ch-bar:last-child .ch-tip,
+.ch-bars[dir="rtl"] .ch-bar:first-child .ch-tip { left: auto; right: 0; translate: 0; }
+.ch-bar.ch-bar-solo .ch-tip { left: 50%; right: auto; translate: -50% 0; }
 
 .ch-bar[data-state="selected"] .ch-tip { display: block; }
 

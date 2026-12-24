@@ -39,7 +39,7 @@
     ar: {
       scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أعلى الأطراف",
       category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: ["ارتفع", "منذ 22 سبتمبر"],
-      balance: "إجمالي الرصيد", moneyIn: "الأموال الواردة", moneyOut: "الأموال الصادرة", pending: "بانتظار الموافقة", net: "الصافي",
+      balance: "إجمالي الرصيد", moneyIn: "الوارد", moneyOut: "الصادر", pending: "بانتظار الموافقة", net: "الصافي",
       balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "تحويلات بانتظارك",
       six: "6 أشهر", twelve: "12 شهراً", range: ["7 أيام", "30 يوماً", "12 شهراً"], sales: "المبيعات", rangeLabel: "المدة",
     },
@@ -59,7 +59,7 @@
   const CATEGORIES = [
     { label: "Suppliers", labelAr: "الموردون", value: 268400, percent: 49, tone: "1" },
     { label: "Payroll", labelAr: "الرواتب", value: 182000, percent: 33, tone: "2" },
-    { label: "Advertising", labelAr: "الإعلان", value: 52000, percent: 9, tone: "3" },
+    { label: "Advertising", labelAr: "الإعلانات", value: 52000, percent: 9, tone: "3" },
     { label: "Travel", labelAr: "السفر", value: 28300, percent: 5, tone: "4" },
     { label: "Other", labelAr: "أخرى", value: 17500, percent: 3, tone: "muted" },
   ];
@@ -246,7 +246,6 @@
   const painters = [];
   function host(name) {
     const node = el("div", "chd-phone-host");
-    node.dataset.view = name;
     painters.push(() => node.replaceChildren(phone(name, modes.theme)));
     return node;
   }

@@ -29,7 +29,7 @@
       partyNames: ["Nour Trading Co", "Elm Software", "Careem Business", "Google Ads"],
       accounts: "Accounts", accountNames: ["Main account", "Payroll account", "Savings"], saving: "4.1% a year", menu: ["Statement", "Account details"],
       scheme: "By card scheme", branches: "Top branches", branchNames: ["Olaya, Riyadh", "Al Malqa, Riyadh", "Jeddah Corniche"], all: "See all", badSales: ["Couldn't load your sales", "Your payments are safe. Try again in a moment."],
-      periods: ["7 days", "30 days", "12 months"], weeks: ["25 Sep", "2 Oct", "9 Oct", "16 Oct"],
+      periods: ["7 days", "30 days", "12 months"], counts: ["Day", "Week", "6 months", "Year"], salesTotal: "Total sales value", pos: "POS", online: "Online", previous: "vs previous period", weeks: ["25 Sep", "2 Oct", "9 Oct", "16 Oct"],
       months: ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"],
       did: (action, account) => `${action} · ${account}`,
     },
@@ -38,8 +38,8 @@
       company: "خميس العربية للتجارة", initials: "خ", activity: "آخر العمليات",
       rows: [["البيك", "12:41 · مدى \u200e•• 3301", 86.25, "in", "مكتمل", "settled", 1], ["نور للتجارة", "09:30 · الراجحي", 25000, "out", "معلّق", "pending", 2], ["كريم", "08:15 · فيزا \u200e•• 2086", 38.5, "in", "مُسترد", "neutral", 3], ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "مرفوض", "declined", 4]],
       noActivity: ["لا توجد عمليات بعد", "شارك الآيبان لاستلام أول دفعة.", "مشاركة الآيبان"], badActivity: ["تعذّر تحميل العمليات", "أموالك في أمان. أعد المحاولة بعد قليل."],
-      stats: ["الرصيد الإجمالي", "الأموال الواردة", "الأموال الصادرة", "موافقات معلّقة"], ago: "مقارنة بآخر 30 يوماً", month: "أكتوبر · مقارنة بسبتمبر", monthShort: "مقارنة بسبتمبر", now: "أكتوبر 2026", waiting: "تحويلات بانتظارك",
-      none: ["", "لا توجد أموال واردة بعد.", "لا توجد أموال صادرة بعد.", "لا يوجد ما ينتظر موافقتك."], noFlow: ["لا يوجد تدفق نقدي بعد", "تظهر هنا أول دفعة واردة أو صادرة.", "إضافة أموال"], failed: "تعذّر تحميل هذا الرقم",
+      stats: ["الرصيد الإجمالي", "الوارد", "الصادر", "موافقات معلّقة"], ago: "مقارنة بآخر 30 يوماً", month: "أكتوبر · مقارنة بسبتمبر", monthShort: "مقارنة بسبتمبر", now: "أكتوبر 2026", waiting: "تحويلات بانتظارك",
+      none: ["", "لا يوجد وارد بعد.", "لا يوجد صادر بعد.", "لا يوجد ما ينتظر موافقتك."], noFlow: ["لا يوجد تدفق نقدي بعد", "تظهر هنا أول دفعة واردة أو صادرة.", "إضافة أموال"], failed: "تعذّر تحميل هذا الرقم",
       cardSpend: "إنفاق البطاقات", noCards: "لا توجد مدفوعات بالبطاقة هذا الشهر.", createCard: "أنشئ بطاقة",
       range: "المدة", ranges: ["6 أشهر", "12 شهراً"], hidden: "المبلغ مخفي",
       balance: "الرصيد", today: "اليوم", closing: "الرصيد الختامي", moved: { up: "ارتفاع", down: "انخفاض", flat: "بلا تغيير" }, since: "منذ 22 سبتمبر", riyals: "ريال",
@@ -47,7 +47,7 @@
       partyNames: ["نور للتجارة", "علم للبرمجيات", "كريم للأعمال", "إعلانات جوجل"],
       accounts: "الحسابات", accountNames: ["الحساب الرئيسي", "حساب الرواتب", "الادخار"], saving: "4.1% سنوياً", menu: ["كشف الحساب", "تفاصيل الحساب"],
       scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", branchNames: ["العليا، الرياض", "الملقا، الرياض", "كورنيش جدة"], all: "عرض الكل", badSales: ["تعذّر تحميل المبيعات", "مدفوعاتك في أمان. أعد المحاولة بعد قليل."],
-      periods: ["7 أيام", "30 يوماً", "12 شهراً"], weeks: ["25 سبتمبر", "2 أكتوبر", "9 أكتوبر", "16 أكتوبر"],
+      periods: ["7 أيام", "30 يوماً", "12 شهراً"], counts: ["يوم", "أسبوع", "6 أشهر", "سنة"], salesTotal: "إجمالي قيمة المبيعات", pos: "نقاط البيع", online: "أونلاين", previous: "مقارنة بالفترة السابقة", weeks: ["25 سبتمبر", "2 أكتوبر", "9 أكتوبر", "16 أكتوبر"],
       months: ["نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر"],
       did: (action, account) => `${action} · ${account}`,
     },
@@ -78,6 +78,22 @@
     { trend: "8.8", values: MONTH_SALES.slice(-3), labels: (t) => t.months.slice(-3), average: 52.13, refunds: 14860 },
     { trend: "12.4", values: MONTH_SALES, labels: (t) => t.months, average: 51.9, refunds: 52300 },
   ];
+  /* The same sales in 6, 7, 12 and 24 bars, for the Bar chart. The 24 hours add up to Thursday, the last bar of the week. */
+  const HOURS = [1370, 780, 390, 200, 200, 290, 590, 1170, 1950, 2540, 2930, 3320, 4290, 5070, 4680, 4100, 4490, 5470, 6640, 3910, 2150, 1560, 1170, 775];
+  const BARS = {
+    24: { trend: "64.4", values: HOURS, average: 52.2 },
+    7: { ...PERIODS[0] },
+    6: { trend: "15.3", values: MONTH_SALES.slice(-6), labels: (t) => t.months.slice(-6), average: 52 },
+    12: { ...PERIODS[3] },
+  };
+  /* What a Sparkline shows in the Money in tile. October stays the same. Falling and Flat draw the shape of the component,
+     and their last 8 months follow it. */
+  const RISING = { values: MONEY_IN, trend: "3.7%", tone: "positive", sparkline: { values: MONEY_IN.slice(-7) } };
+  const SHAPES = {
+    rising: RISING,
+    falling: { values: [742000, 755000, 748000, 760000, 762000, 727000, 742000, 687000, 662000, 672000, 627000, 612000], trend: "2.4%", trendTone: "down", tone: "negative", sparkline: { shape: "falling" } },
+    flat: { values: [611000, 612500, 611500, 613000, 612000, 614000, 611000, 613000, 612000, 613500, 611500, 612000], trend: "0%", trendTone: "flat", tone: "neutral", sparkline: { shape: "flat" } },
+  };
   const BRANCH_SHARES = [83400, 64220, 53380].map((value) => value / 288410);
 
   /* ---------- What the screens share: the chosen account, and if balances are hidden ---------- */
@@ -86,6 +102,7 @@
   const views = new Set();
   const FOCUS = [".br-eye", '.list-item[aria-pressed="true"]'];
 
+  /* views holds the parts weakly: a screen that left the page takes its parts with it. */
   function live(className, make) {
     const host = el("div", className);
     const paint = () => {
@@ -94,12 +111,17 @@
       if (focus) host.querySelector(focus)?.focus({ preventScroll: true });
     };
     paint();
-    views.add({ host, paint });
+    host.repaint = paint;
+    views.add(new WeakRef(host));
     return host;
   }
   function change(next) {
     Object.assign(wallet, next);
-    views.forEach((view) => (view.host.isConnected ? view.paint() : views.delete(view)));
+    views.forEach((view) => {
+      const host = view.deref();
+      if (host?.isConnected) host.repaint();
+      else views.delete(view);
+    });
   }
 
   /* ---------- Parts ---------- */
@@ -132,11 +154,11 @@
   }
 
   /* The four numbers of the month. brief: a shorter caption. short: a tile of the phone, which follows the hidden balance. */
-  function tile(lang, index, { state = "default", retry, short = false, brief = short } = {}) {
+  function tile(lang, index, { state = "default", retry, short = false, brief = short, moneyIn = RISING } = {}) {
     const t = T[lang];
     const spec = [
       { value: 1284530.2, trend: "10.4%", caption: t.ago, sparkline: { values: [1164, 1186, 1172, 1192, 1208, 1236, 1285] } },
-      { value: 612000, trend: "3.7%", caption: brief ? t.monthShort : t.month, sparkline: { values: MONEY_IN.slice(-7) } },
+      { value: 612000, trend: moneyIn.trend, trendTone: moneyIn.trendTone, caption: brief ? t.monthShort : t.month, sparkline: { ...moneyIn.sparkline, tone: moneyIn.tone } },
       { value: 548200, trend: "5.4%", trendTone: "down", trendDirection: "up", caption: brief ? t.monthShort : t.month, sparkline: { values: MONEY_OUT.slice(-7), tone: "negative" } },
       { value: 6, caption: t.waiting, sparkline: { values: [2, 4, 3, 5, 4, 7, 6], tone: "neutral" } },
     ][index];
@@ -157,9 +179,9 @@
   }
 
   const TOP = 800000;
-  function flowBars(lang, months, hidden) {
+  function flowBars(lang, months, hidden, moneyIn = MONEY_IN) {
     const labels = T[lang].months.slice(-months);
-    const values = MONEY_IN.slice(-months).map((value, index) => ({ in: value / TOP, out: MONEY_OUT.slice(-months)[index] / TOP }));
+    const values = moneyIn.slice(-months).map((value, index) => ({ in: value / TOP, out: MONEY_OUT.slice(-months)[index] / TOP }));
     const chart = window.createBarChart({ series: "pair", lang, labels, values, scale: TOP, labelEvery: months === 12 ? 3 : 0, axisAmounts: !hidden, muteOthers: true });
     return hidden ? quiet(chart, lang, labels) : chart;
   }
@@ -169,15 +191,15 @@
     return box("ft-inline", ...[[t.moneyIn, "1"], [t.moneyOut, "inverse"]].map(([label, tone]) => window.createLegendItem({ label, labelAr: label, tone }, { lang, percent: false })));
   }
 
-  function cashFlow(lang, start = 12) {
+  function cashFlow(lang, start = 12, received = MONEY_IN) {
     const t = T[lang];
     const sums = el("div", "db-sums");
     const slot = el("div", "db-chart");
     sums.setAttribute("aria-live", "polite");
     function show(months) {
-      const [moneyIn, moneyOut] = [MONEY_IN, MONEY_OUT].map((list) => sum(list.slice(-months)));
+      const [moneyIn, moneyOut] = [received, MONEY_OUT].map((list) => sum(list.slice(-months)));
       sums.replaceChildren(...[[t.moneyIn, moneyIn], [t.moneyOut, moneyOut], [t.net, moneyIn - moneyOut, { signed: true }]].map(([label, value, amount]) => window.createKeyStat({ lang, size: "s", label, value, amount })));
-      slot.replaceChildren(flowBars(lang, months));
+      slot.replaceChildren(flowBars(lang, months, false, received));
     }
     show(start);
     const range = window.createButtonGroup({ kind: "segment", size: "md", label: t.range, value: String(start), options: [6, 12].map((value, index) => ({ value: String(value), label: t.ranges[index] })), onChange: (value) => show(Number(value)) });
@@ -203,15 +225,14 @@
     return card(words, chart);
   }
 
-  function parties(lang) {
+  function parties(lang, style = "sparkline") {
     const t = T[lang];
-    return card(heading(t.parties), box("db-rows", ...PARTIES.map((row, index) => window.createRankedRow({ ...row, lang, label: t.partyNames[index], labelAr: t.partyNames[index], style: "sparkline" }))));
+    return card(heading(t.parties), box("db-rows", ...PARTIES.map((row, index) => window.createRankedRow({ ...row, lang, label: t.partyNames[index], labelAr: t.partyNames[index], style }))));
   }
 
   function categories(lang) {
     const t = T[lang];
-    const total = sum(SPEND.map(([value]) => value));
-    return card(heading(t.categories), window.createShareBar({ lang, legend: "list", segments: SPEND.map(([value, tone], index) => ({ label: t.categoryNames[index], labelAr: t.categoryNames[index], value, amount: value, percent: Math.round((value / total) * 100), tone })) }));
+    return card(heading(t.categories), window.createShareBar({ lang, legend: "list", segments: SPEND.map(([value, tone], index) => ({ label: t.categoryNames[index], labelAr: t.categoryNames[index], value, amount: value, tone })) }));
   }
 
   /* ---------- Account ---------- */
@@ -264,11 +285,11 @@
 
   /* ---------- Sales ---------- */
 
-  function chartCard(lang, platform, index, onPeriod) {
+  function chartCard(lang, platform, index, options) {
     const { trend, values, labels, average, refunds, total = sum(values) } = PERIODS[index];
     const top = values && Math.ceil(Math.max(...values) / 200000) * 200000;
     return window.createChartCard({
-      platform, lang, total, trend, period: index, onPeriod, stats: { transactions: Math.round(total / average), average, refunds },
+      ...options, platform, lang, total, trend, period: index, stats: { transactions: Math.round(total / average), average, refunds },
       ...(values ? { values: values.map((value) => ({ height: value / top })), labels: labels(T[lang]), scale: top } : {}),
     });
   }
@@ -278,26 +299,56 @@
     return card(heading(t.branches, window.createLink({ label: t.all })), box("db-rows", ...BRANCH_SHARES.map((share, index) => window.createRankedRow({ lang, label: t.branchNames[index], labelAr: t.branchNames[index], amount: Math.round(share * total), share: Math.round((share / BRANCH_SHARES[0]) * 100) }))));
   }
 
+  /* The sales in 6, 7, 12 or 24 bars. The phone has them in the Chart card, the web in a card of their own under the total. */
+  function salesBars(lang, app, count, onCount) {
+    const t = T[lang];
+    const { trend, values, labels, average, total = sum(values) } = BARS[count];
+    const step = count === 24 ? 2000 : 200000;
+    const top = values && Math.ceil(Math.max(...values) / step) * step;
+    const bars = { count, lang, selected: count === 7 ? 6 : undefined, ...(values ? { values: values.map((value) => ({ height: value / top })), scale: top } : {}), ...(labels ? { labels: labels(t) } : {}) };
+    const range = window.createButtonGroup({ kind: "segment", size: "md", block: app, label: t.range, value: String(count), options: [24, 7, 6, 12].map((value, index) => ({ value: String(value), label: t.counts[index] })), onChange: (value) => onCount(Number(value)) });
+    const lower = [card(heading(t.scheme), window.createShareBar({ lang })), branches(lang, total)];
+    if (app) return [range, window.createChartCard({ ...bars, platform: "app", total, trend, stats: { transactions: Math.round(total / average), average } }), ...lower];
+    const figure = window.createKeyStat({ lang, size: "l", label: t.salesTotal, value: total, trend: `${trend}%`, caption: t.previous });
+    const legend = box("ft-inline", ...[[t.pos, "1"], [t.online, "2"]].map(([label, tone]) => window.createLegendItem({ label, labelAr: label, tone }, { lang, percent: false })));
+    return [card(box("ft-head", figure, range), window.createBarChart(bars), legend), box("bk-split", ...lower)];
+  }
+
+  const salesRange = (lang, onChange) => window.createButtonGroup({ kind: "segment", size: "md", label: T[lang].range, value: "0", options: [0, 1, 3].map((value, index) => ({ value: String(value), label: T[lang].periods[index] })), onChange });
+
   /* The period changes the chart, the total and the branches together. */
-  function sales(lang, platform) {
+  function sales(lang, platform, { count, onCount, selected } = {}) {
     const t = T[lang];
     const app = platform === "app";
+    if (count) return salesBars(lang, app, count, onCount);
     const slot = el("div", "ft-slot");
+    /* The comparison and the channels stay the same in every period. The branches follow the channels. */
+    let filters = {};
+    let share = 1;
     function show(index, focus) {
       const { values, total = sum(values) } = PERIODS[index];
-      const chart = chartCard(lang, platform, index, (next) => show(next, true));
-      const lower = [card(heading(t.scheme), window.createShareBar({ lang })), branches(lang, total)];
+      const chart = chartCard(lang, platform, index, { ...filters, selected: index === 0 ? selected : undefined, onPeriod: (next) => show(next, true), onFilter });
+      let top = branches(lang, total * share);
+      function onFilter(next, part) {
+        filters = next;
+        share = part;
+        const fresh = branches(lang, total * share);
+        top.replaceWith(fresh);
+        top = fresh;
+      }
+      const lower = [card(heading(t.scheme), window.createShareBar({ lang })), top];
       slot.replaceChildren(chart, ...(app ? lower : [box("bk-split", ...lower)]));
       if (focus) chart.querySelector('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
     }
     show(0);
     if (!app) return [slot];
-    return [window.createButtonGroup({ kind: "segment", size: "md", label: t.range, value: "0", options: [0, 1, 3].map((value, index) => ({ value: String(value), label: t.periods[index] })), onChange: (value) => show(Number(value)) }), slot];
+    return [salesRange(lang, (value) => show(Number(value))), slot];
   }
 
   /* ---------- Screens ---------- */
 
-  function webScreen(id, { lang, theme, state, retry }) {
+  /* show: what a component page asks for. Sales: count, onCount, selected. Cash flow: shape, and rank for the style of the ranked rows. */
+  function webScreen(id, { lang, theme, state = "default", retry, show = {} }) {
     const t = T[lang];
     const head = pageHeader({ lang, crumbs: [t.home, t[id]], title: t[id], note: id === "flow" ? t.now : "" });
     if (id === "home") {
@@ -308,29 +359,37 @@
     if (id === "sales") {
       const body = state === "loading" ? [card(bones("line", "line", "block")), box("bk-split", card(bones("line", "block")), card(bones("line", "block")))]
         : state === "empty" ? [window.createChartCard({ platform: "web", state: "empty", lang })]
-          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "web");
+          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "web", show);
       return web({ lang, theme, active: "pos", body: [head, ...body] });
     }
+    const moneyIn = SHAPES[show.shape] || RISING;
     /* One tile fails, the rest of the page still works. */
-    const tiles = box("db-tiles", ...[0, 1, 2, 3].map((index) => tile(lang, index, { state: state === "error" && index !== 2 ? "default" : state, retry, brief: true })));
+    const tiles = box("db-tiles", ...[0, 1, 2, 3].map((index) => tile(lang, index, { state: state === "error" && index !== 2 ? "default" : state, retry, brief: true, moneyIn })));
     const body = state === "loading" ? [card(bones("line", "block")), card(bones("line", "block"))]
       : state === "empty" ? [card(window.createEmptyState({ lang, icon: "chart-line", title: t.noFlow[0], body: t.noFlow[1], action: t.noFlow[2] }))]
-        : [cashFlow(lang), balance(lang), box("bk-split", parties(lang), categories(lang))];
+        : [cashFlow(lang, 12, moneyIn.values), balance(lang), box("bk-split", parties(lang, show.rank), categories(lang))];
     return web({ lang, theme, body: [head, tiles, ...body] });
   }
 
-  function phoneFlow(lang) {
+  /* show: a component page adds the counterparties and the spending, which the phone reaches by scrolling. */
+  function phoneFlow(lang, show) {
     const t = T[lang];
+    const moneyIn = SHAPES[show?.shape] || RISING;
+    const cover = (node) => {
+      if (wallet.hidden) node.querySelectorAll(".list-amount").forEach((amount) => amount.replaceWith(money(0, { size: "s", masked: true, maskedLabel: t.hidden })));
+      return node;
+    };
     return live("ft-slot", () => {
-      const net = sum(MONEY_IN.slice(-6)) - sum(MONEY_OUT.slice(-6));
+      const net = sum(moneyIn.values.slice(-6)) - sum(MONEY_OUT.slice(-6));
       return [
-        box("db-two", tile(lang, 1, { short: true }), tile(lang, 2, { short: true })),
-        card(heading(t.ranges[0], box("ft-inline", el("span", "ft-near", t.net), money(net, { size: "s", signed: true, masked: wallet.hidden, maskedLabel: t.hidden }))), flowBars(lang, 6, wallet.hidden), flowLegend(lang)),
+        box("db-two", tile(lang, 1, { short: true, moneyIn }), tile(lang, 2, { short: true })),
+        card(heading(t.ranges[0], box("ft-inline", el("span", "ft-near", t.net), money(net, { size: "s", signed: true, masked: wallet.hidden, maskedLabel: t.hidden }))), flowBars(lang, 6, wallet.hidden, moneyIn.values), flowLegend(lang)),
+        ...(show ? [cover(parties(lang, show.rank || "stacked")), cover(categories(lang))] : []),
       ];
     });
   }
 
-  function appScreen(id, { lang, theme, platform, state = "default", retry }) {
+  function appScreen(id, { lang, theme, platform, state = "default", retry, show }) {
     const t = T[lang];
     const common = { lang, platform, theme, tabs: "home" };
     const top = state === "loading" ? () => [bones("line", "line")]
@@ -339,13 +398,13 @@
     if (id === "home") return phone({ ...common, body: [header, live("ft-slot", top), card(heading(t.activity), box("bk-list", activity(lang, state, retry)))] });
     if (id === "sales") {
       const body = state === "loading" ? [card(bones("line", "line", "block")), card(bones("line", "block"))]
-        : state === "empty" ? [window.createChartCard({ platform: "app", state: "empty", lang })]
-          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "app");
+        : state === "empty" ? [salesRange(lang), window.createChartCard({ platform: "app", state: "empty", lang })]
+          : state === "error" ? [card(failure(lang, t.badSales, retry))] : sales(lang, "app", show);
       return phone({ ...common, bar: { type: "large", title: t.sales, back: false }, body });
     }
     const body = state === "loading" ? [box("db-two", tile(lang, 1, { state }), tile(lang, 2, { state })), card(bones("line", "block"))]
       : state === "empty" ? [card(window.createEmptyState({ lang, icon: "chart-line", title: t.noFlow[0], body: t.noFlow[1], action: t.noFlow[2] }))]
-        : state === "error" ? [box("db-two", tile(lang, 1, { short: true }), tile(lang, 2, { state, retry }))] : [phoneFlow(lang)];
+        : state === "error" ? [box("db-two", tile(lang, 1, { short: true }), tile(lang, 2, { state, retry }))] : [phoneFlow(lang, show)];
     return phone({ ...common, bar: { type: "standard", title: t.flow }, body: [live("ft-slot", top), ...body] });
   }
 
@@ -384,6 +443,11 @@
     ios: "The charts are Swift Charts. The Hala names are suggested until the iOS library is ready.",
     android: "The Hala names are suggested until the Android library is ready.",
   };
+
+  /* The two screens that show the charts at work, on the Charts page. */
+  ["sales", "flow"].forEach((id) => {
+    screens.examples[id] = (view) => (view.platform === "web" ? webScreen : appScreen)(id, view);
+  });
 
   screens.samples.dash = (view) => (view.platform === "web" ? fit(webScreen("home", view), 1120) : appScreen("home", view));
 

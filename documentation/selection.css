@@ -688,3 +688,18 @@
   border-radius: var(--radius-8);
   flex: none;
 }
+
+/* Disabled greys out everything in the card: icon, texts, price and badge. */
+[data-page="selection"] .sel-plan[data-disabled="true"] {
+  border-color: var(--border-quiet);
+  background: var(--background-hover);
+  cursor: not-allowed;
+}
+
+[data-page="selection"] :is(.sel-mini[data-state="disabled"], .sel-plan[data-disabled="true"], .sel-tile[disabled]) :is(.sel-well, .choice-copy, .choice-copy > *, .sel-price, .sel-price > *),
+[data-page="selection"] .sel-tile[disabled] > span {
+  --icon-secondary: currentColor;
+  color: var(--text-disabled);
+}
+
+[data-page="selection"] .sel-plan[data-disabled="true"] .sel-tag { opacity: var(--opacity-45); }

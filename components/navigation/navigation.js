@@ -318,7 +318,14 @@
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", t.notifications);
 
+    /* A click anywhere else closes the panel. The page listens only while it is open. */
+    function outside(event) {
+      if (wrap.contains(event.target)) return;
+      open = false;
+      paint();
+    }
     function paint() {
+      document[open ? "addEventListener" : "removeEventListener"]("click", outside);
       bell.dataset.open = open ? "true" : "false";
       bell.setAttribute("aria-expanded", open ? "true" : "false");
       presence(dot, !read);
@@ -343,11 +350,6 @@
       open = false;
       paint();
       bell.focus();
-    });
-    document.addEventListener("click", (event) => {
-      if (!open || wrap.contains(event.target)) return;
-      open = false;
-      paint();
     });
     paint();
 

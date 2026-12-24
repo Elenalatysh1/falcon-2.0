@@ -3,9 +3,9 @@
 .db-stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-12); min-inline-size: 0; }
 .db-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); }
 .db-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
-[data-page="dash"] .scr-card { padding: var(--space-20); }
+:is([data-page="dash"], .scr-stage) .scr-card { padding: var(--space-20); }
 .db-tile:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-4); }
-[data-page="dash"] .db-two > .db-tile { padding: var(--space-16); }
+:is([data-page="dash"], .scr-stage) .db-two > .db-tile { padding: var(--space-16); }
 .bk-both { container-type: inline-size; }
 @container (max-width: 1079px) {
   .bk-both > .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -27,6 +27,11 @@
   .db-rows > .ch-rank[data-style="sparkline"] { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .db-rows > .ch-rank[data-style="sparkline"] > :last-child { justify-self: end; }
 }
+/* A phone gives the name a line of its own, so it is never cut. */
+.scr-phone .db-rows { grid-template-columns: minmax(0, 1fr); }
+.scr-phone .db-rows > .ch-rank[data-style="sparkline"] { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); padding-block: var(--space-12); }
+.scr-phone .db-rows > .ch-rank[data-style="sparkline"] > .ch-rank-label { flex: 1 0 100%; }
+.scr-phone .db-rows > .ch-rank[data-style="sparkline"] > .list-amount { margin-inline-start: auto; }
 .db-hero { position: relative; }
 .db-said:empty { display: none; }
 

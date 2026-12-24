@@ -11,6 +11,8 @@
  *   count 6, 7, 12 or 24. values are heights from 0 to 1: { height } for single, { in, out } for pair.
  * createChartCard({ platform, state, lang, title, total, trend, values, labels, scale, stats, period, selected, onSelect, onPeriod })
  *   stats: { transactions, average, refunds }. scale: the amount of a bar with height 1. With values, the card waits for you to change the period.
+ *   Web: series { pos, online, delivery } and compare set the buttons of the header. onFilter({ series, compare }, share) after a press;
+ *   share is the part of the total that the channels make: 1 for POS and Online.
  * createShareBar({ segments, legend, lang })           legend "inline" | "list". Up to 5 segments, the last one is Other.
  * createRankedRow({ style, label, labelAr, amount, share, values, trend, lang })   style "bar" | "sparkline" | "stacked".
  * createSparkline({ shape, tone, width })              shape "rising" | "falling" | "flat", tone "positive" | "negative" | "neutral".
@@ -39,6 +41,7 @@
       online: "Online",
       delivery: "Delivery",
       period: "Period",
+      channels: "Channels",
     },
     ar: {
       sales: "مبيعات نقاط البيع",
@@ -54,6 +57,7 @@
       online: "أونلاين",
       delivery: "توصيل",
       period: "الفترة",
+      channels: "القنوات",
     },
   };
 
@@ -61,10 +65,13 @@
   const DAYS_AR = ["جمعة", "سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس"];
   const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
   const MONTHS_AR = ["مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "يناير", "فبراير", "مارس", "أبريل"];
-  /* Bar heights as the Figma Bar chart sets them: 92, 115, 108, 77, 81, 90 and 148 of 160. */
-  const WEEK = [92, 115, 108, 77, 81, 90, 148].map((n) => n / 160);
-  /* The week adds up to the sales total of the web and app cards, 288,410: 5,494 transactions at 52.50 on average, POS and Online together. */
-  const SALES_SCALE = 288410 / WEEK.reduce((sum, share) => sum + share, 0);
+  /* The week adds up to the sales total of the web and app cards, 288,410: 5,494 transactions at 52.50 on average, POS and Online together.
+     The bars get the heights of the Figma Bar chart: 92, 115, 108, 77, 81, 90 and 148 of 160. */
+  const WEEK_SALES = [37319, 46648, 43809, 31234, 32857, 36508, 60035];
+  const SALES_SCALE = (60035 * 160) / 148;
+  const WEEK = WEEK_SALES.map((sales) => sales / SALES_SCALE);
+  /* The part of each channel in a bar. Delivery comes on top of POS and Online. */
+  const CHANNELS = { pos: 0.68, online: 0.32, delivery: 0.08 };
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -121,7 +128,7 @@
     return heights.map((height) => ({ height }));
   }
 
-  /* _Bar. Single stacks Online on top of POS; Pair puts money in next to money out. */
+  /* _Bar. Single stacks Online on top of POS (parts: the channels to stack); Pair puts money in next to money out. */
   function createBar(options = {}) {
     const scale = options.scale || SALES_SCALE;
     const series = options.series === "pair" ? "pair" : "single";
@@ -146,7 +153,7 @@
     } else {
       fill.style.height = `${Math.round(values.height * 100)}%`;
       bar.style.setProperty("--ch-h", `${Math.round(values.height * 100)}%`);
-      ["online", "pos"].forEach((key) => {
+      (options.parts || ["online", "pos"]).forEach((key) => {
         const part = el("span", "ch-part");
         part.dataset.series = key;
         fill.append(part);
@@ -158,6 +165,7 @@
     if (series === "pair" && options.flow !== false) {
       /* Not in Figma: a pair bar names money in, money out and the net. */
       const ar = options.lang === "ar";
+      if (ar) tip.dir = "rtl";
       const money = { in: Math.round(values.in * scale), out: Math.round(values.out * scale) };
       [[ar ? "الوارد" : "In", money.in, "in"], [ar ? "الصادر" : "Out", money.out, "out"], [ar ? "الصافي" : "Net", money.in - money.out, "net"]].forEach(([name, value, tone]) => {
         const row = el("span", "ch-tip-row");
@@ -198,7 +206,7 @@
       return index === values.length - 1 ? "current" : "default";
     };
     const bars = values.map((value, index) => {
-      const bar = createBar({ series, state: stateOf(index), values: value, amount: options.amounts && options.amounts[index], flow: options.flow, scale, lang });
+      const bar = createBar({ series, state: stateOf(index), values: value, amount: options.amounts && options.amounts[index], flow: options.flow, parts: options.parts, scale, lang });
       const riyals = (share) => Math.round(share * scale).toLocaleString("en-US");
       bar.setAttribute("aria-label", series === "pair"
         ? (lang === "ar"
@@ -262,18 +270,22 @@
   }
 
   /* The Chart filter header from Filters: total, range, compare and series. */
-  function webHeader(options, copy, lang) {
+  function webHeader(options, copy, lang, view, onView) {
     const head = el("div", "flt-chart-head ch-web-head");
     const totals = el("div", "flt-total-wrap");
     const kicker = el("span", "flt-kicker", options.title || copy.appTitle);
     const total = el("span", "ch-total");
+    total.setAttribute("aria-live", "polite");
     const empty = options.state === "empty";
-    total.append(amount(empty ? 0 : options.total == null ? 288410 : options.total, "l", empty ? "muted" : undefined));
     const delta = el("span", "ch-delta");
     delta.append(trend(`${options.trend == null ? "6.2" : options.trend}%`, "up"), el("span", "", copy.vs));
     totals.append(kicker, total);
     /* No sales, so nothing to compare. */
     if (!empty) totals.append(delta);
+    const show = (value) => {
+      total.replaceChildren(amount(empty ? 0 : value, "l", empty ? "muted" : undefined));
+      delta.style.visibility = view.compare ? "" : "hidden";
+    };
     const tools = el("div", "flt-chart-tools");
     const periods = lang === "ar" ? ["أسبوع", "شهر", "3 أشهر", "سنة"] : ["7D", "1M", "3M", "1Y"];
     let period = options.period || 0;
@@ -285,42 +297,60 @@
       const button = el("button", "flt-seg", label);
       button.type = "button";
       button.setAttribute("role", "radio");
-      button.setAttribute("aria-checked", index === period ? "true" : "false");
       button.addEventListener("click", () => {
         period = index;
-        [...segment.children].forEach((child, childIndex) => child.setAttribute("aria-checked", childIndex === period ? "true" : "false"));
+        check();
         if (options.onPeriod) options.onPeriod(index, [7, 12, 12, 12][index]);
       });
       segment.append(button);
     });
+    const check = () => [...segment.children].forEach((child, index) => {
+      child.setAttribute("aria-checked", index === period ? "true" : "false");
+      child.tabIndex = index === period ? 0 : -1;
+    });
+    check();
+    /* One Tab stop, then the arrow keys. In Arabic the next one is on the left. */
+    segment.addEventListener("keydown", (event) => {
+      const next = lang === "ar" ? "ArrowLeft" : "ArrowRight";
+      const back = lang === "ar" ? "ArrowRight" : "ArrowLeft";
+      const step = [next, "ArrowDown"].includes(event.key) ? 1 : [back, "ArrowUp"].includes(event.key) ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const button = segment.children[(period + step + periods.length) % periods.length];
+      button.focus();
+      button.click();
+    });
     const compare = el("button", "flt-compare");
     compare.type = "button";
-    compare.setAttribute("aria-pressed", "true");
+    compare.setAttribute("aria-pressed", String(view.compare));
     compare.append(el("span", "flt-dash"), document.createTextNode(copy.compare));
     compare.addEventListener("click", () => {
-      const on = compare.getAttribute("aria-pressed") !== "true";
-      compare.setAttribute("aria-pressed", on ? "true" : "false");
+      view.compare = !view.compare;
+      compare.setAttribute("aria-pressed", String(view.compare));
+      onView();
     });
     tools.append(segment, compare);
     head.append(totals, tools);
     const seriesRow = el("div", "flt-series-row");
     seriesRow.setAttribute("role", "group");
-    [[copy.pos, "pos", true], [copy.online, "online", true], [copy.delivery, "delivery", false]].forEach(([label, swatch, on]) => {
+    seriesRow.setAttribute("aria-label", copy.channels);
+    [[copy.pos, "pos"], [copy.online, "online"], [copy.delivery, "delivery"]].forEach(([label, swatch]) => {
       const button = el("button", "flt-series", label);
       button.type = "button";
-      button.setAttribute("aria-pressed", on ? "true" : "false");
+      button.setAttribute("aria-pressed", String(view.series[swatch]));
       const mark = el("span", "flt-swatch");
       mark.dataset.series = swatch;
       button.prepend(mark);
       button.addEventListener("click", () => {
-        const next = button.getAttribute("aria-pressed") !== "true";
-        const pressed = [...seriesRow.querySelectorAll("[aria-pressed='true']")];
-        if (!next && pressed.length === 1 && pressed[0] === button) return;
-        button.setAttribute("aria-pressed", next ? "true" : "false");
+        /* The last channel stays on, so the chart is never blank. */
+        if (view.series[swatch] && Object.values(view.series).filter(Boolean).length === 1) return;
+        view.series[swatch] = !view.series[swatch];
+        button.setAttribute("aria-pressed", String(view.series[swatch]));
+        onView();
       });
       seriesRow.append(button);
     });
-    return { head, seriesRow };
+    return { head, seriesRow, show };
   }
 
   function emptyPlot(copy, lang) {
@@ -347,35 +377,69 @@
     root.lang = lang;
     root.dir = lang === "ar" ? "rtl" : "ltr";
     const count = options.values ? options.values.length : (options.count || 7);
-    let chart = null;
-    const plot = (nextCount) => createBarChart({
-      count: nextCount || count,
-      values: nextCount ? undefined : options.values,
-      labels: nextCount ? undefined : options.labels,
-      scale: nextCount ? undefined : options.scale,
-      selected: options.selected,
+    let picked = options.selected;
+    const plot = (extra) => createBarChart({
+      count,
+      values: options.values,
+      labels: options.labels,
+      scale: options.scale,
+      selected: picked,
       lang,
-      onSelect: options.onSelect,
+      onSelect: (index, bar) => {
+        picked = index;
+        if (options.onSelect) options.onSelect(index, bar);
+      },
+      ...extra,
     });
     if (platform === "web") {
+      const view = { series: { pos: true, online: true, delivery: false, ...options.series }, compare: options.compare !== false };
+      const facts = { transactions: 5494, average: 52.5, refunds: 1240, ...options.stats };
+      let bars = count;
+      let chart = null;
+      let stats = null;
+      const channels = () => Object.keys(CHANNELS).filter((key) => view.series[key]).reverse();
+      const shareOf = (parts) => parts.reduce((sum, key) => sum + CHANNELS[key], 0);
+      /* The channels that are on make the bars, the total and the numbers under the chart. */
+      const paint = () => {
+        const parts = channels();
+        const share = shareOf(parts);
+        const whole = view.series.pos && view.series.online && !view.series.delivery;
+        const values = (options.values || sampleValues(bars, "single")).map(({ height }) => ({ height: whole ? height : height * share }));
+        const total = options.total == null ? 288410 : options.total;
+        const adds = options.values || bars === 7;
+        const sum = values.reduce((all, { height }) => all + Math.round(height * (options.scale || SALES_SCALE)), 0);
+        header.show(whole ? total : adds ? sum : Math.round(total * share));
+        if (empty) return;
+        const fresh = plot({ count: bars, values, parts });
+        const row = statsRow(copy, whole ? facts : { ...facts, transactions: Math.round(facts.transactions * share), refunds: Math.round(facts.refunds * share) });
+        if (chart) {
+          chart.replaceWith(fresh);
+          stats.replaceWith(row);
+        }
+        chart = fresh;
+        stats = row;
+      };
       const header = webHeader({
         ...options,
-        onPeriod: (index, bars) => {
+        onPeriod: (index, next) => {
           if (!options.values) {
-            const fresh = plot(bars);
-            if (chart && chart.parentNode) chart.replaceWith(fresh);
-            chart = fresh;
+            bars = next;
+            picked = undefined;
+            paint();
           }
-          if (options.onPeriod) options.onPeriod(index, bars);
+          if (options.onPeriod) options.onPeriod(index, next);
         },
-      }, copy, lang);
+      }, copy, lang, view, () => {
+        paint();
+        if (options.onFilter) options.onFilter({ series: { ...view.series }, compare: view.compare }, shareOf(channels()));
+      });
+      paint();
       root.append(header.head, header.seriesRow);
       if (empty) {
         root.append(emptyPlot(copy, lang));
         return root;
       }
-      chart = plot();
-      root.append(chart, el("hr", "ch-rule"), statsRow(copy, options.stats || { transactions: 5494, average: 52.5, refunds: 1240 }));
+      root.append(chart, el("hr", "ch-rule"), stats);
       return root;
     }
     const total = el("div", "ch-app-total");
@@ -391,8 +455,7 @@
       root.append(emptyPlot(copy, lang));
       return root;
     }
-    chart = plot();
-    root.append(chart, el("hr", "ch-rule"), statsRow(copy, { transactions: 5494, average: 52.5, ...options.stats, refunds: undefined }));
+    root.append(plot(), el("hr", "ch-rule"), statsRow(copy, { transactions: 5494, average: 52.5, ...options.stats, refunds: undefined }));
     return root;
   }
 
@@ -944,7 +1007,7 @@
     const parts = (options.parts || [
       { label: "Suppliers", labelAr: "الموردون", value: 268400, tone: 1 },
       { label: "Payroll", labelAr: "الرواتب", value: 182000, tone: 2 },
-      { label: "Advertising", labelAr: "الإعلان", value: 52000, tone: 4 },
+      { label: "Advertising", labelAr: "الإعلانات", value: 52000, tone: 4 },
       { label: "Travel", labelAr: "السفر", value: 28300, tone: 3 },
       { label: "Other", labelAr: "أخرى", value: 17500, tone: 5 },
     ]).slice(0, 5);

@@ -7622,7 +7622,7 @@
 
 /* Charts */
 (function () {
-  const { build, el, device, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
+  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = window.halaStudio;
   if (!window.createChartCard) return;
 
   const group = window.createButtonGroup;
@@ -7648,10 +7648,12 @@
   const snippets = () => ({
     web: {
       card: `createChartCard({ platform: "${state.platform === "web" ? "web" : "app"}", state: "${state.value.card}", selected: 6 });`,
-      bar: `createBarChart({ count: ${state.value.bar}, series: "single", selected: ${state.value.bar === "7" ? 6 : 0} });`,
+      bar: `createBarChart({ count: ${state.value.bar}, series: "single"${state.value.bar === "7" ? ", selected: 6" : ""} });`,
       share: `createShareBar({ legend: "${state.value.share}", segments: [{ label: "mada", value: 38.8, tone: "1" }, …] });`,
-      rank: `createRankedRow({ style: "${state.value.rank}", label: "Olaya, Riyadh", amount: 412600, share: 100 });`,
-      spark: `createSparkline({ shape: "${state.value.spark}", tone: "positive" });`,
+      rank: state.value.rank === "bar"
+        ? `createRankedRow({ style: "bar", label: "Olaya, Riyadh", amount: 83400, share: 100 });`
+        : `createRankedRow({ style: "${state.value.rank}", label: "Nour Trading Co", amount: 25000, trend: "19%", tone: "positive", values: [12, 18, 15, 22, 25, 21, 25] });`,
+      spark: `createSparkline({ shape: "${state.value.spark}", tone: "${{ rising: "positive", falling: "negative", flat: "neutral" }[state.value.spark]}" });`,
     }[state.part],
     ios: 'Chart(days) { day in\n  BarMark(\n    x: .value("Day", day.name),\n    y: .value("Sales", day.total)\n  )\n  .foregroundStyle(Color(.chart1))\n}\n.chartXSelection(value: $selectedDay)',
     android: 'HalaBarChart(\n  values = days.map { it.total },\n  selected = selectedIndex,\n  onSelect = { selectedIndex = it },\n)',
@@ -7662,24 +7664,15 @@
     android: "Suggested: a Compose chart, styled with Hala tokens. Not confirmed by the Android developer.",
   };
 
-  function node() {
-    const lang = state.lang;
-    const value = state.value[state.part];
-    const box = el("div", "chd-view");
-    box.dir = lang === "ar" ? "rtl" : "ltr";
-    if (state.part === "card") box.append(window.createChartCard({ platform: state.platform === "web" ? "web" : "app", state: value, lang, selected: value === "empty" ? undefined : 6 }));
-    else if (state.part === "bar") box.append(window.createBarChart({ count: Number(value), lang, selected: Number(value) === 7 ? 6 : undefined }));
-    else if (state.part === "share") box.append(window.createShareBar({ legend: value, lang, segments: value === "list" ? [
-      { label: "Suppliers", labelAr: "الموردون", value: 268400, percent: 49, amount: 268400, tone: "1" },
-      { label: "Payroll", labelAr: "الرواتب", value: 182000, percent: 33, amount: 182000, tone: "2" },
-      { label: "Advertising", labelAr: "الإعلان", value: 52000, percent: 9, amount: 52000, tone: "3" },
-      { label: "Travel", labelAr: "السفر", value: 28300, percent: 5, amount: 28300, tone: "4" },
-      { label: "Other", labelAr: "أخرى", value: 17500, percent: 3, amount: 17500, tone: "muted" },
-    ] : undefined }));
-    else if (state.part === "rank") box.append(window.createRankedRow({ style: value, lang, label: "Olaya, Riyadh", labelAr: "العليا، الرياض", amount: 412600, share: 100, trend: "12.4%" }));
-    else box.append(window.createSparkline({ shape: value, tone: "positive" }));
-    return box;
-  }
+  /* Where each part lives in the product: the screen, what it is asked for, and the component in it. */
+  const AT_WORK = {
+    card: (value) => ({ id: "sales", state: value, show: { selected: 6 }, find: ".ch-card" }),
+    bar: (value) => ({ id: "sales", show: { count: Number(value) }, find: ".ch-bars" }),
+    share: (value) => (value === "list" ? { id: "flow", show: {}, find: ".ch-share" } : { id: "sales", show: {}, find: ".ch-share" }),
+    rank: (value) => (value === "bar" ? { id: "sales", show: {}, find: ".db-rows" } : { id: "flow", show: { rank: value }, find: ".db-rows" }),
+    spark: (value) => ({ id: "flow", show: { shape: value }, find: `${state.platform === "web" ? ".db-tiles > :nth-child(2)" : ".db-two"} .ch-spark` }),
+  };
+  const ADDRESS = { sales: "business.hala.com/sales", flow: "business.hala.com/cash-flow" };
 
   build({
     page: "charts",
@@ -7695,8 +7688,8 @@
         bar.append(el("span", "studio-stage-name", caption[state.platform]));
         const tools = el("div", "studio-stage-tools");
         tools.append(
-          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(); } }),
-          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(); } }),
+          group({ kind: "segment", size: "sm", label: "Language", options: [{ value: "en", label: "English" }, { value: "ar", label: "العربية" }], value: state.lang, onChange: (value) => { state.lang = value; draw(true); } }),
+          group({ kind: "segment", size: "sm", label: "Device theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }], value: state.theme, onChange: (value) => { state.theme = value; draw(true); } }),
         );
         bar.append(tools);
         return bar;
@@ -7705,19 +7698,32 @@
       const codeSection = section("Code", "The web snippet follows the part chosen at the top of the page.");
       const codeTab = codeBlock(snippets, codeNotes, state.platform);
 
-      function draw() {
+      /* The stage outlives a choice, so the screen keeps its place. */
+      const shot = el("div", "studio-stage scr-stage");
+
+      /* mark: draw the line round the component, after a choice of the reader. */
+      function draw(mark = false) {
         api.props.replaceChildren();
         const choose = (label, options, current, onChange) => {
           const row = el("div", "studio-prop");
           row.append(el("span", "", label), group({ kind: "choice", size: "sm", label, options: options.map(([value, text]) => ({ value, label: text })), value: current, onChange }));
           api.props.append(row);
         };
-        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(); });
-        choose(LABEL[state.part], OPTIONS[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(); });
-        const shot = el("div", "studio-stage");
-        const frame = device(state, null, () => ({ title: state.platform === "web" ? "" : (state.lang === "ar" ? "المبيعات" : "Sales"), address: "business.hala.com/analytics", node: node() }));
-        shot.append(frame);
+        choose("Part", PARTS, state.part, (value) => { state.part = value; draw(true); });
+        choose(LABEL[state.part], OPTIONS[state.part], state.value[state.part], (value) => { state.value[state.part] = value; draw(true); });
+        const { lang, theme, platform } = state;
+        const spot = AT_WORK[state.part](state.value[state.part]);
+        /* The range in the screen and the Count above it are one choice. */
+        const onCount = (count) => {
+          state.value.bar = String(count);
+          draw();
+          shot.querySelector('.scr-content .button-group [aria-selected="true"]')?.focus({ preventScroll: true });
+        };
         api.stage.replaceChildren(stageBar(), shot);
+        window.halaScreens.stage(shot, {
+          screen: window.halaScreens.examples[spot.id]({ lang, theme, platform, state: spot.state, show: { ...spot.show, onCount } }),
+          find: spot.find, key: `${platform}/${spot.id}`, address: ADDRESS[spot.id], mark,
+        });
         codeTab.refresh();
       }
 
@@ -7818,7 +7824,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Code", "The bars of the cash flow chart have corners of 6 on top and 2 below. Same change in Figma."],
+      [["2026-12-24", "Docs", "Every chart now shows inside a whole screen, Sales or Cash flow, with example data that adds up. The browser window and each phone keep one size."],
+        ["2026-12-24", "Code", "The bars of the cash flow chart have corners of 6 on top and 2 below. Same change in Figma."],
         ["2026-12-24", "Docs", "The Arabic line on the chart says الرواتب المستحقة, and the branch is Al Malqa. Same change in Figma."],
         ["2026-12-23", "Code", "The threshold label is words and a real amount with the Riyal sign. With no sales, the total is grey. Same change in Figma."],
         ["2026-12-22", "Code", "Other in a Share bar uses chart/average, so it shows on the card. Same change in Figma."],
@@ -7841,7 +7848,8 @@
         draw();
       });
 
-      draw();
+      /* The screens load after this file. */
+      document.addEventListener("DOMContentLoaded", () => draw());
     },
   });
 })();

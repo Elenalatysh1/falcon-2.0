@@ -113,7 +113,7 @@
       ["Hover", "Web only. The border darkens and the on colour deepens."],
       ["Pressed", "Soft green halo. Also the tap feedback on mobile."],
       ["Focus", "Keyboard only. A green ring with a gap."],
-      ["Disabled", "Grayed out, label at 4.5:1. Explain why nearby."],
+      ["Disabled", "Everything is greyed out, label and icon in text/disabled. Explain why nearby."],
       ["Error", "Red border, plus a message under the group saying what to do."],
       ["Mixed", "Only for a parent checkbox. Tapping it turns all children on."],
     ].forEach(([title, copy]) => {

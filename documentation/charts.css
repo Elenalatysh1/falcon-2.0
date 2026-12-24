@@ -40,16 +40,8 @@
 [data-page="charts"] .chd-w-ipad { width: 100%; max-width: calc(var(--space-56) * 15); }
 [data-page="charts"] .chd-w-phone { width: 100%; max-width: calc(var(--space-56) * 7 - var(--space-8)); }
 
-/* Phones: a taller phone, so a chart card and the lists under it fit. */
-[data-page="charts"] .chd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-56) * 8)); min-width: 0; --size-phone: calc(var(--space-56) * 16); }
-[data-page="charts"] .chd-phone-host[data-view="sales"],
-[data-page="charts"] .chd-phone-host[data-view="tapped"],
-[data-page="charts"] .chd-phone-host[data-view="sales-ar"] { --size-phone: calc(var(--space-56) * 18); }
-[data-page="charts"] .chd-phone-host[data-view="empty"],
-[data-page="charts"] .chd-phone-host[data-view="flow"],
-[data-page="charts"] .chd-phone-host[data-view="flow-ar"] { --size-phone: calc(var(--space-56) * 17); }
-[data-page="charts"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
-.studio-screen .studio-body.chd-body { justify-content: flex-start; align-items: stretch; padding: var(--space-12) var(--space-16); overflow: hidden; }
+[data-page="charts"] .chd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-56) * 8)); min-width: 0; }
+.studio-screen .studio-body.chd-body { justify-content: flex-start; align-items: stretch; padding: var(--space-12) var(--space-16); overflow: hidden auto; scrollbar-width: none; }
 [data-page="charts"] .chd-screen { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; }
 
 /* In the state rows, charts keep the width Figma gives them. */
@@ -66,7 +58,3 @@
 [data-page="charts"] .chd-group > .ch-card[data-platform="web"] { max-width: calc(var(--space-56) * 13 - var(--space-8)); }
 [data-page="charts"] .chd-group > .ch-card.chd-w-web { max-width: 100%; }
 [data-page="charts"] .chd-legacy { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; max-width: calc(var(--space-56) * 19 - var(--space-8)); }
-
-@media (max-width: 699px) {
-  [data-page="charts"] .chd-phone-host .studio-device { zoom: 0.66; }
-}

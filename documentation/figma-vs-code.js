@@ -196,7 +196,7 @@
       const log = section("Changelog", "What changed on this page, newest first.");
       const lines = el("div", "studio-log");
       [
-        ["2026-12-24", "Docs", "Two differences are closed: the texts on the Shadows board and on the Icons board. Two new ones are listed: the avatars of Arabic table rows, and the More filters drawer in Dark."],
+        ["2026-12-24", "Docs", "Three differences are closed: the texts on the Shadows board and on the Icons board, and the Arabic avatars in the side menu, top bar, account header and recipients. Three new ones are listed: the avatars of Arabic table rows and of Arabic notifications, and the More filters drawer in Dark."],
         ["2026-12-23", "Docs", "First version: the open differences with an owner, the parts that are only on one side, and a search over all the names."],
       ].forEach(([date, where, text]) => {
         const entry = el("div");

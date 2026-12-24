@@ -76,6 +76,22 @@
 .scr-flow-top .scr-flow-steps { padding: var(--space-16) var(--space-16) 0; }
 .scr-url { display: grid; place-items: center; margin-inline: var(--space-12); padding-block: var(--space-8); border-radius: var(--radius-12); background: var(--background-sunken); color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 
+/* The window of a component page: 1440 by 900 at every size of the docs page. The bars stay, the content scrolls. */
+.studio-browser.scr-window { width: 100%; }
+.scr-window .studio-browser-bar span { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scr-window > .scr-fit { overflow: auto hidden; }
+.scr-window .scr-web { position: relative; isolation: isolate; block-size: 900px; min-block-size: 0; border: 0; border-radius: 0; }
+.scr-window .scr-main { min-block-size: 0; }
+.scr-window .scr-content { min-block-size: 0; overflow: hidden auto; }
+.scr-window .scr-content > * { flex: none; }
+.studio-top[data-window="true"] { grid-template-columns: minmax(0, 1fr); }
+.studio-top[data-window="true"] .lede { max-width: none; }
+
+/* The line that shows the component for 2 seconds after a choice. */
+[data-spot] { outline: var(--stroke-focus) solid var(--action-primary); outline-offset: var(--space-6); transition: outline-color var(--motion-standard) var(--ease-standard); }
+[data-spot]:not(.ch-card, .scr-card) { border-radius: var(--radius-4); }
+[data-spot="off"] { outline-color: transparent; }
+
 @media (max-width: 760px) {
   .scr-web:not(.scr-fit > *) > .nv-side { display: none; }
   .scr-web:not(.scr-fit > *) { min-block-size: 0; }

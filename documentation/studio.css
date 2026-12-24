@@ -231,14 +231,42 @@
 
 /* On a narrow page the large phones scale down whole, so nothing inside is cut. */
 @media (max-width: 699px) {
-  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="charts"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device {
+  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device {
     zoom: 0.75;
   }
   :is([data-page="confirm-auth"], [data-page="card"]) .studio-device { zoom: 0.7; }
 }
 
 @media (max-width: 389px) {
-  :is([data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="charts"], [data-page="money-entry"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device { zoom: 0.62; }
+  :is([data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="money-entry"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device { zoom: 0.62; }
+}
+
+/* Two real phones, one size each on the whole page: iPhone 17 is 402 by 874, Galaxy S26 Ultra is 412 by 891.
+   The content fits the phone, and what does not fit scrolls. Each page joins the list when its screens are ready. */
+:is([data-page="charts"]) .studio-device {
+  --phone-width: 402px;
+  --phone-height: 874px;
+  --phone-corner: 52px;
+  width: calc(var(--phone-width) + var(--space-24));
+  height: calc(var(--phone-height) + var(--space-24));
+  border-radius: calc(var(--phone-corner) + var(--space-12));
+  zoom: 0.8;
+}
+
+:is([data-page="charts"]) .studio-device[data-platform="android"] {
+  --phone-width: 412px;
+  --phone-height: 891px;
+  --phone-corner: 28px;
+}
+
+:is([data-page="charts"]) .studio-device .studio-screen { border-radius: var(--phone-corner); }
+
+@media (max-width: 480px) {
+  :is([data-page="charts"]) .studio-device { zoom: 0.67; }
+}
+
+@media (max-width: 389px) {
+  :is([data-page="charts"]) .studio-device { zoom: 0.6; }
 }
 
 .studio-device[data-finish="ink"] {

@@ -155,19 +155,115 @@
     return frame;
   }
 
-  /* Draws a screen at its own width and scales it down whole to the width it gets. */
-  function fit(node, width) {
+  /* Draws a screen at its own width and scales it down whole to the width it gets.
+     least: the smallest scale. Under it the screen keeps its size and scrolls sideways. */
+  function fit(node, width, least = 0) {
     const host = el("div", "scr-fit");
     node.style.inlineSize = `${width}px`;
     host.append(node);
-    const size = () => { if (host.clientWidth) node.style.zoom = String(Math.min(1, host.clientWidth / width)); };
+    const size = () => { if (host.clientWidth) node.style.zoom = String(Math.max(least, Math.min(1, host.clientWidth / width))); };
     new ResizeObserver(size).observe(host);
     return host;
   }
+
+  /* The browser window of a component page: a whole 1440 by 900 screen, the same size on every page. */
+  function browser(address, screen) {
+    const frame = el("div", "studio-browser scr-window");
+    const bar = el("div", "studio-browser-bar");
+    bar.append(el("i"), el("i"), el("i"), el("span", "", address));
+    frame.append(bar, fit(screen, 1440, 0.45));
+    return frame;
+  }
+
+  const ROOM = 24;
+
+  /* Scrolls the screen, never the page, until the component is in view, with the heading of its card when both fit. */
+  function reveal(target, smooth) {
+    const scroller = target.closest(".scr-content");
+    const view = scroller.getBoundingClientRect();
+    const unit = view.height / scroller.clientHeight;
+    const whole = target.closest(".scr-card, .ch-card");
+    const box = (whole && whole.getBoundingClientRect().height + ROOM * unit <= view.height ? whole : target).getBoundingClientRect();
+    const top = (box.top - view.top) / unit + scroller.scrollTop;
+    const seen = top + box.height / unit + ROOM <= scroller.clientHeight;
+    scroller.scrollTo({ top: seen ? 0 : top - ROOM, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    sideways(target);
+  }
+
+  /* A narrow window moves sideways to the component. */
+  function sideways(target) {
+    const pane = target.closest(".scr-fit");
+    if (!pane || pane.scrollWidth <= pane.clientWidth) return;
+    const box = target.getBoundingClientRect();
+    const edge = pane.getBoundingClientRect();
+    pane.scrollLeft += target.closest('[dir="rtl"]') ? box.right - edge.right + ROOM : box.left - edge.left - ROOM;
+  }
+
+  /* A line round the component for 2 seconds, so the eye finds it in the screen. The time starts when the reader can see it. */
+  function spot(target) {
+    target.dataset.spot = "on";
+    const watch = new IntersectionObserver((entries) => {
+      if (target.isConnected && !entries.some((entry) => entry.isIntersecting)) return;
+      watch.disconnect();
+      setTimeout(() => { target.dataset.spot = "off"; }, 2000);
+      setTimeout(() => { delete target.dataset.spot; }, 2400);
+    }, { threshold: 0.2 });
+    watch.observe(target);
+  }
+
+  /* One watch for each stage: { watch, waiting }. */
+  const looks = new WeakMap();
+
+  /* The stage of a component page: the component at work in a whole screen, in the fixed window or the fixed phone.
+     screen: from halaScreens.examples. find: the selector of the component. key: a name for the screen, which keeps its place while the options change.
+     mark: draw the line, after a choice of the reader. */
+  function stage(host, { screen, find, key, address, mark }) {
+    const same = host.dataset.screen === key;
+    const place = same ? [host.querySelector(".scr-content")?.scrollTop, host.querySelector(".scr-fit")?.scrollLeft] : [];
+    const web = screen.classList.contains("scr-web");
+    host.dataset.screen = key;
+    host.replaceChildren(web ? browser(address, screen) : screen);
+    const top = host.closest(".studio-top");
+    if (top) top.dataset.window = String(web);
+    /* In a screen at work, the reader reaches these two with Tab. */
+    host.querySelectorAll(".br-eye, .br-copy").forEach((button) => button.removeAttribute("tabindex"));
+    const target = host.querySelector(find);
+    const scroller = target.closest(".scr-content");
+    const pane = host.querySelector(".scr-fit");
+    if (mark) spot(target);
+    /* The screen has no size while its page is hidden or before it is scaled, so the first look waits for one.
+       A choice made inside the screen keeps its place. */
+    const before = looks.get(host);
+    before?.watch.disconnect();
+    const look = { waiting: !same || mark || Boolean(before?.waiting) };
+    let width = 0;
+    look.watch = new ResizeObserver(() => {
+      if (!scroller.clientHeight || !target.isConnected) return;
+      const moved = width && width !== host.clientWidth;
+      const first = !width;
+      width = host.clientWidth;
+      requestAnimationFrame(() => {
+        if (first) {
+          scroller.scrollTop = place[0] || 0;
+          if (pane) pane.scrollLeft = place[1] || 0;
+        }
+        if (look.waiting) reveal(target, same && mark);
+        else if (moved) sideways(target);
+        look.waiting = false;
+      });
+    });
+    look.watch.observe(host);
+    looks.set(host, look);
+    return target;
+  }
+
+  /* Whole screens that show a component at work, each added by its Patterns page:
+     examples.sales = ({ lang, theme, platform, ...options }) => node. */
+  const examples = {};
 
   /* One still screen from each Patterns page, for the cards on the Introduction page.
      Each page adds its own: samples.dash = ({ lang, theme, platform }) => node. */
   const samples = {};
 
-  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, flow, flowPhone, phone, fit, samples };
+  window.halaScreens = { scope, sidebar, pageHeader, actionBar, web, flow, flowPhone, phone, fit, stage, examples, samples };
 })();
