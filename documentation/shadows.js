@@ -20,7 +20,7 @@
   ];
   const PARTS = [
     style("Shadow/Modal", "--shadow-modal", "Dialog in the middle of the page", "Modal, Confirm dialog", 20),
-    style("Shadow/Drawer", "--shadow-drawer-stage", "Panel at the side of the page", "Drawer, More filters drawer", 20),
+    style("Shadow/Drawer", "--shadow-drawer-stage", "Panel at the side of the page", "Drawer, More filters drawer", 20, "panel", "Shadow/Dark/Overlay"),
     style("Shadow/Command", "--shadow-command", "Command menu", "Command menu", 20),
     style("Shadow/Menu", "--shadow-menu", "List under a field or a button", "Menu, Row menu, Time slot list", 12),
     style("Shadow/Menu-soft", "--shadow-menu-soft", "List that opens while typing", "Menu, Combobox kind", 12),
@@ -42,8 +42,8 @@
     style("Focus/Input-error", "--shadow-input-error", "Field with an error while typing", "In the code: Text field and Textarea with an error", 12, "field"),
     style("Focus/Strong", "--shadow-focus-strong", "Card people choose", "Selection card", 12, "field"),
     style("Focus/Soft", "--shadow-focus", "Pill with its menu open", "Filter pill, Open", 999, "control"),
-    style("Focus/Control", "--shadow-control", "Small control while pressed", "Checkbox, Radio, Toggle", 5, "check"),
-    style("Hover/Control", "--shadow-control-hover", "Small control under the pointer", "No Figma component uses it", 5, "check"),
+    style("Focus/Control", "--shadow-control", "Small control while pressed", "Checkbox, Radio, Toggle", 4, "check"),
+    style("Hover/Control", "--shadow-control-hover", "Small control under the pointer", "No Figma component uses it", 4, "check"),
   ];
   const GLASS = [
     style("Glass/Control", "--shadow-glass-control", "Light edge and soft shadow of a glass button", "Button and Icon button Glass, Glass control, Mobile top bar on iOS", 999, "glass"),
@@ -408,7 +408,7 @@
     page: "shadows",
     group: ["Foundations", "#space"],
     title: "Shadows",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "A shadow means something floats above the page. Most cards have none.",
     figma: `${FIGMA_FILE}?node-id=142-27`,
     source: `${REPO}/styles/foundations.css`,
@@ -492,7 +492,7 @@
           ["Ink, not black", "In Light the colour is ink, #0C1F1A, so the shadow stays close to the green family."],
           ["Smaller than the surface", "Large shadows have a negative spread. The shadow shows under the surface, not at its sides."],
           ["Straight down", "The light comes from above. A shadow never moves to the side, so it needs no change in Arabic."],
-          ["Dark theme", "Raised, Floating, Overlay and Dialog use a deeper black, and a thin white edge at 6%. Surfaces also get lighter as they rise."],
+          ["Dark theme", "Raised, Floating, Overlay, Dialog and Drawer use a deeper black, and a thin white edge at 6%. Surfaces also get lighter as they rise."],
         ]),
         rows("Together with other things", "", [
           ["Two floating surfaces", "Each one keeps its own shadow. Do not make the top one stronger."],
@@ -541,6 +541,8 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Figma", "In Dark, a drawer uses Shadow/Dark/Overlay. The cards on the board name the right parts, and the green glow says 0 8 24 in Light."],
+        ["2026-12-24", "Code", "The drawer has the same dark shadow, with a thin light edge."],
         ["2026-12-23", "Code", "Three styles that no Figma component uses are marked: Hover/Control, Frost/12 and Frost/6. The toggle and the card badge do not use them any more."],
         ["2026-12-22", "Code", "Accordion, filter sheet, row menus, icon buttons, glass buttons and the quantity stepper now use the same shadow as in Figma."],
         ["2026-12-22", "Docs", "Page rebuilt: all 30 styles in Light and Dark with their values, the components that use them, and iOS and Android code."],

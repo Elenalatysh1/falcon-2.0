@@ -37,7 +37,7 @@
       six: "6 months", twelve: "12 months", range: ["7 days", "30 days", "12 months"], sales: "Sales", rangeLabel: "Range",
     },
     ar: {
-      scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أهم الأطراف",
+      scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أعلى الأطراف",
       category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: ["ارتفع", "منذ 22 سبتمبر"],
       balance: "إجمالي الرصيد", moneyIn: "الأموال الواردة", moneyOut: "الأموال الصادرة", pending: "بانتظار الموافقة", net: "الصافي",
       balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "تحويلات بانتظارك",
@@ -52,9 +52,9 @@
   ];
   const COUNTERPARTIES = [
     { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "positive" },
-    { label: "Google Ads", labelAr: "إعلانات غوغل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
+    { label: "Elm Software", labelAr: "علم للبرمجيات", amount: 12000, trend: "0%", shape: "flat", tone: "neutral", trendTone: "flat" },
     { label: "Careem Business", labelAr: "كريم للأعمال", amount: 2412.75, trend: "34%", shape: "rising", tone: "negative", trendTone: "down", trendDirection: "up" },
-    { label: "Elm Software", labelAr: "علم", amount: 12000, trend: "0%", shape: "flat", tone: "neutral", trendTone: "flat" },
+    { label: "Google Ads", labelAr: "إعلانات جوجل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
   ];
   const CATEGORIES = [
     { label: "Suppliers", labelAr: "الموردون", value: 268400, percent: 49, tone: "1" },

@@ -137,7 +137,7 @@
       count.textContent = t.saved(found.length, people.length);
       list.replaceChildren(found.length
         ? window.createList({ items: found.map(([id, title, bank, last, state, initials, tone]) => window.createListItem({
-          title, subtitle: `${bank} · •• ${last}`, leading: { initials, tone }, side: stateBadge(lang, state), selected: id === chosen, trailing: id === chosen ? "check" : "none", onClick: () => pick(id, true),
+          title, subtitle: `${bank} · ${lang === "ar" ? "\u200e" : ""}•• ${last}`, leading: { initials, tone }, side: stateBadge(lang, state), selected: id === chosen, trailing: id === chosen ? "check" : "none", onClick: () => pick(id, true),
         })) })
         : window.createEmptyState({ lang, icon: "search", title: t.none[0], body: t.none[1], showAction: false }));
     }
@@ -736,7 +736,7 @@
     page: "banking",
     group: ["Patterns", "#card"],
     title: "Banking",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Seven jobs of a business bank, from choosing who to pay to showing a private number.",
     figma: `${FIGMA_FILE}?node-id=435-383`,
     source: `${REPO}/documentation/banking.js`,
@@ -891,6 +891,11 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
+      const news = el("div");
+      const day = el("time", "", "2026-12-24");
+      day.dateTime = "2026-12-24";
+      news.append(day, el("b", "", "Docs"), el("span", "", "In Arabic, the dots come before the last four digits, as in Figma."));
+      entries.append(news);
       const entry = el("div");
       const time = el("time", "", "2026-12-23");
       time.dateTime = "2026-12-23";

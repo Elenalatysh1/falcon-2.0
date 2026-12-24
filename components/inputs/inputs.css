@@ -174,6 +174,11 @@ button.input-box {
   color: var(--error);
 }
 
+.input[data-disabled="true"] :is(.input-trail, .input-chevron, .input-toggle, .input-clear) {
+  color: var(--text-disabled);
+  --icon-secondary: currentColor;
+}
+
 .input[data-disabled="true"] .input-label,
 .input[data-disabled="true"] .input-value,
 .input[data-disabled="true"] .input-area {
@@ -449,7 +454,7 @@ button.input-box {
 .input-kbd {
   padding: var(--gap-input-label) var(--icon-gap-inline);
   border: var(--stroke-default) solid var(--border-button);
-  border-radius: var(--radius-5);
+  border-radius: var(--radius-4);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
   font-size: var(--type-overline-size);
@@ -831,17 +836,14 @@ button.input-box {
   line-height: var(--type-overline-line);
 }
 
-:lang(ar) .input-option-code {
+:lang(ar) .input-option-code,
+:lang(ar) .input-option-meta {
   font-family: var(--font-arabic);
   letter-spacing: 0;
 }
 
 .input-option-meta {
   text-transform: uppercase;
-}
-
-.input-option-label {
-  flex: 1;
 }
 
 .input-option-reason {

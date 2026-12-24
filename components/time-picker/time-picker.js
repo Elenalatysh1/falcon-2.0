@@ -17,7 +17,7 @@
   const COPY = {
     en: {
       am: "AM", pm: "PM", now: "Now", beforeCutoff: "Before cut-off", sendAt: "Send at", slots: "Time slots", openList: "Open time list",
-      nextDay: "Next day", after: "After the cut-off", cutoffNote: "Transfers after 4:00 PM go out the next business day.",
+      nextDay: "Next day", after: "Outside transfer hours", cutoffNote: "Transfers after 4:00 PM go out the next business day.",
       late: "After the cut-off · arrives Sun 18 Oct", soon: "Arrives within minutes · Thu 15 Oct", noSlot: "No slot matches. Use hh:mm, e.g. 09:30.",
       payroll: "Payroll run time", hour: "HOUR", minute: "MIN", period: "AM/PM", done: "Done", twelve: "12h", twentyFour: "24h", format: "Clock format",
       openPanel: "Open time columns",
@@ -32,7 +32,7 @@
     },
     ar: {
       am: "ص", pm: "م", now: "الآن", beforeCutoff: "قبل وقت الإيقاف", sendAt: "وقت الإرسال", slots: "المواعيد", openList: "فتح قائمة المواعيد",
-      nextDay: "اليوم التالي", after: "بعد وقت الإيقاف", cutoffNote: "التحويلات بعد 4:00 م تُرسل في يوم العمل التالي.",
+      nextDay: "اليوم التالي", after: "خارج أوقات التحويل", cutoffNote: "التحويلات بعد 4:00 م تُرسل في يوم العمل التالي.",
       late: "بعد وقت الإيقاف · يصل الأحد 18 أكتوبر", soon: "يصل خلال دقائق · الخميس 15 أكتوبر", noSlot: "لا يوجد موعد مطابق. اكتب الوقت مثل 09:30.",
       payroll: "وقت تشغيل الرواتب", hour: "ساعة", minute: "دقيقة", period: "ص/م", done: "تم", twelve: "12 س", twentyFour: "24 س", format: "صيغة الوقت",
       openPanel: "فتح أعمدة الوقت",
@@ -44,7 +44,7 @@
         const days = (n) => (n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يوم`);
         return `مفتوح ${days(open)} · مغلق ${days(7 - open)}`;
       },
-      zone: "كل الأوقات بتوقيت الرياض (GMT+3). الأوقات بعد منتصف الليل تظهر \"+1\".",
+      zone: "كل الأوقات بتوقيت الرياض (GMT+3). الأوقات بعد منتصف الليل تظهر \"\u200e+1\".",
       runAt: "وقت التشغيل", sameDay: "تصل الرواتب في نفس اليوم.", nextBusiness: "بعد 4:00 م · تصل الرواتب في يوم العمل التالي.",
       selectTime: "اختر الوقت", cancel: "إلغاء", ok: "موافق", keyboard: "كتابة الوقت", hourName: "الساعة", minuteName: "الدقيقة", periodName: "ص أو م",
     },
@@ -96,7 +96,8 @@
   }
 
   function formatClock(minutes, overnight, t) {
-    return format12(minutes, t) + (overnight ? " +1" : "");
+    /* In Arabic a left-to-right mark keeps the plus before the 1. */
+    return format12(minutes, t) + (overnight ? (t === COPY.ar ? " \u200e+1" : " +1") : "");
   }
 
   function stepTime(minutes) {

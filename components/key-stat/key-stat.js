@@ -18,8 +18,8 @@
  */
 (function () {
   const COPY = {
-    en: { empty: "No card payments this month.", error: "Couldn't load this figure", action: "Create a card", retry: "Try again" },
-    ar: { empty: "لا توجد مدفوعات بالبطاقة هذا الشهر.", error: "تعذّر تحميل هذا الرقم", action: "أنشئ بطاقة", retry: "حاول مرة أخرى" },
+    en: { empty: "No sales in this period.", error: "Couldn't load this figure", action: "Change period", retry: "Try again" },
+    ar: { empty: "لا توجد مبيعات في هذه الفترة.", error: "تعذّر تحميل هذا الرقم", action: "تغيير الفترة", retry: "أعد المحاولة" },
   };
 
   function el(tag, className, text) {

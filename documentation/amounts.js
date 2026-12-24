@@ -29,21 +29,21 @@
 
   const T = {
     en: {
-      balance: "Available balance", balanceCaption: "received today", sales: "Total sales · 7 days", count: "Transactions",
+      balance: "Available balance", balanceCaption: "vs yesterday", sales: "Total sales · 7 days", count: "Transactions",
       previous: "vs previous period", recent: "Recent activity", settled: "Settled", pending: "Pending", total: "Total sales",
       spent: "Spent this month", resets: "resets in 20 days", send: "Send money", activity: "Activity", available: "Available",
       to: "To", account: "SA44 8000 •••• 8812 · Al Rajhi",
     },
     ar: {
-      balance: "الرصيد المتاح", balanceCaption: "استلمت اليوم", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
+      balance: "الرصيد المتاح", balanceCaption: "مقارنة بالأمس", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
       settled: "مُسدَّد", total: "إجمالي المبيعات",
     },
   };
 
   const ACTIVITY = [
     { name: "Almarai Supply Co.", nameAr: "شركة المراعي للتوريد", detail: "Transfer · 10:42", detailAr: "تحويل · 10:42", initials: "AS", tone: 1, status: "settled", amount: -8250 },
-    { name: "STC Business", detail: "SADAD · 25 Feb", initials: "ST", tone: 2, status: "pending", amount: -3120 },
     { name: "POS settlement · Olaya", nameAr: "تسوية نقاط البيع · العليا", detail: "Today · 00:14", detailAr: "اليوم · 00:14", initials: "OL", tone: 3, status: "settled", amount: 21384.5 },
+    { name: "STC Business", detail: "SADAD · 25 Feb", initials: "ST", tone: 2, status: "pending", amount: -3120 },
   ];
 
   function activityRow(row, lang) {
@@ -82,7 +82,7 @@
     const row = el("div", "amd-kpis");
     row.append(
       kpi(lang, { label: t.balance, value: 45000, caption: t.balanceCaption }),
-      kpi(lang, { label: t.sales, value: 288410, caption: t.previous }),
+      kpi(lang, { label: t.sales, value: 288410, trend: "6.2%", caption: t.previous }),
       kpi(lang, { label: t.count, value: 5494, caption: t.previous, amount: { showCurrency: false, whole: true, unit: "" } }),
     );
     return row;
@@ -131,7 +131,7 @@
     const rows = [
       { merchant: "Olaya POS", detail: "mada •• 3391", icon: "cards", flow: "in", amount: 1240, status: { label: T.en.settled, tone: "settled", icon: true } },
       { merchant: "Web checkout", detail: "Visa •• 8812", icon: "receipt", flow: "in", amount: 389.5, status: { label: T.en.settled, tone: "settled", icon: true } },
-      { merchant: "Almarai Supply", detail: "IBAN transfer", icon: "arrow-up", flow: "out", amount: 8250, status: { label: T.en.pending, tone: "pending", icon: true } },
+      { merchant: "Almarai", detail: "IBAN transfer", icon: "arrow-up", flow: "out", amount: 8250, status: { label: T.en.settled, tone: "settled", icon: true } },
     ];
     const list = window.createList({
       items: [
@@ -218,7 +218,7 @@
     states.dir = "rtl";
     ["default", "loading", "empty", "error"].forEach((name) => states.append(view("ar", keyStat(name, "ar"))));
     mount("arabic").append(
-      stack("amd-stack", card, activity("ar", [ACTIVITY[0], ACTIVITY[2]])),
+      stack("amd-stack", card, activity("ar", [ACTIVITY[0], ACTIVITY[1]])),
       group("Key stat · size M, stack", states),
     );
   }

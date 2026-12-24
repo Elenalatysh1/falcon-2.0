@@ -81,9 +81,9 @@
     meta.append(el("span", "", "3 attempts left before a 15-minute lock"), link);
     root.append(lines([
       [label("Create password", "Strength meter and a live checklist."), cell(field({ type: "password", label: "Create password", value: "Hala2026", strength: true }))],
-      [label("Sign-in", "Hidden, with show and hide."), cell(field({ type: "password", label: "Password", value: "Hala2026!" }))],
-      [label("Error"), cell(field({ label: "Confirm password", value: "•••••••", mask: "strong", state: "error", fill: "error", hint: "Passwords don't match", trailingIcon: "show" }), meta)],
-      [label("Arabic"), arabic(field({ type: "password", label: "كلمة المرور", value: "Hala2026!", hint: "8 أحرف على الأقل" }))],
+      [label("Sign-in", "Hidden, with show and hide."), cell(field({ type: "password", label: "Password", value: "Hala@2026" }))],
+      [label("Error"), cell(field({ label: "Password", value: "•••••••", mask: "strong", state: "error", fill: "error", hint: "Wrong password", trailingIcon: "show" }), meta)],
+      [label("Arabic"), arabic(field({ type: "password", label: "كلمة المرور", value: "Hala@2026", hint: "8 أحرف على الأقل" }))],
     ]));
   }
 
@@ -108,7 +108,7 @@
         lang: "ar",
         prompt: "لم يصلك الرمز؟",
         resendLabel: "إعادة الإرسال",
-        resendIn: "إعادة الإرسال",
+        resendIn: "إعادة الإرسال خلال",
       }))],
     ]));
   }

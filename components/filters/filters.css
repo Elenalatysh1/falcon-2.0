@@ -340,6 +340,17 @@
   gap: var(--space-6);
 }
 
+.flt-money {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.flt-money .list-sar {
+  width: calc(var(--button-font) * 0.94);
+  height: var(--button-font);
+}
+
 /* Chip, role Filter: 36 high, mint when selected. */
 .button.flt-chip {
   --button-height: var(--size-icon-tile-default);
@@ -768,7 +779,7 @@
 .flt-part-pos { background: var(--chart-1); }
 .flt-part-online { background: var(--chart-2); }
 .flt-part-delivery { background: var(--chart-3); }
-.flt-part[data-top="true"] { border-radius: var(--radius-5) var(--radius-5) 0 0; }
+.flt-part[data-top="true"] { border-radius: var(--radius-4) var(--radius-4) 0 0; }
 
 .flt-prev {
   position: absolute;
@@ -1118,7 +1129,7 @@
 .flt-part-pos { background: var(--chart-1); }
 .flt-part-online { background: var(--chart-2); }
 .flt-part-delivery { background: var(--chart-3); }
-.flt-part[data-top="true"] { border-radius: var(--radius-5) var(--radius-5) 0 0; }
+.flt-part[data-top="true"] { border-radius: var(--radius-4) var(--radius-4) 0 0; }
 
 .flt-prev {
   position: absolute;

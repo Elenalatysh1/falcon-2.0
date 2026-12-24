@@ -62,7 +62,7 @@
   justify-content: center;
   flex: none;
   border: var(--stroke-1-5) solid var(--control-border);
-  border-radius: var(--radius-5);
+  border-radius: var(--radius-4);
   background: var(--background-primary);
   color: var(--text-on-inverse);
   transition:

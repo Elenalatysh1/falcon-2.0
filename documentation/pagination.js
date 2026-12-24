@@ -82,7 +82,7 @@
   const end = (state, lang) => narrow(createListEnd({ state, lang }));
   mount("ends").append(lines([
     [label("Loading", "Loading the next batch"), end("loading")],
-    [label("Failed", "Retry sits in place"), end("failed")],
+    [label("Failed", "Try again sits in place"), end("failed")],
     [label("End", "Start of the account"), end("end")],
     [label("Filtered", "No more results"), end("filtered")],
   ]));

@@ -637,7 +637,7 @@
       ["300 ms", "Loader appears", "border"],
       ["1 s", "Skeleton holds", "soft"],
       ["3 s", "Show progress", "mid"],
-      ["10 s+", "Offer background or Retry", "strong"],
+      ["10 s+", "Offer background or Try again", "strong"],
     ].forEach(([label, copy, tone]) => {
       const tick = el("div", "ld-tick");
       tick.dataset.tone = tone;

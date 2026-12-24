@@ -218,8 +218,8 @@
     });
     const samples = [
       ["Short", "Rent October"],
-      ["Near limit", "Payment for invoice INV-2041 and the October delivery to Olaya, Malqa and Jeddah branches. Thank you."],
-      ["Too long", "Payment for invoice INV-2041 and the October delivery to our Olaya, Malqa and Jeddah branches, including assembly and two extra chairs. Thank you for the quick service."],
+      ["Near limit", "Payment for invoice INV-2041 and the October delivery to Olaya, Al Malqa and Jeddah branches. Thank you."],
+      ["Too long", "Payment for invoice INV-2041 and the October delivery to our Olaya, Al Malqa and Jeddah branches, including assembly and two extra chairs. Thank you for the quick service."],
       ["Clear", ""],
     ];
     const tryRow = el("div", "ta-try");

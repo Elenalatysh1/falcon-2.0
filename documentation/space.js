@@ -35,8 +35,8 @@
 
   const RADIUS = [
     ["2", "Slider track", "Amount range popover"],
-    ["4", "Table cells and breadcrumbs", "Table cell, Breadcrumbs, Skeleton"],
-    ["5", "Checkbox", "Checkbox, Choice row, Table cell"],
+    ["4", "Checkbox, keycaps, breadcrumbs", "Checkbox, Keycap, Breadcrumbs, Table cell"],
+    ["5", "Small card picture in a table", "No Figma component uses it"],
     ["6", "Tops of chart bars", "Chart bar"],
     ["8", "Fields, tabs and small tiles", "Text field, Tab item, Tooltip"],
     ["12", "Rows, menus and icon tiles", "List item, Menu, Toast"],
@@ -553,7 +553,7 @@
     page: "space",
     group: ["Foundations", "#space"],
     title: "Space, radius, size & stroke",
-    updated: "22 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "The measurements behind every Hala screen. The name carries the value, so space/16 is 16 px in Figma and --space-16 in the code.",
     figma: `${FIGMA_FILE}?node-id=3-5`,
     source: `${REPO}/styles/foundations.css`,
@@ -762,6 +762,8 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Figma", "The checkbox has corners of 4 again. No component uses radius/5 now."],
+        ["2026-12-24", "Code", "The checkbox and the shortcut key in the search field have the same corners."],
         ["2026-12-22", "Code", "Every spacing, size, radius, stroke and opacity variable now has the same name as in Figma. The old names are in the table below."],
         ["2026-12-22", "Code", "Added the steps that were only in Figma: space/1, space/3, radius/2, stroke/4 and size/icon-large."],
         ["2026-12-22", "Docs", "Page rebuilt: every token drawn with its value, its name in the code and the components that use it, and iOS and Android code."],

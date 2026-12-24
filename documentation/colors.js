@@ -21,7 +21,7 @@
     ["border/quiet", "--border-quiet", "neutral/150-soft", "neutral/800", "#eef2f0", "#262626", "Dividers"],
     ["border/strong", "--border-strong", "canvas/350", "neutral/50", "#c9d4d0", "#ffffff", "Table header"],
     ["info", "--info", "info/550", "info/400", "#2f5bd3", "#60a5fa", "Information"],
-    ["background/inverse", "--background-inverse", "ink/900", "neutral/100", "#0c1f1a", "#f5f5f5", "Tooltips, dark cards"],
+    ["background/inverse", "--background-inverse", "ink/900", "neutral/100", "#0c1f1a", "#f5f5f5", "Tooltips, ink buttons"],
     ["background/canvas", "--background-canvas", "canvas/100", "neutral/950", "#eef3f1", "#000000", "Page background behind white cards"],
     ["scheduled", "--scheduled", "scheduled/500", "", "#6d4cd3", "", "Scheduled"],
     ["text/disabled", "--text-disabled", "neutral/disabled", "neutral/500", "#9aaca6", "#737373", "Disabled text"],

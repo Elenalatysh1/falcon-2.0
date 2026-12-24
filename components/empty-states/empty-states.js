@@ -154,7 +154,7 @@
       ["First use", "Nothing created yet.", "Explain the value, offer the first step.", "neutral", "plus"],
       ["No results", "Search or filters match nothing.", "Offer to clear them.", "neutral", "search"],
       ["All done", "User cleared everything.", "Positive, no action needed.", "neutral", "check"],
-      ["Error", "Loading failed.", "Say it is safe and offer Retry.", "danger", "circle-alert"],
+      ["Error", "Loading failed.", "Say it is safe and offer Try again.", "danger", "circle-alert"],
       ["No access", "User lacks permission.", "Say who can grant it.", "warning", "lock"],
       ["Offline", "No connection.", "Show cached data if possible.", "info", "wifi-off"],
     ].forEach(([name, when, say, tone, glyph]) => {
@@ -203,7 +203,7 @@
       tile("circle-alert", "danger", "es-spot"),
       el("strong", "", "Couldn't load sales"),
       el("p", "", "Your data is safe. Try again in a moment."),
-      cta("Retry", "secondary", () => {
+      cta("Try again", "secondary", () => {
         clearTimeout(timer);
         mode = "Loading";
         paint();
@@ -281,7 +281,7 @@
       show(donut.querySelector(".es-arc-a"), data);
       show(donut.querySelector(".es-arc-b"), data);
       donutTitle.textContent = data ? "mada 58% · Visa 27%" : empty ? "No payments yet" : wait ? "Loading…" : "Couldn't load";
-      donutSub.textContent = data ? "Apple Pay and others 15%" : empty ? "Shares appear after the first sale" : failed ? "Retry from the sales chart" : "";
+      donutSub.textContent = data ? "Apple Pay and others 15%" : empty ? "Shares appear after the first sale" : failed ? "Try again from the sales chart" : "";
       show(donutSub, Boolean(donutSub.textContent));
     }
     paint();
@@ -303,7 +303,7 @@
         cells: {
           empty: ["No sales in this period", "Sales from terminals appear here.", "Change period", false],
           loading: ["Loading sales…", "Usually under 2 seconds.", "", false],
-          error: ["Couldn't load sales", "Your data is safe.", "Retry", true],
+          error: ["Couldn't load sales", "Your data is safe.", "Try again", true],
           access: ["Only admins see sales", "Ask Abdulaziz Ali for access.", "Request access", true],
         },
       },
@@ -312,7 +312,7 @@
         cells: {
           empty: ["No sales by branch yet", "Bars fill in after the first sale.", "Order terminals", false],
           loading: ["Loading branches…", "", "", false],
-          error: ["Couldn't load branches", "Other cards still work.", "Retry", true],
+          error: ["Couldn't load branches", "Other cards still work.", "Try again", true],
           access: ["Restricted to managers", "You can see only your branch.", "View my branch", true],
         },
       },
@@ -321,7 +321,7 @@
         cells: {
           empty: ["No payments yet", "Shares appear after the first sale.", "", false],
           loading: ["Loading methods…", "", "", false],
-          error: ["Couldn't load methods", "Try again in a moment.", "Retry", true],
+          error: ["Couldn't load methods", "Try again in a moment.", "Try again", true],
           access: ["Hidden for your role", "Ask an admin for Finance access.", "Request access", true],
         },
       },
@@ -330,7 +330,7 @@
         cells: {
           empty: ["No revenue this month", "Zero is shown as a real value.", "", false],
           loading: ["Loading…", "Skeleton, not a spinner.", "", false],
-          error: ["Couldn't calculate", "Unknown shows as \"—\", never 0.", "Retry", true],
+          error: ["Couldn't calculate", "Unknown shows as \"—\", never 0.", "Try again", true],
           access: ["Hidden for your role", "Value is masked, not removed.", "", false],
         },
       },
@@ -576,9 +576,9 @@
       ["POS terminals", "first", "brand", "No terminals yet", "Accept mada, Visa and Apple Pay in your store.", "Order terminals", "smartphone"],
       ["Tasks", "done", "brand", "You're all caught up", "New approvals and tasks will show up here.", "", "check"],
       ["Invoices", "none", "neutral", "No unpaid invoices", "All invoices in this period are paid.", "View paid invoices", "receipt"],
-      ["Settlements", "error", "danger", "Couldn't load settlements", "This card failed; the rest of the page works.", "Retry", "circle-alert"],
+      ["Settlements", "error", "danger", "Couldn't load settlements", "This card failed; the rest of the page works.", "Try again", "circle-alert"],
       ["Payroll", "access", "warning", "Only admins can see payroll", "Ask Abdulaziz Ali for the Payroll role.", "Request access", "lock"],
-      ["Balance", "offline", "info", "You're offline", "Showing balance from 10:42. It updates when you reconnect.", "Retry now", "wifi-off"],
+      ["Balance", "offline", "info", "You're offline", "Showing balance from 10:42. It updates when you reconnect.", "Try again", "wifi-off"],
     ].forEach(([head, type, tone, title, desc, link, glyph]) => {
       const card = el("div", "es-widget");
       const top = el("div", "es-widget-head");

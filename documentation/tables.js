@@ -62,7 +62,7 @@
     const declined = row.status === "Declined";
     return createTransactionRow({
       merchant: ar ? row.ar : row.name,
-      detail: `${row.time} · ${row.last ? `${ar ? (row.method === "visa" ? "فيزا" : "مدى") : row.method === "visa" ? "Visa" : "mada"} •• ${row.last}` : ar ? "تحويل بنكي" : "Bank transfer"}`,
+      detail: `${row.time} · ${row.last ? `${ar ? (row.method === "visa" ? "فيزا" : "مدى") : row.method === "visa" ? "Visa" : "mada"} ${ar ? "\u200e" : ""}•• ${row.last}` : ar ? "تحويل بنكي" : "Bank transfer"}`,
       initials: ar ? window.dataTableInitials(row.ar, "ar") : window.dataTableInitials(row.name),
       tone: row.tone,
       amount: Math.abs(row.amount),

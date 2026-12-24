@@ -4,7 +4,7 @@
  *
  * createBalanceHero({ style, balance, received, label, iban, masked, showTrend, showOnHold, onHold, onHoldText, showActions, remember, lang, onToggle })
  *   style "plain" (on the page) | "card" (on the balance card) | "hero" (full width on Home).
- *   showOnHold adds the amount on hold; showActions adds Top Up and Transfer (Card adds More).
+ *   showOnHold adds the amount on hold; showActions adds Top up and Transfer (Card adds More).
  *   remember: a storage key that keeps the masked choice.
  * createAccountHeader({ style, greeting, company, initials, tone, lang, onSwitch })  style "greeting" | "compact".
  * createBalanceHeader({ account, balance, trend, masked, layout, remember, lang, onTopUp, onTransfer })  Web dashboard.
@@ -84,7 +84,7 @@
       total: "الإجمالي",
       confirm: { ios: "تأكيد ببصمة الوجه", android: "تأكيد ببصمة الإصبع" },
       share: "مشاركة",
-      download: "تحميل PDF",
+      download: "تنزيل PDF",
       track: "تتبع التحويل",
     },
   };
@@ -306,7 +306,7 @@
     const actions = el("div", "br-actions");
 
     if (style === "greeting") {
-      const avatar = el("span", "br-avatar", options.initials || (lang === "ar" ? "ع" : "AA"));
+      const avatar = el("span", "br-avatar", options.initials || (lang === "ar" ? "م" : "MA"));
       avatar.dataset.tone = String(options.tone || 4);
       avatar.setAttribute("aria-hidden", "true");
       const stack = el("div", "br-greeting");
@@ -344,7 +344,7 @@
     scope(root, lang);
     const row = el("div", "br-bh-row");
     const left = el("div", "br-bh-balance");
-    const account = switcher(options.account || (lang === "ar" ? "الحساب الرئيسي •• 1951" : "Main account •• 1951"), copy);
+    const account = switcher(options.account || (lang === "ar" ? "الحساب الرئيسي \u200e•• 1951" : "Main account •• 1951"), copy);
     root.setAttribute("aria-label", options.account || copy.available);
     const amountRow = el("div", "br-amount-row");
     const value = el("div", "br-amount");

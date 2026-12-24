@@ -35,10 +35,10 @@
       summary: "Summary", summaryNote: "Check the details before you send the invite.",
       rows: [["Full name", "Mona Alharbi"], ["National ID or Iqama", "1098 •••• 12"], ["Mobile number", "+966 50 333 1212"], ["Email", "mona@khamis.sa"], ["Permissions", "5 of 5"]],
       order: "Order card", orderSteps: ["Card type", "Design", "Review"],
-      types: [["Purchase card", "Physical or virtual · no issuance fee", "purchase"], ["Platinum purchase card", "Higher limits · issuance fee applies", "platinum"]],
+      types: [["Purchase card", "Physical or virtual · no issuance fee", "purchase"], ["Hurr Business Card", "Regional designs · issuance fee", "hurr-sadu"]],
       designs: [["Sadu · Bedouin weave", "السدو · نسيج البادية", "hurr-sadu"], ["Najdi · Diriyah", "الشرفات النجدية · الدرعية", "hurr-najdi"], ["Nafud · Empty Quarter", "كثبان النفود · الربع الخالي", "hurr-nafud"]],
       use: "Use this design", confirm: "Confirm request", agree: "I agree to the card terms and fees.",
-      offer: { name: "Platinum Purchase Card", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], fees: ["Issuance fee", "VAT (15%)", "Launch offer"] },
+      offer: { name: "Hurr Business · Najdi", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], fees: ["Issuance fee", "VAT (15%)", "Launch offer"] },
     },
     ar: {
       crumbs: ["المستخدمون", "دعوة مستخدم"], steps: ["بيانات المستخدم", "الصلاحيات", "الملخص"], next: "الخطوة التالية", send: "إرسال الدعوة",
@@ -51,10 +51,10 @@
       summary: "الملخص", summaryNote: "راجع البيانات قبل إرسال الدعوة.",
       rows: [["الاسم الكامل", "منى الحربي"], ["رقم الهوية أو الإقامة", "1098 •••• 12"], ["رقم الجوال", "+966 50 333 1212"], ["البريد الإلكتروني", "mona@khamis.sa"], ["الصلاحيات", "5 من 5"]],
       order: "طلب بطاقة", orderSteps: ["نوع البطاقة", "التصميم", "المراجعة"],
-      types: [["بطاقة المشتريات", "فعلية أو افتراضية · بدون رسوم إصدار", "purchase"], ["بطاقة المشتريات البلاتينية", "حدود أعلى · تطبق رسوم الإصدار", "platinum"]],
-      designs: [["السدو · نسيج البادية", "Sadu · Najd", "hurr-sadu"], ["الشرفات النجدية · الدرعية", "Najdi · Diriyah", "hurr-najdi"], ["كثبان النفود · الربع الخالي", "Nafud · Empty Quarter", "hurr-nafud"]],
-      use: "استخدم هذا التصميم", confirm: "إرسال", agree: "أوافق على شروط البطاقة والرسوم.",
-      offer: { name: "بطاقة المشتريات البلاتينية", type: "فعلية · مطبوعة مسبقاً", facts: [["التوصيل", "3 أيام عمل"], ["رسوم التوصيل", "مجاناً"]], fees: ["رسوم الإصدار", "ضريبة القيمة المضافة (15%)", "عرض الإطلاق"] },
+      types: [["بطاقة المشتريات", "فعلية أو افتراضية · بدون رسوم إصدار", "purchase"], ["بطاقة حُر للأعمال", "تصاميم محلية · تطبق رسوم الإصدار", "hurr-sadu"]],
+      designs: [["السدو · نسيج البادية", "Sadu · Bedouin weave", "hurr-sadu"], ["الشرفات النجدية · الدرعية", "Najdi · Diriyah", "hurr-najdi"], ["كثبان النفود · الربع الخالي", "Nafud · Empty Quarter", "hurr-nafud"]],
+      use: "استخدم هذا التصميم", confirm: "تأكيد الطلب", agree: "أوافق على شروط البطاقة والرسوم.",
+      offer: { name: "حُر للأعمال · نجدي", type: "فعلية · مطبوعة مسبقاً", facts: [["التوصيل", "3 أيام عمل"], ["رسوم التوصيل", "مجاناً"]], fees: ["رسوم الإصدار", "ضريبة القيمة المضافة (15%)", "عرض الإطلاق"] },
     },
   };
 
@@ -145,13 +145,13 @@
       })));
     } else if (step === 2) {
       const face = el("div", "wf-face");
-      const draw = (product) => face.replaceChildren(window.createPaymentCard({ product, last4: "7710", lang }));
+      const draw = (product) => face.replaceChildren(window.createPaymentCard({ product, last4: "5842", lang }));
       draw("hurr-najdi");
       body.push(face, window.createDesignOptions({ lang, selected: "hurr-najdi", options: t.designs.map(([title, subtitle, product]) => ({ product, title, subtitle })), onChange: (option) => draw(option.product) }));
       footer = [actionBar({ actions: [next(t.use)] })];
     } else {
       body.push(window.createCardOfferSummary({
-        lang, product: "platinum", ...t.offer, reference: "042917001824",
+        lang, product: "hurr-najdi", ...t.offer, reference: "042917001824",
         fees: [[100], [15], [-115, "success"]].map(([amount, tone], index) => ({ label: t.offer.fees[index], amount, tone })),
       }));
       const bar = actionBar({ actions: [next(t.confirm)] });
@@ -539,7 +539,7 @@
     page: "workflows",
     group: ["Patterns", "#card"],
     title: "Workflows",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "One step on each screen: a title, a few fields and one main button.",
     figma: `${FIGMA_FILE}?node-id=6957-48737`,
     source: `${REPO}/documentation/workflows.js`,
@@ -683,6 +683,7 @@
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["2026-12-24", "Docs", "The new card is Hurr Business, Najdi design, with 5842. Its Arabic button says تأكيد الطلب. Same change in Figma."],
         ["2026-12-23", "Figma", "The step pages now turn dark. On a phone the steps read “Step 1 of 3”, and the Arabic labels are complete."],
         ["2026-12-23", "Code", "The page behind a step is background/primary in Dark, no longer black. The card on the summary step is background/sunken."],
         ["2026-12-23", "Docs", "Page rebuilt. The step screens from Figma are new here, and the four journeys moved under them."],

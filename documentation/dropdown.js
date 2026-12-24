@@ -9,7 +9,7 @@
     en: {
       purpose: "Transfer purpose", value: "Supplier payment", helper: "Shown on the receipt", error: "Choose a purpose to continue",
       purposes: ["Salaries", "Supplier payment", "Rent", "Family support", "Investment"], reason: "Not available on your plan",
-      bank: "Bank", search: "Type the name or SWIFT", bankHelp: "Type a name or SWIFT code", query: "Sau",
+      bank: "Bank", search: "Type the name or SWIFT", bankHelp: "Type a name or SWIFT code", query: "Ba",
       banks: [["snb", "Saudi National Bank", "NCBKSAJE", "SN"], ["rjhi", "Al Rajhi Bank", "RJHISARI", "RJ"], ["ribl", "Riyad Bank", "RIBLSARI", "RB"], ["sabb", "Saudi Awwal Bank", "SABBSARI", "SA"]],
       branches: "Branches", branchHelp: "Reports include these branches", all: "All branches", clear: "Clear all",
       count: (n, total) => `${n} of ${total} selected`,
@@ -19,11 +19,11 @@
     ar: {
       purpose: "غرض التحويل", value: "دفعة مورّد", helper: "يظهر في الإيصال",
       purposes: ["رواتب", "دفعة مورّد", "إيجار", "دعم عائلي", "استثمار"],
-      bank: "البنك", search: "اكتب الاسم أو رمز السويفت", bankHelp: "اكتب الاسم أو رمز السويفت", query: "الأه",
-      banks: [["snb", "البنك الأهلي السعودي", "NCBKSAJE", "SN"], ["rjhi", "مصرف الراجحي", "RJHISARI", "RJ"], ["ribl", "بنك الرياض", "RIBLSARI", "RB"], ["sabb", "البنك السعودي الأول", "SABBSARI", "SA"]],
+      bank: "البنك", search: "اكتب الاسم أو رمز السويفت", bankHelp: "اكتب الاسم أو رمز السويفت", query: "ال",
+      banks: [["snb", "البنك الأهلي السعودي", "NCBKSAJE", "أ"], ["rjhi", "مصرف الراجحي", "RJHISARI", "ر"], ["ribl", "بنك الرياض", "RIBLSARI", "ر"], ["sabb", "البنك السعودي الأول", "SABBSARI", "س"]],
       branches: "الفروع", branchHelp: "التقارير تشمل هذه الفروع", all: "كل الفروع", clear: "مسح الكل",
       count: (n, total) => `${n} من ${total} محددة`,
-      branchList: [["العليا", "4 POS"], ["الملقا", "2 POS"], ["كورنيش جدة", "3 POS"], ["الخبر مول", "1 POS"], ["المتجر الإلكتروني", "0 POS"]],
+      branchList: [["العليا", "4 نقاط بيع"], ["الملقا", "نقطتا بيع"], ["كورنيش جدة", "3 نقاط بيع"], ["الخبر مول", "نقطة بيع واحدة"], ["المتجر الإلكتروني", "0 نقاط بيع"]],
       contact: "شركة المراعي للتوريد", iban: "SA44 •••• 8812 · الراجحي", beneficiary: "المستفيد", initials: "م", reason: "غير متاح في باقتك",
     },
   };
@@ -81,7 +81,7 @@
     ["Placeholder", cell(select({ value: "" }))],
     ["Filled", cell(select())],
     ["Open", cell(select({ open: true, inline: true }), "ddn-field-only")],
-    ["Error", cell(select({ error: data.en.error }))],
+    ["Error", cell(select({ value: "Choose a purpose", error: data.en.error }))],
     ["Disabled", cell(select({ disabled: true }))],
   ]));
 

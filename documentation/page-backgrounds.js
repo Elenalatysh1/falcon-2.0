@@ -16,8 +16,8 @@
   const T = {
     en: {
       crumbs: ["Home", "Transfers", "New transfer"], send: "Send money", sendNote: "Pay a supplier or another business from your Hala account.",
-      to: "To", supplier: "Almarai Supply Co.", find: "Search by name, IBAN or phone", reference: "Reference (optional)", referenceHint: "As written on your CR",
-      draft: "Changes stay a draft until you submit.", cancel: "Cancel", save: "Save and submit", next: "Continue",
+      to: "To", supplier: "Almarai Supply Co.", find: "Search by name, IBAN or phone", reference: "Reference (optional)", referenceHint: "Shown on the receipt",
+      draft: "Changes stay a draft until you submit.", cancel: "Cancel", next: "Continue",
       topUp: "Top up", transfer: "Transfer", activity: "Recent activity", account: "Main account •• 1951", company: "Khamis Arabia Trading",
       hero: "Hala Business · Muhammad", shop: "Al Baik · Olaya", detail: "12:41 · mada •• 3301", initials: "AB", pending: "Pending", settled: "Settled",
       inbox: "Inbox",
@@ -34,18 +34,18 @@
     },
     ar: {
       crumbs: ["الرئيسية", "التحويلات", "تحويل جديد"], send: "إرسال الأموال", sendNote: "ادفع لمورد أو منشأة أخرى من حسابك في هلا.",
-      to: "إلى", supplier: "شركة المراعي للتوريد", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", reference: "المرجع (اختياري)", referenceHint: "كما هو في السجل التجاري",
-      draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", save: "حفظ وإرسال", next: "متابعة",
-      topUp: "إيداع", transfer: "تحويل", activity: "آخر العمليات", account: "الحساب الرئيسي •• 1951", company: "خميس العربية للتجارة",
-      hero: "هلا للأعمال · محمد", shop: "البيك · العليا", detail: "12:41 · مدى •• 3301", initials: "ب", pending: "معلّق", settled: "مُسدَّد",
+      to: "إلى", supplier: "شركة المراعي للتوريد", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", reference: "المرجع (اختياري)", referenceHint: "يظهر في الإيصال",
+      draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", next: "متابعة",
+      topUp: "إيداع", transfer: "تحويل", activity: "آخر العمليات", account: "الحساب الرئيسي \u200e•• 1951", company: "خميس العربية للتجارة",
+      hero: "هلا للأعمال · محمد", shop: "البيك · العليا", detail: "12:41 · مدى \u200e•• 3301", initials: "ب", pending: "معلّق", settled: "مُسدَّد",
       inbox: "الوارد",
       messages: [
         ["اعتماد تحويل إلى المراعي", "فيصل أ. ينتظر موافقتك · قبل دقيقتين", "notifications", "warning"],
-        ["تم تجميد البطاقة •• 1951", "جمّدتها سارة الساعة 09:10", "freeze", "info"],
+        ["تم تجميد البطاقة \u200e•• 1951", "جمّدتها سارة الساعة 09:10", "freeze", "info"],
         ["كشف حساب سبتمبر جاهز", "PDF وCSV في كشوف الحساب", "document-text", "brand"],
         ["فشل الدفع · كريم", "رُفضت البطاقة · أعد المحاولة أو حدّث البطاقة", "receipt", "error"],
       ],
-      people: [["المراعي", "م", "الراجحي · SA44 8000 •••• 8812", 1], ["STC", "س", "الراجحي · SA03 8000 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 3010 •••• 1951", 3]],
+      people: [["المراعي", "م", "الراجحي · SA44 8000 •••• 8812", 1], ["إس تي سي", "س", "الراجحي · SA03 8000 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 3010 •••• 1951", 3]],
       stepsCrumbs: ["الرئيسية", "البطاقات", "بطاقة جديدة"], steps: "طلب بطاقة", stepsNote: "كل مجموعة في بطاقة مستقلة.",
       group1: "الخطوات", group1Rows: [["اختر البطاقة", "الموظف"], ["حدّد الحد", "الموظف"], ["الموافقة", "المدير"]],
       group2: "من يوافق", group2Rows: [["فيصل أ.", "المدير المالي"], ["سارة م.", "المالكة"]],
@@ -122,7 +122,7 @@
           window.createInput({ label: t.reference, value: "INV-2026-1043", hint: t.referenceHint, size: "lg" }),
         ]),
       ],
-      footer: actionBar({ note: t.draft, actions: [button(t.cancel, "secondary"), button(t.save)] }),
+      footer: actionBar({ note: t.draft, actions: [button(t.cancel, "secondary"), button(t.next)] }),
     });
   }
 
@@ -266,7 +266,7 @@
     page: "page-backgrounds",
     group: ["Patterns", "#card"],
     title: "Page backgrounds",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Grey page with white cards, or white page with soft cards. One choice for each screen.",
     figma: `${FIGMA_FILE}?node-id=435-383`,
     source: `${REPO}/documentation/page-backgrounds.js`,
@@ -452,6 +452,7 @@
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["2026-12-24", "Docs", "The example words match Figma, and STC has its Arabic name."],
         ["2026-12-23", "Docs", "Page rebuilt with the real side menu, top bar and tab bar. The rule now has two pairs."],
         ["2026-11-18", "Figma", "Soft cards on a white page are allowed, next to white cards on a grey page."],
         ["2026-11-17", "Figma", "The soft card colour is lighter: #F7FAF9 in light, #232323 in dark."],

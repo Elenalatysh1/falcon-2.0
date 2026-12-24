@@ -25,10 +25,10 @@
     ["Cards inside a wallet", "payment-cards", "The new card art", "Older pictures", "code"],
     ["iOS and Android", "how-to-use/how-names", "Drawn for both platforms", "Suggested code on each page, no package yet", "code"],
     ["LinkedIn icon", "icons", "Not in the library", "Drawn from Lucide, for the web footer", "figma"],
-    ["Text on the Space board", "space", "Six phone sizes show a CSS name, and size/field-small says 0", "The phone sizes are native only, with no CSS variable. size/field-small is 36", "figma"],
-    ["Text on the Shadows board", "shadows", "Overlay and Dialog cards name modals, date pickers and the command menu. In Light, the Primary glow card says 0 10 22", "Each of those parts has its own shadow, like the Figma components. The Light glow is 0 8 24, like its Figma style", "figma"],
-    ["Text on the Icons board", "icons", "Says a 1.7 line", "A 1.5 line, like the drawings", "figma"],
-    ["Avatars in Arabic", "avatars", "Some parts still show Latin letters: side menu, top bar, account header, recipients", "One Arabic letter", "figma"],
+    ["Text on the Space board", "space", "Six phone sizes show a CSS name", "The phone sizes are native only, with no CSS variable", "figma"],
+    ["Table rows in Arabic", "data-tables", "Latin letters in the avatar", "One Arabic letter", "figma"],
+    ["More filters drawer in Dark", "filters", "The light shadow", "The dark shadow, like Drawer", "figma"],
+    ["Notification in Arabic", "feedback", "Two letters in the avatar", "One Arabic letter", "figma"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;
@@ -169,7 +169,7 @@
     page: "figma-vs-code",
     group: ["Resources", "#figma-vs-code"],
     title: "Figma vs Code",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "What still differs between the library and the code, and who fixes it.",
     figma: studio.FIGMA_FILE,
     source: studio.REPO,
@@ -195,11 +195,16 @@
 
       const log = section("Changelog", "What changed on this page, newest first.");
       const lines = el("div", "studio-log");
-      const entry = el("div");
-      const time = el("time", "", "2026-12-23");
-      time.dateTime = "2026-12-23";
-      entry.append(time, el("b", "", "Docs"), el("span", "", "First version: the open differences with an owner, the parts that are only on one side, and a search over all the names."));
-      lines.append(entry);
+      [
+        ["2026-12-24", "Docs", "Two differences are closed: the texts on the Shadows board and on the Icons board. Two new ones are listed: the avatars of Arabic table rows, and the More filters drawer in Dark."],
+        ["2026-12-23", "Docs", "First version: the open differences with an owner, the parts that are only on one side, and a search over all the names."],
+      ].forEach(([date, where, text]) => {
+        const entry = el("div");
+        const time = el("time", "", date);
+        time.dateTime = date;
+        entry.append(time, el("b", "", where), el("span", "", text));
+        lines.append(entry);
+      });
       log.append(lines);
       panes.changelog.append(log);
 

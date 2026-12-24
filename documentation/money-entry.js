@@ -5,7 +5,7 @@
   const BALANCE = 45000;
   const RECIPIENTS = [
     { name: "Almarai", nameAr: "المراعي", initials: "AS", initialsAr: "م", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
-    { name: "STC", initials: "ST", initialsAr: "س", tone: 2, account: "SA03 1000 •••• 2210 · SNB", accountAr: "الأهلي · SA03 1000 •••• 2210" },
+    { name: "STC", nameAr: "إس تي سي", initials: "ST", initialsAr: "س", tone: 2, account: "SA03 1000 •••• 2210 · SNB", accountAr: "الأهلي · SA03 1000 •••• 2210" },
     { name: "Khamis", nameAr: "خميس", initials: "KT", initialsAr: "خ", tone: 3, account: "SA61 0500 •••• 0457 · Alinma", accountAr: "الإنماء · SA61 0500 •••• 0457" },
     { name: "Faisal", nameAr: "فيصل", initials: "FA", initialsAr: "ف", tone: 4, account: "SA12 2000 •••• 3391 · Riyad Bank", accountAr: "بنك الرياض · SA12 2000 •••• 3391" },
   ];
@@ -32,7 +32,6 @@
       referenceHint: "Shown on the receipt",
       draft: "Changes stay a draft until you submit.",
       cancel: "Cancel",
-      submit: "Save and submit",
       next: "Continue",
       combobox: "Recipient combobox on web",
       search: "Search by name, IBAN or phone",
@@ -47,7 +46,6 @@
       referenceHint: "يظهر في الإيصال",
       draft: "تبقى التغييرات مسودة حتى ترسلها.",
       cancel: "إلغاء",
-      submit: "حفظ وإرسال",
       next: "متابعة",
       combobox: "اختيار المستفيد على الويب",
       search: "ابحث بالاسم أو الآيبان أو رقم الجوال",
@@ -81,7 +79,7 @@
     head.append(el("h3", "med-title", t.title), el("p", "med-sub", t.sub));
 
     const card = el("div", "med-card");
-    const submit = createButton({ label: t.submit, variant: "primary", size: "md" });
+    const submit = createButton({ label: t.next, variant: "primary", size: "md" });
     const amount = createAmountEntry({
       value: 1250,
       balance: BALANCE,

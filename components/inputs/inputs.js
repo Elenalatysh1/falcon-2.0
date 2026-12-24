@@ -850,7 +850,7 @@
         if (search) search.setAttribute("aria-expanded", open ? "true" : "false");
       }
       if (kind === "combobox") {
-        clearBtn.hidden = !query;
+        clearBtn.hidden = !query || !!options.disabled;
         if (search.value !== query) search.value = query;
       }
       if (kind === "multi") {
@@ -911,7 +911,10 @@
             const glyph = drawIcon("confirm", "sm");
             if (glyph) check.append(glyph);
           }
-          option.append(check, el("span", "input-option-label", item.label));
+          const copy = el("span", "input-option-copy");
+          copy.append(el("span", "", item.label));
+          if (item.disabled && item.reason) copy.append(el("span", "input-option-reason", item.reason));
+          option.append(check, copy);
           if (item.meta) option.append(el("span", "input-option-meta", item.meta));
         } else {
           const copy = el("span", "input-option-copy");

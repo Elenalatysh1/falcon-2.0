@@ -19,7 +19,7 @@
     { id: "jarir", ago: 1, name: "Jarir Bookstore", ar: "مكتبة جرير", sub: "Olaya", subAr: "العليا", time: "18:30", method: "visa", last: "1951", status: "Declined", amount: -1149, tone: 1 },
     { id: "careem", ago: 1, name: "Careem", ar: "كريم", sub: "Ride", subAr: "رحلة", time: "08:44", method: "mada", last: "3301", status: "Settled", amount: -42.5, tone: 5 },
     { id: "danube", ago: 1, name: "Danube · Hittin", ar: "الدانوب · حطين", sub: "Groceries", subAr: "مشتريات", time: "08:02", method: "mada", last: "3301", status: "Refunded", amount: 187.25, tone: 4 },
-    { id: "nahdi", ago: 2, name: "Nahdi Pharmacy", ar: "صيدلية النهدي", sub: "Malqa", subAr: "الملقا", time: "21:15", method: "mada", last: "3301", status: "Settled", amount: -96.4, tone: 2 },
+    { id: "nahdi", ago: 2, name: "Nahdi Pharmacy", ar: "صيدلية النهدي", sub: "Al Malqa", subAr: "الملقا", time: "21:15", method: "mada", last: "3301", status: "Settled", amount: -96.4, tone: 2 },
     { id: "sec", ago: 2, name: "Saudi Electricity", ar: "السعودية للكهرباء", sub: "Bill · SADAD", subAr: "فاتورة · سداد", time: "11:00", method: "sadad", status: "Scheduled", amount: -1280, tone: 3 },
     { id: "payroll", ago: 3, name: "Payroll · October", ar: "رواتب · أكتوبر", sub: "42 employees", subAr: "42 موظفاً", time: "09:00", method: "bank", status: "Processing", amount: -186400, tone: 1 },
     { id: "amazon", ago: 4, name: "Amazon.sa", ar: "أمازون", sub: "Online", subAr: "عبر الإنترنت", time: "16:22", method: "visa", last: "1951", status: "Settled", amount: -349, tone: 5 },
@@ -65,7 +65,7 @@
       range: (from, to, total) => [`${from}–${to}`, ` من ${total}`], perPage: "لكل صفحة", prev: "الصفحة السابقة", next: "الصفحة التالية", page: (page) => `الصفحة ${page}`,
       selectAll: "تحديد كل الصفحة", selectRow: (name) => `تحديد ${name}`, rowMenu: (name) => `إجراءات ${name}`,
       emptyTitle: "لا توجد عمليات تطابق هذه الفلاتر", emptyBody: "جرّب فترة أخرى أو امسح الفلاتر.", emptyAction: "مسح الفلاتر",
-      errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال وحاول مرة أخرى.", errorAction: "حاول مجدداً",
+      errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال ثم حاول مرة أخرى.", errorAction: "أعد المحاولة",
       loading: "جارٍ تحميل العمليات",
       pageSelected: (count) => `كل العمليات الـ${count} في هذه الصفحة محددة.`, allSelected: (total) => `كل النتائج الـ${total} محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
       methods: { mada: "مدى", visa: "فيزا", bank: "تحويل بنكي", sadad: "سداد" },
@@ -111,7 +111,7 @@
 
   function methodText(row, copy) {
     const name = copy.methods[row.method];
-    return row.last ? `${name} •• ${row.last}` : name;
+    return row.last ? `${name} ${copy === COPY.ar ? "\u200e" : ""}•• ${row.last}` : name;
   }
 
   function amount(row, size) {

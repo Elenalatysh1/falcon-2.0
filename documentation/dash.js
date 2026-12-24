@@ -26,7 +26,7 @@
       range: "Range", ranges: ["6 months", "12 months"], hidden: "amount hidden",
       balance: "Balance", today: "today", closing: "closing balance", moved: { up: "Up", down: "Down", flat: "No change" }, since: "since 22 Sep", riyals: "riyals",
       parties: "Top counterparties", categories: "Spend by category · October", categoryNames: ["Suppliers", "Payroll", "Advertising", "Travel", "Other"],
-      partyNames: ["Nour Trading Co", "Google Ads", "Careem Business", "Elm Software"],
+      partyNames: ["Nour Trading Co", "Elm Software", "Careem Business", "Google Ads"],
       accounts: "Accounts", accountNames: ["Main account", "Payroll account", "Savings"], saving: "4.1% a year", menu: ["Statement", "Account details"],
       scheme: "By card scheme", branches: "Top branches", branchNames: ["Olaya, Riyadh", "Al Malqa, Riyadh", "Jeddah Corniche"], all: "See all", badSales: ["Couldn't load your sales", "Your payments are safe. Try again in a moment."],
       periods: ["7 days", "30 days", "12 months"], weeks: ["25 Sep", "2 Oct", "9 Oct", "16 Oct"],
@@ -36,7 +36,7 @@
     ar: {
       home: "الرئيسية", flow: "التدفق النقدي", sales: "المبيعات", retry: "أعد المحاولة", loading: "جارٍ التحميل", moneyIn: "الوارد", moneyOut: "الصادر", net: "الصافي", total: "الإجمالي",
       company: "خميس العربية للتجارة", initials: "خ", activity: "آخر العمليات",
-      rows: [["البيك", "12:41 · مدى •• 3301", 86.25, "in", "مكتمل", "settled", 1], ["نور للتجارة", "09:30 · الراجحي", 25000, "out", "معلّق", "pending", 2], ["كريم", "08:15 · فيزا •• 2086", 38.5, "in", "مُسترد", "neutral", 3], ["أمازون", "07:52 · فيزا •• 4417", 420, "declined", "مرفوض", "declined", 4]],
+      rows: [["البيك", "12:41 · مدى \u200e•• 3301", 86.25, "in", "مكتمل", "settled", 1], ["نور للتجارة", "09:30 · الراجحي", 25000, "out", "معلّق", "pending", 2], ["كريم", "08:15 · فيزا \u200e•• 2086", 38.5, "in", "مُسترد", "neutral", 3], ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "مرفوض", "declined", 4]],
       noActivity: ["لا توجد عمليات بعد", "شارك الآيبان لاستلام أول دفعة.", "مشاركة الآيبان"], badActivity: ["تعذّر تحميل العمليات", "أموالك في أمان. أعد المحاولة بعد قليل."],
       stats: ["الرصيد الإجمالي", "الأموال الواردة", "الأموال الصادرة", "موافقات معلّقة"], ago: "مقارنة بآخر 30 يوماً", month: "أكتوبر · مقارنة بسبتمبر", monthShort: "مقارنة بسبتمبر", now: "أكتوبر 2026", waiting: "تحويلات بانتظارك",
       none: ["", "لا توجد أموال واردة بعد.", "لا توجد أموال صادرة بعد.", "لا يوجد ما ينتظر موافقتك."], noFlow: ["لا يوجد تدفق نقدي بعد", "تظهر هنا أول دفعة واردة أو صادرة.", "إضافة أموال"], failed: "تعذّر تحميل هذا الرقم",
@@ -44,7 +44,7 @@
       range: "المدة", ranges: ["6 أشهر", "12 شهراً"], hidden: "المبلغ مخفي",
       balance: "الرصيد", today: "اليوم", closing: "الرصيد الختامي", moved: { up: "ارتفاع", down: "انخفاض", flat: "بلا تغيير" }, since: "منذ 22 سبتمبر", riyals: "ريال",
       parties: "أعلى الأطراف", categories: "الإنفاق حسب الفئة · أكتوبر", categoryNames: ["الموردون", "الرواتب", "الإعلانات", "السفر", "أخرى"],
-      partyNames: ["نور للتجارة", "إعلانات جوجل", "كريم للأعمال", "علم للبرمجيات"],
+      partyNames: ["نور للتجارة", "علم للبرمجيات", "كريم للأعمال", "إعلانات جوجل"],
       accounts: "الحسابات", accountNames: ["الحساب الرئيسي", "حساب الرواتب", "الادخار"], saving: "4.1% سنوياً", menu: ["كشف الحساب", "تفاصيل الحساب"],
       scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", branchNames: ["العليا، الرياض", "الملقا، الرياض", "كورنيش جدة"], all: "عرض الكل", badSales: ["تعذّر تحميل المبيعات", "مدفوعاتك في أمان. أعد المحاولة بعد قليل."],
       periods: ["7 أيام", "30 يوماً", "12 شهراً"], weeks: ["25 سبتمبر", "2 أكتوبر", "9 أكتوبر", "16 أكتوبر"],
@@ -65,9 +65,9 @@
   ];
   const PARTIES = [
     { amount: 25000, trend: "19%", values: [12, 18, 15, 22, 25, 21, 25], tone: "positive" },
-    { amount: 2000, trend: "9%", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], tone: "positive", trendDirection: "down" },
-    { amount: 2412.75, trend: "34%", values: [1.1, 1.3, 1.2, 1.6, 1.8, 1.8, 2.4], tone: "negative", trendTone: "down", trendDirection: "up" },
     { amount: 12000, trend: "0%", values: [12, 12, 12, 12, 12, 12, 12], tone: "neutral", trendTone: "flat" },
+    { amount: 2412.75, trend: "34%", values: [1.1, 1.3, 1.2, 1.6, 1.8, 1.8, 2.4], tone: "negative", trendTone: "down", trendDirection: "up" },
+    { amount: 2000, trend: "9%", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], tone: "positive", trendDirection: "down" },
   ];
   const SPEND = [[268400, "1"], [182000, "2"], [52000, "3"], [28300, "4"], [17500, "muted"]];
   const MONTH_SALES = [842300, 968400, 871200, 858900, 934500, 902700, 961800, 986400, 1021300, 1048200, 1072600, 1110240];
@@ -221,7 +221,7 @@
 
   function hero(lang, extra) {
     const { name, last, balance: value, received, hold, iban } = accountOf(lang);
-    return window.createBalanceHero({ lang, style: "card", label: `${name} · •• ${last}`, balance: value, received, showTrend: Boolean(received), iban: spaced(iban), ibanFull: iban, masked: wallet.hidden, showOnHold: hold > 0, onHold: hold, onToggle: (hidden) => change({ hidden }), ...extra });
+    return window.createBalanceHero({ lang, style: "card", label: `${name} · ${lang === "ar" ? "\u200e" : ""}•• ${last}`, balance: value, received, showTrend: Boolean(received), iban: spaced(iban), ibanFull: iban, masked: wallet.hidden, showOnHold: hold > 0, onHold: hold, onToggle: (hidden) => change({ hidden }), ...extra });
   }
 
   function accountCard(lang) {
@@ -254,7 +254,7 @@
     const masked = () => ({ masked: wallet.hidden, maskedLabel: t.hidden });
     const list = live("bk-list", () => [
       window.createList({ items: ACCOUNTS.map(({ last, balance: value, icon }, index) => window.createListItem({
-        title: t.accountNames[index], subtitle: `•• ${last}${index === 2 ? ` · ${t.saving}` : ""}`, leading: { icon },
+        title: t.accountNames[index], subtitle: `${lang === "ar" ? "\u200e" : ""}•• ${last}${index === 2 ? ` · ${t.saving}` : ""}`, leading: { icon },
         side: money(value, { size: "s", ...masked() }), selected: index === wallet.account, trailing: index === wallet.account ? "check" : "none", onClick: () => change({ account: index }),
       })) }),
     ]);
@@ -301,7 +301,7 @@
     const t = T[lang];
     const head = pageHeader({ lang, crumbs: [t.home, t[id]], title: t[id], note: id === "flow" ? t.now : "" });
     if (id === "home") {
-      const main = `${t.accountNames[0]} •• 7519`;
+      const main = `${t.accountNames[0]} ${lang === "ar" ? "\u200e" : ""}•• 7519`;
       const top = state === "loading" ? bones("line", "line") : window.createBalanceHeader({ lang, account: main, balance: state === "empty" ? 0 : 1284530.2, trend: state === "empty" ? 0 : 10.4 });
       return web({ lang, theme, body: [top, card(heading(t.activity), box("bk-list", activity(lang, state, retry)))] });
     }
@@ -391,7 +391,7 @@
     page: "dash",
     group: ["Patterns", "#card"],
     title: "Data and dashboards",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "How Hala shows money over time: tiles, charts, accounts and sales.",
     figma: `${FIGMA_FILE}?node-id=7926-121341`,
     source: `${REPO}/documentation/dash.js`,
@@ -582,6 +582,11 @@
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       const entry = el("div");
+      const news = el("div");
+      const day = el("time", "", "2026-12-24");
+      day.dateTime = "2026-12-24";
+      news.append(day, el("b", "", "Docs"), el("span", "", "The names under Top counterparties are in the same order as in Figma, and Google Ads is إعلانات جوجل in Arabic."));
+      entries.append(news);
       const time = el("time", "", "2026-12-23");
       time.dateTime = "2026-12-23";
       entry.append(time, el("b", "", "Docs"), el("span", "", "Page rebuilt from the real components, now also in Arabic, with Home, Cash flow and Sales screens. The line chart works with the keyboard, and more money out shows an arrow up in red."));

@@ -49,7 +49,7 @@
     [label("Empty query", "Recent items, top actions and Go to. Never a blank box."), menu({})],
     [label("Typing", "Results filter on every key and the match is highlighted."), menu({ query: "nour" })],
     [label("Scoped", "Tab picks a scope. Backspace on an empty field removes it."), menu({ scope: "Cards" })],
-    [label("Loading", "A spinner while server results load. Local results show at once."), menu({ query: "nour", loading: true })],
+    [label("Loading", "A spinner while server results load. Local results show at once."), menu({ query: "SA44", loading: true })],
     [label("No results", "Says what was searched and offers support."), menu({ query: "zzz" })],
     [label("Arabic"), box("cm-stack", menu({ lang: "ar" }), menu({ lang: "ar", query: "نور" }))],
   ]));

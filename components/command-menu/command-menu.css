@@ -36,12 +36,6 @@
   flex: none;
 }
 
-/* Figma keeps the send icon as drawn in Arabic rows. */
-[dir="rtl"] .command-menu-row .hala-icon[data-mirror="true"],
-.command-menu-row[dir="rtl"] .hala-icon[data-mirror="true"] {
-  transform: none;
-}
-
 /* Field */
 
 .command-menu-field {
@@ -123,7 +117,7 @@
 }
 
 .command-menu-input::placeholder {
-  color: var(--control-border);
+  color: var(--text-placeholder);
 }
 
 .command-menu[data-variant="mobile"] .command-menu-input {
@@ -131,22 +125,17 @@
   line-height: var(--type-body-regular-line);
 }
 
-.command-menu[data-variant="mobile"] .command-menu-input::placeholder {
-  color: var(--text-placeholder);
-}
-
 .command-menu-input:focus {
   outline: 0;
 }
 
-.command-menu-spin {
+.command-menu .command-menu-spin {
   display: none;
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
-  animation: command-menu-spin var(--motion-spin) linear infinite;
 }
 
-.command-menu-spin[data-on="true"] {
+.command-menu .command-menu-spin[data-on="true"] {
   display: block;
 }
 
@@ -383,7 +372,7 @@
 .command-menu-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--icon-gap-inline);
+  gap: var(--space-4);
   flex: none;
 }
 
@@ -484,10 +473,4 @@
   flex: 1;
   min-width: 0;
   color: var(--text-placeholder);
-}
-
-@keyframes command-menu-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }

@@ -166,7 +166,7 @@ button.dt-th:hover,
 .dt-th[data-state="hover"] { color: var(--text-secondary); }
 .dt-th[data-sort="asc"],
 .dt-th[data-sort="desc"] { color: var(--text-primary); }
-.dt-head .dt-cell:has(button.dt-th:hover) { background: var(--background-hover); }
+.dt-head .dt-cell:has(button.dt-th:hover) { background: var(--background-hover); border-radius: var(--radius-4); }
 .dt-th:focus-visible,
 .dt-th[data-state="focus"] { outline: var(--focus-ring); outline-offset: var(--space-4); border-radius: var(--radius-4); }
 

@@ -387,7 +387,7 @@
       ["Success", "--success", () => fireToast("success", "Beneficiary added", "Khalid Al-Harbi · Al Rajhi Bank")],
       ["With action", "--success", () => fireToast("success", "Invoice sent", "INV-2041 to Nour Trading", "Copy link")],
       ["Info", "--info", () => fireToast("info", "Export started", "We'll email the CSV when it's ready.")],
-      ["Error", "--error", () => fireToast("error", "Couldn't freeze card", "Check your connection and try again.", "Retry")],
+      ["Error", "--error", () => fireToast("error", "Couldn't freeze card", "Check your connection and try again.", "Try again")],
       ["Loading → success", "--text-disabled", () => {
         const id = fireToast("neutral", "Sending SAR 25,000…", "To Nour Trading · SNB", "", { loading: true, dur: 0 });
         setTimeout(() => {
@@ -411,7 +411,7 @@
       ["static-default", "success", "Changes saved", ""],
       ["static-action", "success", "Card frozen", "Undo"],
       ["static-info", "info", "Statement is generating", ""],
-      ["static-error", "error", "Upload failed", "Retry"],
+      ["static-error", "error", "Upload failed", "Try again"],
     ].forEach(([name, tone, title, action]) => {
       mount(name).append(createFeedback({ kind: "toast", tone, title, action, dismissible: tone === "error" }));
     });
@@ -656,7 +656,7 @@
     root.append(
       createFeedback({ kind: "snackbar", tone: "success", title: "Card details copied" }),
       createFeedback({ kind: "snackbar", tone: "success", title: "Beneficiary deleted", action: "Undo" }),
-      createFeedback({ kind: "snackbar", tone: "error", title: "No connection. Changes not saved.", action: "Retry" }),
+      createFeedback({ kind: "snackbar", tone: "error", title: "No connection. Changes not saved.", action: "Try again" }),
       createFeedback({ kind: "snackbar", tone: "success", title: money("Transfer of SAR 25,000 scheduled for Sunday 18 Oct, 9:00 am."), action: "View", icon: false }),
     );
   }

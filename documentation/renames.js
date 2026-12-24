@@ -33,7 +33,7 @@
       ["--radius-2xl", "--radius-24"],
       ["--radius-sheet", "--radius-28"],
       ["--radius-badge", "--radius-6"],
-      ["--radius-check", "--radius-5"],
+      ["--radius-check", "--radius-4"],
       ["--size-input-sm", "--size-field-small"],
       ["--size-badge-dot-lg", "--size-badge-dot-large"],
       ["--size-avatar-sm", "--size-avatar-small"],

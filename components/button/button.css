@@ -581,8 +581,8 @@
 .button[data-role="amount"][data-selected="true"],
 .button[data-role="amount"][data-selected="true"]:hover,
 .button[data-role="amount"][data-selected="true"]:active {
-  background: var(--action-soft);
-  color: var(--action-primary);
+  background: var(--background-selected);
+  color: var(--text-selected);
   --icon-secondary: currentColor;
   transform: none;
 }
@@ -611,8 +611,8 @@
 .button[data-role="filter"][data-selected="true"],
 .button[data-role="filter"][data-selected="true"]:hover,
 .button[data-role="filter"][data-selected="true"]:active {
-  background: var(--action-soft);
-  color: var(--action-primary);
+  background: var(--background-selected);
+  color: var(--text-selected);
   --icon-secondary: currentColor;
   border-color: var(--action-primary);
   transform: none;

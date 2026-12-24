@@ -45,6 +45,8 @@
     ["tertiary", "Tertiary", "--text-tertiary", "--text-tertiary", "Quiet marks", ""],
     ["brand", "Brand", "--text-selected", "--text-selected", "The chosen item, brand tiles", ""],
     ["error", "Error", "--status-error-text", "--status-error-text", "Declined, failed, delete", ""],
+    ["info", "Info", "--status-info-text", "--status-info-text", "Info tiles and notes", ""],
+    ["warning", "Warning", "--status-warning-text", "--status-warning-text", "Warning tiles, near a limit", ""],
     ["disabled", "Disabled", "--text-disabled", "--text-disabled", "Anything people cannot press now", ""],
     ["on-inverse", "On inverse", "--text-on-inverse", "--text-on-inverse", "On ink: snackbar, ink button", "--background-inverse"],
     ["on-action", "On action", "--text-on-action", "--text-on-action", "On green: primary button", "--action-primary"],
@@ -340,7 +342,7 @@
     page: "icons",
     group: ["Foundations", "#space"],
     title: "Icons",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "One set for web, iOS and Android: rounded lines, one weight, two tones.",
     figma: `${FIGMA_FILE}?node-id=142-28`,
     source: `${REPO}/icons/api.js`,
@@ -662,11 +664,13 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Figma", "Two new icon colours: Info and Warning. There are ten now."],
+        ["2026-12-24", "Code", "Bar chart, Email, Forward and Share are now the Figma drawings."],
         ["2026-12-23", "Code", "Account, Wallet, Savings, Trend up, Trend down, Delivery, Email and Phone are now the Figma drawings. Their lines were thinner before."],
         ["2026-12-23", "Code", "The loading ring of the button, the accordion and the spinner has the Figma line and shape."],
         ["2026-12-23", "Code", "Inside components, dark icons have the lighter second tone from Figma."],
         ["2026-12-23", "Code", "Face ID is the face from Figma, on buttons and on the keypad. Next and Previous are the plain Figma chevrons."],
-        ["2026-12-23", "Docs", "Page rebuilt: search, sizes, the eight icon colours from Figma, animated icons, and iOS and Android code."],
+        ["2026-12-23", "Docs", "Page rebuilt: search, sizes, the icon colours from Figma, animated icons, and iOS and Android code."],
       ]));
 
       document.addEventListener("docs:modes", (event) => {

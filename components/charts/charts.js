@@ -100,7 +100,7 @@
   /* "Payroll due ⃁ 340,000": the label of a threshold, then its amount with the Riyal sign. */
   function dueLabel(className, lang, value, text) {
     const node = el("span", className);
-    node.append(el("span", "", text || (lang === "ar" ? "الرواتب" : "Payroll due")), window.createAmount ? createAmount(value, { size: "xs", whole: true }) : String(value));
+    node.append(el("span", "", text || (lang === "ar" ? "الرواتب المستحقة" : "Payroll due")), window.createAmount ? createAmount(value, { size: "xs", whole: true }) : String(value));
     return node;
   }
 
@@ -917,9 +917,9 @@
     const lang = options.lang === "ar" ? "ar" : "en";
     const rows = options.rows || [
       { label: "Nour Trading Co", labelAr: "نور للتجارة", values: [12, 18, 15, 22, 25, 21, 25], amount: 25000, change: "+ 19%", tone: "up" },
-      { label: "Google Ads", labelAr: "إعلانات غوغل", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], amount: 2000, change: "− 9%", tone: "up" },
+      { label: "Google Ads", labelAr: "إعلانات جوجل", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], amount: 2000, change: "− 9%", tone: "up" },
       { label: "Careem Business", labelAr: "كريم للأعمال", values: [0.8, 1.1, 1.4, 1.2, 1.7, 2.1, 2.4], amount: 2412.75, change: "+ 34%", tone: "down" },
-      { label: "Elm Software", labelAr: "علم", values: [12, 12, 12, 12, 12, 12, 12], amount: 12000, change: "0%", tone: "flat" },
+      { label: "Elm Software", labelAr: "علم للبرمجيات", values: [12, 12, 12, 12, 12, 12, 12], amount: 12000, change: "0%", tone: "flat" },
     ];
     const root = el("div", "ch-lsparks");
     root.lang = lang;

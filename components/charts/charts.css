@@ -553,7 +553,7 @@
 .ch-flow-bar {
   flex: 1;
   max-width: var(--space-16);
-  border-radius: var(--radius-5) var(--radius-5) var(--radius-4) var(--radius-4);
+  border-radius: var(--radius-6) var(--radius-6) var(--radius-2) var(--radius-2);
 }
 
 .ch-flow-bar[data-series="in"] { background: var(--chart-1); }

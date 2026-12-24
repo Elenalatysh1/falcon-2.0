@@ -6,7 +6,7 @@
     { en: "Today · 19 Oct", ar: "اليوم · 19 أكتوبر", total: 12136, rows: [
       { id: "albaik", merchant: "Al Baik · Olaya", ar: "البيك · العليا", time: "12:41", method: "mada •• 3301", amount: 64, flow: "out", status: "Pending", tone: 4, category: "Food and drinks" },
       { id: "almarai", merchant: "Almarai Supply Co.", ar: "المراعي للتوريد", time: "10:05", method: "Transfer", amount: 12500, flow: "in", status: "Settled", tone: 2, category: "Sales" },
-      { id: "stc", merchant: "STC Pay top-up", ar: "شحن STC Pay", time: "09:12", method: "Visa •• 1951", amount: 300, flow: "out", status: "Pending", tone: 3, category: "Wallet" },
+      { id: "stc", merchant: "STC Pay top-up", ar: "شحن STC Pay", time: "09:12", method: "Visa •• 1951", amount: 300, flow: "out", status: "Settled", tone: 3, category: "Wallet" },
     ] },
     { en: "Yesterday · 18 Oct", ar: "أمس · 18 أكتوبر", total: 42.5, rows: [
       { id: "jarir", merchant: "Jarir Bookstore", ar: "مكتبة جرير", time: "18:30", method: "Visa •• 1951", amount: 1149, flow: "declined", status: "Declined", tone: 1, category: "Office" },

@@ -837,7 +837,7 @@
       ["Loading", "skeleton"],
       ["Empty · first use", "No cards yet", "Create a card to start spending.", "Create card", "success", "plus"],
       ["No results · filtered", "Nothing matches", "Try fewer filters.", "Clear filters", "neutral", "search"],
-      ["Error", "Couldn't load transactions", "Check your connection.", "Retry", "danger", "triangle-alert"],
+      ["Error", "Couldn't load transactions", "Check your connection.", "Try again", "danger", "triangle-alert"],
     ];
     states.forEach(([kicker, title, body, button, tone, glyph]) => {
       const card = el("div", "tbl-state");
@@ -968,7 +968,7 @@
     [
       ["Olaya · Counter 1", "T-0412", "Online", "success", [["Today", 18420], ["Payments", "214"], ["Last seen", "2 min"]]],
       ["Olaya · Drive-thru", "T-0413", "Low paper", "warning", [["Today", 9105], ["Payments", "131"], ["Last seen", "5 min"]]],
-      ["Malqa · Counter", "T-0521", "Offline", "danger", [["Today", 0], ["Payments", "0"], ["Last seen", "3 h"]]],
+      ["Al Malqa · Counter", "T-0521", "Offline", "danger", [["Today", 0], ["Payments", "0"], ["Last seen", "3 h"]]],
     ].forEach(([name, id, status, tone, metrics]) => {
       const card = el("div", "tbl-terminal");
       const top = el("div", "tbl-terminal-top");

@@ -200,7 +200,7 @@
         tile("More", "more", { quiet: true }), tile("Refresh", "refresh"), tile("Download", "download", { variant: "secondary" }),
         tile("Expand", "expand"), tile("Close", "close")],
       ["Chips · 28", chips()],
-      ["Chips · Arabic", rtl(...[["مُسدَّد", true], ["معلّق", false], ["مسترد", false], ["مدى", false]]
+      ["Chips · Arabic", rtl(...[["مُسدَّد", true], ["معلّق", false], ["مُسترد", false], ["مدى", false]]
         .map(([label, selected]) => createButton({ label, variant: "secondary", size: "xs", role: "chip", selected })))],
     ]));
   }

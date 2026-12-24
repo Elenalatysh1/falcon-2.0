@@ -79,7 +79,7 @@
       otpDesc: "أُرسل برسالة نصية إلى ",
       prompt: "لم يصلك الرمز؟",
       resend: "إعادة الإرسال",
-      resendIn: "إعادة الإرسال",
+      resendIn: "إعادة الإرسال خلال",
       wrong: "الرمز غير صحيح. تحقق منه وحاول مرة أخرى.",
       verified: "تم التحقق من الرمز",
       missing: "أدخل الأرقام الستة كاملة.",
@@ -152,7 +152,7 @@
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = COPY[lang];
     const recipient = options.recipient || (lang === "ar" ? "شركة المراعي للتوريد" : "Almarai Supply Co.");
-    const from = options.from || (lang === "ar" ? "هلا للأعمال •• 1951" : "Hala Business •• 1951");
+    const from = options.from || (lang === "ar" ? "هلا للأعمال \u200e•• 1951" : "Hala Business •• 1951");
     const purpose = options.purpose || (lang === "ar" ? "دفعة مورّد" : "Supplier payment");
     const amount = options.amount == null ? 8250 : options.amount;
     const fee = options.fee == null ? 0 : options.fee;

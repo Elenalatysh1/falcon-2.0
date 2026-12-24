@@ -90,11 +90,11 @@
       crumbs: ["الرئيسية", "التحويلات", "تحويل جديد"], done: ["الرئيسية", "التحويلات", "TRF-88213"],
       send: "إرسال الأموال", note: "ادفع لمورد أو منشأة أخرى من حسابك في هلا.",
       to: "إلى", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", supplier: "شركة المراعي للتوريد", bank: "مصرف الراجحي",
-      from: "من", account: "هلا للأعمال •• 1951", fee: "الرسوم", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي",
+      from: "من", account: "هلا للأعمال \u200e•• 1951", fee: "الرسوم", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي",
       arrives: "الوصول", soon: "خلال دقائق", later: "بعد الموافقة", reference: "الرقم المرجعي",
       draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", next: "متابعة", approveNext: "متابعة · تحتاج موافقة", empty: "أدخل المبلغ", over: "الرصيد لا يكفي",
       review: "مراجعة التحويل", transfer: "التحويل", share: "مشاركة الإيصال",
-      people: [["المراعي", "م", "الراجحي · SA44 •••• 8812", 1], ["STC", "س", "الراجحي · SA03 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 •••• 1951", 3]],
+      people: [["المراعي", "م", "الراجحي · SA44 •••• 8812", 1], ["إس تي سي", "س", "الراجحي · SA03 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 •••• 1951", 3]],
       events: [["أُنشئ", "منى الحربي", "12:41"], ["تمت الموافقة", "فيصل أ.", "12:52"], ["أُرسل إلى البنك", "عبر سريع", "12:53"], ["وصل", "المراعي · الراجحي", "12:53"]],
       returned: "أُعيد", rejectedBy: "لم يتمكن البنك من قبوله",
       heads: ["بانتظار موافقة فيصل", "تمت الموافقة. جارٍ الإرسال إلى مصرف الراجحي", "أُرسل. يصل خلال دقائق", "وصل إلى المراعي الساعة 12:53"],
@@ -103,10 +103,10 @@
       amountField: "المبلغ", available: "المتاح \uE100 45,000.00", approval: "ما فوق \uE100 5,000.00 يحتاج موافقة فيصل أ.", tooMuch: "المبلغ أكبر من رصيدك. قلّل المبلغ أو أضف أموالاً.",
       today: "اليوم", sunday: "الأحد، 18 أكتوبر",
       rows: [
-        ["البيك · العليا", "12:41 · مدى •• 3301", 86.25, "in", "", "", "ب", 1],
-        ["نور للتجارة", "09:30 · الراجحي •• 7519", 25000, "out", "معلّق", "pending", "ن", 2],
-        ["كريم", "08:15 · فيزا •• 2086", 38.5, "in", "مُسترد", "neutral", "ك", 3],
-        ["أمازون", "07:52 · فيزا •• 4417", 420, "declined", "مرفوض", "declined", "أ", 4],
+        ["البيك · العليا", "12:41 · مدى \u200e•• 3301", 86.25, "in", "", "", "ب", 1],
+        ["نور للتجارة", "09:30 · الراجحي \u200e•• 7519", 25000, "out", "معلّق", "pending", "ن", 2],
+        ["كريم", "08:15 · فيزا \u200e•• 2086", 38.5, "in", "مُسترد", "neutral", "ك", 3],
+        ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "مرفوض", "declined", "أ", 4],
       ],
       older: ["الرواتب · أكتوبر", "42 موظفاً · حماية الأجور", 186400, "out", "مجدول", "scheduled", "ر", 5],
       alertNormal: "لا يمكن إلغاء التحويل بعد إرساله. تحقق من الآيبان أولاً.",
@@ -701,7 +701,7 @@
     page: "fintech",
     group: ["Patterns", "#card"],
     title: "Fintech core",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "How money is typed, checked, approved and followed.",
     figma: `${FIGMA_FILE}?node-id=435-383`,
     source: `${REPO}/documentation/fintech.js`,
@@ -847,7 +847,7 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
-      [["2026-12-23", "Docs", "Page rebuilt from the real components. One transfer can be followed from the amount to the end, on web and in the app. The example amounts and the approval limit are now the ones in Figma."]].forEach(([date, where, text]) => {
+      [["2026-12-24", "Docs", "In Arabic, the dots come before the last four digits, as in Figma, and STC is إس تي سي."], ["2026-12-23", "Docs", "Page rebuilt from the real components. One transfer can be followed from the amount to the end, on web and in the app. The example amounts and the approval limit are now the ones in Figma."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

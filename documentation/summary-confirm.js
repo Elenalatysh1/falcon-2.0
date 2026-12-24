@@ -41,8 +41,8 @@
       },
       cards: {
         crumbs: ["Cards", "Order cards"], steps: ["Card type", "Design", "Review"], title: "Review order", note: "The cards are printed as soon as you pay.",
-        facts: "Card details", rows: [["Card", "Platinum Purchase Card"], ["Type", "Physical · pre-printed"], ["Design", "Najdi · Diriyah"], ["Cards", String(CARDS)], ["Delivery", "3 business days"]],
-        name: "Platinum Purchase Card", type: "Physical · pre-printed", sum: "Order total", fee: `Issuance fee (${CARDS} cards)`, paid: "Paid from", action: "Confirm and pay", agree: "I agree to the card terms and fees.",
+        facts: "Card details", rows: [["Card", "Hurr Business · Najdi"], ["Type", "Physical · pre-printed"], ["Design", "Najdi · Diriyah"], ["Cards", String(CARDS)], ["Delivery", "3 business days"]],
+        name: "Hurr Business · Najdi", type: "Physical · pre-printed", sum: "Order total", fee: `Issuance fee (${CARDS} cards)`, paid: "Paid from", action: "Confirm and pay", agree: "I agree to the card terms and fees.",
         bar: "Order cards", doneTitle: "Order placed", done: "The 12 cards arrive in 3 business days.", go: "Track order",
       },
       request: {
@@ -61,7 +61,7 @@
     },
     ar: {
       to: "إلى", bank: "البنك", iban: "الآيبان", from: "من", purpose: "الغرض", arrives: "الوصول", amount: "المبلغ", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي", reference: "الرقم المرجعي",
-      supplier: "شركة المراعي للتوريد", bankName: "مصرف الراجحي", account: "هلا للأعمال •• 1951", supply: "دفعة مورّد", soon: "خلال دقائق", later: "بعد الموافقة",
+      supplier: "شركة المراعي للتوريد", bankName: "مصرف الراجحي", account: "هلا للأعمال \u200e•• 1951", supply: "دفعة مورّد", soon: "خلال دقائق", later: "بعد الموافقة",
       date: "19 أكتوبر 2026، 12:41", approver: "فيصل أ.",
       terms: ["بالضغط على «", "»، فإنك توافق على ", "شروط الخدمة", " وتؤكد أنك قرأت ", "سياسة الخصوصية", "."],
       next: "ماذا يحدث بعد ذلك", cancel: "إلغاء",
@@ -77,8 +77,8 @@
       },
       cards: {
         crumbs: ["البطاقات", "طلب بطاقات"], steps: ["نوع البطاقة", "التصميم", "المراجعة"], title: "مراجعة الطلب", note: "تُطبع البطاقات فور الدفع.",
-        facts: "بيانات البطاقة", rows: [["البطاقة", "بطاقة المشتريات البلاتينية"], ["النوع", "فعلية · مطبوعة مسبقاً"], ["التصميم", "الشرفات النجدية · الدرعية"], ["عدد البطاقات", String(CARDS)], ["التوصيل", "3 أيام عمل"]],
-        name: "بطاقة المشتريات البلاتينية", type: "فعلية · مطبوعة مسبقاً", sum: "إجمالي الطلب", fee: `رسوم الإصدار (${CARDS} بطاقة)`, paid: "الدفع من", action: "تأكيد ودفع", agree: "أوافق على شروط البطاقة والرسوم.",
+        facts: "بيانات البطاقة", rows: [["البطاقة", "حُر للأعمال · نجدي"], ["النوع", "فعلية · مطبوعة مسبقاً"], ["التصميم", "الشرفات النجدية · الدرعية"], ["عدد البطاقات", String(CARDS)], ["التوصيل", "3 أيام عمل"]],
+        name: "حُر للأعمال · نجدي", type: "فعلية · مطبوعة مسبقاً", sum: "إجمالي الطلب", fee: `رسوم الإصدار (${CARDS} بطاقة)`, paid: "الدفع من", action: "تأكيد ودفع", agree: "أوافق على شروط البطاقة والرسوم.",
         bar: "طلب بطاقات", doneTitle: "تم الطلب", done: "تصل 12 بطاقة خلال 3 أيام عمل.", go: "تتبع الطلب",
       },
       request: {
@@ -295,7 +295,7 @@
       const t = T[lang];
       bar.prepend(window.createChoice({ kind: "checkbox", label: own.agree }));
       return phone({ ...common, footer: [bar], body: [window.createCardOfferSummary({
-        lang, product: "platinum", name: own.name, type: own.type, facts: own.rows.slice(2),
+        lang, product: "hurr-najdi", name: own.name, type: own.type, facts: own.rows.slice(2),
         fees: [{ label: own.fee, amount: ISSUE }, { label: t.vat, amount: VAT }],
       })] });
     }
@@ -485,7 +485,7 @@
     page: "summary-confirm",
     group: ["Patterns", "#card"],
     title: "Summary and confirmation",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "The last check before money moves or a request is sent.",
     figma: `${FIGMA_FILE}?node-id=6977-93430`,
     source: `${REPO}/documentation/summary-confirm.js`,
@@ -686,13 +686,14 @@
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["Docs", "The example card is Hurr Business, Najdi design, like the Order card screens in Figma.", "2026-12-24"],
         ["Figma", "The page, its header and its cards now turn dark. On a phone the steps read “Step 3 of 3”, and the Arabic pages are complete."],
         ["Code", "The page behind a flow is background/primary in Dark, no longer black. Permission badges carry an icon, and the terms use text/primary."],
         ["Docs", "Page rebuilt from the Figma templates and the real components, now also in Arabic. The card order, the invite and the web page on a phone are new, and the approval limit is the one in Figma."],
-      ].forEach(([where, text]) => {
+      ].forEach(([where, text, date = "2026-12-23"]) => {
         const entry = el("div");
-        const time = el("time", "", "2026-12-23");
-        time.dateTime = "2026-12-23";
+        const time = el("time", "", date);
+        time.dateTime = date;
         entry.append(time, el("b", "", where), el("span", "", text));
         entries.append(entry);
       });

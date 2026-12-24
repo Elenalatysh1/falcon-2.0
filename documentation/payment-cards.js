@@ -9,14 +9,14 @@
     { product: "hurr-sadu", title: "Hurr Business", owner: "Faisal A.", last4: "5842", state: "active", spent: 18000, limit: 20000 },
   ];
   const DESIGNS = [
-    { product: "hurr-sadu", title: "Sadu · Bedouin weave", subtitle: "السدو — نجد" },
+    { product: "hurr-sadu", title: "Sadu · Bedouin weave", subtitle: "السدو · نسيج البادية" },
     { product: "hurr-najdi", title: "Najdi parapet · Diriyah", subtitle: "الدرعية" },
-    { product: "hurr-nafud", title: "Nafud dunes · Northern Arabia", subtitle: "كثبان النفود" },
+    { product: "hurr-nafud", title: "Nafud dunes · Empty Quarter", subtitle: "الربع الخالي" },
     { product: "hurr-asiri", title: "Al-Qatt Al-Asiri · Asir", subtitle: "القط العسيري" },
   ];
   const OFFER = {
-    product: "platinum",
-    name: "Platinum Purchase Card",
+    product: "hurr-sadu",
+    name: "Hurr Business · Sadu",
     type: "Physical · pre-printed",
     facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]],
     reference: "042917001824",
@@ -205,14 +205,14 @@
       const wrap = el("div", "pcd-stack");
       let pick = DESIGNS[0].product;
       const preview = el("div", "pcd-preview");
-      let face = createPaymentCard({ product: pick, last4: "7710" });
+      let face = createPaymentCard({ product: pick, last4: "5842" });
       preview.append(face);
       const options = createDesignOptions({
         options: DESIGNS,
         selected: pick,
         onChange: (option) => {
           pick = option.product;
-          const next = createPaymentCard({ product: pick, last4: "7710" });
+          const next = createPaymentCard({ product: pick, last4: "5842" });
           face.replaceWith(next);
           face = next;
         },
@@ -277,7 +277,7 @@
     const options = grid(2);
     [["en", "default"], ["en", "selected"], ["ar", "default"], ["ar", "selected"]].forEach(([lang, state]) => {
       const spec = DESIGNS[0];
-      options.append(still(createDesignOption({ ...spec, titleAr: "السدو · نسيج البادية", subtitleAr: "Sadu · Najd", lang, state })));
+      options.append(still(createDesignOption({ ...spec, titleAr: "السدو · نسيج البادية", subtitleAr: "Sadu · Bedouin weave", lang, state })));
     });
 
     const cards = WALLET.map(({ product, last4, state }) => ({ product, last4, state }));

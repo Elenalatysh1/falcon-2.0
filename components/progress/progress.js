@@ -33,7 +33,7 @@
     ar: {
       of: "من",
       left: "متبقٍ",
-      used: (percent) => `استُخدم ${percent}%`,
+      used: (percent) => `استُخدم \u200e${percent}%`,
       over: "تجاوز بمقدار",
       frozen: "مجمّدة — الإنفاق متوقف",
       step: (index, count) => `الخطوة ${index} من ${count}`,

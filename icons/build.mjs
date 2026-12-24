@@ -61,8 +61,8 @@ for (const key of Object.keys(animatedSums)) {
   if (!animated[key.split("/")[1]]) throw new Error(`${key}: in animated-sums.json but not exported`);
 }
 
-/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can. */
-const renamed = { delete: "backspace" };
+/** Hala names that clash with a HALA DNA name for a different icon. HALA DNA "delete" stays the trash can, and "share" is the arrow out of a box: the Hala "share" drawing is a bolt. */
+const renamed = { delete: "backspace", share: "flash" };
 for (const [from, to] of Object.entries(renamed)) {
   hala[to] = hala[from];
   delete hala[from];
@@ -94,7 +94,7 @@ const catalog = {
   outgoing: "arrow-up",
   "trend-up": "trending-up",
   "trend-down": "trending-down",
-  "bar-chart": "chart",
+  "bar-chart": "chart-column",
   "line-chart": "chart-line",
   percent: "percent",
   refund: "undo",
@@ -109,7 +109,7 @@ const catalog = {
   copy: "copy",
   download: "import",
   upload: "export",
-  share: "share",
+  share: "arrow-up-from-square",
   filter: "filter",
   adjust: "setting-4",
   search: "search-normal",
@@ -143,7 +143,7 @@ const catalog = {
   camera: "camera",
   image: "gallery",
   attachment: "paperclip",
-  email: "mail",
+  email: "envelope",
   phone: "phone",
   chat: "comment",
   language: "language-square",
@@ -153,7 +153,7 @@ const catalog = {
   gift: "gift",
   sparkles: "magic-star",
   back: "arrow-left",
-  forward: "arrow-right",
+  forward: "chevron-right",
   expand: "arrow-down",
   next: "chevron-right",
   previous: "chevron-left",
@@ -187,10 +187,9 @@ const aliases = {
   "arrow-up-right": "arrow-up",
   "at-sign": "at",
   banknote: "circle-dollar",
-  "bar-chart": "chart",
+  "bar-chart": "chart-column",
   "bell-off": "bell-slash",
   "calendar-days": "calendar-2",
-  "chart-column": "chart",
   check: "check-2",
   "circle-alert": "circle-exclamation",
   "circle-help": "message-question",
@@ -230,7 +229,7 @@ const aliases = {
   "search-x": "search-status",
   send: "send-2",
   settings: "setting-2",
-  "share-2": "share",
+  "share-2": "arrow-up-from-square",
   "shield-check": "verify",
   "sliders-horizontal": "setting-4",
   smile: "face-smile",

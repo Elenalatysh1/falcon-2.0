@@ -25,26 +25,26 @@
   const METHODS = ["mada", "Visa", "Apple Pay", "Transfer"];
   const BRANCHES = [
     ["Olaya", 412],
-    ["Malqa", 228],
+    ["Al Malqa", 228],
     ["Jeddah Corniche", 301],
     ["Khobar Mall", 96],
   ];
-  const TX_BRANCHES = ["Olaya", "Malqa", "Jeddah", "Online"];
+  const TX_BRANCHES = ["Olaya", "Al Malqa", "Jeddah", "Online"];
   const CARDS = ["Marketing •• 4417", "Operations •• 2086"];
   const AMOUNTS = [
     ["any", "Any", "0%", "0%", "Any", "Any"],
     ["lt", "< 500", "0%", "90%", "0", "500"],
-    ["mid", "500 – 5k", "10%", "55%", "500", "5,000"],
-    ["gt", "> 5k", "45%", "0%", "5,000", "Any"],
+    ["mid", "500 – 5,000", "10%", "55%", "500", "5,000"],
+    ["gt", "> 5,000", "45%", "0%", "5,000", "Any"],
   ];
   const DAY = { Today: 0, Yesterday: 1, "12 Oct": 3, "11 Oct": 4 };
   const TRANSACTIONS = [
     ["Al Baik · Olaya", "Today 12:41", "Today", "Olaya", "mada", 86.25, "Settled", "Marketing •• 4417", "البيك · العليا"],
-    ["Jarir Bookstore", "Today 11:08", "Today", "Malqa", "Visa", -1249, "Settled", "Operations •• 2086", "مكتبة جرير"],
+    ["Jarir Bookstore", "Today 11:08", "Today", "Al Malqa", "Visa", -1249, "Settled", "Operations •• 2086", "مكتبة جرير"],
     ["Nour Trading", "Today 09:30", "Today", "Olaya", "Transfer", -25000, "Pending", "", "نور للتجارة"],
     ["Careem", "Yesterday", "Yesterday", "Jeddah", "Visa", -38.5, "Settled", "Operations •• 2086", "كريم"],
     ["Online store #2041", "Yesterday", "Yesterday", "Online", "Apple Pay", 420, "Settled", "Marketing •• 4417", "المتجر #2041"],
-    ["Hungerstation", "12 Oct", "12 Oct", "Malqa", "mada", 212, "Refunded", "Marketing •• 4417", "هنقرستيشن"],
+    ["Hungerstation", "12 Oct", "12 Oct", "Al Malqa", "mada", 212, "Refunded", "Marketing •• 4417", "هنقرستيشن"],
     ["STC Pay top-up", "12 Oct", "12 Oct", "Online", "Transfer", -5000, "Declined", "", "شحن STC Pay"],
     ["Panda", "11 Oct", "11 Oct", "Jeddah", "mada", -640.75, "Settled", "Marketing •• 4417", "بنده"],
   ].map(([merchant, when, day, branch, method, amount, status, card, merchantAr]) => ({
@@ -79,11 +79,11 @@
     "Last 30 days": "آخر 30 يوماً", Settled: "مُسدَّد", Declined: "مرفوضة", mada: "مدى",
     "No transactions match these filters": "لا توجد عمليات تطابق هذه الفلاتر",
     "Try removing a filter or clearing them all.": "جرّب إزالة فلتر أو مسح جميع الفلاتر.",
-    Olaya: "العليا", Malqa: "الملقا", "Jeddah Corniche": "كورنيش جدة", "Khobar Mall": "الخبر مول", Jeddah: "جدة", Online: "أونلاين",
+    Olaya: "العليا", "Al Malqa": "الملقا", "Jeddah Corniche": "كورنيش جدة", "Khobar Mall": "الخبر مول", Jeddah: "جدة", Online: "أونلاين",
     All: "الكل", Min: "الحد الأدنى", Max: "الحد الأعلى",
     "Presets first; slider and fields stay in sync.": "الخيارات الجاهزة أولاً، والشريط والحقول متزامنة.",
     Type: "النوع", Branch: "الفرع", Card: "البطاقة", "Money in": "وارد", "Money out": "صادر",
-    "Marketing •• 4417": "التسويق •• 4417", "Operations •• 2086": "العمليات •• 2086",
+    "Marketing •• 4417": "التسويق \u200e•• 4417", "Operations •• 2086": "العمليات \u200e•• 2086",
     "POS sales": "مبيعات نقاط البيع", "vs previous period": "مقارنة بالفترة السابقة", "Compare to previous": "مقارنة بالسابق",
     POS: "نقاط البيع", Delivery: "توصيل", "7D": "أسبوع", "1M": "شهر", "3M": "3 أشهر", "1Y": "سنة",
     Active: "نشطة", Frozen: "مجمّدة", Cancelled: "ملغاة", Everyone: "الجميع",
@@ -329,7 +329,7 @@
 
   function createBranchMenu(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
-    const selected = new Set(["Olaya", "Malqa"]);
+    const selected = new Set(["Olaya", "Al Malqa"]);
     let query = "";
     const menu = el("div", "flt-menu flt-multi");
     menu.setAttribute("role", "group");
@@ -407,7 +407,15 @@
         current = value;
         paint();
       });
-      if (value !== "any") button.querySelector(".button-label").dir = "ltr";
+      if (value !== "any") {
+        /* The riyal mark, then the sign, then the number. The same order in Arabic. */
+        const text = button.querySelector(".button-label");
+        const mark = el("span", "list-sar");
+        mark.setAttribute("aria-hidden", "true");
+        text.dir = "ltr";
+        text.classList.add("flt-money");
+        text.prepend(mark);
+      }
       button.setAttribute("role", "radio");
       presets.append(button);
       return button;
