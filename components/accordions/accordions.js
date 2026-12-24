@@ -108,6 +108,7 @@
       if (item.state === "hover" || item.state === "focus") trigger.dataset.state = item.state;
       if (!interactive) trigger.tabIndex = -1;
       if (disabled) trigger.disabled = true;
+      if (loading) trigger.setAttribute("aria-busy", "true");
 
       if (item.icon) {
         const tile = document.createElement("span");

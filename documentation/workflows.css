@@ -1,8 +1,5 @@
-/* Workflows docs page. The step screens come from screens.css, the stage card and facts from typography.css and space.css. */
+/* Workflows docs page. The step screens come from screens.css, the facts from typography.css and space.css. */
 
-.wf-stage { overflow: hidden; }
-.wf-shot { display: grid; justify-items: center; min-inline-size: 0; padding: var(--space-16); --size-phone: calc(var(--space-56) * 16); }
-.wf-shot > .scr-fit { inline-size: 100%; }
 .wf-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
 .wf-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-32) var(--space-16); --size-phone: calc(var(--space-56) * 16); }
 .wf-phone { display: flex; justify-content: center; min-inline-size: 0; }
@@ -62,13 +59,14 @@
 @media (max-width: 760px) {
   .wf-detail { grid-template-columns: minmax(0, 1fr); padding: var(--space-16); }
 }
-@media (max-width: 699px) {
-  .wf-shot { padding-inline: 0; }
-  [data-page="workflows"] .wf-shot > .studio-device { zoom: 0.6; }
-}
-@media (max-width: 429px) {
-  [data-page="workflows"] .wf-shot > .studio-device { zoom: 0.52; }
-}
 @media (max-width: 389px) {
   [data-page="workflows"] .wf-phone > .studio-device { zoom: 0.7; }
 }
+
+/* The rule cards. */
+[data-page="workflows"] .wf-ending { display: grid; justify-items: end; gap: var(--space-16); inline-size: 100%; text-align: start; }
+[data-page="workflows"] .wf-ending > .scr-card { inline-size: 100%; }
+[data-page="workflows"] .wf-words { justify-items: start; text-align: start; }
+[data-page="workflows"] .wf-words > [data-focus] { border-radius: var(--radius-4); outline: var(--focus-ring); outline-offset: var(--space-4); }
+[data-page="workflows"] .studio-ax-panel:has(> .input) { padding-block: var(--space-12); }
+[data-page="workflows"] .studio-ax-panel:has(> .pg-stepper) { padding: var(--space-16); }

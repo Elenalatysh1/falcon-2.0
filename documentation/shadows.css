@@ -1,6 +1,8 @@
 /* Shadows docs page. The stage card, facts and table names come from typography.css and space.css. */
 .sh-stage { background: var(--background-canvas); }
 .sh-box { justify-items: center; min-block-size: 240px; }
+/* The largest shadows reach 90 below their surface. */
+.sh-box[data-room="true"] { padding-block-end: calc(var(--space-48) * 2); }
 .sh-stage .ty-facts { background: var(--background-primary); }
 .sh-value { font-family: var(--font-mono); font-size: var(--type-mono-caption-size); font-weight: var(--font-weight-regular); line-height: var(--type-caption-line); }
 dd > .sh-value { display: block; }
@@ -24,6 +26,8 @@ dd > .sh-value { display: block; }
 .sh-row .sp-head { padding-inline-end: var(--space-16); }
 .sh-cell { position: relative; display: grid; place-items: center; min-block-size: 184px; padding: var(--space-32) var(--space-16); overflow: hidden; border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
 .sh-cell .sh-surface[data-shape="panel"] { inline-size: 160px; block-size: 88px; }
+/* The Dialog shadow reaches 90 below its surface. */
+.sh-cell[data-room="true"] { padding-block: var(--space-48) calc(var(--space-48) * 2); }
 .sh-theme { position: absolute; inset-block-start: var(--space-12); inset-inline-start: var(--space-16); color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
 
 .sh-gallery { display: grid; gap: var(--space-8); }
@@ -33,11 +37,24 @@ dd > .sh-value { display: block; }
 .sh-card { inline-size: 200px; }
 .sh-item small { color: var(--text-secondary); font-size: var(--docs-type-caption-size); }
 
+/* Do and don't, and the accessibility cards */
+.sh-dd-page { display: grid; gap: var(--space-12); inline-size: 100%; max-inline-size: var(--size-card-full-width); padding: var(--space-24) var(--space-16); box-sizing: border-box; border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
+.sh-dd-card { padding-inline: var(--space-8); border-radius: var(--radius-16); background: var(--background-primary); }
+.sh-dd-page[data-wrong="true"] .sh-dd-card { box-shadow: var(--shadow-menu); }
+[data-page="shadows"] .studio-ax-slot > .input { inline-size: 100%; text-align: start; }
+.sh-ax-scrim { inline-size: 100%; overflow: hidden; padding: var(--space-16); border-radius: var(--radius-16); background: linear-gradient(var(--overlay-scrim-modal), var(--overlay-scrim-modal)), var(--background-primary); box-sizing: border-box; }
+.sh-ax-page { display: grid; place-items: center; padding: var(--space-24); border-radius: var(--radius-16); background: var(--background-canvas); }
+.sh-ax-flat * { box-shadow: none !important; }
+.sh-ax-art { position: relative; display: grid; place-items: center; inline-size: 100%; padding: var(--space-32) var(--space-20); overflow: hidden; border-radius: var(--radius-16); background: var(--background-primary); box-sizing: border-box; }
+.sh-ax-art > i { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 50%; background: var(--gradient-hero); }
+.sh-ax-bar { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: var(--space-48); border-radius: var(--radius-pill); background: var(--glass-fill-strong); color: var(--text-primary); font-weight: var(--font-weight-semibold); backdrop-filter: blur(var(--glass-blur)); }
+.sh-ax-bar[data-solid="true"] { background: var(--background-primary); box-shadow: var(--shadow-inset); }
+
 @media (max-width: 800px) {
   .sh-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--space-16); }
   .sh-row .sp-head { grid-column: 1 / -1; }
-  .sh-cell { min-block-size: 152px; }
-  .sh-cell .sh-surface { inline-size: 100%; max-inline-size: 120px; }
+  .sh-cell { grid-template-columns: minmax(0, 1fr); min-block-size: 152px; }
+  .sh-cell .sh-surface { inline-size: 100%; max-inline-size: min(100%, 120px); }
   .sh-cell .sh-surface[data-shape="panel"] { block-size: 72px; }
   [data-page="shadows"] .studio-table { min-inline-size: 720px; }
 }

@@ -10,15 +10,15 @@
 
   const web = [
     ["Overview", [
-      ["Card", "•••• 4821", true],
-      ["Holder", "Nour Trading Co."],
+      ["Card", "•••• 3399", true],
+      ["Holder", "Sara Al Otaibi"],
       ["Status", "Active"],
-      ["Available", money("18,400.00")],
+      ["Available", money("8,000.00")],
     ]],
     ["Limits", [
-      ["Monthly limit", money("25,000.00")],
+      ["Monthly limit", money("20,000.00")],
       ["Per transaction", money("5,000.00")],
-      ["Spent this month", money("6,600.00")],
+      ["Spent this month", money("12,000.00")],
     ]],
     ["Settings", [
       ["Online payments", "On"],
@@ -26,16 +26,16 @@
       ["ATM withdrawals", "Off"],
     ]],
     ["Activity", [
-      ["Oct 21 · Office supplies", money("1,240.00")],
-      ["Oct 19 · Cloud hosting", money("3,180.00")],
-      ["Oct 14 · Courier", money("2,180.00")],
+      ["19 Oct · Office supplies", money("1,249.00")],
+      ["15 Oct · Cloud hosting", money("3,180.00")],
+      ["14 Oct · Courier", money("2,180.00")],
     ]],
   ];
 
   const inbox = [
     ["Tasks", 3, [
       ["Approve transfer", "Nour Trading · due today"],
-      ["Review invoice", "INV-2041 · due Oct 30"],
+      ["Review invoice", "INV-2041 · due 30 Oct"],
       ["Confirm beneficiary", "Al Noor Logistics"],
     ]],
     ["Updates", 4, [
@@ -47,8 +47,8 @@
   ];
 
   const card = [
-    ["Overview", [["Available", money("18,400.00")], ["Status", "Active"]]],
-    ["Limits", [["Monthly", money("25,000.00")], ["Per transaction", money("5,000.00")]]],
+    ["Overview", [["Available", money("8,000.00")], ["Status", "Active"]]],
+    ["Limits", [["Monthly", money("20,000.00")], ["Per transaction", money("5,000.00")]]],
     ["Settings", [["Online payments", "On"], ["ATM withdrawals", "Off"]]],
   ];
 
@@ -60,6 +60,20 @@
     ["Focus", "focus"],
     ["Disabled", "disabled"],
   ];
+
+  const stateNotes = [
+    ["Default", "A view that isn't open. Quiet label, no line."],
+    ["Hover", "Web only. The label moves to text/secondary in 200 ms."],
+    ["Active", "The open view. Heavier label in text/primary and a 2 px line."],
+    ["Pressed", "While the finger or the mouse is down. Heavier label and a grey line."],
+    ["Focus", "Keyboard only. A 2 px ring around the tab."],
+    ["Disabled", "The view can't be opened. Label and counter fade together."],
+  ];
+
+  const labels = {
+    en: { 2: ["Tasks", "Updates"], 3: ["Overview", "Limits", "Settings"], 4: ["Info", "Limits", "Rules", "Log"] },
+    ar: { 2: ["المهام", "التحديثات"], 3: ["نظرة عامة", "الحدود", "الإعدادات"], 4: ["عام", "الحدود", "الضبط", "سجل"] },
+  };
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -167,6 +181,18 @@
     ["Arabic", arabic(cell(phoneArabic()))],
   ]));
 
+  mount("count").append(matrix(
+    ["Hug", "Fill"],
+    ["en", "ar"].flatMap((lang) => [2, 3, 4].map((count) => [`${lang === "ar" ? "Arabic, " : ""}${count} tabs`, [lang, count]])),
+    (fit, [lang, count]) => {
+      const box = el("div", "tbs-count-cell");
+      box.lang = lang;
+      box.dir = lang === "ar" ? "rtl" : "ltr";
+      box.append(createTabs({ label: `${count} tabs, ${fit}`, fit: fit.toLowerCase(), options: labels[lang][count] }));
+      return box;
+    },
+  ));
+
   /* One row per language, one column per Figma state. */
   mount("states").append(matrix(
     states.map(([name]) => name),
@@ -179,4 +205,12 @@
       return box;
     },
   ));
+
+  const notes = el("div", "tbs-notes");
+  stateNotes.forEach(([name, copy]) => {
+    const note = el("div", "tbs-note");
+    note.append(el("strong", "", name), el("span", "", copy));
+    notes.append(note);
+  });
+  mount("states").after(notes);
 })();

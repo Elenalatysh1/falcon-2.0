@@ -5,7 +5,8 @@
  * createFilterPill({ label, state, count, lang })
  *   state: "default" | "hover" | "open" | "applied" | "count" | "disabled"
  * createBranchMenu({ lang }), createAmountMenu({ lang }), createQuickFilters({ lang })
- * createTransactionFilters({ lang, preset })  preset: "default" | "applied" | "empty"
+ * createTransactionFilters({ lang, preset, more })  preset: "default" | "applied" | "empty"
+ *   more: true opens the More filters drawer, with the method in it too.
  * createAppliedFilters({ lang }), createFilterDrawer({ lang })
  * createSalesFilters({ lang }), createCardFilters({ lang })
  * createActivityFilters({ lang })
@@ -76,19 +77,19 @@
     Status: "الحالة", Date: "التاريخ", Method: "الطريقة", "More filters": "فلاتر أخرى",
     "Clear all": "مسح الكل", "Clear all filters": "مسح جميع الفلاتر", Clear: "مسح",
     "Search merchant or amount": "ابحث بالتاجر أو المبلغ", "Search branches": "ابحث في الفروع",
-    "Last 30 days": "آخر 30 يوماً", Settled: "مُسدَّد", Declined: "مرفوضة", mada: "مدى",
+    "Last 30 days": "آخر 30 يوماً", Settled: "مُسدَّد", Declined: "مرفوض", mada: "مدى",
     "No transactions match these filters": "لا توجد عمليات تطابق هذه الفلاتر",
     "Try removing a filter or clearing them all.": "جرّب إزالة فلتر أو مسح جميع الفلاتر.",
     Olaya: "العليا", "Al Malqa": "الملقا", "Jeddah Corniche": "كورنيش جدة", "Khobar Mall": "الخبر مول", Jeddah: "جدة", Online: "أونلاين",
     All: "الكل", Min: "الحد الأدنى", Max: "الحد الأعلى",
     "Presets first; slider and fields stay in sync.": "الخيارات الجاهزة أولاً، والشريط والحقول متزامنة.",
-    Type: "النوع", Branch: "الفرع", Card: "البطاقة", "Money in": "وارد", "Money out": "صادر",
+    Type: "النوع", Branch: "الفرع", Card: "البطاقة", "Money in": "الوارد", "Money out": "الصادر",
     "Marketing •• 4417": "التسويق \u200e•• 4417", "Operations •• 2086": "العمليات \u200e•• 2086",
     "POS sales": "مبيعات نقاط البيع", "vs previous period": "مقارنة بالفترة السابقة", "Compare to previous": "مقارنة بالسابق",
     POS: "نقاط البيع", Delivery: "توصيل", "7D": "أسبوع", "1M": "شهر", "3M": "3 أشهر", "1Y": "سنة",
     Active: "نشطة", Frozen: "مجمّدة", Cancelled: "ملغاة", Everyone: "الجميع",
     "Omar Bakr": "عمر بكر", "Sara Al-Otaibi": "سارة العتيبي", "Fahad Al-Qahtani": "فهد القحطاني",
-    Search: "بحث", Pending: "معلّقة", Refunded: "مستردّة",
+    Search: "بحث", Pending: "معلّق", Refunded: "مُسترد",
     Filters: "الفلاتر", Reset: "إعادة ضبط", "No results · change filters": "لا نتائج · غيّر الفلاتر",
     Visa: "فيزا", Transfer: "تحويل", Merchant: "التاجر", Amount: "المبلغ",
   };
@@ -118,8 +119,22 @@
     return button;
   }
 
-  function counter(value) {
-    if (window.createBadge) return window.createBadge({ variant: "count", tone: "count", size: "sm", value });
+  /* The chips of one group where any number can be on: a filter Button group. */
+  function filterChips(lang, label, options, picked, key, onPick) {
+    /* The group draws its chips again after a press, so they get their names again too: the focus goes back by name. */
+    const name = () => group.querySelectorAll(".button").forEach((button) => {
+      button.classList.add("flt-chip");
+      button.dataset.key = `${key}:${button.dataset.value}`;
+    });
+    const group = window.createButtonGroup({ kind: "filter", label: tr(lang, label), options: options.map((value) => ({ value, label: tr(lang, value) })), value: picked, onChange: (values, item) => { name(); onPick(item.value); } });
+    group.classList.add("flt-chips");
+    name();
+    group.addEventListener("click", (event) => event.stopPropagation());
+    return group;
+  }
+
+  function counter(value, ring = false) {
+    if (window.createBadge) return window.createBadge({ variant: "count", tone: "count", size: "sm", value, ring });
     return el("span", "", String(value));
   }
 
@@ -511,7 +526,7 @@
     });
   }
 
-  function drawerNode(lang, state, total, on) {
+  function drawerNode(lang, state, total, on, method = false) {
     const titleId = nextId("drawer-title");
     const drawer = el("div", "flt-drawer");
     drawer.setAttribute("role", "dialog");
@@ -526,16 +541,14 @@
     const body = el("div", "flt-drawer-body");
     [
       ["Type", ["All", "Money in", "Money out"], "dir", false],
+      ...(method ? [["Method", METHODS, "method", true]] : []),
       ["Branch", TX_BRANCHES, "branch", true],
       ["Card", CARDS, "card", true],
     ].forEach(([label, options, key, multiple]) => {
       const group = el("div", "flt-group");
       group.append(el("span", "flt-group-label", tr(lang, label)));
-      const chips = el("div", "flt-chips");
-      options.forEach((option) => {
-        const picked = multiple ? state[key].includes(option) : state[key] === option;
-        chips.append(chip(tr(lang, option), picked, `${key}:${option}`, () => on.pick(key, option, multiple)));
-      });
+      const chips = multiple ? filterChips(lang, label, options, state[key], key, (option) => on.pick(key, option, true)) : el("div", "flt-chips");
+      if (!multiple) options.forEach((option) => chips.append(chip(tr(lang, option), state[key] === option, `${key}:${option}`, () => on.pick(key, option, false))));
       group.append(chips);
       body.append(group);
     });
@@ -556,7 +569,7 @@
     const state = { dir: "Money in", branch: ["Olaya"], card: [] };
     const root = el("div", "flt-drawer-sample");
     function paint(key) {
-      root.replaceChildren(drawerNode(lang, state, 3, {
+      root.replaceChildren(drawerNode(lang, state, filteredTransactions({ date: "all", status: [], method: [], ...state }).length, {
         pick: (group, option, multiple) => {
           if (multiple) state[group] = toggle(state[group], option);
           else state[group] = option;
@@ -590,7 +603,9 @@
         values = [];
         paint();
       });
-      const total = el("span", "flt-count-text", lang === "ar" ? "3 من 8 عمليات" : "3 of 8 transactions");
+      const picked = Object.fromEntries(values);
+      const found = filteredTransactions({ date: picked.Date ? "30d" : "all", status: picked.Status ? [picked.Status] : [], method: picked.Method ? [picked.Method] : [], branch: [], card: [] }).length;
+      const total = el("span", "flt-count-text", lang === "ar" ? `${found} من ${TRANSACTIONS.length} عمليات` : `${found} of ${TRANSACTIONS.length} transactions`);
       if (values.length) root.append(clear);
       root.append(total);
     }
@@ -604,7 +619,7 @@
     const state = {
       q: "",
       open: null,
-      more: false,
+      more: Boolean(options.more),
       date: preset === "default" ? "all" : "30d",
       status: preset === "applied" ? ["Settled"] : preset === "empty" ? ["Declined"] : [],
       method: preset === "default" ? [] : ["mada", "Visa"],
@@ -752,13 +767,13 @@
         pills.append(anchor);
       });
       const moreCount = (state.dir === "All" ? 0 : 1) + state.branch.length + state.card.length;
-      const more = el("button", "flt-pill");
+      const more = el("button", "flt-pill flt-more");
       more.type = "button";
       more.dataset.key = "more";
       if (moreCount) more.dataset.applied = "true";
       more.setAttribute("aria-haspopup", "dialog");
       more.setAttribute("aria-expanded", state.more ? "true" : "false");
-      const glyph = icon("sliders-horizontal", "inline");
+      const glyph = icon("sliders-horizontal");
       if (glyph) more.append(glyph);
       more.append(el("span", "", tr(lang, "More filters")));
       if (moreCount) more.append(counter(moreCount));
@@ -778,7 +793,8 @@
     }
 
     function paintTags(list) {
-      tags.replaceChildren();
+      /* The count stays in the page, so screen readers hear it change. */
+      [...tags.children].forEach((node) => { if (node !== count) node.remove(); });
       count.textContent = lang === "ar" ? `${list.length} من ${TRANSACTIONS.length} عمليات` : `${list.length} of ${TRANSACTIONS.length} transactions`;
       const items = [];
       if (state.date !== "all") {
@@ -790,12 +806,12 @@
       if (state.dir !== "All") items.push(appliedTag(tr(lang, "Type"), tr(lang, state.dir), () => { state.dir = "All"; paint(); }));
       state.branch.forEach((value) => items.push(appliedTag(tr(lang, "Branch"), tr(lang, value), () => { state.branch = state.branch.filter((item) => item !== value); paint(); })));
       state.card.forEach((value) => items.push(appliedTag(tr(lang, "Card"), tr(lang, value), () => { state.card = state.card.filter((item) => item !== value); paint(); })));
-      if (!items.length) return;
+      if (count.parentNode !== tags) tags.append(count);
+      tags.dataset.empty = items.length ? "false" : "true";
       items.forEach((item) => {
         item.classList.add("flt-tag");
-        tags.append(item);
+        count.before(item);
       });
-      tags.append(count);
     }
 
     function paintTable(list) {
@@ -842,7 +858,7 @@
       }
       const scrim = el("button", "flt-scrim");
       scrim.type = "button";
-      scrim.setAttribute("aria-label", "Close more filters");
+      scrim.setAttribute("aria-label", lang === "ar" ? "إغلاق الفلاتر الأخرى" : "Close more filters");
       const close = () => {
         state.more = false;
         pendingReturn = "more";
@@ -857,12 +873,13 @@
         },
         clear: () => {
           state.dir = "All";
+          if (options.more) state.method = [];
           state.branch = [];
           state.card = [];
           paint();
         },
         close,
-      });
+      }, options.more);
       drawer.setAttribute("aria-modal", "true");
       drawer.addEventListener("keydown", (event) => trap(event, drawer));
       layer.replaceChildren(scrim, drawer);
@@ -900,6 +917,8 @@
 
     document.addEventListener("click", () => {
       if (!visible(root) || (!state.open && !state.more)) return;
+      /* A drawer that starts open closes from inside it: the click that drew it ends here too. */
+      if (options.more && !state.open) return;
       state.open = null;
       if (state.more) pendingReturn = "more";
       state.more = false;
@@ -1108,7 +1127,7 @@
     filter.classList.add("flt-filter-btn");
     filter.dataset.key = "filters";
     filter.setAttribute("aria-haspopup", "dialog");
-    if (n) filter.append(counter(n));
+    if (n) filter.append(counter(n, true));
     if (on.open) filter.addEventListener("click", on.open);
     top.append(search.wrap, filter);
     const chips = el("div", "flt-chip-row");
@@ -1146,11 +1165,8 @@
     ].forEach(([label, options, key, multiple]) => {
       const group = el("div", "flt-group");
       group.append(el("span", "flt-group-label", tr(lang, label)));
-      const row = el("div", "flt-chips");
-      options.forEach((option) => {
-        const picked = multiple ? draft[key].includes(option) : draft[key] === option;
-        row.append(chip(tr(lang, option), picked, `draft:${key}:${option}`, () => on.pick(key, option, multiple)));
-      });
+      const row = multiple ? filterChips(lang, label, options, draft[key], `draft:${key}`, (option) => on.pick(key, option, true)) : el("div", "flt-chips");
+      if (!multiple) options.forEach((option) => row.append(chip(tr(lang, option), draft[key] === option, `draft:${key}:${option}`, () => on.pick(key, option, false))));
       group.append(row);
       body.append(group);
     });
@@ -1289,7 +1305,7 @@
         const scrim = el("button", "flt-scrim");
         scrim.type = "button";
         scrim.dataset.tone = "sheet";
-        scrim.setAttribute("aria-label", "Close filters");
+        scrim.setAttribute("aria-label", lang === "ar" ? "إغلاق الفلاتر" : "Close filters");
         scrim.addEventListener("click", close);
         const dialog = filterSheet(lang, draft, match(draft).length, {
           pick: (key, option, multiple) => {

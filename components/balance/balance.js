@@ -4,7 +4,7 @@
  *
  * createBalanceHero({ style, balance, received, label, iban, masked, showTrend, showOnHold, onHold, onHoldText, showActions, remember, lang, onToggle })
  *   style "plain" (on the page) | "card" (on the balance card) | "hero" (full width on Home).
- *   showOnHold adds the amount on hold; showActions adds Top up and Transfer (Card adds More).
+ *   showOnHold adds the amount on hold; showActions adds Top up and Transfer (Card adds More). Hero shows them unless it is false.
  *   remember: a storage key that keeps the masked choice.
  * createAccountHeader({ style, greeting, company, initials, tone, lang, onSwitch })  style "greeting" | "compact".
  * createBalanceHeader({ account, balance, trend, masked, layout, remember, lang, onTopUp, onTransfer })  Web dashboard.
@@ -249,7 +249,7 @@
       root.append(el("hr", "br-rule"), account);
     }
 
-    if (options.showActions && onDark) {
+    if (onDark && (options.showActions ?? style === "hero")) {
       const actions = el("div", "br-hero-actions");
       if (style === "card") actions.append(glass(copy.transfer, "transfers"), glass(copy.topUp, "add"), glass(copy.more, "more", { iconOnly: true }));
       else actions.append(glass(copy.topUp, "add"), glass(copy.transfer, "transfers"));
@@ -351,7 +351,7 @@
     const toggle = visibilityToggle(copy, false);
     amountRow.append(value, toggle);
     const trendRow = el("div", "br-bh-trend");
-    const caption = el("span", "br-caption", copy.vs);
+    const caption = el("span", "br-caption", options.trendCaption || copy.vs);
     left.append(account, amountRow, trendRow);
 
     const actions = el("div", "br-bh-actions");
@@ -366,7 +366,7 @@
     function paint() {
       root.dataset.masked = masked ? "true" : "false";
       value.replaceChildren(amount(balance, "xl", masked, copy));
-      const badge = window.createBadge({ variant: "trend", tone: trend > 0 ? "up" : trend < 0 ? "down" : "flat", icon: true, size: "sm", label: masked ? "••••" : `${Math.abs(trend).toFixed(1)}%` });
+      const badge = window.createBadge({ variant: "trend", tone: trend > 0 ? "up" : trend < 0 ? "down" : "flat", icon: true, size: "md", label: masked ? "••••" : `${Math.abs(trend).toFixed(1)}%` });
       badge.dir = "ltr";
       trendRow.replaceChildren(badge, caption);
       toggle.paint(masked);

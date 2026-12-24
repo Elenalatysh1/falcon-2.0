@@ -22,7 +22,7 @@
     ["Collapsed", "Default.", { state: "collapsed" }],
     ["Hover", "Web only. Cursor pointer on the whole row.", { state: "hover" }],
     ["Focus", "Keyboard. Enter or Space toggles; arrow keys move between headers.", { state: "focus" }],
-    ["Expanded", "aria-expanded is true. Title becomes semibold.", { state: "expanded" }],
+    ["Expanded", "aria-expanded is true. A Divided title becomes semibold.", { state: "expanded" }],
     ["Loading", "Content fetched on first open, e.g. card transactions.", { state: "loading" }],
     ["Disabled", "Section not available for this role. Add a reason in the subtitle.", { state: "disabled" }],
   ];
@@ -80,7 +80,7 @@
         meta: "3 set",
         icon: "cards",
         open: true,
-        lines: [{ label: "Daily", amount: 5000 }, { label: "Monthly", amount: 40000 }, { label: "Per transaction", amount: 2500 }],
+        lines: [{ label: "Daily", amount: 5000 }, { label: "Monthly", amount: 20000 }, { label: "Per transaction", amount: 2500 }],
       },
       { title: "Where it works", subtitle: "Online, in store, abroad", icon: "language", lines: [{ label: "Online", value: "On" }, { label: "In store", value: "On" }, { label: "Abroad", value: "Off" }] },
       { title: "Notifications", subtitle: "Push and email", icon: "notifications", lines: [{ label: "Every payment", value: "Push" }, { label: "Declined payment", value: "Push + email" }] },
@@ -111,12 +111,22 @@
     const root = mount("states");
     const grid = matrix(["Divided", "Card"], states.map(([name, , item]) => [name, item]), (style, item) => {
       const data = style === "Card"
-        ? { title: "Card limits", subtitle: "Daily, monthly, per payment", meta: "3 set", icon: "cards", lines: [{ label: "Daily", amount: 5000 }] }
+        ? { title: "Card limits", subtitle: "Daily and monthly", meta: "3 set", icon: "cards", lines: [{ label: "Daily", amount: 5000 }] }
         : { title: faq[0][0], body: "Between Hala accounts: instantly. To other Saudi banks: within minutes via sarie." };
       return box(createAccordion({ variant: style.toLowerCase(), interactive: false, items: [{ ...data, ...item }] }));
     });
     grid.querySelectorAll(".spec-row").forEach((head, index) => head.append(el("small", "", states[index][1])));
-    root.append(grid);
+    const status = (state) => createAccordion({ variant: "compact", interactive: false, items: [{ title: "Status", state, options: options(["Settled", "Pending", "Declined"], 0) }] });
+    const statusAr = (state) => createAccordion({ variant: "compact", interactive: false, items: [{ title: "الحالة", state, options: options(["مُسدَّد", "معلّق", "مرفوض"], 0) }] });
+    const limitsAr = (state) => createAccordion({ variant: "card", interactive: false, items: [{ title: "حدود البطاقة", subtitle: "يومي وشهري", meta: "3 محددة", icon: "cards", lines: [{ label: "يومي", amount: 5000 }], state }] });
+    const questionAr = (state) => createAccordion({ variant: "divided", interactive: false, items: [{ title: faqAr[0][0], body: faqAr[0][1], state }] });
+    const arabicRow = (make, names) => rtl(...names.map((state) => box(make(state))));
+    root.append(grid, lines([
+      [label("Compact", "Collapsed, hover and expanded."), ...["collapsed", "hover", "expanded"].map((state) => box(status(state)))],
+      [label("Compact · Arabic"), arabicRow(statusAr, ["collapsed", "hover", "expanded"])],
+      [label("Card · Arabic", "Collapsed, loading and disabled."), arabicRow(limitsAr, ["collapsed", "loading", "disabled"])],
+      [label("Divided · Arabic", "Collapsed, focus and expanded."), arabicRow(questionAr, ["collapsed", "focus", "expanded"])],
+    ]));
   }
 
   function fillVariants() {
@@ -127,7 +137,7 @@
       [label("Card · Arabic"), arabic(createAccordion({
         variant: "card",
         items: [
-          { title: "حدود البطاقة", subtitle: "يومي وشهري ولكل دفعة", meta: "3 محددة", icon: "cards", open: true, lines: [{ label: "يومي", amount: 5000 }, { label: "شهري", amount: 40000 }, { label: "لكل عملية", amount: 2500 }] },
+          { title: "حدود البطاقة", subtitle: "يومي وشهري ولكل دفعة", meta: "3 محددة", icon: "cards", open: true, lines: [{ label: "يومي", amount: 5000 }, { label: "شهري", amount: 20000 }, { label: "لكل عملية", amount: 2500 }] },
           { title: faqAr[0][0], subtitle: "بين حسابات هلا فوراً", icon: "language", body: faqAr[0][1] },
         ],
       }))],
@@ -142,7 +152,7 @@
       }))],
       [label("Compact · Arabic"), arabic(createAccordion({
         variant: "compact",
-        items: [{ title: "الحالة", open: true, options: options(["مُسوّى", "معلّق", "مرفوض"], 0) }],
+        items: [{ title: "الحالة", open: true, options: options(["مُسدَّد", "معلّق", "مرفوض"], 0) }],
       }))],
     ]));
   }
@@ -158,7 +168,7 @@
       variant: "detail",
       exclusive: false,
       items: [
-        { title: "Details", meta: "Today, 09:30", open: true, lines: [{ label: "From", value: "Main · SA57 •• 1951" }, { label: "To", value: "SA03 •• 6080" }, { label: "Reference", value: "INV-2026-0912" }] },
+        { title: "Details", meta: "Today, 09:30", open: true, lines: [{ label: "From", value: window.halaSample.account.en }, { label: "To", value: "SA03 •• 6080" }, { label: "Reference", value: "INV-2026-0912" }] },
         { title: "Approvals", meta: "1 of 2", lines: [{ label: "Omar Bakr", value: "Approved" }, { label: "Abdulaziz Ali", value: "Waiting" }] },
         { title: "Fees", meta: window.createAmount(0, { size: "s" }), lines: [{ label: "Transfer fee", value: "Free" }, { label: "VAT", amount: 0 }] },
       ],
@@ -170,7 +180,7 @@
     const sheetAr = el("div", "ac-device");
     sheetAr.append(createAccordion({
       variant: "detail",
-      items: [{ title: "التفاصيل", meta: "اليوم، 09:30", open: true, lines: [{ label: "من", value: "Main · SA57 •• 1951" }, { label: "إلى", value: "SA03 •• 6080" }, { label: "المرجع", value: "INV-2026-0912" }] }],
+      items: [{ title: "التفاصيل", meta: "اليوم، 09:30", open: true, lines: [{ label: "من", value: window.halaSample.account.ar }, { label: "إلى", value: "SA03 •• 6080" }, { label: "المرجع", value: "INV-2026-0912" }] }],
     }));
     const groupedAr = el("div", "ac-device");
     groupedAr.append(createAccordion({ variant: "grouped", items: faqItems(faqAr, 0) }));

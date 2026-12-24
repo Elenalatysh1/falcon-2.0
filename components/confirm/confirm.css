@@ -42,9 +42,16 @@
   min-block-size: 0;
   padding: var(--space-4) var(--space-20) var(--space-8);
   overflow: auto;
+  container: ca-body / inline-size;
 }
 
 .ca-body > * { flex: none; }
+
+/* In a narrow dialog the total steps down, so the amount stays inside the padding. */
+@container ca-body (max-width: 319px) {
+  .ca-body .list-detail[data-style="total"] .list-amount { font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line); }
+  .ca-body .list-detail[data-style="total"] .list-amount .list-sar { width: var(--type-title-medium-size); height: var(--type-title-medium-size); }
+}
 
 .ca-foot {
   display: flex;

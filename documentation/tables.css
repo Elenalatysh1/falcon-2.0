@@ -179,7 +179,6 @@
 }
 .dtd-hug { width: calc(var(--space-40) * 5); padding-inline: var(--space-16); }
 .dtd-hug .dt-th[data-align="end"] { display: flex; justify-content: flex-end; }
-.dtd-surface:has(> .dt-th[data-state="hover"]) { background: var(--background-hover); }
 .dtd-flush { padding: 0; overflow: hidden; }
 .dtd-matrix.spec-matrix { justify-items: stretch; column-gap: var(--space-8); }
 .dtd-matrix .dt-td { justify-content: flex-start; min-width: 0; padding-inline: var(--space-12); }
@@ -199,3 +198,13 @@
 /* The playground takes the full width, so Web shows the Desktop table. */
 [data-page="data-tables"] .studio-top { grid-template-columns: minmax(0, 1fr); }
 [data-page="data-tables"] .studio-browser { width: 100%; }
+
+/* Accessibility, Do and don't and state samples. */
+[data-page="data-tables"] .dtd-meaning { margin: 0; color: var(--text-secondary); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
+[data-page="data-tables"] .dtd-ax-centre .dt-cell[data-type="slot"] { justify-content: center; }
+[data-page="data-tables"] .dtd-ax-head { width: calc(var(--space-20) * 7); background-color: var(--background-subtle); }
+[data-page="data-tables"] .studio-ax-panel > .dt { padding-block: var(--space-8); }
+/* A table inside a card on a phone: the names keep their words whole. */
+@container dt (max-width: 319px) {
+  [data-page="data-tables"] .studio-ax-panel .dt-identity .list-avatar { display: none; }
+}

@@ -29,9 +29,9 @@
     ["Default", "Resting look. No shadow."],
     ["Hover", "Web only. Lighter fill (Action/Hover) and the brand shadow (Shadow/Brand); 200 ms (motion/fast)."],
     ["Pressed", "Darker fill (Action/Pressed), no shadow. In code it also scales to 97% as tap feedback."],
-    ["Focus", "Keyboard only. 2 px green ring with a 4 px white gap (Focus/Ring)."],
+    ["Focus", "Keyboard only. 2 px green ring with a 4 px white gap (Focus/Ring). Quick action has an ink ring on its circle (Text/Primary)."],
     ["Loading", "Label swaps to a spinner and the brand shadow shows; width stays fixed so the layout does not jump. Not clickable."],
-    ["Disabled", "Fades to 45% (opacity/45) with no shadow. Glass and Glass on media stay at 100%. Explain nearby why it is disabled."],
+    ["Disabled", "Fades to 45% (opacity/45) with no shadow. On Glass and Glass on media the label and icon fade to 60%. Explain nearby why it is disabled."],
   ];
 
   const rules = [
@@ -117,7 +117,10 @@
         });
         if (index) button.tabIndex = -1;
         cell.append(button);
-        row.append(cell);
+        /* The name shows only on a narrow page, where the column heads are gone. */
+        const sample = el("div", "btn-sample");
+        sample.append(el("span", "btn-sample-name", nameState), cell);
+        row.append(sample);
       });
       root.append(row);
     });

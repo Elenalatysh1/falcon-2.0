@@ -80,28 +80,13 @@
   }
 }
 
-[data-page="inputs"] .in-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  contain: inline-size;
-}
 
-[data-page="inputs"] .in-screen-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-}
 
 [data-page="inputs"] .studio-screen .otp-boxes,
 [data-page="inputs"] .studio-browser-page .otp-boxes {
   gap: var(--space-4);
 }
 
-[data-page="inputs"] .in-screen .otp-box {
-  min-width: 0;
-}
 
 [data-page="inputs"] .in-rules {
   display: grid;
@@ -131,11 +116,48 @@
   }
 }
 
-[data-page="inputs"] .studio-browser-page .in-screen {
-  padding-block-end: var(--space-16);
-}
 
 /* Six code boxes keep their Figma size. */
 [data-page="inputs"] .in-cell:has(> .otp) {
   max-width: calc(var(--space-56) * 9);
+}
+
+/* Accessibility cards and the drawn Do and Don't: a field takes the width of its place. */
+[data-page="inputs"] .studio-ax-slot > .input,
+[data-page="inputs"] .studio-ax-slot > .otp,
+[data-page="inputs"] .studio-ax-slot > .otp-boxes {
+  width: 100%;
+  text-align: start;
+}
+
+[data-page="inputs"] .studio-ax-arabic:has(> .input) {
+  width: 100%;
+  justify-items: stretch;
+  text-align: start;
+}
+
+[data-page="inputs"] .studio-dodont-sample > .input {
+  width: calc(100% - var(--space-40));
+  text-align: start;
+}
+
+[data-page="inputs"] .input-hint.in-second {
+  color: var(--text-hint);
+}
+
+[data-page="inputs"] .in-line {
+  width: var(--space-40);
+  height: var(--space-24);
+  border: var(--stroke-default) solid currentColor;
+  border-radius: var(--radius-8);
+}
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="inputs"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="inputs"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 2.5);
 }

@@ -1,0 +1,158 @@
+/* The component pages at work: what a message or a loader needs to sit in a whole screen. */
+.aw-float { position: absolute; z-index: 3; }
+.scr-main { position: relative; }
+.aw-float[data-place="corner"] { inset-block-start: calc(var(--layout-topbar) + var(--space-16)); inset-inline-end: var(--space-32); inline-size: calc(var(--space-56) * 6.5); }
+.aw-float[data-place="end"] { inset-block-end: var(--space-32); inset-inline-end: var(--space-32); }
+.scr-foot { position: relative; }
+.aw-float[data-place="bottom"] { inset-block-end: calc(100% + var(--space-12)); inset-inline: var(--space-16); }
+.studio-status + .aw-float[data-place="top"] { position: relative; block-size: 0; margin-inline: var(--space-12); }
+.aw-refresh { display: grid; place-items: center; padding-block: var(--space-8); }
+.scr-web .aw-refresh { padding-block: var(--space-16) 0; }
+.aw-refresh > .aw-target, .aw-form .aw-target { display: grid; flex: none; }
+.aw-list { gap: var(--space-8); }
+/* Hero is full width: it runs to both edges of the phone. */
+.scr-stage .br-hero[data-style="hero"] { margin-inline: calc(var(--space-16) * -1); }
+/* Two buttons that share the width of a phone. */
+.app-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+/* A sheet and a drawer cover the whole screen, bars included. */
+.scr-stage .flt-stage { position: static; min-height: 0; }
+.scr-phone :is(.flt-activity-screen, .dt) { position: static; }
+.aw-cards { display: grid; justify-items: center; gap: var(--space-16); }
+.aw-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+/* The line starts and ends with the row: the row has 16 on each side. The avatar here is 38, so its text starts at 50. */
+.aw-line { --inset-row: calc(var(--size-avatar-small) + var(--space-12)); list-style: none; padding-inline: var(--space-16); }
+.aw-facts { display: flex; align-items: center; gap: var(--space-6); }
+/* In the foot of the table: the line stays inside the frame that cuts it. */
+.scr-stage .dt .pgz-box { box-sizing: border-box; padding: var(--space-8) var(--space-12); border-block-start: var(--stroke-default) solid var(--border-quiet); }
+.scr-stage .dt .pgz-end { border-radius: 0; }
+.scr-stage .dt :is(.pgz-box, .pgz-end)[data-spot] { outline-offset: calc(var(--stroke-focus) * -1); border-radius: var(--radius-4); }
+/* A sheet or a dialog that a field opens, over the whole phone. */
+.aw-over { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: var(--overlay-scrim-sheet); }
+/* Room to scroll under an open calendar, so its foot clears the bar of the page. */
+.aw-target .date-popover::after { content: ""; position: absolute; inset-block-start: 100%; block-size: var(--space-24); inline-size: var(--stroke-default); }
+.aw-over[data-place="middle"] { align-items: center; justify-content: center; padding-inline: var(--space-16); }
+/* Search and filters over a table. */
+.aw-toolbar { display: flex; align-items: flex-start; gap: var(--space-12); }
+.aw-toolbar > .input { inline-size: calc(var(--space-56) * 4); }
+.scr-web .aw-branches { inline-size: calc(var(--space-56) * 7); }
+/* The range opens from the header of the page, over the table, with its two months side by side. */
+.aw-target.date-range { position: relative; inline-size: auto; container-type: normal; }
+.aw-target > .date-range-panel { position: absolute; z-index: 5; inset-block-start: calc(100% + var(--space-8)); inset-inline-end: 0; inline-size: calc(var(--size-date-presets) + var(--size-md) * 14 + var(--space-24) + var(--pad-command-x) * 2); }
+/* The bottom bar of the phone stays over a sheet, and the sheet leaves it room. */
+.scr-phone { --aw-bar: var(--space-24); }
+.studio-device[data-platform="android"] .scr-phone { --aw-bar: var(--space-40); }
+.scr-phone:has(> .aw-over:not([data-place="middle"]), > .overlay[data-kind="sheet"], .flt-sheet) > :is(.studio-home, .studio-nav3) { position: relative; z-index: 7; }
+.aw-over:not([data-place="middle"]) > .aw-target { padding-block-end: calc(var(--space-12) + var(--aw-bar)); }
+.scr-phone > .overlay[data-kind="sheet"] .overlay-panel, .scr-phone .flt-sheet { padding-block-end: var(--aw-bar); }
+.scr-phone > .overlay[data-kind="sheet"] .input-menu { border: 0; box-shadow: none; }
+/* Button groups in the bottom bar of a phone: joined buttons share the width, and the small arrow of a split button keeps its own. */
+.scr-phone .scr-action .button-group { inline-size: 100%; }
+.scr-phone .scr-action .button-group[data-kind="attached"] > .button { min-inline-size: 0; padding-inline: var(--space-8); }
+.scr-phone .scr-action .button-group :is(.button-group-chevron, .button-group-sheet > .button) { flex: none; }
+.scr-phone .scr-action .button-group[data-layout="stack"] > .button { flex: none; }
+/* The action sheet covers the phone, not only the bar it opens from. */
+.scr-phone .scr-foot:has(.button-group-sheet) { position: static; }
+.scr-phone .button-group-scrim { z-index: 5; }
+.scr-phone .button-group-sheet { z-index: 6; inset-block-end: calc(var(--space-12) + var(--aw-bar)); }
+/* The buttons of a transfer take the full width of the phone, so a long label and its amount keep their side space. */
+[data-page="button"] .scr-phone .list-tx-actions { margin-inline: calc(var(--space-20) * -1); }
+/* Fixed segments get narrower when they do not fit beside each other on a phone. */
+.scr-phone .scr-content:has(> .button-group[data-kind="segment"]) { container-type: inline-size; }
+.scr-phone .scr-content > .button-group[data-kind="segment"][data-size="sm"] { --segment-width: min(var(--size-segment-small), calc((100cqi - var(--space-4) * 2) / var(--segment-count))); }
+.scr-phone .scr-content > .button-group[data-kind="segment"][data-size="md"] { --segment-width: min(var(--size-segment-medium), calc((100cqi - var(--space-4) * 2) / var(--segment-count))); }
+.scr-phone .scr-content > .button-group[data-kind="segment"][data-size="lg"] { --segment-width: min(var(--size-segment-large), calc((100cqi - var(--space-4) * 2) / var(--segment-count))); }
+/* The scrim of the Confirm dialog covers the sidebar too, and the dialog keeps its corners under the line. */
+.scr-web > .ca-overlay { z-index: var(--z-overlay); }
+.scr-stage .ca-dialog[data-spot] { border-radius: var(--radius-20); }
+/* The line goes round the path only, not across the page. */
+.scr-stage .scr-head > .bc-nav { justify-self: start; }
+/* A bar runs from edge to edge, so the line goes inside it. The floating bar has its own shape. */
+.scr-stage :is(.scr-topbar, .nv-tabbar)[data-spot] { outline-offset: calc(var(--stroke-focus) * -1); }
+.scr-stage .nv-tabbar-pill[data-spot] { border-radius: var(--radius-pill); }
+/* The back button reaches the edge of the phone, so its line goes inside. */
+.scr-stage .scr-topbar .aw-target[data-spot] { border-radius: var(--radius-pill); outline-offset: calc(var(--stroke-focus) * -1); }
+/* The menu of hidden levels floats over the page. Nothing moves to make room for it. */
+.scr-stage .bc-slot:has(.bc-menu:not([hidden])) { margin-block-end: 0; }
+/* The figures of Cash flow. M and L need more room than a quarter of the page or half a phone. */
+.aw-stats:is([data-size="m"], [data-size="l"]) .db-two { grid-template-columns: minmax(0, 1fr); }
+.aw-stats:is([data-size="m"], [data-size="l"]) .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The cards of the company side by side, and the carousel from edge to edge of the phone. */
+.aw-wallet { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+.aw-wallet > .pay-card { flex: 0 1 auto; }
+.scr-phone .aw-wallet { justify-content: center; }
+.scr-phone .scr-content > .pay-carousel { inline-size: auto; margin-inline: calc(var(--space-16) * -1); }
+/* The face of a card in the middle of its panel, or of the phone. */
+.scr-phone .scr-content > .pay-card { align-self: center; }
+.scr-card > :is(.pay-card, .pay-secure), .scr-card > :is(:first-child, .bk-stack) > .pay-card { justify-self: center; }
+/* A small card of M or L leaves a row of the phone less room, so its second line wraps. */
+.scr-phone .scr-content > .list-item:has(.pay-mini:not([data-size="s"])) .list-subtitle { white-space: normal; }
+/* In a window the scrim covers the sidebar too. */
+.scr-web > .overlay { z-index: var(--z-overlay); }
+/* A full-screen layer fills the phone. The time and the bottom bar of the phone stay over it. */
+.scr-phone:has(> .overlay[data-kind="fullscreen"][data-open="true"], > .aw-search:not([hidden])) > :is(.studio-status, .studio-home, .studio-nav3) { position: relative; z-index: 7; background: none; }
+.scr-phone > .overlay[data-kind="fullscreen"] .overlay-panel { inset-block-start: 0; padding-block: var(--size-status-bar) var(--aw-bar); }
+.scr-phone > .overlay[data-kind="fullscreen"] .overlay-foot { padding-block-end: var(--space-12); }
+/* An action sheet floats over the bottom bar. */
+.scr-phone > .overlay[data-kind="action"] .overlay-panel { inset-block-end: calc(var(--aw-bar) + var(--space-8)); }
+/* A menu hangs from the button of its row, over the rows below. */
+.aw-more { position: relative; flex: none; }
+.aw-more > .overlay-menu { inset-inline-end: 0; }
+.list-cell:has(.aw-more > .overlay-menu:not([hidden])) { position: relative; z-index: 2; }
+/* Search over Home: a menu near the top of the window, the whole screen on a phone. */
+.aw-search { position: absolute; inset: 0; }
+.aw-search[data-place="window"] { z-index: var(--z-overlay); display: flex; align-items: flex-start; justify-content: center; padding: var(--space-56) var(--space-16) var(--space-16); background: var(--overlay-scrim-command); }
+.aw-search[data-place="phone"] { padding-block: var(--size-status-bar) var(--aw-bar); background: var(--background-primary); }
+.aw-search[hidden] { display: none; }
+/* The account to pay from sits close under the quick amounts, clear of the foot. */
+.aw-from { margin-block-start: calc(var(--space-16) * -1); }
+/* A long step scrolls. Its bar keeps its height. */
+.scr-window .scr-flow > .scr-flow-bar { flex: none; }
+/* Selection controls: one choice under the other, with a line between plain rows. */
+.aw-choices, .aw-cards-one { display: grid; grid-template-columns: minmax(0, 1fr); }
+.aw-cards-one { gap: var(--space-12); }
+.aw-choices > .choice { padding-block: var(--space-12); border-block-start: var(--stroke-default) solid var(--border-quiet); }
+.aw-choices > .choice:first-child { border-block-start: 0; }
+.aw-choices .choice-extra:not(.list-amount) { font-family: inherit; }
+.aw-choices > .ft-note { padding-block-start: var(--space-8); }
+.aw-photos, .aw-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.scr-web .aw-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); }
+/* Terminals to order. On the web the pictures and prices line up with the title. */
+.aw-products { display: grid; grid-template-columns: minmax(0, 1fr); }
+.aw-products > .scr-section { margin-block-end: var(--space-8); }
+.scr-flow .aw-products > .list-product { margin-inline: calc(var(--space-16) * -1); }
+.aw-products > .scr-section:not(:first-child) { margin-block-start: var(--space-24); }
+/* Help: the questions, and the ways to reach us beside them. */
+.app-stack { display: grid; gap: var(--space-16); min-inline-size: 0; }
+.app-help { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: var(--space-24); }
+/* The small print over the last button. */
+.scr-stage .scr-action > :is(.choice, .ft-note, .aw-total) { flex: 1 0 100%; }
+/* File upload: the documents of one company, each with its name. */
+.aw-files { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+.aw-label { color: var(--text-primary); font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); line-height: var(--type-compact-line); }
+/* On a grey page the action bar keeps the area under it white, down to the edge. */
+.scr-stage .scr-phone:has(> .studio-foot .scr-action) > :is(.studio-home, .studio-nav3) { background: var(--background-primary); }
+/* One payment link: the card and its details, next to its code. */
+.app-link { display: grid; grid-template-columns: var(--qr-card-width) minmax(0, 1fr); align-items: start; gap: var(--space-24); }
+/* The name of the company takes two lines when it has to: it is the one people pay. */
+.scr-stage .qr-card-merchant { white-space: normal; }
+.app-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
+.app-code { display: flex; align-items: center; gap: var(--space-32); }
+.app-code-words { display: grid; flex: 1; gap: var(--space-16); }
+.scr-phone .app-code { flex-direction: column; gap: var(--space-16); text-align: center; }
+.scr-phone .app-code-words { inline-size: 100%; }
+.scr-phone .qr-card { inline-size: 100%; }
+.scr-phone .app-middle { display: grid; justify-items: center; margin-block: auto; }
+/* Over the sidebar too. */
+.scr-web > .app-scan { z-index: var(--z-overlay); }
+.app-scan .overlay-body { justify-items: center; align-items: center; }
+/* The link of a receipt, under it. */
+.aw-share { display: grid; justify-items: center; gap: var(--space-8); padding-block-start: var(--space-24); }
+.scr-phone .aw-share { padding-block-start: 0; }
+/* The message with the link, in a chat of another app. */
+.aw-chat-bar { display: flex; flex: none; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); border-block-end: var(--stroke-default) solid var(--border-quiet); }
+.aw-chat { display: grid; gap: var(--space-12); }
+.aw-chat-text { justify-self: start; max-inline-size: 80%; margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-16); background: var(--background-primary); }
+.aw-chat > .qrd-chat { justify-self: end; }
+.aw-chat-field { margin: var(--space-8) var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-pill); background: var(--background-primary); color: var(--text-placeholder); }
+/* The body of the dialog cuts what is outside it, so the line stays inside. */
+.app-scan .qr-scan[data-spot] { outline-offset: calc(var(--stroke-focus) * -1); }

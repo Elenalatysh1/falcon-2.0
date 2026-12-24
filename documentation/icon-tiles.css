@@ -56,16 +56,6 @@
 [data-page="icon-tiles"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
 [data-page="icon-tiles"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
-[data-page="icon-tiles"] .it-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding-bottom: var(--space-16);
-}
-
-[data-page="icon-tiles"] .it-screen .list-item { padding-inline: var(--space-8); }
-[data-page="icon-tiles"] .it-screen .list-copy > .list-amount { align-self: flex-start; }
-
 @media (max-width: 760px) {
   [data-page="icon-tiles"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
 }

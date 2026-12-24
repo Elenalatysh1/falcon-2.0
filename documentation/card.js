@@ -68,7 +68,7 @@
     });
     body.append(card, createDetails([
       { label: t.type, value: t.digital },
-      { label: t.limit, value: 50000, style: "amount" },
+      { label: t.limit, value: 20000, style: "amount" },
       { label: t.status, value: t.active },
     ]));
     return body;
@@ -97,22 +97,23 @@
 
   const CARDS = {
     en: [
-      { name: "Main card", holder: "Abdulaziz Ali", last4: "4821", product: "purchase", spent: 4200, limit: 10000 },
+      { name: "Purchase card", holder: "Sara Al Otaibi", last4: "3399", product: "purchase", spent: 12000, limit: 20000 },
       { name: "Marketing ads", holder: "Omar Bakr", last4: "2086", product: "cash", spent: 4400, limit: 5000 },
       { name: "Operations", holder: "Sara Al Qahtani", last4: "7731", product: "corporate", spent: 600, limit: 3000, frozen: true },
     ],
     ar: [
-      { name: "البطاقة الرئيسية", holder: "عبدالعزيز علي", last4: "4821", product: "purchase", spent: 4200, limit: 10000 },
+      { name: "بطاقة المشتريات", holder: "سارة العتيبي", last4: "3399", product: "purchase", spent: 12000, limit: 20000 },
       { name: "إعلانات التسويق", holder: "عمر بكر", last4: "2086", product: "cash", spent: 4400, limit: 5000 },
       { name: "العمليات", holder: "سارة القحطاني", last4: "7731", product: "corporate", spent: 600, limit: 3000, frozen: true },
     ],
   };
 
-  function cardList(lang) {
+  /* cards: other cards for the list, with the names of CARDS. */
+  function cardList(lang, cards = CARDS[lang]) {
     const t = T[lang];
     const list = scope(el("ul", "bcard-list"), lang);
     list.setAttribute("role", "list");
-    CARDS[lang].forEach((card) => {
+    cards.forEach((card) => {
       const item = el("li", "bcard-list-item");
       const scheme = window.PAYMENT_CARD_PRODUCTS[card.product].scheme;
       const side = el("span", "bcard-list-side");
@@ -276,8 +277,8 @@
       next.append("Action: ", el("b", "", action));
       host.append(figure(createPaymentCard({ product: "purchase", state }), name, text, next));
     });
-    const arabic = el("div", "bcard-three");
-    ["frozen", "inactive", "expired"].forEach((state) => arabic.append(createPaymentCard({ product: "purchase", state, lang: "ar" })));
+    const arabic = el("div", "bcard-states");
+    ["inactive", "frozen", "locked", "shipped", "expired", "cancelled", "replaced"].forEach((state) => arabic.append(createPaymentCard({ product: "purchase", state, lang: "ar" })));
     mount("states").append(host, group("Arabic: only the badge changes", arabic));
   }
 
@@ -339,7 +340,7 @@
         ["3-D Secure", [
           ["Layout", "mada secure mark top-right of the 3DS page. Bank logo, here Hala, top-left."],
           ["Content", "Merchant, date and time, amount, last 4 digits, then the one-time code with a resend timer and Cancel."],
-          ["Mark", "mada secure, English only. Colour with black wordmark on light, white wordmark on dark. Single color: all white on dark or all black on light."],
+          ["Mark", "mada secure, English only. Colour with black wordmark on light, white wordmark on dark. Single colour: all white on dark or all black on light."],
           ["Minimum", "60 px, same as the main logo."],
         ]],
         ["In copy", [
@@ -519,7 +520,7 @@
   function anatomy() {
     const parts = [
       ["Network mark", "Top-left, the official file, 24 high, 21 from the edges. Visa asks for an upper corner, so the mark shows when cards stack in a wallet.", 116, 33],
-      ["Product identifier", "Visa only, under the mark in its colour: “Business” or “Platinum Business”.", 142, 60],
+      ["Product identifier", "Visa only, under the mark in its colour: “Business” or “Platinum Business”.", 148, 59],
       ["Hala logo", "Top-right, in the artwork. Hurr cards have the Hurr mark there and HALA at the bottom right.", 214, 32],
       ["Product line", "Under the logo, in the logo colour.", 236, 58],
       ["Contactless", "Optional, off by default. On the right, 24 in the card text colour.", 280, 106],
@@ -580,7 +581,7 @@
 
   function stacked() {
     const pile = el("div", "bcard-pile");
-    [["purchase", "4821"], ["cash", "2086"], ["platinum", "7731"]].forEach(([product, last4], index) => {
+    [["purchase", "3399"], ["cash", "2086"], ["platinum", "7731"]].forEach(([product, last4], index) => {
       const layer = el("div", "bcard-pile-card");
       layer.style.setProperty("--i", index);
       layer.append(createPaymentCard({ product, last4 }));
@@ -613,7 +614,7 @@
       paint();
     });
   }
-  window.halaBankCard = { details, add, accepted, cardList, bell, title: T, anatomy, iso, lineup, stacked, artFiles };
+  window.halaBankCard = { samples: SAMPLES, networkOf, accepted, cardList, bell, anatomy, iso, lineup, stacked, artFiles };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 })();

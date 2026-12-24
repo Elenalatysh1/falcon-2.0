@@ -4,7 +4,7 @@
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="colors"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, arabic, panel, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
 
@@ -102,8 +102,8 @@
     ["status/info/solid", "--status-info-solid", "info/550", "", "#2f5bd3", "", "Filled badge or dot, white text"],
     ["status/error/solid", "--status-error-solid", "error/550", "", "#e02424", "", "Filled badge or dot, white text"],
     ["status/success/strong", "--status-success-strong", "green/700", "", "#0a7559", "", "Darker fill for emphasis"],
-    ["status/info/strong", "--status-info-strong", "info/550", "", "#2f5bd3", "", "Darker fill for emphasis"],
-    ["status/warning/strong", "--status-warning-strong", "warning/600", "", "#b45309", "", "Darker fill for emphasis"],
+    ["status/info/strong", "--status-info-strong", "info/550", "", "#2f5bd3", "", "Fill for emphasis"],
+    ["status/warning/strong", "--status-warning-strong", "warning/600", "", "#b45309", "", "Fill for emphasis"],
     ["status/error/strong", "--status-error-strong", "error/650", "", "#c81e1e", "", "Darker fill for emphasis"],
     ["status/warning/on-inverse", "--status-warning-on-inverse", "warning/350", "warning/600", "#f5b94a", "#b45309", "Warning icon on an ink surface"],
     ["border/tint", "--border-tint", "", "neutral/900", "#dde6e2", "#171717", "Soft edge on tinted containers"],
@@ -191,7 +191,7 @@
     ["chart/average", "--chart-average", "ink/450", "ink/200", "#5c736c", "#a9b8b3", "Dashed average line, Other in a share bar"],
     ["skeleton/base", "--skeleton-base", "neutral/150", "neutral/800", "#e1e8e5", "#262626", "Loading bones"],
     ["tile/neutral", "--tile-neutral", "background/sunken", "neutral/800", "#f7faf9", "#262626", "Neutral icon tile"],
-    ["action/primary", "--action-primary", "green/550", "green/400", "#0b8f6e", "#40b39a", "Checked controls, progress, links"],
+    ["action/primary", "--action-primary", "green/550", "green/400", "#0b8f6e", "#40b39a", "Checked controls, progress"],
     ["action/soft", "--action-soft", "green/100", "", "#e3f6ef", "#1a3a30", "Tonal button and icon button"],
     ["qr/surface", "--qr-surface", "neutral/50", "ink/900", "#ffffff", "#0c1f1a", "QR tile and logo pad"],
     ["qr/module", "--qr-module", "ink/900", "neutral/50", "#0c1f1a", "#ffffff", "QR dots"],
@@ -212,7 +212,7 @@
     ["glass/edge-tint", "--glass-edge-tint", "alpha/canvas-100-55", "alpha/neutral-950-50", "#eef3f18c", "#00000080", "Top of the edge blur"],
     ["glass/control-shadow", "", "alpha/ink-900-10", "alpha/black-40", "#0c1f1a1a", "#00000066", "Shadow under a glass control"],
     ["glass/art-objects", "--glass-art-objects", "", "", "#0ffcc84a", "#03a07d4a", "Soft shapes behind glass"],
-    ["status/processing/text", "--status-processing-text", "", "", "#0e7c62", "#5ec9a6", "Processing · text"],
+    ["status/processing/text", "--status-processing-text", "", "", "#0e7c62", "#5ec9a6", "Text on the tint"],
     ["card/visa-blue", "", "card/visa-blue", "", "#1434cb", "", "Visa Blue from the Visa brand kit. Only for the Visa product"],
     ["glass/bar-tint", "", "alpha/white-30", "alpha/neutral-950-30", "#ffffff4d", "#0000004d", "Tint of the glass tab bar"],
   ].map(([name, css, from, fromDark, light, dark, use]) => ({ name, css, from: from || "", fromDark: fromDark || from || "", light, dark: dark || light, use }));
@@ -449,6 +449,9 @@ fun Sample() {
     };
   }
 
+  /* A picture of a real row inside a card. */
+  const paymentRow = (side) => panel(window.createListItem({ title: "Careem", subtitle: "10:05", leading: { initials: "CA" }, side }));
+
   const codeNotes = {
     web: "Real variables from styles/foundations.css. The CSS names are listed next to the Figma names in Specs.",
     ios: "Color sets with an Any and a Dark appearance, from Apple's guide Supporting Dark Mode in your interface. Xcode creates the .name symbols from the asset names. The names are the ones we suggest for your app.",
@@ -523,9 +526,11 @@ fun Sample() {
     else {
       const card = colourOf(byName.get("background/primary"), mode);
       const ink = colourOf(byName.get("text/primary"), mode);
-      const [onCard, onInk] = [contrast(colour, card), contrast(colour, ink)];
-      const ratio = el("span", "cl-swatch-ratio", ratioText(Math.max(onCard, onInk)));
-      ratio.style.color = copyable(onCard >= onInk ? card : ink);
+      /* A filled status always carries white words, so it is measured with them. */
+      const white = /^status\/.+\/(solid|strong)$/.test(token.name) && colourOf(byName.get("text/on-action"), mode);
+      const text = white || (contrast(colour, card) >= contrast(colour, ink) ? card : ink);
+      const ratio = el("span", "cl-swatch-ratio", ratioText(contrast(colour, text)));
+      ratio.style.color = copyable(text);
       chip.append(ratio);
     }
     const value = el("span", "cl-swatch-hex", label(colour));
@@ -621,7 +626,7 @@ fun Sample() {
     page: "colors",
     group: ["Foundations", "#colors"],
     title: "Colors",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Hala green is for the brand and primary actions only. Ink carries text, surfaces stay white and mint grey, and status colours only show status.",
     figma: `${FIGMA_FILE}?node-id=3-3`,
     source: `${REPO}/styles/foundations.css`,
@@ -671,13 +676,15 @@ fun Sample() {
 
       const main = boardSection("Palette", "The number on each colour is its contrast with the text drawn on it. Click a colour to copy it.", MAIN);
       const dodont = section("Do and don't", "Habits that keep colour meaningful.");
-      dodont.append(rules([
-        [true, "Use action/primary for buttons, borders and focus."],
+      const bareDot = window.createBadge({ variant: "count", tone: "dot" });
+      dodont.append(doDont(
+        ["Pair each status with its soft background and its text colour.", paymentRow(window.createBadge({ label: "Declined", tone: "declined", size: "sm", icon: true }))],
+        ["Signal an error with colour alone and no words.", paymentRow(bareDot)],
+      ), rules([
+        [true, "Use action/primary for checked controls, borders and focus."],
         [false, "Use green/500 (Hala green) for text below 18 px. It is for the logo and app icon."],
         [true, "Use text/primary for reading text on the page."],
         [false, "Use text/on-inverse on the page background. It is for ink surfaces."],
-        [true, "Pair each status with its soft background and its text colour."],
-        [false, "Signal an error with colour alone and no words."],
       ]));
       panes.overview.append(main, dodont);
 
@@ -686,6 +693,18 @@ fun Sample() {
       const art = section("Card art", "The colours of the real cards. They never change with the theme. Click a colour to copy it.");
       art.append(cardArt());
       panes.usage.replaceChildren(
+        rows("Which colour to pick", "Start from the job, not from the look.", [
+          ["Words", "text/primary to read, text/secondary for descriptions, text/tertiary for captions."],
+          ["A surface", "background/canvas for the page, background/primary for a card, background/subtle for a container inside a card."],
+          ["Something to press", "The Action/Primary gradient for the main button, action/primary for a checked control and focus, action/ghost-text for a text button."],
+          ["The chosen item", "background/selected with text/selected."],
+          ["A status", "The tint and the text colour of its family. The strong colour alone is for icons and marks."],
+        ]),
+        rows("A status for a new product", "New products bring new words. They do not bring new colours.", [
+          ["Pick by meaning", "Match the status to a family that already means it, such as Success or Warning. Never pick a colour for a product."],
+          ["Words", "The badge shows the product's own word. The colour and the icon come from the family."],
+          ["A new family", "Only when no meaning fits. The design system owner approves it, with a tint, text, border and solid colour in Light and Dark."],
+        ]),
         boardSection("Status parts", "Each status brings its own background, text, border and fill for badges, alerts and rows.", STATUS),
         boardSection("Component colours", "Colours that belong to one kind of component. Reach for the palette first.", DETAIL),
         grads,
@@ -696,7 +715,7 @@ fun Sample() {
       code.append(codeTab);
       panes.code.append(code);
 
-      const specs = section("All colours", `${TOKENS.length} Figma variables. The CSS name is not always the Figma name, so both are listed.`);
+      const specs = section("All colours", `${TOKENS.length} Figma variables. The CSS name is not always the Figma name, so both are listed. A ✓ means the code has the Figma value in both themes.`);
       const search = window.createInput({ type: "search", label: "Find a colour", placeholder: "Name, CSS variable or hex", leadingIcon: "search" });
       const field = el("div", "cl-search");
       field.append(search);
@@ -709,12 +728,14 @@ fun Sample() {
         cell.append(dot, el("span", "cl-num", label(colour)));
         return cell;
       };
-      const all = table(["Figma variable", "CSS variable", "Points to", "Light", "Dark"], TOKENS.map((token) => [
+      const same = (token) => Boolean(token.css) && ["light", "dark"].every((mode) => label(parse(token[mode])) === label(colourOf(token, mode)));
+      const all = table(["Figma variable", "CSS variable", "Points to", "Light", "Dark", "Match"], TOKENS.map((token) => [
         { text: token.name, code: true },
         token.css ? { text: token.css, code: true } : noCss(token),
         !token.from && !token.fromDark ? "Own value" : token.from === token.fromDark ? token.from : `${token.from || "Own value"} / ${token.fromDark || "Own value"}`,
         dotted(colourOf(token, "light")),
         dotted(colourOf(token, "dark")),
+        same(token) ? { text: "✓", className: "studio-ok" } : "",
       ]));
       all.classList.add("cl-all");
       const lines = [...all.querySelectorAll("tbody tr")];
@@ -754,14 +775,29 @@ fun Sample() {
         ["Check mark", "text/on-inverse", "action/primary", 3],
         ["Checkbox border", "control/border", "background/primary", 3],
       ]));
-      panes.accessibility.append(checks, rows("Rules", "What colour alone cannot do.", [
-        ["Never colour alone", "A status always comes with words, and with an icon or a dot."],
-        ["Disabled", "Disabled text is allowed to be lighter. Keep the reason in normal text next to it."],
-        ["Both themes", "Check a new pair in Light and in Dark. A pair that passes in one can fail in the other."],
-        ["More contrast", "On iOS, a colour set can also hold a High Contrast value for people who turn on Increase Contrast."],
-      ]));
+      const badge = (text, tone, icon) => window.createBadge({ label: text, tone, icon });
+      const off = el("div", "cl-ax-off");
+      off.append(window.createButton({ label: "Transfer", size: "md", disabled: true }), el("span", "", "Add a beneficiary first"));
+      const checkbox = (checked) => window.createChoice({ kind: "checkbox", visual: true, checked });
+      panes.accessibility.append(access("What colour must do for everyone, and what it cannot do alone.", [
+        ["Never colour alone", "A status always comes with words, and with an icon or a dot.",
+          [[badge("Declined", "declined", true), "Colour, words", "And an icon"], [badge("Settled", "settled", "dot"), "Colour, words", "And a dot"]]],
+        ["Disabled", "Disabled text is allowed to be lighter. Keep the reason in normal text next to it.",
+          [[off, "The reason", "Normal text, not faded"]]],
+        ["Words and shapes", "Text needs 4.5 : 1. Icons, borders of controls and large text need 3 : 1.",
+          [studio.contrast({ text: "--text-secondary", fill: "--background-primary", label: "Text, 4.5 : 1", sample: "Aa" }),
+            studio.contrast({ text: "--control-border", fill: "--background-primary", need: 3, label: "Border, 3 : 1", sample: checkbox(false) })]],
+        ["Both themes", "Check a new pair in Light and in Dark. A pair that passes in one can fail in the other: scheduled is made for marks, so words use status/scheduled/text.",
+          ["light", "dark"].map((theme) => studio.contrast({ text: "--scheduled", fill: "--background-primary", theme, sample: "Scheduled" }))],
+        ["More contrast", "On iOS, a colour set can also hold a High Contrast value for people who turn on Increase Contrast. For example, a label can go from text/label to text/primary.",
+          [studio.contrast({ text: "--text-label", fill: "--background-primary", label: "text/label", sample: "IBAN" }),
+            studio.contrast({ text: "--text-primary", fill: "--background-primary", label: "text/primary", sample: "IBAN" })]],
+        ["Arabic and RTL", "Colours are the same in both languages. Only the order turns around: the icon moves to the right of the words.",
+          [[badge("Pending", "pending", true), "English", "Icon on the left"], [arabic(badge("معلّق", "pending", true)), "العربية", "Icon on the right"]]],
+      ]), checks);
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab shows each rule on real components. New: a drawn Do and Don't, which colour to pick, how to colour the status of a new product, and a Match column in Specs."],
         ["2026-12-23", "Code", "The Haze gradient sits on background/primary, so in Dark it is #171717 and no longer black. Same change in Figma."],
         ["2026-12-23", "Code", "control/border is darker in Light: #7C8984, 3.6:1 on white. Check marks use text/on-inverse, so they read in Dark. Same change in Figma."],
         ["2026-12-22", "Code", "Colour variables now have the same names as in Figma. The old names are in the table below."],
@@ -845,7 +881,7 @@ fun Sample() {
     page: "color-roles",
     group: ["Foundations", "#colors"],
     title: "Color roles",
-    updated: "22 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "How the colours on the Colors page work together in real UI, in Light and Dark.",
     figma: `${FIGMA_FILE}?node-id=571-29`,
     source: `${REPO}/styles/foundations.css`,
@@ -872,11 +908,14 @@ fun Sample() {
       list.append(...ROLES.map(roleRow));
       samples.append(list);
       const dodont = section("Do and don't", "Habits that keep each colour doing its one job.");
-      dodont.append(rules([
+      const flat = parts.layers();
+      flat.dataset.flat = "true";
+      dodont.append(doDont(
+        ["Layer surfaces: canvas for the page, primary for cards, subtle inside cards.", parts.layers()],
+        ["Put a card on a surface of the same colour, or skip a layer.", flat],
+      ), rules([
         [true, "Use background/inverse for tooltips and snackbars, with text/on-inverse on it."],
         [false, "Use background/inverse as a page or card background."],
-        [true, "Layer surfaces: canvas for the page, primary for cards, subtle inside cards."],
-        [false, "Put a card on a surface of the same colour, or skip a layer."],
         [true, "Show status with words and its colour: success, warning, error or info."],
         [false, "Signal status with colour alone."],
       ]));
@@ -894,7 +933,7 @@ fun Sample() {
         [{ text: "status/*/text", code: true }, "Words and icon on the tint", { text: "status/*/tint", code: true }],
         [{ text: "status/*/border", code: true }, "Outline of an outlined badge or alert", { text: "status/*/text", code: true }],
         [{ text: "status/*/solid", code: true }, "Filled badge or dot", { text: "text/on-action", code: true }],
-        [{ text: "status/*/strong", code: true }, "Darker fill for emphasis", { text: "text/on-action", code: true }],
+        [{ text: "status/*/strong", code: true }, "Fill for emphasis, darker for success and error", { text: "text/on-action", code: true }],
         [{ text: "status/*/on-inverse", code: true }, "Icon or dot on an ink surface", { text: "background/inverse", code: true }],
       ]));
       panes.usage.replaceChildren(pages, statusParts);
@@ -929,13 +968,34 @@ fun Sample() {
         ...avatarPairs.map(([front, back], index) => [`Avatar ${index + 1}`, front, back, 4.5]),
         ["Frozen badge", "status/frozen/text", "status/frozen/tint", 4.5],
       ]));
-      panes.accessibility.append(checks, rows("Rules", "What the colours expect from the layout.", [
-        ["Card edges", "The canvas and the card are close in both themes. Keep the card border or shadow, never rely on the fill."],
-        ["Avatars", "The tint is decoration. Give the person's name next to the avatar or in its label."],
-        ["Status", "Screen readers cannot see the colour. The badge text says the status."],
-      ]));
+      const layer = (mode) => {
+        const node = themed(mode, "cl-ax-layer");
+        node.append(parts.layers());
+        return [node, mode === "light" ? "Light" : "Dark", `Fill alone ${ratioText(between("background/primary", "background/canvas", mode)).replace(":", " : ")}`];
+      };
+      const float = (mode) => {
+        const node = themed(mode, "cl-ax-theme");
+        node.append(window.createFeedback({ kind: "snackbar", tone: "success", title: "Card frozen", action: "Undo" }));
+        return [node, mode === "light" ? "Light" : "Dark", mode === "light" ? "Ink surface, white words" : "Light surface, ink words"];
+      };
+      const status = (text, tone) => window.createBadge({ label: text, tone, icon: true });
+      panes.accessibility.append(access("What the colours expect from the layout.", [
+        ["Card edges", "The canvas and the card are close in both themes. Keep the card border or shadow, never rely on the fill.", [layer("light"), layer("dark")], { stack: true }],
+        ["Status", "Screen readers cannot see the colour. The badge text says the status.",
+          [[status("Declined", "declined"), "Screen readers say", "“Declined”"], [status("Scheduled", "scheduled"), "Screen readers say", "“Scheduled”"]]],
+        ["Avatars", "The tint is decoration. Give the person's name next to the avatar or in its label.",
+          [[panel(window.createListItem({ title: "Sara Ahmed", leading: { initials: "SA", tone: 2 } })), "Name in the row", "Initials are not read"],
+            [window.createAvatar({ initials: "SA", tone: 2, size: "l", label: "Sara Ahmed" }), "Avatar alone", 'aria-label="Sara Ahmed"']], { stack: true }],
+        ["Both themes", "A role keeps its name and turns over in Dark, so the words stay easy to read.", [float("light"), float("dark")], { stack: true }],
+        ["Contrast", "The words in a grey container, measured from the tokens. Every pair of this page is in the table below.",
+          ["light", "dark"].map((theme) => studio.contrast({ text: "--text-secondary", fill: "--background-subtle", theme, sample: "Fees" }))],
+        ["Arabic and RTL", "The roles are the same in Arabic. An avatar shows one letter, without the article, and moves to the right.",
+          [[panel(window.createListItem({ title: "Sara Ahmed", leading: { initials: "SA", tone: 2 } })), "English", "Two letters"],
+            [arabic(panel(window.createListItem({ title: "سارة أحمد", leading: { initials: "س", tone: 2 } }))), "العربية", "One letter"]], { stack: true }],
+      ]), checks);
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab shows each rule on real components, in Light and Dark. A drawn Do and Don't shows how surfaces layer."],
         ["2026-12-22", "Docs", "Page rebuilt with real components, a Status sample, the two allowed page and card pairs, live contrast checks, and iOS and Android code."],
         ["2026-12-22", "Docs", "Tooltip words are listed as text/on-inverse, the colour the Figma component uses. The value is the same as before."],
       ]));

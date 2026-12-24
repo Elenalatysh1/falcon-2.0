@@ -1,7 +1,8 @@
 /* Breadcrumbs chapter. Controls come from components/breadcrumbs. */
 
-[data-page="breadcrumbs"] .studio-box > h4 { display: none; }
-[data-page="breadcrumbs"] .bc-screen-studio { display: flex; flex-direction: column; gap: var(--space-12); }
-[data-page="breadcrumbs"] .bc-screen-studio > strong { font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line); }
 [data-page="breadcrumbs"] [data-crumbs="states"] { display: flex; flex-direction: column; gap: var(--space-32); }
 [data-page="breadcrumbs"] .spec-matrix > [dir="rtl"] { justify-content: flex-end; }
+[data-page="breadcrumbs"] :is([data-crumbs="header"], [data-crumbs="mobile"]) { display: flex; flex-direction: column; gap: var(--space-32); }
+[data-page="breadcrumbs"] .studio-body:has(> .bc-phone) { padding: 0; }
+[data-page="breadcrumbs"] .studio-body > .bc-phone { flex: 1; width: 100%; border-radius: 0; }
+[data-page="breadcrumbs"] [data-crumbs="header"] > .spec-items > .bc-stage { flex: 1; min-width: 0; }

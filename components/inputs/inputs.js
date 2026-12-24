@@ -16,6 +16,9 @@
  *
  * createOtp({ length, value, title, description, match, verified, wrong, countdown, status, active, interactive,
  *   digitLabel, onResend })  description: text or a node. digitLabel(index, total) names each box for screen readers.
+ * Labels a screen reader reads (show password, clear, remove) and the strength words follow the language of the label.
+ * The OTP words follow lang: "ar".
+ *
  * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel,
  *   helper, error, disabled, open, inline, clearLabel })
  *   combobox options: { value, label, code, initials, mark } — mark is a bank id or "contact" for a person.
@@ -45,6 +48,25 @@
     [(value) => /\d/.test(value), "One number"],
     [(value) => /[^A-Za-z0-9]/.test(value), "One symbol"],
   ];
+
+  const arabicRules = ["8 أحرف أو أكثر", "حرف كبير", "رقم واحد", "رمز واحد"];
+
+  /* What the field says by itself, in the language of its label. */
+  const COPY = {
+    en: {
+      show: "Show password", hide: "Hide password", riyals: "riyals", clear: "Clear", options: "Show options",
+      remove: (name) => `Remove ${name}`, none: "No matches", strength: ["Weak", "Weak", "Fair", "Good", "Strong"],
+      code: "One-time code", digit: (index, total) => `Digit ${index} of ${total}`, verified: "Code verified", wrong: "Wrong code, 2 tries left",
+      prompt: "Didn't get it?", resend: "Resend code", resendIn: "Resend in",
+    },
+    ar: {
+      show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور", riyals: "ريال", clear: "مسح", options: "إظهار الخيارات",
+      remove: (name) => `إزالة ${name}`, none: "لا توجد نتائج", strength: ["ضعيفة", "ضعيفة", "متوسطة", "جيدة", "قوية"],
+      code: "رمز التحقق", digit: (index, total) => `الرقم ${index} من ${total}`, verified: "تم التحقق من الرمز", wrong: "رمز غير صحيح، تبقّت محاولتان",
+      prompt: "لم يصلك الرمز؟", resend: "إعادة الإرسال", resendIn: "إعادة الإرسال خلال",
+    },
+  };
+  const languageOf = (text) => (/[\u0600-\u06FF]/.test(text) ? "ar" : "en");
 
   const levels = ["weak", "weak", "fair", "good", "strong"];
   let nextId = 0;
@@ -149,6 +171,8 @@
 
     const float = options.float != null ? options.float : size === "lg" && type !== "search";
     const locked = Boolean(state);
+    const lang = languageOf(label);
+    const copy = COPY[lang];
     const fieldId = uid("input");
     const hintId = uid("hint");
     const root = el("div", "input");
@@ -195,7 +219,7 @@
     control.id = fieldId;
     if (type !== "textarea") {
       control.type = type === "password" ? "password" : "text";
-      if (type === "password") control.autocomplete = "new-password";
+      if (type === "password") control.autocomplete = strength ? "new-password" : "current-password";
     } else {
       control.rows = rows;
     }
@@ -212,7 +236,7 @@
       control.tabIndex = -1;
     }
     /* Amounts carry the Riyal sign (Hala DS Font U+E100), never a currency code. */
-    if (format === "amount") line.append(riyalMark());
+    if (format === "amount") line.append(riyalMark(copy.riyals));
     /* Numbers, codes and links read left to right, also in Arabic. */
     if (format || mono) control.dir = "ltr";
     line.append(control);
@@ -250,7 +274,7 @@
       root.dataset.mask = "true";
       action = el("button", "input-action");
       action.type = "button";
-      action.setAttribute("aria-label", "Show password");
+      action.setAttribute("aria-label", copy.show);
       box.append(action);
     } else if (trailingIcon) {
       const trail = el("span", "input-trail");
@@ -276,12 +300,12 @@
       meter.append(bars, strengthLabel);
     }
     if (rules) {
-      passwordRules.forEach(([, text]) => {
+      passwordRules.forEach(([, text], index) => {
         const row = el("span", "input-rule");
         const tick = el("span", "input-tick");
         const mark = drawIcon("confirm", "presence");
         if (mark) tick.append(mark);
-        row.append(tick, document.createTextNode(text));
+        row.append(tick, document.createTextNode(lang === "ar" ? arabicRules[index] : text));
         rules.append(row);
       });
     }
@@ -323,7 +347,7 @@
         const on = current && index < Math.max(1, score);
         bar.dataset.level = on ? level : "";
       });
-      strengthLabel.textContent = current ? ["Weak", "Weak", "Fair", "Good", "Strong"][score] : "";
+      strengthLabel.textContent = current ? copy.strength[score] : "";
       strengthLabel.dataset.level = level;
       [...rules.children].forEach((row, index) => {
         row.dataset.ok = checks[index] ? "true" : "false";
@@ -335,7 +359,7 @@
       action.replaceChildren();
       const glyph = drawIcon(revealed ? "hide" : "show");
       if (glyph) action.append(glyph);
-      action.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
+      action.setAttribute("aria-label", revealed ? copy.hide : copy.show);
       root.dataset.mask = revealed ? "false" : "true";
       control.type = revealed ? "text" : "password";
     }
@@ -493,10 +517,10 @@
     return root;
   }
 
-  function riyalMark() {
+  function riyalMark(name = COPY.en.riyals) {
     const mark = el("span", "input-riyal");
     mark.setAttribute("role", "img");
-    mark.setAttribute("aria-label", "riyals");
+    mark.setAttribute("aria-label", name);
     return mark;
   }
 
@@ -504,26 +528,27 @@
   function setMessage(node, text) {
     const parts = String(text || "").split("\uE100");
     node.replaceChildren(parts[0]);
-    parts.slice(1).forEach((part) => node.append(riyalMark(), part));
+    parts.slice(1).forEach((part) => node.append(riyalMark(COPY[languageOf(text)].riyals), part));
   }
 
   function createOtp(options = {}) {
+    const copy = COPY[options.lang === "ar" ? "ar" : "en"];
     const {
       length = 6,
       value = "",
       title = "",
       description = "",
       match,
-      verified = "Code verified",
-      wrong = "Wrong code. 2 attempts left.",
+      verified = copy.verified,
+      wrong = copy.wrong,
       countdown = null,
       status = "",
       active = -1,
       interactive = true,
-      prompt = "Didn't get it?",
-      resendLabel = "Resend code",
-      resendIn = "Resend in",
-      digitLabel = (index, total) => `Digit ${index} of ${total}`,
+      prompt = copy.prompt,
+      resendLabel = copy.resend,
+      resendIn = copy.resendIn,
+      digitLabel = copy.digit,
       onResend,
     } = options;
 
@@ -537,7 +562,14 @@
       if (title) intro.append(el("p", "otp-title", title));
       if (description) {
         const line = el("span", "otp-desc");
-        line.append(description);
+        /* A phone number keeps its order inside an Arabic sentence. */
+        const parts = typeof description === "string" ? description.split(/(\+\d[\d •]*[\d•])/) : [description];
+        parts.forEach((part, index) => {
+          if (index % 2 === 0) return line.append(part);
+          const number = el("bdi", "", part);
+          number.dir = "ltr";
+          line.append(number);
+        });
         intro.append(line);
       }
       root.append(intro);
@@ -545,7 +577,7 @@
 
     const boxes = el("div", "otp-boxes");
     boxes.setAttribute("role", "group");
-    boxes.setAttribute("aria-label", title || "One-time code");
+    boxes.setAttribute("aria-label", title || copy.code);
     const inputs = [];
 
     chars.forEach((char, index) => {
@@ -577,9 +609,17 @@
       root.dir = "rtl";
     }
 
-    if (!interactive) return root;
-
     const msg = el("p", "otp-msg");
+    /* A fixed status says its words too. A specimen without an own message shows only the boxes. */
+    if (["error", "success"].includes(status)) {
+      msg.textContent = status === "error" ? (interactive ? wrong : options.wrong) || "" : (interactive ? verified : options.verified) || "";
+      msg.dataset.tone = status;
+    }
+    if (!interactive) {
+      if (msg.textContent) root.append(msg);
+      return root;
+    }
+
     msg.setAttribute("role", "status");
     const resend = el("div", "otp-resend");
     resend.append(document.createTextNode(prompt));
@@ -714,6 +754,8 @@
       countLabel,
     } = options;
 
+    const copy = COPY[languageOf(label)];
+    const fieldId = uid("select");
     let value = options.value;
     let query = options.query || "";
     /* Collapsible menus open and close; a combobox or multi given no `open` stays open. */
@@ -739,6 +781,8 @@
     const box = kind === "select" ? el("button", "input-box") : el("div", "input-box");
     if (kind === "select") {
       box.type = "button";
+      box.setAttribute("role", "combobox");
+      box.setAttribute("aria-labelledby", `${fieldId}-label`);
       box.setAttribute("aria-haspopup", "listbox");
       box.setAttribute("aria-expanded", "false");
       box.disabled = !!options.disabled;
@@ -752,6 +796,7 @@
     }
     const body = el(kind === "select" ? "span" : "label", "input-body");
     const labelNode = el("span", "input-label", label);
+    labelNode.id = `${fieldId}-label`;
     body.append(labelNode);
     const valueNode = el("span", kind === "select" ? "input-value" : "input-tags");
     if (kind === "combobox") {
@@ -776,7 +821,7 @@
 
     const clearBtn = el("button", "input-clear");
     clearBtn.type = "button";
-    clearBtn.setAttribute("aria-label", "Clear");
+    clearBtn.setAttribute("aria-label", copy.clear);
     const clearIcon = drawIcon("close", "badge");
     if (clearIcon) clearBtn.append(clearIcon);
     clearBtn.hidden = true;
@@ -791,7 +836,7 @@
         } else {
           toggle = el("button", "input-toggle");
           toggle.type = "button";
-          toggle.setAttribute("aria-label", "Show options");
+          toggle.setAttribute("aria-label", copy.options);
           toggle.append(chevron);
           box.append(toggle);
         }
@@ -805,6 +850,10 @@
     if (kind === "multi") optionList.setAttribute("aria-multiselectable", "true");
     if (kind === "select") menu.hidden = true;
     if (label) optionList.setAttribute("aria-label", label);
+    optionList.id = `${fieldId}-list`;
+    /* The part that keeps the focus while the list is open. */
+    const holder = kind === "select" ? box : search || toggle;
+    if (holder) holder.setAttribute("aria-controls", optionList.id);
 
     const footer = kind === "multi" ? el("div", "input-footer") : null;
     const clearAll = kind === "multi" ? el("button", "input-text-btn", options.clearLabel || "Clear all") : null;
@@ -815,7 +864,13 @@
     }
 
     root.append(box);
-    if (options.helper || options.error) root.append(el("p", "input-hint", options.error || options.helper));
+    if (options.helper || options.error) {
+      const hint = el("p", "input-hint", options.error || options.helper);
+      hint.id = `${fieldId}-hint`;
+      if (holder) holder.setAttribute("aria-describedby", hint.id);
+      root.append(hint);
+    }
+    if (options.error && kind !== "multi") holder.setAttribute("aria-invalid", "true");
     root.append(menu);
 
     function selectedSet() {
@@ -861,7 +916,8 @@
           const tag = el("span", "input-tag", item.label);
           const remove = el("button", "input-tag-remove");
           remove.type = "button";
-          remove.setAttribute("aria-label", `Remove ${item.label}`);
+          remove.setAttribute("aria-label", copy.remove(item.label));
+          remove.disabled = !!options.disabled;
           const glyph = drawIcon("close", "sm");
           if (glyph) remove.append(glyph);
           remove.addEventListener("click", () => {
@@ -876,6 +932,7 @@
       }
 
       const list = visibleItems();
+      if (kind !== "multi") holder.removeAttribute("aria-activedescendant");
       menu.replaceChildren();
       if (optionList !== menu) {
         optionList.replaceChildren();
@@ -883,7 +940,7 @@
       } else menu.setAttribute("role", list.length ? "listbox" : "group");
       if (kind === "combobox" && !list.length) {
         const empty = el("div", "input-empty");
-        empty.append(el("strong", "", emptyTitle ? emptyTitle(query) : "No matches"));
+        empty.append(el("strong", "", emptyTitle ? emptyTitle(query) : copy.none));
         if (emptyHint) empty.append(el("span", "", emptyHint));
         menu.append(empty);
         return;
@@ -895,7 +952,11 @@
         const on = kind === "multi" ? selectedSet().has(item.value) : value === item.value || value === item.label;
         option.setAttribute("aria-selected", on ? "true" : "false");
         if (item.disabled) option.disabled = true;
-        if (open && index === active) option.dataset.active = "true";
+        option.id = `${fieldId}-option-${index}`;
+        if (open && index === active) {
+          option.dataset.active = "true";
+          if (kind !== "multi" && !item.disabled) holder.setAttribute("aria-activedescendant", option.id);
+        }
         if (kind === "combobox") {
           const mark = el("span", "input-mark", item.initials || item.label.slice(0, 2));
           if (item.mark) mark.dataset.mark = item.mark;
@@ -1043,7 +1104,18 @@
         search.addEventListener("click", () => setOpen(true));
         search.addEventListener("keydown", (event) => {
           if (event.key === "Escape") setOpen(false);
-          if (event.key === "ArrowDown") setOpen(true);
+          else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            if (open) move(event.key === "ArrowDown" ? 1 : -1);
+            else setOpen(true);
+          } else if (event.key === "Enter" && open) {
+            event.preventDefault();
+            const item = visibleItems()[active];
+            if (!item || item.disabled) return;
+            value = item.value;
+            query = item.label;
+            setOpen(false);
+          }
         });
       }
       document.addEventListener("pointerdown", (event) => {

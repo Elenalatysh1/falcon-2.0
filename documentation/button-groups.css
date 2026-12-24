@@ -90,7 +90,7 @@
 }
 
 /* The Figma action sheet has no scrim. The layer stays so a tap outside still closes it. */
-[data-page="button-groups"] .button-group-scrim {
+[data-page="button-groups"] .grp-phone .button-group-scrim {
   background: transparent;
 }
 
@@ -159,64 +159,16 @@
   color: var(--danger);
 }
 
-/* Code and Figma property controls in the hero */
-/* Hero device and browser: the group never scrolls or clips. Fixed segment sizes narrow to fit. */
-[data-page="button-groups"] [data-slot="group"] {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-}
-
-[data-page="button-groups"] .grp-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  width: 100%;
-  min-width: 0;
-  /* The content never widens the phone: the frame keeps the size it has on the Button page. */
-  contain: inline-size;
-}
-
-/* A split button gives its label room to shrink, so the chevron stays on screen. */
-[data-page="button-groups"] [data-slot="group"] .button-group-bar {
-  max-width: 100%;
-}
-
-[data-page="button-groups"] [data-slot="group"] .button-group-bar > .button:first-child {
-  min-width: 0;
-  padding-inline: var(--space-12);
-}
-
-/* On a phone the joined buttons share the width. */
-[data-page="button-groups"] .studio-screen [data-slot="group"] > .button-group[data-kind="attached"],
-[data-page="button-groups"] .studio-browser-page [data-slot="group"] > .button-group[data-kind="attached"] {
-  align-self: stretch;
-}
-
-[data-page="button-groups"] .studio-screen [data-slot="group"] > .button-group[data-kind="attached"] > .button,
-[data-page="button-groups"] .studio-browser-page [data-slot="group"] > .button-group[data-kind="attached"] > .button {
-  flex: 1;
-  min-width: 0;
-  padding-inline: var(--space-8);
-}
-
-[data-page="button-groups"] [data-slot="group"] > .button-group[data-kind="segment"][data-size="sm"] {
-  --segment-width: min(var(--size-segment-small), calc((100cqw - (var(--space-4) * 2)) / var(--segment-count)));
-}
-
-[data-page="button-groups"] [data-slot="group"] > .button-group[data-kind="segment"][data-size="md"] {
-  --segment-width: min(var(--size-segment-medium), calc((100cqw - (var(--space-4) * 2)) / var(--segment-count)));
-}
-
-[data-page="button-groups"] [data-slot="group"] > .button-group[data-kind="segment"][data-size="lg"] {
-  --segment-width: min(var(--size-segment-large), calc((100cqw - (var(--space-4) * 2)) / var(--segment-count)));
-}
-
 [data-page="button-groups"] .grp-context > .button-group[data-kind="segment"],
 [data-page="button-groups"] .grp-context > .spec-items {
   max-width: 100%;
+}
+
+/* These rows scroll on a narrow page, so they need room for the shadow under a split button. */
+[data-page="button-groups"] .spec-items:has(> .button-group[data-kind="attached"]):has(> .button-group[data-kind="split"]),
+[data-page="button-groups"] .spec-items:has(> .spec-items > .button-group[data-kind="split"]) {
+  padding: var(--space-12) var(--space-12) var(--space-24);
+  margin: calc(var(--space-12) * -1) calc(var(--space-12) * -1) calc(var(--space-24) * -1);
 }
 
 @media (max-width: 760px) {
@@ -234,11 +186,19 @@
   }
 }
 
-/* The phone is shorter on narrow windows: fewer rows, so nothing is cut off. */
-@media (max-width: 760px) {
-  [data-page="button-groups"] .studio-screen .grp-screen .studio-row ~ .studio-row,
-  [data-page="button-groups"] .studio-screen .grp-screen[data-footer="true"] .studio-box,
-  [data-page="button-groups"] .studio-screen .grp-screen[data-wraps="true"] .studio-box {
-    display: none;
+/* Five samples side by side need room. Where there is none, the states go under each other with the name on the left. */
+[data-page="button-groups"] [data-button-groups="states"] {
+  container: grp-states / inline-size;
+}
+
+@container grp-states (max-width: 860px) {
+  [data-page="button-groups"] [data-button-groups="states"] > .spec-matrix {
+    grid-auto-flow: column;
+    grid-template-columns: max-content max-content;
+    grid-template-rows: repeat(6, auto);
+    column-gap: var(--space-32);
+    justify-items: start;
+    overflow: visible;
+    padding: 0;
   }
 }

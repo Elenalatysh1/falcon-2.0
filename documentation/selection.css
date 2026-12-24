@@ -32,6 +32,11 @@
   text-align: start;
 }
 
+/* The controls are centred in their columns, so their names are too. */
+[data-page="selection"] .sel-head span {
+  text-align: center;
+}
+
 [data-page="selection"] .sel-matrix {
   padding: var(--pad-row-y) 0;
   border-top: var(--stroke-default) solid var(--border-quiet);
@@ -68,6 +73,13 @@
   justify-content: center;
   align-items: center;
   min-height: var(--target-web);
+}
+
+[data-page="selection"] .sel-cell-name {
+  display: none;
+  color: var(--docs-text-tertiary);
+  font-size: var(--docs-type-caption-size);
+  line-height: var(--type-caption-line);
 }
 
 [data-page="selection"] .sel-specs,
@@ -180,6 +192,20 @@
   border-top-color: transparent;
 }
 
+/* A group label stands off the line under it. */
+[data-page="selection"] .sel-list > .sel-kicker {
+  padding-block-end: var(--space-8);
+}
+
+/* The rows of a sheet bring their own space, so the words stay in the middle. */
+[data-page="selection"] .sel-phone.sel-list {
+  gap: 0;
+}
+
+[data-page="selection"] .sel-phone.sel-list > .button {
+  margin-block-start: var(--space-16);
+}
+
 [data-page="selection"] .sel-list .choice[data-kind="switch"] .choice-copy {
   order: 1;
 }
@@ -255,7 +281,7 @@
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-12);
   background: var(--background-primary);
-  padding: var(--pad-row-y);
+  padding: var(--space-12);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -263,6 +289,7 @@
 }
 
 [data-page="selection"] .sel-mini > .choice-copy { flex: 1; min-width: 0; }
+[data-page="selection"] button.sel-mini { font: inherit; color: var(--text-primary); text-align: start; cursor: pointer; }
 
 [data-page="selection"] .sel-mini[data-on="true"] {
   border-color: var(--action-primary);
@@ -354,12 +381,12 @@
 }
 
 [data-page="selection"] .sel-art[data-art="soft"] { background: linear-gradient(135deg, var(--action-soft), var(--brand-300)); }
-[data-page="selection"] .sel-art[data-art="ink"] { background: var(--background-inverse); }
+[data-page="selection"] .sel-art[data-art="ink"] { background: var(--gradient-card-ink); }
 [data-page="selection"] .sel-art[data-art="approved"] { background: var(--gradient-approved); }
 
 [data-page="selection"] .sel-photo-copy,
 [data-page="selection"] .sel-tile {
-  padding: var(--pad-row-y);
+  padding: var(--space-16);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -369,8 +396,20 @@
 [data-page="selection"] .sel-tile > span,
 [data-page="selection"] .sel-plan .choice-copy > span,
 [data-page="selection"] .sel-price > span {
-  color: var(--docs-text-tertiary);
-  font-size: var(--docs-type-body-s-size);
+  color: var(--text-tertiary);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
+}
+
+[data-page="selection"] :is(.sel-photo-copy, .sel-tile, .sel-mini .choice-copy, .sel-plan) > strong,
+[data-page="selection"] .sel-plan .choice-copy strong {
+  font-size: var(--type-body-regular-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--type-label-medium-line);
+}
+
+[data-page="selection"] .sel-plan .choice-copy {
+  gap: var(--gap-input-label);
 }
 
 [data-page="selection"] .sel-tile {
@@ -493,35 +532,61 @@
 }
 
 [data-page="selection"] .sel-price {
+  display: grid;
+  justify-items: end;
   margin-inline-start: auto;
   text-align: end;
   font-family: var(--font-mono);
   color: var(--text-primary);
 }
 
-[data-page="selection"] .sel-price strong {
-  display: block;
-  font-size: var(--type-body-regular-size);
+/* The price is Amount text S: digits 15, sign 17. */
+[data-page="selection"] .sel-plan .sel-price strong {
+  justify-content: flex-end;
+  gap: var(--space-4);
+  font-size: var(--type-number-medium-size);
+  font-weight: var(--type-number-medium-weight);
+  line-height: var(--type-body-large-line);
+}
+
+[data-page="selection"] .sel-price .sel-riyal {
+  width: calc(var(--type-body-large-size) * 0.94);
+  height: var(--type-body-large-size);
+  margin: 0;
 }
 
 [data-page="selection"] .sel-tag {
   background: var(--action-soft);
-  color: var(--action-primary);
+  color: var(--text-selected);
   border-radius: var(--radius-pill);
-  padding: 0 var(--space-8);
-  font-size: var(--docs-type-caption-size);
+  padding: calc(var(--space-4) / 2) var(--space-8);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--type-caption-line);
   white-space: nowrap;
 }
 
 @media (max-width: 760px) {
   [data-page="selection"] .sel-head,
   [data-page="selection"] .sel-matrix {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   [data-page="selection"] .sel-head {
     display: none;
+  }
+
+  [data-page="selection"] .sel-matrix > .sel-name {
+    grid-column: 1 / -1;
+  }
+
+  [data-page="selection"] .sel-cell {
+    justify-content: flex-start;
+    gap: var(--space-12);
+  }
+
+  [data-page="selection"] .sel-cell-name {
+    display: block;
   }
 }
 
@@ -577,26 +642,6 @@
   color: var(--error);
 }
 
-[data-page="selection"] .sel-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  contain: inline-size;
-}
-
-[data-page="selection"] .sel-screen .sel-panel {
-  padding: var(--space-16);
-}
-
-[data-page="selection"] .sel-screen .sel-list .choice {
-  min-height: var(--size-control-mobile);
-}
-
-[data-page="selection"] .studio-browser-page .sel-screen {
-  padding-block-end: var(--space-16);
-}
-
 @media (max-width: 760px) {
   [data-page="selection"] .sel-dd {
     grid-template-columns: minmax(0, 1fr);
@@ -616,19 +661,11 @@
 [data-page="selection"] .sel-price > span {
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 
 [data-page="selection"] .sel-tile {
   align-items: stretch;
-}
-
-[data-page="selection"] .sel-screen .sel-plan {
-  gap: var(--space-8);
-  padding: var(--space-16) var(--space-12);
-}
-
-[data-page="selection"] .sel-screen .sel-plan .choice-copy strong {
-  white-space: nowrap;
 }
 
 /* Usage rows: one label per row (specimens.css .spec-lines), Arabic in the same column. */
@@ -654,6 +691,11 @@
   align-items: stretch;
   gap: var(--space-12);
   min-width: 0;
+}
+
+[data-page="selection"] .sel-chips,
+[data-page="selection"] .sel-lines [data-selection="ar-mobile"] > .spec-items {
+  align-items: flex-start;
 }
 
 [data-page="selection"] .sel-lines .spec-items.sel-states,
@@ -703,3 +745,63 @@
 }
 
 [data-page="selection"] .sel-plan[data-disabled="true"] .sel-tag { opacity: var(--opacity-45); }
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="selection"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="selection"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 2.5);
+}
+
+/* Accessibility cards and the drawn Do and Don't. */
+[data-page="selection"] .studio-ax-panel .choice {
+  width: 100%;
+}
+
+[data-page="selection"] .studio-ax-panel .sel-error {
+  margin: 0;
+  padding-block-end: var(--space-12);
+}
+
+[data-page="selection"] .studio-ax-slot > .choice-nav {
+  width: 100%;
+  max-width: calc(var(--space-56) * 4);
+}
+
+[data-page="selection"] .studio-dodont-sample > .studio-ax-panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  width: calc(100% - var(--space-40));
+  padding-block: var(--space-12);
+}
+
+[data-page="selection"] .studio-ax-panel .choice[data-kind="switch"] .choice-copy {
+  order: 1;
+}
+
+[data-page="selection"] .studio-ax-panel .choice[data-kind="switch"] .choice-box {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+[data-page="selection"] .sel-dot {
+  width: var(--size-check);
+  height: var(--size-check);
+  border: var(--stroke-1-5) solid currentColor;
+  border-radius: var(--radius-4);
+}
+
+[data-page="selection"] .sel-dot-full {
+  background: currentColor;
+}
+
+[data-page="selection"] .sel-dot-track {
+  width: var(--size-control-fixed);
+  height: var(--size-switch);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}

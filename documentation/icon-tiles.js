@@ -53,7 +53,7 @@
     ["send", "", "Almarai Supply Co.", "IBAN transfer · 10:42", -8250, false, ["pending", "Pending"]],
   ];
   const activityAr = [
-    ["cards", "", "شركة المراعي للتوريد", "تحويل · 10:42", -8250, false, ["settled", "مُسدَّد"]],
+    ["send", "", "شركة المراعي للتوريد", "تحويل · 10:42", -8250, false, ["pending", "معلّق"]],
     ["pos", "brand", "تسوية نقاط البيع · العليا", "اليوم · 00:14", 21384.5, true, ["settled", "مُسدَّد"]],
   ];
   const plainAr = [["send", "تحويل", "آخر العمليات"], ["cards", "البطاقات", "4 نشطة"]].map(([icon, title, subtitle]) =>

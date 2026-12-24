@@ -99,6 +99,16 @@
   background: var(--background-primary);
 }
 
+[data-page="command-menu"] .cm-keys {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+[data-page="command-menu"] .studio-ax .command-menu {
+  box-shadow: 0 0 0 var(--stroke-default) var(--border-default);
+}
+
 [data-page="command-menu"] .cm-entry {
   width: 100%;
 }
@@ -116,8 +126,7 @@
   justify-content: center;
 }
 
-[data-page="command-menu"] .cm-phone,
-[data-page="command-menu"] .studio-stage {
+[data-page="command-menu"] .cm-phone {
   --size-phone: calc(var(--space-56) * 14);
 }
 
@@ -138,18 +147,6 @@
   flex-direction: column;
   gap: var(--space-16);
   min-width: 0;
-}
-
-[data-page="command-menu"] .studio-box > .command-menu {
-  max-height: none;
-  box-shadow: var(--shadow-command);
-}
-
-[data-page="command-menu"] .studio-browser-page .studio-box {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
 @media (max-width: 699px) {

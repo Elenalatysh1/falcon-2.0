@@ -2,15 +2,16 @@
  * Loading. Load vendor/hala-icons.js, then this script.
  *
  * createSkeleton({ shape: "line" | "circle" | "block" | "list-row" | "table-row", direction: "rtl" })
- * createSpinner({ size: "s" | "m" | "l", tone: "inverse" })
+ * createSpinner({ size: "s" | "m" | "l", tone: "inverse", label })   label: the name a screen reader reads, "Loading" by default; false hides it
  * createLoadingGuide()
  * createSkeletonParts()
  * createSkeletonScreens()
  * createLoadingIndicators()
- * createLoadingButtons()
+ * createLoadingButtons({ lang })   lang: "ar" for Arabic; needs components/button/button.js
  * createLoadingFields()
- * createLoadingPhones()
  * createLoadingTimeline()
+ *
+ * watchLoadingExamples((loaded) => {})  runs now, and each time the examples reload
  *
  * Skeletons share one timer. Reload shows the skeleton, then the content.
  * A loading button cannot be pressed again until it finishes.
@@ -72,7 +73,7 @@
     if (labeled === false) node.setAttribute("aria-hidden", "true");
     else {
       node.setAttribute("role", "status");
-      node.setAttribute("aria-label", "Loading");
+      node.setAttribute("aria-label", typeof labeled === "string" ? labeled : "Loading");
     }
     return node;
   }
@@ -262,9 +263,7 @@
     return wrap;
   }
 
-  function initials(name) {
-    return name.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-  }
+  const initials = window.companyInitials;
 
   const ROWS = [
     ["Al Baik · Olaya", "Today, 12:41", "+ 86.25", "Settled", "settled"],
@@ -446,78 +445,46 @@
     return root;
   }
 
-  function runJob(button, ms, onBusy, onDone, onReset) {
-    if (button.dataset.busy === "true") return;
-    button.dataset.busy = "true";
-    button.setAttribute("aria-busy", "true");
-    onBusy();
-    setTimeout(() => {
-      button.dataset.busy = "false";
-      button.removeAttribute("aria-busy");
-      onDone();
-      setTimeout(onReset, HOLD_MS);
-    }, ms);
+  /* The Hala Button in its Loading state, then the result, then the button again. The width is held all the time. */
+  function jobButton(rest, done, ms) {
+    const button = window.createButton(rest);
+    const show = (options) => button.replaceChildren(...window.createButton(options).childNodes);
+    let busy = false;
+    button.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      button.style.minWidth = `${button.offsetWidth}px`;
+      button.dataset.loading = "true";
+      button.setAttribute("aria-busy", "true");
+      button.setAttribute("aria-disabled", "true");
+      setTimeout(() => {
+        delete button.dataset.loading;
+        button.removeAttribute("aria-busy");
+        button.removeAttribute("aria-disabled");
+        if (done) show({ ...rest, amount: null, ...done });
+        setTimeout(() => {
+          show(rest);
+          button.style.minWidth = "";
+          busy = false;
+        }, done ? HOLD_MS : 0);
+      }, ms);
+    });
+    return button;
   }
 
-  function createLoadingButtons() {
+  function createLoadingButtons(options = {}) {
+    const arabic = options.lang === "ar";
     const root = el("div", "ld-stage");
     const row = el("div", "ld-actions");
-
-    const send = el("button", "ld-btn");
-    send.type = "button";
-    send.dataset.variant = "primary";
-    const sendLabel = el("span", "ld-btn-label");
-    const sendText = () => [document.createTextNode("Send "), money("25,000")];
-    sendLabel.append(...sendText());
-    const sendSpin = spinner(null, "inverse", false);
-    sendSpin.classList.add("ld-btn-spin");
-    sendSpin.hidden = true;
-    send.append(sendSpin, sendLabel);
-    send.addEventListener("click", () => {
-      runJob(send, SKELETON_MS, () => {
-        sendSpin.hidden = false;
-      }, () => {
-        sendSpin.hidden = true;
-        sendLabel.replaceChildren();
-        const mark = icon("check", "inline");
-        if (mark) sendLabel.append(mark);
-        sendLabel.append(document.createTextNode("Sent"));
-      }, () => {
-        sendLabel.replaceChildren(...sendText());
-      });
-    });
-
-    const exportBtn = el("button", "ld-btn");
-    exportBtn.type = "button";
-    exportBtn.dataset.variant = "secondary";
-    const exportSpin = spinner("sm", null, false);
-    exportSpin.hidden = true;
-    const exportLabel = el("span", "ld-btn-label", "Export CSV");
-    exportBtn.append(exportSpin, exportLabel);
-    exportBtn.addEventListener("click", () => {
-      runJob(exportBtn, HOLD_MS, () => {
-        exportSpin.hidden = false;
-        exportLabel.textContent = "Exporting";
-      }, () => {
-        exportSpin.hidden = true;
-        exportLabel.textContent = "Downloaded";
-      }, () => {
-        exportLabel.textContent = "Export CSV";
-      });
-    });
-
-    const refresh = el("button", "ld-btn");
-    refresh.type = "button";
-    refresh.dataset.variant = "icon";
-    refresh.setAttribute("aria-label", "Refresh");
-    const refreshIcon = icon("refresh-cw");
-    if (refreshIcon) refresh.append(refreshIcon);
-    refresh.addEventListener("click", () => {
-      runJob(refresh, 1200, () => {}, () => {}, () => {});
-    });
-
-    row.append(send, exportBtn, refresh);
-    root.append(row, el("p", "ld-note", "Primary: spinner replaces the label, width fixed. Secondary: spinner before a present-tense label (\"Exporting\"). Icon: the icon itself spins."));
+    row.append(
+      jobButton({ label: arabic ? "إرسال" : "Send", variant: "primary", size: "lg", amount: 25000, amountLabel: arabic ? "ريال" : "riyals" },
+        { label: arabic ? "تم الإرسال" : "Sent", icon: "confirm" }, SKELETON_MS),
+      jobButton({ label: arabic ? "تصدير CSV" : "Export CSV", variant: "secondary", size: "md" },
+        { label: arabic ? "تم التنزيل" : "Downloaded" }, HOLD_MS),
+      jobButton({ variant: "secondary", size: "md", icon: "refresh", iconOnly: true, ariaLabel: arabic ? "تحديث" : "Refresh" }, null, 1200),
+    );
+    root.append(row);
+    if (!arabic) root.append(el("p", "ld-note", "Primary, Secondary and Icon button work the same way: the spinner takes the place of the label, the amount or the icon."));
     return root;
   }
 
@@ -547,89 +514,6 @@
     return root;
   }
 
-  const ACTIVITY = [
-    ["Careem", "Yesterday", "− 38.50"],
-    ["Al Baik", "Yesterday", "+ 86.25"],
-    ["Jarir", "12 Oct", "− 1,249.00"],
-    ["STC Pay", "11 Oct", "− 200.00"],
-  ];
-
-  function withMoney(node, text, size) {
-    node.append(money(text, size));
-    return node;
-  }
-
-  function activityRow(index, real) {
-    const row = el("div", "ld-mrow");
-    if (!real) {
-      const copy = el("div", "ld-lines");
-      copy.append(
-        bone(["65%", "50%", "72%", "58%"][index % 4], "var(--space-12)"),
-        bone("35%", "var(--space-12)"),
-      );
-      row.append(bone("var(--size-md)", "var(--size-md)", "var(--radius-pill)"), copy, bone("calc(var(--space-56) + var(--space-8))", "var(--type-hint-size)"));
-      return row;
-    }
-    const copy = el("div", "");
-    copy.append(el("strong", "", real[0]), el("em", "", real[1]));
-    row.append(el("span", "ld-mavatar", real[0].slice(0, 2).toUpperCase()), copy, withMoney(el("span", "ld-mamt"), real[2]));
-    return row;
-  }
-
-  function createLoadingPhones() {
-    const root = el("div", "ld-phones");
-    const homeCard = el("div", "ld-stage ld-phone-card");
-    const home = el("div", "ld-phone");
-    home.dataset.pad = "true";
-    const homeBody = el("div", "ld-home");
-    home.append(homeBody);
-    homeCard.append(home);
-
-    function paint(loaded) {
-      const name = loaded
-        ? fade(el("p", "ld-company", "Khamis Arabia"))
-        : bone("60%", "var(--space-24)", "var(--radius-8)");
-      const balance = el("div", "ld-balance");
-      const figure = loaded
-        ? fade(withMoney(el("strong", ""), "175,000.00", "l"))
-        : bone("75%", "var(--size-sm)", "var(--radius-8)");
-      const chips = el("div", "ld-chips");
-      ["Transfer", "Pay", "Cards"].forEach((label) => chips.append(el("span", "", label)));
-      balance.append(el("span", "ld-hello", "Available balance"), figure, chips);
-      const rows = el("div", "ld-rows");
-      ACTIVITY.slice(0, 3).forEach((item, index) => {
-        rows.append(loaded ? fade(activityRow(index, item), index) : activityRow(index));
-      });
-      homeBody.replaceChildren(el("p", "ld-hello", "Good morning"), name, balance, el("p", "ld-block-title", "Recent activity"), rows);
-    }
-    watch(paint);
-
-    const pullCard = el("div", "ld-stage ld-phone-card");
-    const pull = el("div", "ld-phone");
-    pull.append(el("h3", "ld-phone-title", "Activity"));
-    const pullSpin = el("div", "ld-pull");
-    pullSpin.append(spinner("lg", "quiet"));
-    const dim = el("div", "ld-rows");
-    dim.dataset.dim = "true";
-    ACTIVITY.forEach((item, index) => dim.append(activityRow(index, item)));
-    pull.append(pullSpin, dim);
-    pullCard.append(pull);
-
-    const moreCard = el("div", "ld-stage ld-phone-card");
-    const more = el("div", "ld-phone");
-    more.dataset.end = "true";
-    const older = el("div", "ld-rows");
-    ACTIVITY.forEach((item, index) => older.append(activityRow(index, item)));
-    const foot = el("div", "ld-more", "Loading older transactions");
-    foot.prepend(spinner("sm", null, false));
-    foot.setAttribute("role", "status");
-    more.append(older, foot);
-    moreCard.append(more);
-
-    root.append(homeCard, pullCard, moreCard);
-    return root;
-  }
-
   function createLoadingTimeline() {
     const root = el("div", "ld-timeline");
     [
@@ -655,7 +539,7 @@
   window.createLoadingIndicators = createLoadingIndicators;
   window.createLoadingButtons = createLoadingButtons;
   window.createLoadingFields = createLoadingFields;
-  window.createLoadingPhones = createLoadingPhones;
+  window.watchLoadingExamples = watch;
   window.createLoadingTimeline = createLoadingTimeline;
   window.reloadLoadingExamples = reloadSkeletons;
 })();

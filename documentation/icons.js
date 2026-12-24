@@ -5,7 +5,7 @@
   const studio = window.halaStudio;
   const iconSet = window.halaIcons;
   if (!studio || !iconSet || !document.querySelector('[data-page="icons"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, target, arabic, contrast, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
 
@@ -367,7 +367,11 @@
         const [, , main, soft, , surface] = modeOf(state.mode);
         const stage = themed(state.theme, "ty-stage");
         const box = el("div", "ty-box ic-stage");
-        if (surface) box.style.background = `var(${surface})`;
+        if (surface) {
+          box.style.background = `var(${surface})`;
+          box.style.color = `var(${main})`;
+          box.dataset.surface = "true";
+        }
         const grid = el("div", "ic-canvas");
         grid.append(draw(state.icon, { mode: state.mode }));
         const real = el("div", "ic-real");
@@ -447,7 +451,7 @@
         if ("icon" in change) results.querySelectorAll(".ic-cell").forEach((cell) => cell.setAttribute("aria-pressed", String(cell.dataset.name === state.icon)));
       }
 
-      const search = window.createInput({ type: "search", label: "Find an icon", placeholder: "Name, such as card or transfer", leadingIcon: "search" });
+      const search = window.createInput({ type: "search", label: "Find an icon", placeholder: "Search by name", leadingIcon: "search" });
       search.querySelector("input").addEventListener("input", (event) => {
         state.query = event.target.value;
         library();
@@ -495,7 +499,7 @@
       };
       inUse.append(board([
         ["Button", "The icon comes before the label", window.createButton({ label: "New transfer", variant: "primary", icon: "add" }), window.createButton({ label: "Export", variant: "secondary", icon: "download" }), window.createButton({ variant: "secondary", icon: "more", iconOnly: true, ariaLabel: "More" })],
-        ["List row", "In a tile at the start", wide(window.createListItem({ title: "Main account", subtitle: "SA57 •• 1951", leading: { icon: "landmark" }, chevron: true }))],
+        ["List row", "In a tile at the start", wide(window.createListItem({ title: "Main account", subtitle: "SA03 •• 7519", leading: { icon: "landmark" }, chevron: true }))],
         ["Field", "Inside, before the text", wide(window.createInput({ type: "search", label: "Search beneficiaries", placeholder: "Name or IBAN", leadingIcon: "search" }))],
         ["Badge", "Smaller than the text", ...badges],
         ["Tab bar", "Above the label. The chosen tab is green", tabbar],
@@ -570,7 +574,7 @@
         rows("When to use an icon", "An icon helps people find something they already know.", [
           ["With a label", "The usual case. The word says what it does, the icon helps the eye."],
           ["On its own", "Only for signs everybody knows: close, back, search, more. Add a tooltip on the web."],
-          ["In a tile", "When the icon starts a row or a card. The tone of the tile carries the status."],
+          ["In a tile", "When the icon starts a row or a card. The tone supports the status. The icon and the text say it."],
           ["No icon", "When no icon fits. A wrong icon is worse than a word alone."],
         ]),
         rows("Which colour to pick", "The icon follows the text next to it.", [
@@ -597,7 +601,15 @@
       code.append(codeTab);
       const codeMoving = section("Animated icon", "Contactless, while the reader waits for a card.");
       codeMoving.append(animatedCode);
-      panes.code.append(code, codeMoving);
+      const css = (text) => ({ text, code: true });
+      const mapping = section("Figma → code properties", "Every icon is its own component in Figma, so its name is the first property.");
+      mapping.append(table(["Figma property", "Values", "Default", "Web (icon)", "iOS", "Android"], [
+        ["Icon", "Any icon on the Icons page", "None", css('icon("transfers")'), css('Image("transfers")'), css("painterResource()")],
+        ["Size", "16, 20, 22, 28", "16", css('size: "inline" | "default" | "nav" | "feature"'), css(".frame(width:height:)"), css("Modifier.size()")],
+        ["Icon colour, a mode", "Ten modes, see Colours in Specs", "Default", css('tone: "default" | "secondary", or color'), css(".foregroundStyle()"), css("tint")],
+        ["Animated, on the sets that move", "Off, On", "Off", css("animated: true | false"), css(".symbolEffect(isActive:)"), css("AnimatedImageVector")],
+      ]));
+      panes.code.append(code, codeMoving, mapping);
 
       /* ---------- Specs ---------- */
 
@@ -654,16 +666,48 @@
 
       /* ---------- Accessibility ---------- */
 
-      panes.accessibility.append(rows("Names, contrast and motion", "What people hear, see and feel.", [
-        ["Next to a label", "The icon is hidden from screen readers. The label says it once."],
-        ["On its own", "The button has a name, in the language of the screen: \"Download\", not \"arrow icon\"."],
-        ["Size to press", "At least 44 × 44 pt on iOS and 48 × 48 dp on Android, also when the icon is 20."],
-        ["Contrast", "At least 3:1 with the background, in both themes. Disabled icons are the exception."],
-        ["Colour", "Never the only sign. A status has a word next to its icon."],
-        ["Reduce Motion", "Animated icons stay still. Only Refresh keeps turning, so people know that something is loading."],
+      const glyph = (name, options) => draw(name, { size: "feature", mode: "default", ...options });
+      const download = (ariaLabel, state) => window.createButton({ label: ariaLabel, icon: "download", iconOnly: true, variant: "secondary", size: "md", ariaLabel, state });
+      const status = (label, tone) => [window.createBadge({ label, tone, variant: "subtle", icon: true }), "Icon and word", label];
+      const still = (name) => {
+        const holder = el("div");
+        holder.dataset.reduceMotion = "true";
+        holder.append(glyph(name, { animated: true }));
+        return holder;
+      };
+      const measured = MODES.filter(([key]) => key !== "disabled").flatMap(([key, name, text, , , fill]) => ["light", "dark"].map((theme) =>
+        contrast({ text, fill: fill || "--background-primary", theme, need: 3, label: `${name}, ${theme === "dark" ? "Dark" : "Light"}`, sample: draw("cards", { size: "feature" }) })));
+      panes.accessibility.append(access("Names, contrast and motion: what people hear, see and feel.", [
+        ["Next to a label", "The icon is hidden from screen readers. The label says it once.",
+          [[glyph("download"), "Icon", 'aria-hidden="true"'], [window.createButton({ label: "Download", icon: "download", variant: "secondary", size: "md" }), "Screen readers say", "“Download, button”"]]],
+        ["On its own", "The button has a name, in the language of the screen. Say what it does, not what it looks like: “Download”, not “arrow icon”. On the web, add a tooltip.",
+          [[download("Download"), "English name", "“Download”"], [arabic(download("تنزيل")), "Arabic name", "“تنزيل”"]]],
+        ["Size to press", "The area to press keeps its size when the icon is only 20.",
+          [[target(draw("close", { mode: "default" }), "ios"), "iOS", "44 × 44 pt"], [target(draw("close", { mode: "default" }), "android"), "Android", "48 × 48 dp"]]],
+        ["Focus (web)", "An icon never takes the focus. The button around it does, and shows the ring.",
+          [[download("Download", "focus"), "Focus ring", "On the button, 2 px"]]],
+        ["Not by colour alone", "Colour is never the only sign. A status has a word next to its icon.",
+          [status("Settled", "settled"), status("Frozen", "frozen")]],
+        ["Reduce Motion", "Animated icons stay still. Only Refresh keeps turning, so people know that something is loading.",
+          [[still("refresh"), "Refresh", "Keeps turning"], [still("contactless"), "Contactless", "Stays still"], [still("notifications"), "Bell", "Stays still"]]],
+        ["Arabic and RTL", "Icons that point somewhere flip. Objects, symbols and time stay as they are.",
+          [["Back", "back"], ["Send", "transfers"], ["Search", "search"], ["Clock", "pending"]].map(([label, name]) => {
+            const pair = el("div", "ic-pair");
+            [["ltr", "EN"], ["rtl", "AR"]].forEach(([dir, text]) => {
+              const side = el("span");
+              const holder = el("i");
+              holder.dir = dir;
+              holder.append(glyph(name));
+              side.append(holder, el("small", "", text));
+              pair.append(side);
+            });
+            return [pair, label, mirrors(name) ? "Flips" : "Stays the same"];
+          }), { wide: true, columns: 4 }],
+        ["Contrast", "Each colour on its own background, measured from the tokens in both themes. An icon needs 3 : 1. Disabled icons are the exception. White on the plain action colour misses it in Dark, so put it on the primary gradient, as buttons do.", measured, { wide: true, columns: 6 }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with real icons and measures every icon colour in both themes. The Code tab has a table from Figma properties to code."],
         ["2026-12-24", "Figma", "Two new icon colours: Info and Warning. There are ten now."],
         ["2026-12-24", "Code", "Bar chart, Email, Forward and Share are now the Figma drawings."],
         ["2026-12-23", "Code", "Account, Wallet, Savings, Trend up, Trend down, Delivery, Email and Phone are now the Figma drawings. Their lines were thinner before."],

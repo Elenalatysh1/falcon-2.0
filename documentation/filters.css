@@ -104,3 +104,37 @@
 [data-page="filters"] .spec-items .flt-stage {
   min-height: 0;
 }
+
+/* Accessibility and Do and don't samples. */
+[data-page="filters"] .flt-ax-focus .flt-pill-main {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-4);
+}
+
+[data-page="filters"] .flt-ax-pop {
+  position: static;
+  animation: none;
+  max-width: 100%;
+}
+
+[data-page="filters"] .flt-ax-count {
+  margin: 0;
+  padding-block: var(--space-12);
+}
+
+[data-page="filters"] .studio-ax-arabic {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-page="filters"] .studio-ax-panel > .flt-tags,
+[data-page="filters"] .studio-ax-panel > .flt-stage {
+  padding-block: var(--space-12);
+}
+
+[data-page="filters"] .studio-ax-panel > .flt-stage {
+  min-height: 0;
+}
+
+[data-page="filters"] .studio-ax-panel > .flt-sheet-head {
+  padding-inline: var(--space-8);
+}

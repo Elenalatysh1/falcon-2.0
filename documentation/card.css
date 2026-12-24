@@ -23,7 +23,6 @@
 
 /* Phones from the studio device */
 .bcard-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-56) * 16); }
-[data-page="card"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 .studio-screen .studio-body.bcard-body { justify-content: flex-start; align-items: stretch; padding: var(--space-8) var(--space-16) var(--space-16); overflow: auto; }
 /* No white cards on these screens, so the page is Primary (Hala background rule). */
 .studio-screen:has(> .bcard-body) { background: var(--background-primary); }
@@ -81,7 +80,7 @@
 .bcard-brand-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .bcard-source { justify-self: start; border-radius: var(--radius-8); color: var(--action-ghost-text); font-size: var(--type-body-small-size); font-weight: var(--font-weight-medium); text-decoration: none; }
 .bcard-source:hover { text-decoration: underline; }
-.bcard-source:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bcard-source:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-2); }
 .bcard-brand { display: flex; flex-direction: column; gap: var(--space-32); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
 .bcard-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-56) * 3.4)), 1fr)); gap: var(--space-16); }
 .bcard-file { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
@@ -155,6 +154,21 @@
 .bcard-pair [data-ok="false"] li > .hala-icon { color: var(--status-error-text); }
 .bcard-confirm { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding-inline-start: var(--space-20); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
 .bcard-confirm li { margin: 0; }
+
+/* The mistake of the drawn Do and don't: a card turned around for Arabic. */
+.bcard-mirrored { inline-size: 100%; display: grid; justify-items: center; }
+.bcard-mirrored .pay-face { transform: scaleX(-1); }
+
+/* Accessibility cards */
+[data-page="card"] .bcard-ax-wide { display: grid; justify-items: center; gap: var(--space-12); inline-size: 100%; }
+[data-page="card"] .bcard-ax-play { justify-items: stretch; inline-size: 100%; }
+[data-page="card"] .bcard-ax-play > .button { justify-self: center; }
+[data-page="card"] .studio-ax-slot > .input { inline-size: 100%; text-align: start; }
+[data-page="card"] .studio-ax-slot .bcard-marks { justify-content: center; }
+@media (max-width: 600px) {
+  [data-page="card"] .studio-ax-slot .bcard-marks { gap: 0; }
+  [data-page="card"] .studio-ax-slot .bcard-mark { padding-inline: var(--space-8); }
+}
 
 /* Specs figures */
 .bcard-iso { display: grid; grid-template-columns: minmax(0, var(--card-width-full)) auto; gap: var(--space-12); justify-content: center; padding: var(--space-32) var(--space-24); border-radius: var(--radius-16); background: var(--background-sunken); }

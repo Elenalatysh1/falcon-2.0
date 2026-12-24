@@ -14,6 +14,9 @@
  * })
  *
  * title, text, content, actions: your own words, nodes for the Body slot and buttons, on "modal" and "sheet".
+ * title and text also name the item on "action". accounts: your own [name, number, balance] rows, on "sheet" with pay.
+ * from, balance: the account the money leaves and what it holds, on "fullscreen".
+ * label: the name a screen reader reads, on "menu" and on the "tooltip" button.
  *
  * inline: the panel sits in the page at its own size, with no scrim (specimens).
  * fixed: contained specimen that stays open.
@@ -61,7 +64,7 @@
       purpose: ["Purpose", "Supplier payment"], to: "To", from: "From", fromValue: "Main · SA57 •• 1951", send: "Send transfer",
       notify: ["Turn on notifications?", "We alert you for every card payment and incoming transfer."], turnOn: "Turn on", notNow: "Not now",
       leave: ["Leave without saving?", "The transfer details you entered will be lost."], discardChanges: "Discard changes",
-      pay: "Payment actions",
+      menuName: "Actions", tabs: ["Details", "Activity"],
     },
     ar: {
       close: "إغلاق", cancel: "إلغاء", save: "حفظ", cont: "متابعة",
@@ -98,7 +101,7 @@
       purpose: ["الغرض", "مدفوعات موردين"], to: "إلى", from: "من", fromValue: "الرئيسي · SA57 •• 1951", send: "إرسال التحويل",
       notify: ["تفعيل الإشعارات؟", "نرسل لك تنبيهاً عند كل عملية بطاقة وكل تحويل وارد."], turnOn: "تفعيل", notNow: "ليس الآن",
       leave: ["تغادر دون حفظ؟", "ستفقد تفاصيل التحويل التي أدخلتها."], discardChanges: "تجاهل التغييرات",
-      pay: "إجراءات",
+      menuName: "الإجراءات", tabs: ["التفاصيل", "النشاط"],
     },
   };
 
@@ -267,7 +270,12 @@
     const heading = el("h3", "overlay-title", title);
     heading.id = root.titleId;
     copy.append(heading);
-    if (description) copy.append(el("p", "overlay-desc", description));
+    if (description) {
+      const line = el("p", "overlay-desc", description);
+      line.id = `${root.titleId}-text`;
+      root.panel.setAttribute("aria-describedby", line.id);
+      copy.append(line);
+    }
     head.append(copy);
     if (close) head.append(closeButton(root));
     return head;
@@ -284,19 +292,19 @@
     return el("p", "", `${label}: ${value}`);
   }
 
-  function modalParts(root, type) {
+  function modalParts(root, type, from) {
     const t = root.copy;
     const iban = (value, extra) => field([t.iban, value], { mono: true, ...extra });
-    const beneficiary = (last) => [field(t.fullName), iban("SA44 2000 0001 2345 6789 7519"), ...(last ? [field(t.nickname)] : [])];
+    const beneficiary = (last) => [field(t.fullName), iban("SA44 8000 0001 2345 6789 5303"), ...(last ? [field(t.nickname)] : [])];
     if (type === "small") return { head: t.rename, fields: [field(t.cardName)], primary: t.save };
-    if (type === "large") return { head: t.statement, fields: t.statementFields.map((row) => field(row)), primary: t.export };
+    if (type === "large") return { head: t.statement, fields: t.statementFields.map(([label, value], index) => field([label, (!index && from) || value])), primary: t.export };
     if (type === "error") {
       const alert = el("div", "overlay-alert");
       alert.setAttribute("role", "alert");
       const icon = drawIcon("circle-alert");
       if (icon) alert.append(icon);
       alert.append(el("span", "", t.rejected));
-      return { head: t.beneficiary, fields: [alert, field(t.fullName), iban("SA44 2000 0001 2345 6789 7510", { state: "error", hint: t.badIban })], primary: t.retry };
+      return { head: t.beneficiary, fields: [alert, field(t.fullName), iban("SA44 8000 0001 2345 6789 5330", { state: "error", hint: t.badIban })], primary: t.retry };
     }
     if (type === "submitting") return { head: t.beneficiary, fields: beneficiary(true), primary: t.add, loading: true };
     if (type === "confirm") return { head: t.remove, fields: [], primary: t.delete, cancel: t.keep, danger: true };
@@ -309,7 +317,7 @@
     root.dataset.type = type;
     root.dataset.size = { small: "s", large: "l", confirm: "confirm" }[type] || "m";
     if (type === "submitting") root.dataset.busy = "true";
-    const parts = options.content ? { head: [options.title, options.text], fields: options.content } : modalParts(root, type);
+    const parts = options.content ? { head: [options.title, options.text], fields: options.content } : modalParts(root, type, options.from);
     const mark = parts.danger && window.createIconTile ? window.createIconTile({ icon: "trash-2", tone: "error" }) : null;
     const head = header(root, parts.head, { close: !parts.danger, mark });
     const body = el("div", "overlay-body");
@@ -398,7 +406,7 @@
       const money = el("div", "overlay-figure");
       if (window.createAmount) money.append(window.createAmount(86.25, { signed: true, kind: "credit", size: "l" }));
       body.append(money);
-      if (window.createBadge) body.append(window.createBadge({ label: t.settled, tone: "settled" }));
+      if (window.createBadge) body.append(window.createBadge({ label: t.settled, tone: "settled", icon: true }));
       if (window.createDetails) body.append(window.createDetails(t.facts.map(([label, value]) => ({ label, value }))));
       footer.append(btn(t.report, "secondary"), btn(t.receipt, "primary"));
     }
@@ -409,7 +417,7 @@
       const tabs = el("div", "overlay-tabs");
       tabs.setAttribute("role", "tablist");
       const panels = [body, activity];
-      ["Details", "Activity"].forEach((label, index) => {
+      t.tabs.forEach((label, index) => {
         const button = el("button", "overlay-tab", label);
         button.type = "button";
         button.setAttribute("role", "tab");
@@ -444,7 +452,7 @@
     const root = el("div", "overlay-menu");
     direct(root, options);
     root.setAttribute("role", "menu");
-    root.setAttribute("aria-label", t.pay);
+    root.setAttribute("aria-label", options.label || t.menuName);
     if (options.inline) root.dataset.inline = "true";
     root.hidden = !options.inline && options.open === false;
     const items = options.items || [
@@ -484,6 +492,14 @@
     root.requestClose = () => {
       if (!options.inline && !root.hidden) root.toggle();
     };
+    root.addEventListener("keydown", (event) => {
+      const rows = [...root.querySelectorAll("button")];
+      const at = rows.indexOf(document.activeElement);
+      const next = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
+      if (next === undefined || at < 0) return;
+      event.preventDefault();
+      rows[next].focus();
+    });
     if (!options.inline) {
       document.addEventListener("pointerdown", (event) => {
         if (root.hidden || root.contains(event.target)) return;
@@ -572,7 +588,7 @@
       list.setAttribute("role", "radiogroup");
       list.setAttribute("aria-label", copy[0]);
       let selected = 0;
-      const accounts = t.accounts.slice(0, options.rows || t.accounts.length);
+      const accounts = (options.accounts || t.accounts).slice(0, options.rows);
       const paint = () => {
         list.replaceChildren(...accounts.map(([name, number, balance], index) => {
           if (!window.createChoice) return el("p", "", name);
@@ -605,9 +621,9 @@
     const t = root.copy;
     const card = el("div", "overlay-action-card");
     const title = el("div", "overlay-action-title");
-    const heading = el("strong", "", t.action[0]);
+    const heading = el("strong", "", options.title || t.action[0]);
     heading.id = root.titleId;
-    title.append(heading, el("span", "", t.action[1]));
+    title.append(heading, el("span", "", options.text || t.action[1]));
     card.append(title);
     [[t.actions[0], "snowflake"], [t.actions[1], "eye"], [t.actions[2], "trash-2", true]].forEach(([label, icon, danger]) => {
       const row = menuItem(label, icon, danger, "overlay-action");
@@ -637,7 +653,7 @@
       if (window.createDetails) {
         body.append(window.createDetails([
           { label: t.to, value: t.recipient[1] },
-          { label: t.from, value: t.fromValue },
+          { label: t.from, value: options.from || t.fromValue },
           { label: t.purpose[0], value: t.purpose[1] },
           { label: t.amount, value: 2400, style: "amount" },
         ]));
@@ -647,7 +663,7 @@
       box.append(el("span", "overlay-amount-label", t.amount));
       if (window.createAmount) box.append(window.createAmount(2400, { size: "l" }));
       const available = el("span", "overlay-available", t.available);
-      if (window.createAmount) available.append(" ", window.createAmount(175000, { size: "xs", kind: "muted" }));
+      if (window.createAmount) available.append(" ", window.createAmount(options.balance ?? 175000, { size: "xs", kind: "muted" }));
       box.append(available);
       body.append(field(t.recipient), box, field(t.purpose));
     }
@@ -697,6 +713,6 @@
     ["Tooltip", "One-line explanation of an icon or term. Never actions or essential info.", "No", "brand", "Mouse leaves, blur", "Web"],
     ["Bottom sheet", "Choices or short forms on mobile: pick account, filters, share IBAN.", "Partly", "partial", "Swipe down, ×, backdrop", "Mobile"],
     ["Full-screen modal", "Multi-step or long tasks on mobile: new transfer, card request, KYB upload.", "Yes", "danger", "Back / ×, asks if unsaved", "Mobile"],
-    ["Action sheet", "2–5 actions on one item on mobile: freeze, rename, report card.", "Yes", "danger", "Select, Cancel, swipe", "Mobile"],
+    ["Action sheet", "2–5 actions on one item on mobile: freeze, rename, report card.", "Yes", "danger", "Select, Close, swipe", "Mobile"],
   ];
 })();

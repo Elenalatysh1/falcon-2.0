@@ -65,10 +65,20 @@
   justify-self: center;
 }
 
+/* The notes wrap at the width of the other rows, so the cards keep room for their count. */
+[data-page="accordions"] .spec-matrix { grid-template-columns: minmax(0, calc(var(--space-56) * 4)) repeat(var(--cols), minmax(0, 1fr)); }
 [data-page="accordions"] .spec-matrix .ac-box { justify-self: stretch; inline-size: 100%; }
 [data-page="accordions"] .spec-items > .spec-items[dir="rtl"] { flex: 0 1 calc(var(--space-56) * 9); }
 [data-page="accordions"] .spec-items > .spec-items[dir="rtl"]:has(> .ac-device) { flex: 0 1 calc(var(--space-56) * 6); }
 [data-page="accordions"] .spec-items > .spec-items[dir="rtl"] > * { inline-size: 100%; }
+[data-page="accordions"] [data-accordions="states"] .spec-lines { margin-block-start: var(--space-24); }
+[data-page="accordions"] [data-accordions="states"] .spec-items { align-items: flex-start; }
+[data-page="accordions"] [data-accordions="states"] .spec-items > .spec-items[dir="rtl"] { flex: 1 1 auto; }
+[data-page="accordions"] [data-accordions="states"] .spec-items .ac-box { flex: 1 1 calc(var(--space-56) * 4); inline-size: auto; }
+
+/* An Arabic card gets the width it has under Variants, so its title and count fit on one line. */
+[data-page="accordions"] [data-accordions="states"] .spec-items > .spec-items[dir="rtl"]:has(> .ac-box > [data-variant="card"]) { flex: 0 1 calc(var(--space-56) * 9); display: grid; grid-template-columns: minmax(0, 1fr); }
+[data-page="accordions"] [data-accordions="states"] .spec-items > .spec-items[dir="rtl"] > .ac-box { justify-self: stretch; }
 
 [data-page="accordions"] .ac-device {
   box-sizing: border-box;
@@ -129,17 +139,18 @@
   line-height: var(--type-body-small-line);
 }
 
-/* Studio screen. */
-.ac-screen { display: flex; flex-direction: column; gap: var(--space-8); }
-.ac-screen > .accordion[data-variant="divided"],
-.ac-screen > .accordion[data-variant="compact"] { padding: var(--space-8) var(--space-12); border-radius: var(--radius-16); background: var(--background-primary); }
+[data-page="accordions"] .studio-ax-slot > .accordion,
+[data-page="accordions"] .studio-ax-arabic > .accordion,
+[data-page="accordions"] .studio-dodont-sample > .accordion { inline-size: 100%; }
+[data-page="accordions"] .studio-ax-arabic:has(> .accordion) { inline-size: 100%; }
 
 @media (max-width: 760px) {
   [data-page="accordions"] .ac-split { grid-template-columns: 1fr; }
 }
 
-/* Narrow: each state sits under its name at full width. */
-@media (max-width: 799px) {
+/* Narrow: each state sits under its name at full width, and the cards of Accessibility under each other. */
+@media (max-width: 1199px) {
   [data-page="accordions"] .spec-matrix { grid-template-columns: minmax(0, 1fr); }
   [data-page="accordions"] .spec-matrix-head { display: none; }
+  [data-page="accordions"] .studio-ax-card:not([data-wide]) .studio-ax-vis[data-stack="true"] { --columns: 1; }
 }

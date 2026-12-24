@@ -9,15 +9,15 @@
   const people = [
     ["AB", 1, "Al Baik · Olaya", "Today, 12:41", 86.25, "in", ["settled", "Settled"]],
     ["JB", 2, "Jarir Bookstore", "Today, 11:08", -1249, "out", ["pending", "Pending"]],
-    ["NT", 3, "Nour Trading", "Today, 09:30", -25000, "out", ["settled", "Settled"]],
+    ["NT", 3, "Nour Trading", "Today, 09:30", -25000, "out", ["pending", "Pending"]],
   ];
   const peopleAr = [
     ["ب", 1, "البيك · العليا", "اليوم، 12:41", 86.25, "in", ["settled", "مُسدَّد"]],
     ["ج", 2, "جرير", "اليوم، 11:08", -1249, "out", ["pending", "معلّق"]],
   ];
   const recipients = [
-    { name: "Al Baik", nameAr: "البيك", initials: "AB", initialsAr: "ب", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
-    { name: "Nour", nameAr: "نور", initials: "NT", initialsAr: "ن", tone: 3, account: "SA03 8000 •••• 4417 · Al Rajhi", accountAr: "الراجحي · SA03 8000 •••• 4417" },
+    { name: "Almarai", nameAr: "المراعي", initials: "AS", initialsAr: "م", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
+    { name: "Nour", nameAr: "نور", initials: "NT", initialsAr: "ن", tone: 3, account: "SA03 8000 •••• 6080 · Al Rajhi", accountAr: "الراجحي · SA03 8000 •••• 6080" },
     { name: "Jarir", nameAr: "جرير", initials: "JB", initialsAr: "ج", tone: 2, account: "SA15 1000 •••• 2041 · SNB", accountAr: "الأهلي · SA15 1000 •••• 2041" },
   ];
 
@@ -66,11 +66,15 @@
   ]));
 
   const sizes = [["xs", "XS"], ["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]];
-  mount("sizes").append(lines(sizes.map(([size, label]) => [label,
-    avatar({ initials: "AS", size }),
-    avatar({ type: "icon", size }),
-    avatar({ type: "logo", size }),
-  ])));
+  mount("sizes").append(lines([
+    ...sizes.map(([size, label]) => [label,
+      avatar({ initials: "AS", size }),
+      avatar({ type: "icon", size }),
+      avatar({ type: "image", size }),
+      avatar({ type: "logo", size }),
+    ]),
+    ["Arabic", rtl(...sizes.map(([size]) => avatar({ initials: "م", size })))],
+  ]));
 
   mount("badges").append(lines([
     ["Presence", avatar({ initials: "AS", size: "l", badge: "online", label: "AS, online" }), avatar({ initials: "AS", size: "l", tone: 2, badge: "offline", label: "AS, offline" })],
@@ -84,23 +88,40 @@
     ["Arabic", card(activity(peopleAr, true), "ar")],
   ]));
 
-  const strip = (lang) => window.createRecipientStrip({ recipients, selected: "Al Baik", lang });
+  const strip = (lang) => window.createRecipientStrip({ recipients, selected: "Almarai", lang });
   mount("strip").append(lines([
     ["English", card(strip("en"))],
     ["Arabic", card(strip("ar"), "ar")],
   ]));
 
   const states = ["Default", "Hover", "Pressed", "Selected", "Focus", "Disabled"];
-  const item = (state, [kind, name]) => window.createRecipientItem({
-    kind,
-    name,
-    initials: "AS",
-    state: state === "Default" ? "default" : state.toLowerCase(),
-  });
+  const item = (state, [kind, name, initials]) => {
+    const node = window.createRecipientItem({ kind, name, initials, state: state === "Default" ? "default" : state.toLowerCase() });
+    return initials === "م" || name === "جديد" ? rtl(node) : node;
+  };
   mount("states").append(matrix(states, [
-    ["Contact", ["contact", "Almarai"]],
+    ["Contact", ["contact", "Almarai", "AS"]],
     ["New", ["new", "New"]],
+    ["Arabic", ["contact", "المراعي", "م"]],
+    ["New, Arabic", ["new", "جديد"]],
   ], item));
+  const notes = el("div", "av-notes");
+  [
+    ["Default", "No ring. The name is under the avatar."],
+    ["Hover", "Web only. The ring gets a soft fill."],
+    ["Pressed", "The ring fills a little darker, and the item shrinks slightly."],
+    ["Selected", "A green ring and a check. One recipient at a time."],
+    ["Focus", "Keyboard only. A strong ring of 2 px."],
+    ["Disabled", "The avatar and the name fade. It cannot be picked."],
+  ].forEach(([name, text]) => {
+    const note = el("div");
+    note.append(el("b", "", name), el("span", "", text));
+    notes.append(note);
+  });
+  mount("states").append(notes);
 
-  mount("mobile").append(lines([["Activity", card(activity(people, false))]]));
+  mount("mobile").append(lines([
+    ["Activity", card(activity(people, false))],
+    ["Arabic", card(activity(peopleAr, false), "ar")],
+  ]));
 })();

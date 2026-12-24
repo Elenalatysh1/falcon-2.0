@@ -45,7 +45,15 @@
     const node = createPageArrow({ direction, lang, state: ARROW_STATES[column] });
     return lang ? rtl(node) : node;
   });
-  mount("states").append(numbers, arrows);
+  const meaning = (name, text) => [label(name), el("p", "pgz-meaning", text)];
+  mount("states").append(numbers, arrows, lines([
+    meaning("Default", "A page number is plain text. An arrow has a border, so it looks clickable."),
+    meaning("Hover", "Web only. A light fill shows that a click opens the page."),
+    meaning("Current", "The page that is open. An ink pill, and only one at a time."),
+    meaning("Focus", "Keyboard only. A 2 px green ring with a 4 px gap."),
+    meaning("Gap", "Pages that are not shown. It is not clickable."),
+    meaning("Disabled", "An arrow on the first or last page. It fades to 45% and stays in place."),
+  ]));
 
   mount("responsive").append(lines([
     [label("Full", "Range, numbers and rows per page"), live({ layout: "full" })],
@@ -92,16 +100,19 @@
   head.append(el("strong", "type-title", "Activity"), el("span", "pgz-total", "20 of 100"));
   phone.append(head, window.createList({
     divided: true,
-    items: [["Al Baik · Olaya", 12], ["Panda", -105.7], ["Danube", -199.4], ["STC Pay top-up", 293.1], ["Kudu", -386.8]]
+    items: [["Al Baik · Olaya", 86.25], ["Panda", -105.7], ["Danube", -199.4], ["STC Pay top-up", -300], ["Kudu", -386.8]]
       .map(([title, amount]) => window.createTransactionRow({ merchant: title, detail: "15 Oct", amount: Math.abs(amount), flow: amount > 0 ? "in" : "out" })),
   }), createListEnd({ state: "loading" }));
   mount("mobile").append(lines([[label("Infinite scroll", "Batch of 20 rows. After 2 screens, “Back to top” appears."), phone]]));
 
   mount("arabic").append(lines([
     [label("Table"), rtl(wide(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar", layout: "full" })))],
+    [label("Medium"), rtl(wide(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar", layout: "medium" })))],
     [label("Card pager"), rtl(narrow(createPagination({ kind: "card", page: 1, size: 4, total: 12, pages: 3, lang: "ar" })))],
     [label("Previous / next"), rtl(stepper("ar"))],
     [label("Compact"), rtl(narrow(createPagination({ kind: "table", page: 5, pages: 25, total: 248, size: 10, lang: "ar", layout: "compact" })))],
+    [label("Load more"), rtl(narrow(createPagination({ kind: "more", label: "عرض 3 أخرى", page: 1, size: 4, total: 12, pages: 3, lang: "ar" })))],
+    [label("Loading"), rtl(end("loading", "ar"))],
     [label("Failed"), rtl(end("failed", "ar"))],
     [label("End"), rtl(end("end", "ar"))],
     [label("Filtered"), rtl(end("filtered", "ar"))],

@@ -216,9 +216,10 @@
   --gradient-card-metal: linear-gradient(135deg, #C9D6E8, #9FB4D3);
   --gradient-card-ink: linear-gradient(135deg, #1A1A1A, #3A4A45);
 
-  /* Type families — Hala DS Font and Hala Mono. IBM Plex until the font files ship. */
-  --font-sans: "Hala DS Font", "IBM Plex Sans", sans-serif;
-  --font-mono: "Hala Mono", "IBM Plex Mono", monospace;
+  /* Type families — Hala DS Font and Hala Mono. IBM Plex until the font files ship.
+     The Latin fonts have no Arabic letters, so an Arabic word in them takes IBM Plex Sans Arabic, not a system font. */
+  --font-sans: "Hala DS Font", "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "Hala Mono", "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   --font-arabic: "Hala DS Font", "IBM Plex Sans Arabic", sans-serif;
   --font-weight-wordmark: 300;
   --font-weight-regular: 400;
@@ -437,6 +438,7 @@
   --card-mini-l: 120px;
   --card-on-dark: #FFFFFF;
   --card-on-light: #0C1F1A;
+  --card-visa-blue: #1434CB;
   --card-purchase-text: #FFFFFF;
   --card-expense-text: #0C1F1A;
   --card-corporate-text: #FFFFFF;
@@ -453,10 +455,10 @@
   --card-tint-inactive: color-mix(in srgb, var(--card-on-light) 45%, transparent);
   --card-tint-expired: rgb(255 255 255 / 0.55);
   /* Figma background blur 12; CSS blur() radius is half the Figma value. */
-  --card-badge-blur: 6px;
+  --card-badge-blur: 12px;
   --card-dot: 6px;
   --card-dot-active: 18px;
-  --card-peek: 8%;
+  --card-peek: 14px;
   --card-fan-step: 14px;
   --card-fan-scale: 0.08;
   /* Network marks outside the card art. One height keeps mada, Visa and Mastercard at parity.
@@ -880,6 +882,7 @@
   --action-soft: #1A3A30;
   --action-ghost-text: #9DD3C2;
   --brand-action: #9DD3C2;
+  --status-credit: #9DD3C2;
   --action-soft-hover: #22493C;
   --action-soft-pressed: #2A5848;
   --border-quiet: #262626;

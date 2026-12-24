@@ -4,12 +4,16 @@
   const studio = window.halaStudio;
   const screens = window.halaScreens;
   if (!studio || !screens || !document.querySelector('[data-page="page-backgrounds"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, arabic, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const { pageHeader, actionBar, web, phone, fit } = screens;
   const group = (options) => window.createButtonGroup(options);
   const button = (label, variant = "primary", extra = {}) => window.createButton({ label, variant, size: "md", ...extra });
   const scroll = document.querySelector(".docs-scroll");
   const code = (text) => ({ text, code: true });
+
+  const BALANCE = 1284530.2;
+  /* What came in today, from the rows of the example. */
+  const receivedIn = (rows) => rows.reduce((total, [, , amount, flow]) => total + (flow === "in" ? amount : 0), 0);
 
   /* ---------- Copy, from the templates in Figma ---------- */
 
@@ -18,16 +22,22 @@
       crumbs: ["Home", "Transfers", "New transfer"], send: "Send money", sendNote: "Pay a supplier or another business from your Hala account.",
       to: "To", supplier: "Almarai Supply Co.", find: "Search by name, IBAN or phone", reference: "Reference (optional)", referenceHint: "Shown on the receipt",
       draft: "Changes stay a draft until you submit.", cancel: "Cancel", next: "Continue",
-      topUp: "Top up", transfer: "Transfer", activity: "Recent activity", account: "Main account •• 1951", company: "Khamis Arabia Trading",
-      hero: "Hala Business · Muhammad", shop: "Al Baik · Olaya", detail: "12:41 · mada •• 3301", initials: "AB", pending: "Pending", settled: "Settled",
+      topUp: "Top up", transfer: "Transfer", activity: "Recent activity", account: "Main account •• 7519", company: "Khamis Arabia Trading",
+      hello: "Good afternoon", initials: "MA", status: { in: ["Settled", "settled"], out: ["Settled", "settled"], declined: ["Declined", "declined"] },
+      rows: [
+        ["Al Baik · Olaya", "12:41 · mada •• 3301", 86.25, "in", "AB"],
+        ["Jarir Bookstore", "11:08 · Visa •• 3399", 1249, "out", "JB"],
+        ["Tamimi · Malqa", "10:15 · mada •• 7720", 1290, "in", "TM"],
+        ["Amazon.sa", "07:52 · Visa •• 4417", 420, "declined", "AM"],
+      ],
       inbox: "Inbox",
       messages: [
         ["Approve transfer to Almarai", "Faisal A. needs your approval · 2 min", "notifications", "warning"],
-        ["Card •• 1951 frozen", "Frozen by Sara at 09:10", "freeze", "info"],
+        ["Card •• 3399 frozen", "Frozen by Sara at 09:10", "freeze", "info"],
         ["September statement is ready", "PDF and CSV in Statements", "document-text", "brand"],
         ["Payment failed · Careem", "Card declined · retry or update the card", "receipt", "error"],
       ],
-      people: [["Almarai", "AS", "SA44 8000 •••• 8812 · Al Rajhi", 1], ["STC", "ST", "SA03 8000 •••• 4519 · Al Rajhi", 2], ["Khamis", "KT", "SA57 3010 •••• 1951 · Hala", 3]],
+      people: [["Almarai", "AS", "SA44 8000 •••• 8812 · Al Rajhi", 1], ["STC", "ST", "SA03 1000 •••• 2210 · SNB", 2], ["Khamis", "KT", "SA61 0500 •••• 0457 · Alinma", 3]],
       stepsCrumbs: ["Home", "Cards", "New card"], steps: "Request a card", stepsNote: "Each group is its own card.",
       group1: "Steps", group1Rows: [["Choose the card", "Employee"], ["Set the limit", "Employee"], ["Approve", "Manager"]],
       group2: "Who approves", group2Rows: [["Faisal A.", "Finance manager"], ["Sara M.", "Owner"]],
@@ -36,16 +46,22 @@
       crumbs: ["الرئيسية", "التحويلات", "تحويل جديد"], send: "إرسال الأموال", sendNote: "ادفع لمورد أو منشأة أخرى من حسابك في هلا.",
       to: "إلى", supplier: "شركة المراعي للتوريد", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", reference: "المرجع (اختياري)", referenceHint: "يظهر في الإيصال",
       draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", next: "متابعة",
-      topUp: "إيداع", transfer: "تحويل", activity: "آخر العمليات", account: "الحساب الرئيسي \u200e•• 1951", company: "خميس العربية للتجارة",
-      hero: "هلا للأعمال · محمد", shop: "البيك · العليا", detail: "12:41 · مدى \u200e•• 3301", initials: "ب", pending: "معلّق", settled: "مُسدَّد",
+      topUp: "إيداع", transfer: "تحويل", activity: "آخر العمليات", account: "الحساب الرئيسي \u200e•• 7519", company: "خميس العربية للتجارة",
+      hello: "مساء الخير", initials: "م", status: { in: ["مُسدَّد", "settled"], out: ["مُسدَّد", "settled"], declined: ["مرفوض", "declined"] },
+      rows: [
+        ["البيك · العليا", "12:41 · مدى \u200e•• 3301", 86.25, "in", "ب"],
+        ["مكتبة جرير", "11:08 · فيزا \u200e•• 3399", 1249, "out", "م"],
+        ["التميمي · الملقا", "10:15 · مدى \u200e•• 7720", 1290, "in", "ت"],
+        ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "أ"],
+      ],
       inbox: "الوارد",
       messages: [
         ["اعتماد تحويل إلى المراعي", "فيصل أ. ينتظر موافقتك · قبل دقيقتين", "notifications", "warning"],
-        ["تم تجميد البطاقة \u200e•• 1951", "جمّدتها سارة الساعة 09:10", "freeze", "info"],
+        ["تم تجميد البطاقة \u200e•• 3399", "جمّدتها سارة الساعة 09:10", "freeze", "info"],
         ["كشف حساب سبتمبر جاهز", "PDF وCSV في كشوف الحساب", "document-text", "brand"],
         ["فشل الدفع · كريم", "رُفضت البطاقة · أعد المحاولة أو حدّث البطاقة", "receipt", "error"],
       ],
-      people: [["المراعي", "م", "الراجحي · SA44 8000 •••• 8812", 1], ["إس تي سي", "س", "الراجحي · SA03 8000 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 3010 •••• 1951", 3]],
+      people: [["المراعي", "م", "الراجحي · SA44 8000 •••• 8812", 1], ["إس تي سي", "س", "الأهلي · SA03 1000 •••• 2210", 2], ["خميس", "خ", "الإنماء · SA61 0500 •••• 0457", 3]],
       stepsCrumbs: ["الرئيسية", "البطاقات", "بطاقة جديدة"], steps: "طلب بطاقة", stepsNote: "كل مجموعة في بطاقة مستقلة.",
       group1: "الخطوات", group1Rows: [["اختر البطاقة", "الموظف"], ["حدّد الحد", "الموظف"], ["الموافقة", "المدير"]],
       group2: "من يوافق", group2Rows: [["فيصل أ.", "المدير المالي"], ["سارة م.", "المالكة"]],
@@ -70,9 +86,9 @@
     const t = T[lang];
     return window.createList({
       label: t.activity,
-      items: [[820.5, "out"], [1240, "in"], [820.5, "out"], [820.5, "out"]].slice(0, count).map(([amount, flow]) => window.createTransactionRow({
-        merchant: t.shop, detail: t.detail, initials: t.initials, tone: 1, amount, flow,
-        status: { label: flow === "in" ? t.settled : t.pending, tone: flow === "in" ? "settled" : "pending", icon: true },
+      items: t.rows.slice(0, count).map(([merchant, detail, amount, flow, initials, tone]) => window.createTransactionRow({
+        merchant, detail, initials, tone, amount, flow,
+        status: { label: t.status[flow][0], tone: t.status[flow][1], icon: true },
       })),
     });
   }
@@ -91,13 +107,27 @@
 
   const plainRows = (rows) => window.createList({ items: rows.map(([title, subtitle]) => window.createListItem({ title, subtitle, trailing: "none" })) });
 
+  const groupCard = (lang, index, fill) => card("list", [el("h4", "scr-section", T[lang][`group${index}`]), plainRows(T[lang][`group${index}Rows`].slice(0, 2))], fill);
+
+  /* A small piece of a screen: the page, its cards and the bar at the bottom. */
+  function piece(background, nodes, footer) {
+    const node = el("div", "pb-piece");
+    node.dataset.background = background;
+    node.inert = true;
+    const content = el("div", "pb-piece-content");
+    content.append(...nodes);
+    node.append(content);
+    if (footer) node.append(footer);
+    return node;
+  }
+
   function webScreen(id, lang, theme) {
     const t = T[lang];
     if (id === "dashboard") {
       return web({
         lang, theme, active: "dashboard",
         body: [
-          window.createBalanceHeader({ lang, balance: 45000, trend: 8.1, account: t.account }),
+          window.createBalanceHeader({ lang, balance: BALANCE, trend: 10.4, account: t.account }),
           card("list", [el("h4", "scr-section", t.activity), activity(lang)]),
         ],
       });
@@ -118,7 +148,7 @@
         pageHeader({ lang, crumbs: t.crumbs, title: t.send, note: t.sendNote }),
         card("form", [
           window.createInput({ label: t.to, value: t.supplier, hint: t.find, leadingIcon: "search", trailingIcon: "expand", size: "lg" }),
-          window.createAmountEntry({ lang, value: 1250, balance: 45000 }),
+          window.createAmountEntry({ lang, value: 1250, balance: BALANCE }),
           window.createInput({ label: t.reference, value: "INV-2026-1043", hint: t.referenceHint, size: "lg" }),
         ]),
       ],
@@ -139,8 +169,8 @@
       return phone({
         ...common,
         body: [
-          window.createAccountHeader({ lang, initials: lang === "ar" ? "ع" : "AA", company: t.company }),
-          window.createBalanceHero({ lang, style: "card", balance: 45000, received: 2530, label: t.hero, iban: "SA57 3010 •••• 1951" }),
+          window.createAccountHeader({ lang, greeting: t.hello, initials: t.initials, tone: 3, company: t.company }),
+          window.createBalanceHero({ lang, style: "card", balance: BALANCE, received: receivedIn(t.rows), label: t.account, iban: "SA03 8000 •••• 7519" }),
           recent,
         ],
         footer: showFooter ? [go()] : undefined,
@@ -149,7 +179,7 @@
     if (id === "inbox") {
       return phone({ ...common, bar: { type: "large", title: t.inbox, back: false }, body: messages(lang), footer: showFooter ? [go()] : undefined });
     }
-    const entry = window.createAmountEntry({ lang, value: 1250, balance: 45000, keypad: true });
+    const entry = window.createAmountEntry({ lang, value: 1250, balance: BALANCE, keypad: true });
     const pad = window.createKeypad({ type: "amount", lang, onKey: (kind, digit) => entry.press(kind, digit) });
     return phone({
       ...common,
@@ -368,10 +398,13 @@
       mobile.append(phones);
 
       const dodont = withId("pb-rules", section("Do and don't", ""));
-      dodont.append(rules([
+      const soft = el("div", "pb-soft");
+      soft.append(plainRows(T.en.group1Rows.slice(0, 2)));
+      dodont.append(doDont(
+        ["Give each group of content its own card.", piece("canvas", [groupCard("en", 1), groupCard("en", 2)])],
+        ["Put a soft item inside a soft card. It disappears.", piece("primary", [card("list", [el("h4", "scr-section", T.en.group1), soft], "sunken")])],
+      ), rules([
         [true, "Use one background for the whole screen, in light and in dark."],
-        [false, "Put a soft item inside a soft card. It disappears."],
-        [true, "Give each group of content its own card."],
         [false, "Count a payment card as a card. It sits on a white page."],
         [true, "Keep the main button and the keypad in the footer."],
         [false, "Leave the footer on when it is empty. It leaves a blank band."],
@@ -387,8 +420,10 @@
         ["Transactions", "Grey", "Grey"],
         ["Sales", "Grey", "Grey"],
         ["Send money", "Grey, form in a card", "White"],
-        ["Cards and card detail", "White", "White"],
-        ["Review and success", "–", "Grey, receipt in a card"],
+        ["Cards", "White", "White"],
+        ["Card detail", "Grey, card and limits in cards", "Grey, card and limits in cards"],
+        ["Review", "White with a green glow, soft cards", "Grey, receipt in a card"],
+        ["Success", "Grey, receipt in a card", "Grey, receipt in a card"],
         ["Inbox", "–", "White"],
         ["One-time code", "–", "White"],
       ]));
@@ -407,7 +442,19 @@
       /* Code */
       const codeSection = section("Code", "The screen chosen above.");
       codeSection.append(codeTab);
-      panes.code.append(codeSection);
+      const mapping = section("Figma → code properties", "The App shell in Figma, and what sets the same thing in code.");
+      mapping.append(table(["Figma property", "Values", "Default", "Web (CSS)", "iOS", "Android"], [
+        ["Background", "Canvas, Primary", "Canvas", code("background"), code(".background()"), code("containerColor")],
+        ["Breakpoint", "Desktop, Tablet, Mobile", "Desktop", code("@media"), code("horizontalSizeClass"), code("WindowSizeClass")],
+        ["Direction", "LTR, RTL", "LTR", code("dir"), code("layoutDirection"), code("LayoutDirection")],
+        ["Platform", "iOS, Android", "iOS", "App only", "The app itself", "The app itself"],
+        ["Show footer", "On, Off", "On", "The action bar, after the content", code(".safeAreaInset(edge: .bottom)"), code("bottomBar")],
+        ["Show tab bar", "On, Off", "On", "App only", code("TabView"), code("NavigationBar")],
+        ["Docked fill", "On, Off", "On", "App only", "Off for the floating tab bar", "Always on"],
+        ["Show overlay", "On, Off", "Off", code("createOverlay()"), code(".sheet()"), code("ModalBottomSheet()")],
+        ["Show scrim", "On, Off", "Off", "Comes with the overlay", "Comes with the sheet", code("scrimColor")],
+      ]));
+      panes.code.append(codeSection, mapping);
 
       /* Specs */
       const spacing = section("Spacing", "The same on every screen.");
@@ -441,17 +488,43 @@
       panes.specs.append(spacing, bars, colours, corners);
 
       /* Accessibility */
-      panes.accessibility.append(rows("Structure first", "The background is only a hint. The order and the titles do the work.", [
-        ["Groups", "Give every card a title that a screen reader can jump to."],
-        ["Edges", "Page and card are close in colour. Keep the border of the card, in light and in dark."],
-        ["Footer", "It must not cover the content. Leave room for the last row to scroll above it."],
-        ["Overlay", "When it is open, nothing behind it can be reached."],
-        ["Large text", "The content scrolls. The bars stay in place."],
+      const nextBar = () => actionBar({ actions: [button(T.en.next)] });
+      const edge = (theme) => {
+        const node = piece("canvas", [groupCard("en", 1)]);
+        node.dataset.theme = theme;
+        if (theme === "light") node.classList.add("studio-light");
+        return [node, theme === "light" ? "Light" : "Dark", "Border of 1 around the card"];
+      };
+      const covered = piece("canvas", [groupCard("en", 1), groupCard("en", 2)]);
+      covered.classList.add("pb-covered");
+      covered.append(window.createOverlay({ kind: "modal", type: "confirm", contained: true, fixed: true }));
+      const large = piece("canvas", [card("list", [plainRows(T.en.group1Rows.slice(0, 2))])], nextBar());
+      large.dataset.large = "true";
+      const surfaces = [["Grey page", "--background-canvas"], ["White", "--background-primary"], ["Soft card", "--background-sunken"]];
+      panes.accessibility.append(access("Structure first. The background is only a hint: the order and the titles do the work.", [
+        ["Groups", "Give every card a title that a screen reader can jump to.",
+          [1, 2].map((index) => [piece("canvas", [groupCard("en", index)]), "Screen readers say", `“${T.en[`group${index}`]}, heading”`]), { stack: true }],
+        ["Edges", "Page and card are close in colour. Keep the border of the card, in light and in dark.",
+          ["light", "dark"].map(edge), { stack: true }],
+        ["Footer", "It must not cover the content. Leave room for the last row to scroll above it.",
+          [[piece("canvas", [card("list", [plainRows(T.en.group1Rows.slice(1))])], nextBar()), "Scrolled to the end", "The last row is above the bar"]]],
+        ["Overlay", "When it is open, nothing behind it can be reached. The focus stays inside it and goes back when it closes.",
+          [[covered, "Dialog", 'aria-modal="true"']]],
+        ["Large text", "The content scrolls. The bars stay in place.",
+          [[piece("canvas", [card("list", [plainRows(T.en.group1Rows)])], nextBar()), "Default text", "Three rows fit"], [large, "Larger text", "Two fit, the rest scrolls"]], { stack: true }],
+        ["Arabic and RTL", "The page, the cards and the bars mirror. The background stays the same.",
+          [[piece("canvas", [groupCard("en", 2)], nextBar()), "English", "Starts at the left"], [arabic(piece("canvas", [groupCard("ar", 2)], actionBar({ actions: [button(T.ar.next)] }))), "العربية", "Starts at the right"]], { stack: true }],
+        ["Contrast", "The second line of a row on each background, measured from the tokens in both themes. Words need 4.5 : 1.",
+          surfaces.flatMap(([name, fill]) => ["light", "dark"].map((theme) => contrast({ text: "--text-tertiary", fill, theme, label: `${name}, ${theme === "dark" ? "Dark" : "Light"}` }))),
+          { wide: true, columns: 6 }],
       ]));
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["2026-12-24", "Docs", "Which background lists Cards and Card detail apart: the list is white, one card is grey."],
+        ["2026-12-24", "Docs", "The phones have the size of the real devices, and the activity list shows four different payments."],
+        ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with a real piece of a screen. The rules have a drawn Do and Don't, and the Code tab lists the properties of the App shell."],
         ["2026-12-24", "Docs", "The example words match Figma, and STC has its Arabic name."],
         ["2026-12-23", "Docs", "Page rebuilt with the real side menu, top bar and tab bar. The rule now has two pairs."],
         ["2026-11-18", "Figma", "Soft cards on a white page are allowed, next to white cards on a grey page."],

@@ -323,6 +323,7 @@
 
 .ta-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-8);
 }
@@ -410,7 +411,8 @@
 }
 
 .ta-composer .ta-area {
-  min-height: calc(var(--type-title-small-line) * 2);
+  /* Two whole lines and the padding, so a placeholder that wraps is never cut. */
+  min-height: calc(var(--type-body-regular-line) * 2 + var(--space-12) + var(--space-4));
   max-height: calc(var(--type-title-small-line) * 6);
   padding: var(--space-12) var(--pad-input-x) var(--space-4);
   font-size: var(--type-menu-size);
@@ -766,6 +768,7 @@
   flex: 1;
   min-height: var(--space-40);
   max-height: calc(var(--space-56) * 2 + var(--space-8));
+  overflow-y: auto;
   padding: var(--space-8) var(--pad-input-x);
   border-radius: var(--radius-20);
   background: var(--background-sunken);

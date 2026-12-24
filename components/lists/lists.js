@@ -10,14 +10,15 @@
  * createTransactionRow({ merchant, detail, amount, flow, status, density, initials, icon, tone, masked, currency, state, onClick, end })
  *   icon: a name from the icon set for an icon tile (Figma Leading = Icon tile); without it the row shows initials.
  *   A List item preset. flow: "in" | "out" | "declined". status: { label, tone } from createBadge.
- *   density: "default" (two lines, status visible) | "compact" (one line, 48 tall). Declined always shows its badge.
- *   status: { label, tone } a status badge, amount: a number (masked hides it), action: a trailing button.
+ *   density: "default" (two lines, status visible) | "compact" (one line, 48 tall). Declined always shows its badge, in compact beside the amount.
+ *   status: { label, tone } a status badge, amount: a number (masked hides it, maskedLabel is what screen readers say), action: a trailing button.
  *   Use one of value, status or amount on a row, never two.
  * createTransactionDetail({ merchant, initials, tone, amount, flow, status, details, actions })
+ * companyTint(name)  the tint of a sample company. A row, a detail or a recipient without a tone takes it from here.
  * createProductRow({ kind: "select" | "cart", name, sub, price, oldPrice, unitPrice, unitLabel, selected, quantity, status })
  * createProductCard({ state: "default" | "cart" | "unavailable", name, sub, price, quantity })
- * createListHeader({ label, total, sticky })          Groups rows (by day, by type). total is a signed number.
- * createDetailRow({ label, value, style })            Label and value. style: "text" | "mono" | "amount" | "total".
+ * createListHeader({ label, total, sticky })          Groups rows (by day, by type). total is a signed number: a minus shows when more money went out.
+ * createDetailRow({ label, value, style })            Label and value, a text or a node. style: "text" | "mono" | "amount" | "total".
  * createListSkeleton({ rows })                        Loading state: Skeleton list rows (needs loading.js).
  * createAmount(value, { signed, kind, size, masked, maskedLabel, currency, showCurrency })  Riyal sign (currency: "usd" or "eur" set $ or €;
  *   currency: "code" sets the letters SAR), + / − sign, mono digits that never mirror. size: "xl" | "l" | "m" | "s" | "xs".
@@ -60,35 +61,47 @@
     /* whole: no halalas for a round, non-zero figure, such as a limit. */
     const digits = options.whole && value && Number.isInteger(value) ? 0 : 2;
     const node = el("span", "list-amount");
+    node.setAttribute("role", "img");
     const kind = options.kind || (options.signed && value > 0 ? "credit" : "plain");
     node.dataset.kind = kind;
     node.dataset.size = options.size || "s";
     const SIGNS = { usd: "$", eur: "€" };
-    const WORDS = { usd: "US dollars", eur: "euros" };
+    const arabic = options.lang === "ar";
+    const WORDS = arabic ? { usd: "دولار أمريكي", eur: "يورو" } : { usd: "US dollars", eur: "euros" };
     let mark;
     if (options.currency === "code") mark = el("span", "list-code", "SAR");
     else if (SIGNS[options.currency]) mark = el("span", "list-cur", SIGNS[options.currency]);
     else mark = el("span", "list-sar");
     mark.setAttribute("aria-hidden", "true");
-    const unit = options.unit === "" ? "" : ` ${WORDS[options.currency] || "Saudi riyals"}`;
+    const unit = options.unit === "" ? "" : ` ${WORDS[options.currency] || (arabic ? "ريال سعودي" : "Saudi riyals")}`;
     const head = options.showCurrency === false ? [] : [mark];
     if (options.masked) {
       node.dataset.masked = "true";
       node.append(...head, el("span", "list-digits", "••••••"));
-      node.setAttribute("aria-label", options.maskedLabel || "Amount hidden");
+      node.setAttribute("aria-label", options.maskedLabel || (arabic ? "المبلغ مخفي" : "Amount hidden"));
       return node;
     }
     const sign = options.signed ? (value > 0 ? "+" : "−") : "";
     node.append(...head, el("span", "list-digits", `${sign}${format(value, digits)}`));
-    node.setAttribute("aria-label", `${sign === "−" ? "minus " : sign === "+" ? "plus " : ""}${format(value, digits)}${unit}`);
+    node.setAttribute("aria-label", `${sign === "−" ? (arabic ? "ناقص " : "minus ") : sign === "+" ? (arabic ? "زائد " : "plus ") : ""}${format(value, digits)}${unit}`);
     return node;
   }
 
-  function leadingNode(leading) {
+  /* One tint per company, the same on every page and in both languages. Any other name gets tint 1. */
+  const TINTS = [
+    [/Al Baik|البيك|Almarai|المراعي|Elm |علم /, 1],
+    [/Jarir|جرير|STC|إس تي سي|Nahdi|النهدي|Google|جوجل|Kudu|كودو/, 2],
+    [/Nour|نور|Khamis|خميس|POS |نقاط البيع|نقطة بيع|Saudi Electricity|السعودية للكهرباء|Panda|بنده/, 3],
+    [/Amazon|أمازون|Danube|الدانوب|Gulf|الخليج|Hungerstation|هنقرستيشن|Saudia|DHL|دي إتش إل/, 4],
+    [/Careem|كريم|Payroll|رواتب|Al Safi|الصافي|Online store|المتجر/, 5],
+  ];
+  const companyTint = (name) => (TINTS.find(([names]) => names.test(name || "")) || [0, 1])[1];
+
+  function leadingNode(leading, title) {
     if (!leading) return null;
     if (leading.initials) {
       const avatar = el("span", "list-avatar", leading.initials);
-      avatar.dataset.tone = String(leading.tone || 1);
+      avatar.dataset.tone = String(leading.tone || companyTint(title));
       avatar.setAttribute("aria-hidden", "true");
       return avatar;
     }
@@ -97,6 +110,13 @@
     if (glyph) tile.append(glyph);
     tile.setAttribute("aria-hidden", "true");
     return tile;
+  }
+
+  /* The dots and the digits of a card or an account move to a new line together. */
+  function subtitleNode(text) {
+    const node = el("span", "list-subtitle");
+    String(text).split(/((?:SA\d+ )?\u200e?••+ \d+)/).forEach((part) => node.append(part.includes("••") ? el("span", "list-number", part) : part));
+    return node;
   }
 
   function createListItem(options = {}) {
@@ -124,19 +144,19 @@
     }
     if (options.onClick && !specimen) row.addEventListener("click", options.onClick);
 
-    const lead = options.leadingNode || leadingNode(options.leading);
+    const lead = options.leadingNode || leadingNode(options.leading, options.title);
     if (lead) row.append(lead);
 
     const copy = el("span", "list-copy");
     copy.append(el("span", "list-title", options.title));
-    if (options.subtitle) copy.append(el("span", "list-subtitle", options.subtitle));
+    if (options.subtitle) copy.append(subtitleNode(options.subtitle));
     if (options.meta) copy.append(el("span", "list-meta", options.meta));
     row.append(copy);
 
     if (options.side) row.append(options.side);
     else if (options.value) row.append(el("span", "list-value", options.value));
     else if (options.status && window.createBadge) row.append(createBadge({ label: options.status.label, tone: options.status.tone, variant: "subtle", size: "sm" }));
-    else if (options.amount !== undefined) row.append(createAmount(options.amount, { size: "s", masked: options.masked }));
+    else if (options.amount !== undefined) row.append(createAmount(options.amount, { size: "s", masked: options.masked, maskedLabel: options.maskedLabel }));
 
     const trailing = options.trailing || (selected ? "check" : interactive && !options.end ? "chevron" : "none");
     if (trailing === "chevron") {
@@ -173,6 +193,7 @@
       kind,
       size: compact ? "xs" : "s",
       masked: options.masked,
+      maskedLabel: options.maskedLabel,
       currency: options.currency,
     }));
     const showStatus = options.status && (!compact || flow === "declined");
@@ -192,10 +213,16 @@
     return row;
   }
 
-  function initials(name) {
-    /* Arabic letters join up in pairs, so an Arabic name shows one letter, without the article. */
-    if (/^[\u0600-\u06ff]/.test(name || "")) return name.replace(/^ال/, "")[0];
-    return String(name || "").split(/[\s·]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+  /* The letters of a company, the same on every page. English shows two: the first of two words, or the start of one word. SHORT holds the names that show other letters.
+     Arabic letters join up in pairs, so an Arabic name shows one letter, the first of the real name: without the article or the word for company. */
+  const SHORT = { STC: "ST", Payroll: "PR", Almarai: "AS", Jarir: "JB", Nour: "NT" };
+  function initials(name, lang) {
+    const text = String(name || "");
+    if (lang === "ar" && /STC|إس تي سي/.test(text)) return "س";
+    if (/^[\u0600-\u06ff]/.test(text)) return /STC|إس تي سي/.test(text) ? "س" : text.replace(/^شركة\s+/, "").replace(/^ال/, "")[0];
+    const words = text.split(/[\s·]+/).filter(Boolean);
+    if (SHORT[words[0]] && (words.length === 1 || /^(STC|Payroll)$/.test(words[0]))) return SHORT[words[0]];
+    return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "").slice(0, 2)).toUpperCase();
   }
 
   function createListHeader(options = {}) {
@@ -204,7 +231,7 @@
     head.setAttribute("aria-level", String(options.level || 3));
     if (options.sticky) head.dataset.sticky = "true";
     head.append(el("span", "list-header-label", options.label));
-    if (typeof options.total === "number") head.append(createAmount(options.total, { kind: "muted", size: "xs" }));
+    if (typeof options.total === "number") head.append(createAmount(options.total, { kind: "muted", size: "xs", signed: options.total < 0 }));
     return head;
   }
 
@@ -215,7 +242,7 @@
     const label = el("dt", "list-detail-label", options.label);
     const value = el("dd", "list-detail-value");
     if (style === "amount" || style === "total") value.append(createAmount(Number(options.value), { size: style === "total" ? "m" : "s", signed: options.signed, kind: options.kind }));
-    else value.textContent = options.value;
+    else value.append(options.value ?? "");
     row.append(label, value);
     return row;
   }
@@ -325,7 +352,7 @@
     const root = el("div", "list-tx-detail");
     const hero = el("div", "list-tx-hero");
     const avatar = el("span", "list-avatar", options.initials || initials(options.merchant));
-    avatar.dataset.tone = String(options.tone || 1);
+    avatar.dataset.tone = String(options.tone || companyTint(options.merchant));
     avatar.dataset.size = "l";
     avatar.setAttribute("aria-hidden", "true");
     hero.append(avatar, el("strong", "list-tx-name", options.merchant));
@@ -472,6 +499,8 @@
   window.createQuantityStepper = (options = {}) => stepper(options);
   window.createList = createList;
   window.createListItem = createListItem;
+  window.companyTint = companyTint;
+  window.companyInitials = initials;
   window.createTransactionRow = createTransactionRow;
   window.createListHeader = createListHeader;
   window.createDetailRow = createDetailRow;

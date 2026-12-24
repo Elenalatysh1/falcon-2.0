@@ -337,7 +337,7 @@
 [data-page="feedback"] .fb-line {
   height: var(--space-12);
   border-radius: var(--radius-6);
-  background: var(--border-strong);
+  background: var(--skeleton-base);
 }
 
 [data-page="feedback"] .fb-line[data-short="true"] {
@@ -442,9 +442,13 @@
 [data-page="feedback"] .fb-swipe {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-16);
-  background: var(--action-primary);
+  border-radius: var(--radius-12);
   color: var(--text-on-action);
+}
+
+/* The green layer is there only while the row is open, so none of it shows round a closed one. */
+[data-page="feedback"] .fb-swipe:has(> [data-swiped="true"]) {
+  background: var(--action-primary);
 }
 
 [data-page="feedback"] .fb-done {
@@ -536,11 +540,10 @@
   line-height: inherit;
   font-weight: var(--font-weight-regular);
   gap: var(--space-2);
-  vertical-align: bottom;
 }
 [data-page="feedback"] .feedback .list-sar { width: 0.85em; height: 0.85em; }
 
-[data-page="feedback"] .fb-snack-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); align-items: start; }
+[data-page="feedback"] .fb-snack-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 4 + var(--space-40))), 1fr)); gap: var(--space-12); align-items: start; }
 [data-page="feedback"] .fb-arabic { align-items: start; }
 
 @media (max-width: 760px) {
@@ -551,7 +554,6 @@
   [data-page="feedback"] .fb-alerts { grid-template-columns: minmax(0, 1fr); }
 }
 
-[data-page="feedback"] .fb-screen { display: flex; flex-direction: column; gap: var(--space-12); padding-bottom: var(--space-16); }
 [data-page="feedback"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); }
 [data-page="feedback"] .bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
 [data-page="feedback"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
@@ -568,7 +570,7 @@
 [data-page="feedback"] .fb-matrix { align-items: start; justify-items: stretch; }
 [data-page="feedback"] .fb-matrix .spec-items { align-items: stretch; }
 [data-page="feedback"] .fb-matrix .feedback { width: 100%; }
-[data-page="feedback"] [lang="ar"] .feedback { width: min(100%, calc(var(--space-56) * 10)); }
+[data-page="feedback"] [lang="ar"] .feedback:not(.scr-stage *) { width: min(100%, calc(var(--space-56) * 10)); }
 [data-page="feedback"] .fb-matrix [lang="ar"] .feedback { width: 100%; }
 
 @media (max-width: 760px) {

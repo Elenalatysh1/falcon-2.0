@@ -111,7 +111,6 @@
   outline: none;
 }
 
-
 .studio-h {
   margin: 0 0 var(--space-8);
   font-size: var(--type-title-small-size);
@@ -229,21 +228,9 @@
   box-shadow: 0 44px 70px -30px rgba(6, 38, 31, 0.6), inset 0 0 0 1.5px var(--metal-light), inset 0 0 0 3px var(--metal-dark), inset 0 0 0 4px rgba(0, 0, 0, 0.25);
 }
 
-/* On a narrow page the large phones scale down whole, so nothing inside is cut. */
-@media (max-width: 699px) {
-  :is([data-page="overlays"], [data-page="command-menu"], [data-page="filters"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="data-tables"], [data-page="money-entry"], [data-page="payment-cards"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device {
-    zoom: 0.75;
-  }
-  :is([data-page="confirm-auth"], [data-page="card"]) .studio-device { zoom: 0.7; }
-}
-
-@media (max-width: 389px) {
-  :is([data-page="date-pickers"], [data-page="time-picker"], [data-page="file-upload"], [data-page="money-entry"], [data-page="balance-receipts"], [data-page="amounts"], [data-page="qr-links"], [data-page="confirm-auth"], [data-page="card"], [data-page="page-backgrounds"]) .studio-device { zoom: 0.62; }
-}
-
 /* Two real phones, one size each on the whole page: iPhone 17 is 402 by 874, Galaxy S26 Ultra is 412 by 891.
    The content fits the phone, and what does not fit scrolls. Each page joins the list when its screens are ready. */
-:is([data-page="charts"]) .studio-device {
+:is([data-page="charts"], [data-page="navigation"], [data-page="balance-receipts"], [data-page="feedback"], [data-page="loading"], [data-page="icon-tiles"], [data-page="data-tables"], [data-page="filters"], [data-page="pagination"], [data-page="empty-states"], [data-page="dividers"], [data-page="badges"], [data-page="avatars"], [data-page="inputs"], [data-page="textarea"], [data-page="dropdown"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="money-entry"], [data-page="button"], [data-page="button-groups"], [data-page="confirm-auth"], [data-page="breadcrumbs"], [data-page="progress"], [data-page="amounts"], [data-page="payment-cards"], [data-page="card"], [data-page="tabs"], [data-page="overlays"], [data-page="command-menu"], [data-page="selection"], [data-page="lists"], [data-page="accordions"], [data-page="file-upload"], [data-page="qr-links"], [data-page="page-backgrounds"], [data-page="dash"], [data-page="banking"], [data-page="fintech"], [data-page="summary-confirm"], [data-page="workflows"]) .studio-device {
   --phone-width: 402px;
   --phone-height: 874px;
   --phone-corner: 52px;
@@ -253,20 +240,20 @@
   zoom: 0.8;
 }
 
-:is([data-page="charts"]) .studio-device[data-platform="android"] {
+:is([data-page="charts"], [data-page="navigation"], [data-page="balance-receipts"], [data-page="feedback"], [data-page="loading"], [data-page="icon-tiles"], [data-page="data-tables"], [data-page="filters"], [data-page="pagination"], [data-page="empty-states"], [data-page="dividers"], [data-page="badges"], [data-page="avatars"], [data-page="inputs"], [data-page="textarea"], [data-page="dropdown"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="money-entry"], [data-page="button"], [data-page="button-groups"], [data-page="confirm-auth"], [data-page="breadcrumbs"], [data-page="progress"], [data-page="amounts"], [data-page="payment-cards"], [data-page="card"], [data-page="tabs"], [data-page="overlays"], [data-page="command-menu"], [data-page="selection"], [data-page="lists"], [data-page="accordions"], [data-page="file-upload"], [data-page="qr-links"], [data-page="page-backgrounds"], [data-page="dash"], [data-page="banking"], [data-page="fintech"], [data-page="summary-confirm"], [data-page="workflows"]) .studio-device[data-platform="android"] {
   --phone-width: 412px;
   --phone-height: 891px;
   --phone-corner: 28px;
 }
 
-:is([data-page="charts"]) .studio-device .studio-screen { border-radius: var(--phone-corner); }
+:is([data-page="charts"], [data-page="navigation"], [data-page="balance-receipts"], [data-page="feedback"], [data-page="loading"], [data-page="icon-tiles"], [data-page="data-tables"], [data-page="filters"], [data-page="pagination"], [data-page="empty-states"], [data-page="dividers"], [data-page="badges"], [data-page="avatars"], [data-page="inputs"], [data-page="textarea"], [data-page="dropdown"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="money-entry"], [data-page="button"], [data-page="button-groups"], [data-page="confirm-auth"], [data-page="breadcrumbs"], [data-page="progress"], [data-page="amounts"], [data-page="payment-cards"], [data-page="card"], [data-page="tabs"], [data-page="overlays"], [data-page="command-menu"], [data-page="selection"], [data-page="lists"], [data-page="accordions"], [data-page="file-upload"], [data-page="qr-links"], [data-page="page-backgrounds"], [data-page="dash"], [data-page="banking"], [data-page="fintech"], [data-page="summary-confirm"], [data-page="workflows"]) .studio-device .studio-screen { border-radius: var(--phone-corner); }
 
 @media (max-width: 480px) {
-  :is([data-page="charts"]) .studio-device { zoom: 0.67; }
+  :is([data-page="charts"], [data-page="navigation"], [data-page="balance-receipts"], [data-page="feedback"], [data-page="loading"], [data-page="icon-tiles"], [data-page="data-tables"], [data-page="filters"], [data-page="pagination"], [data-page="empty-states"], [data-page="dividers"], [data-page="badges"], [data-page="avatars"], [data-page="inputs"], [data-page="textarea"], [data-page="dropdown"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="money-entry"], [data-page="button"], [data-page="button-groups"], [data-page="confirm-auth"], [data-page="breadcrumbs"], [data-page="progress"], [data-page="amounts"], [data-page="payment-cards"], [data-page="card"], [data-page="tabs"], [data-page="overlays"], [data-page="command-menu"], [data-page="selection"], [data-page="lists"], [data-page="accordions"], [data-page="file-upload"], [data-page="qr-links"], [data-page="page-backgrounds"], [data-page="dash"], [data-page="banking"], [data-page="fintech"], [data-page="summary-confirm"], [data-page="workflows"]) .studio-device { zoom: 0.67; }
 }
 
 @media (max-width: 389px) {
-  :is([data-page="charts"]) .studio-device { zoom: 0.6; }
+  :is([data-page="charts"], [data-page="navigation"], [data-page="balance-receipts"], [data-page="feedback"], [data-page="loading"], [data-page="icon-tiles"], [data-page="data-tables"], [data-page="filters"], [data-page="pagination"], [data-page="empty-states"], [data-page="dividers"], [data-page="badges"], [data-page="avatars"], [data-page="inputs"], [data-page="textarea"], [data-page="dropdown"], [data-page="date-pickers"], [data-page="time-picker"], [data-page="money-entry"], [data-page="button"], [data-page="button-groups"], [data-page="confirm-auth"], [data-page="breadcrumbs"], [data-page="progress"], [data-page="amounts"], [data-page="payment-cards"], [data-page="card"], [data-page="tabs"], [data-page="overlays"], [data-page="command-menu"], [data-page="selection"], [data-page="lists"], [data-page="accordions"], [data-page="file-upload"], [data-page="qr-links"], [data-page="page-backgrounds"], [data-page="dash"], [data-page="banking"], [data-page="fintech"], [data-page="summary-confirm"], [data-page="workflows"]) .studio-device { zoom: 0.6; }
 }
 
 .studio-device[data-finish="ink"] {
@@ -485,10 +472,7 @@
 }
 
 /* A sheet or dialog: the scrim covers the whole screen, the sheet reaches the bottom edge. */
-.studio-screen:has(> .studio-body[class*="-sheet-body"])::before,
-.studio-screen:has(> .studio-body.dp-phone-body)::before,
-.studio-screen:has(> .studio-body.tp-wheel-body)::before,
-.studio-screen:has(> .studio-body.tp-dial-body)::before {
+.studio-screen:has(> .studio-body[class*="-sheet-body"])::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -496,17 +480,12 @@
   background: var(--overlay-scrim-sheet);
 }
 
-.studio-screen > .studio-body[class*="-sheet-body"],
-.studio-screen > .studio-body.dp-phone-body,
-.studio-screen > .studio-body.tp-wheel-body,
-.studio-screen > .studio-body.tp-dial-body {
+.studio-screen > .studio-body[class*="-sheet-body"] {
   position: relative;
   z-index: 2;
 }
 
-.studio-screen:has(> .studio-body[class*="-sheet-body"]) > :is(.studio-home, .studio-nav3),
-.studio-screen:has(> .studio-body.dp-phone-body) > :is(.studio-home, .studio-nav3),
-.studio-screen:has(> .studio-body.tp-wheel-body) > :is(.studio-home, .studio-nav3) {
+.studio-screen:has(> .studio-body[class*="-sheet-body"]) > :is(.studio-home, .studio-nav3) {
   position: relative;
   z-index: 2;
   background: var(--background-primary);
@@ -606,7 +585,7 @@
 
 /* A box inside the page card: the card already has the padding. */
 .studio-browser-page .studio-box .studio-box,
-.studio-browser-page .studio-box :is(.dv-screen-box:not([data-surface]), .pgd-screen-card, .sel-screen .sel-list) {
+.studio-browser-page .studio-box .pgd-screen-card {
   padding: 0;
 }
 
@@ -632,7 +611,6 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-
 
 /* Code block */
 .studio-code {
@@ -751,6 +729,14 @@
   white-space: nowrap;
 }
 
+/* The wide tables: long code goes to a second line, so the last column stays in view. */
+@media (min-width: 1200px) {
+  :is([data-pane="code"], [data-pane="specs"]) .studio-table code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
 .studio-ok { color: var(--status-success-text); font-weight: var(--font-weight-semibold); }
 .studio-bad { color: var(--status-warning-text); font-weight: var(--font-weight-semibold); }
 .studio-pend { color: var(--text-label); }
@@ -782,6 +768,7 @@
 
 .studio-dodont {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr;
   align-content: start;
   gap: var(--space-12);
@@ -1085,16 +1072,23 @@
   gap: var(--space-32) var(--space-24);
 }
 
+/* The picture and the words are rows of the grid itself, so two cards next to each other line up. */
 .studio-ax-card {
   display: grid;
-  align-content: start;
-  gap: var(--space-12);
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-12);
+  min-width: 0;
   margin: 0;
+}
+
+.studio-ax-card[data-wide="true"] {
+  grid-column: 1 / -1;
 }
 
 .studio-ax-vis {
   display: grid;
-  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, var(--n, 2)), minmax(0, 1fr));
   gap: var(--space-16);
   padding: var(--space-32) var(--space-24) var(--space-24);
   border-radius: var(--radius-20);
@@ -1103,17 +1097,25 @@
 
 .studio-ax-spec {
   display: grid;
-  grid-template-rows: var(--studio-ax-slot) auto;
+  grid-template-rows: minmax(var(--studio-ax-slot), 1fr) auto;
   gap: var(--space-16);
   justify-items: center;
+  min-width: 0;
   text-align: center;
 }
 
 .studio-ax-slot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
-  height: var(--studio-ax-slot);
+  min-width: 0;
+  min-height: var(--studio-ax-slot);
+}
+
+.studio-ax .studio-ax-vis .studio-ax-slot > * {
+  align-self: center;
+  max-width: 100%;
 }
 
 .studio-ax-note {
@@ -1122,7 +1124,12 @@
   width: 100%;
   max-width: var(--layout-card-min);
   padding-top: var(--space-12);
-  border-top: var(--stroke-default) solid var(--border-quiet);
+  /* In Light the line has the colour of the card, so it must not draw over the shadow of a part. */
+  border-top: var(--stroke-default) solid transparent;
+}
+
+[data-theme="dark"] .studio-ax-note {
+  border-top-color: var(--border-quiet);
 }
 
 .studio-ax-note span {
@@ -1152,12 +1159,51 @@
   font-size: var(--type-body-regular-size);
 }
 
+/* Rows and cards sit on white here, as they do on a page. */
+.studio-ax-panel {
+  width: 100%;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-16);
+  background: var(--background-primary);
+  text-align: start;
+}
+
+.studio-ax-arabic {
+  display: grid;
+  justify-items: center;
+}
+
+.studio-ax-arabic:has(> .studio-ax-panel) {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+/* A sample with a Play button under it. */
+.studio-ax-play {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+}
+
+.studio-ax-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
 .studio-ax-target {
   display: grid;
   place-items: center;
   border: var(--border-width-perforation) dashed var(--info);
   border-radius: var(--radius-16);
   background: var(--status-info-tint);
+}
+
+.studio-ax-target[data-scale="true"] > * {
+  margin: 0;
+  zoom: 2;
 }
 
 /* Contrast swatch shows the raw gradient stop it measures; the white is the label colour on brand. */
@@ -1169,6 +1215,24 @@
   border-radius: var(--radius-16);
   color: var(--text-on-action);
   font-weight: var(--font-weight-semibold);
+}
+
+.studio-dodonts + * {
+  margin-top: var(--space-24);
+}
+
+/* Under 1440 two cards in a row press the parts inside them until their text is cut. */
+@media (max-width: 1439px) {
+  .studio-ax {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Wide parts stand two in a row, and an odd one takes the row under them. */
+  .studio-ax-vis[data-stack="true"] {
+    --columns: 2 !important;
+  }
+  .studio-ax-vis[data-stack="true"] .studio-ax-spec:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 1180px) {
@@ -1194,12 +1258,29 @@
   .studio-prop > :last-child {
     overflow-x: auto;
   }
-  .studio-ax {
-    grid-template-columns: minmax(0, 1fr);
+  .studio-ax-vis[data-columns="true"] {
+    --columns: 2 !important;
   }
   .studio-rows > div {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+}
+
+@media (max-width: 600px) {
+  /* Notes that wrap to two lines keep the parts and the notes of one row on the same height. */
+  .studio-ax-spec {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .studio-ax-vis[data-stack="true"] {
+    --columns: 1 !important;
+  }
+  .studio-ax-vis[data-stack="true"] .studio-ax-spec {
+    grid-template-rows: auto auto;
+  }
+  .studio-ax-vis[data-stack="true"] .studio-ax-slot {
+    min-height: 0;
   }
 }
 

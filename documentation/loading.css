@@ -1,31 +1,35 @@
 /* Loading chapter. Controls come from components/loading. */
 
+/* The two pictures of the drawn Do and Don't are the same height. */
+[data-page="loading"] .ld-example { display: grid; align-content: center; justify-items: center; min-height: calc(var(--space-56) * 2 + var(--space-24)); }
+[data-page="loading"] .ld-example .ld-skeleton { width: 100%; }
+
 [data-page="loading"] .ld-lines-list { align-items: start; padding: var(--space-24) var(--space-28); background: var(--background-primary); border-radius: var(--radius-24); }
 [data-page="loading"] .ld-lines-list > .spec-items > * { min-width: 0; }
-[data-page="loading"] .ld-lines-list > .spec-items > :is(.ld-col, .ld-stage:not(.ld-phone-card), .ld-skeleton[data-shape="table-row"], .ld-skeleton[data-shape="list-row"]) { flex: 1 1 100%; }
+[data-page="loading"] .ld-lines-list > .spec-items > :is(.ld-col, .ld-stage, .ld-skeleton[data-shape="table-row"], .ld-skeleton[data-shape="list-row"]) { flex: 1 1 100%; }
 [data-page="loading"] .ld-lines-list > .spec-items > .spec-items[dir="rtl"] { flex: 0 1 100%; }
 [data-page="loading"] .ld-lines-list [dir="rtl"] > :is(.ld-col, .list) { flex: 1; min-width: 0; }
 [data-page="loading"] .ld-col { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
 [data-page="loading"] .ld-lines-list .ld-stage { padding: 0; }
-[data-page="loading"] .ld-lines-list .spec-items > .ld-phone-card { flex: 0 1 calc(var(--space-56) * 6); }
 [data-page="loading"] .ld-lines-list .spec-items > .ld-stage[data-part="card"] { flex: 0 1 calc(var(--space-56) * 6); }
 [data-page="loading"] .ld-lines-list .ld-parts { padding: 0; }
 [data-page="loading"] [data-load="which"] { display: flex; flex-direction: column; gap: var(--space-12); }
-[data-page="loading"] .ld-screen { display: flex; flex-direction: column; gap: var(--space-12); padding-bottom: var(--space-16); }
-[data-page="loading"] .ld-screen .ld-skeleton[data-shape="list-row"] { border-radius: var(--radius-16); }
-[data-page="loading"] .ld-screen-card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-16); background: var(--background-primary); }
-[data-page="loading"] .ld-screen-card .ld-btn { width: 100%; }
 [data-page="loading"] .bd-dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); }
 [data-page="loading"] .bd-dd-item { display: flex; gap: var(--space-12); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
 [data-page="loading"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
 [data-page="loading"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
-@media (max-width: 760px) {
-  [data-page="loading"] .ld-lines-list { padding: var(--space-16); grid-template-columns: minmax(0, 1fr); }
+/* The table follows its own width, so a date never runs under an amount beside the menu. */
+[data-page="loading"] .ld-table { container: ld-table / inline-size; }
+@container ld-table (max-width: 520px) {
   [data-page="loading"] .ld-thead,
   [data-page="loading"] .ld-trow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   [data-page="loading"] .ld-thead > :nth-child(2n),
   [data-page="loading"] .ld-trow > :nth-child(2n) { display: none; }
+}
+
+@media (max-width: 760px) {
+  [data-page="loading"] .ld-lines-list { padding: var(--space-16); grid-template-columns: minmax(0, 1fr); }
   [data-page="loading"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -36,10 +40,16 @@
   }
 }
 
-/* The sample phones grow with their rows, so no row is cut. */
-[data-page="loading"] .ld-lines-list .ld-phone { height: auto; min-height: calc(var(--space-56) * 7); }
-[data-page="loading"] .ld-lines-list .ld-phone[data-end="true"] { min-height: 0; }
-[data-page="loading"] .ld-lines-list .ld-phone { flex: none; overflow: visible; }
-[data-page="loading"] .ld-screen-card .ld-field b { white-space: nowrap; }
-[data-page="loading"] .ld-screen .ld-skeleton[data-shape="table-row"] { gap: var(--space-12); padding: 0; }
-[data-page="loading"] .ld-lines-list .ld-phone:not([data-pad], [data-end]) { padding-bottom: var(--pad-card-mobile); }
+/* On a phone every name stands above its shape, like the other labels. */
+@media (max-width: 760px) {
+  [data-page="loading"] .ld-part { flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-8); }
+  [data-page="loading"] .ld-preview { height: auto; }
+}
+
+/* On a phone the skeleton rows go under each other, so every shape stays visible. */
+@media (max-width: 600px) {
+  [data-page="loading"] .studio-ax-card[data-wide="true"] .studio-ax-vis { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The ink sample turns white in Dark, so the white spinner keeps a dark surface there. */
+[data-theme="dark"] [data-page="loading"] .ld-ink { background: var(--background-sunken); }

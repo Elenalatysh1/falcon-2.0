@@ -93,15 +93,6 @@
   height: var(--size-icon-nav);
 }
 
-[data-page="badges"] .bd-anchor[data-art="info"] {
-  background: linear-gradient(135deg, var(--status-info-tint), var(--status-info-border));
-  color: var(--status-info-text);
-}
-
-[data-page="badges"] .bd-anchor[data-art="warm"] {
-  background: linear-gradient(135deg, var(--status-warning-tint), var(--status-warning-border));
-  color: var(--status-warning-text);
-}
 
 [data-page="badges"] .bd-anchor .badge[data-variant="count"] {
   position: absolute;
@@ -119,13 +110,8 @@
   border-color: var(--background-sunken);
 }
 
-[data-page="badges"] .bd-anchor .badge[data-tone="online"],
-[data-page="badges"] .bd-anchor .badge[data-tone="offline"] {
-  right: 0;
-  bottom: 0;
-}
-
-[data-page="badges"] .bd-anchor .badge[data-tone="verified"] {
+/* The verified mark is bigger than a status dot, so it sits further out and leaves the initials free. */
+[data-page="badges"] .list-avatar > .badge[data-variant="presence"][data-tone="verified"] {
   right: calc(var(--space-4) * -1);
   bottom: calc(var(--space-4) * -1);
 }
@@ -200,10 +186,14 @@
   height: var(--size-icon-nav);
 }
 
+[data-page="badges"] .bd-tab > span {
+  position: relative;
+}
+
 [data-page="badges"] .bd-tab .badge {
   position: absolute;
-  top: calc(var(--space-4) * -1);
-  left: var(--pad-row-y);
+  top: calc(var(--space-8) * -1);
+  left: calc(100% - var(--space-10));
 }
 
 [data-page="badges"] .bd-amount {
@@ -338,21 +328,12 @@
   color: var(--text-selected);
 }
 
-[data-page="badges"] .bd-cycle {
+[data-page="badges"] .bd-state {
   justify-self: start;
-  border: 0;
-  background: transparent;
-  margin: 0;
   padding: var(--space-4);
-  border-radius: var(--radius-8);
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
 }
 
-[data-page="badges"] .bd-cycle:hover {
-  background: var(--background-subtle);
-}
+[data-page="badges"] .bd-table-foot { padding-block-start: var(--space-12); }
 
 [data-page="badges"] .bd-person {
   display: flex;
@@ -612,24 +593,6 @@
   font-size: var(--docs-type-body-s-size);
 }
 
-[data-page="badges"] .bd-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding-bottom: var(--space-16);
-}
-
-[data-page="badges"] .bd-screen-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-20) 0 var(--space-8);
-  font-size: var(--type-title-large-size);
-  line-height: var(--type-title-large-line);
-  font-weight: var(--font-weight-bold);
-}
-
 [data-page="badges"] .bd-dd {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -692,7 +655,7 @@
   [data-page="badges"] .bd-table-head { display: none; }
   [data-page="badges"] .bd-table-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-4); }
   [data-page="badges"] .bd-table-row > :nth-child(2) { order: 1; }
-  [data-page="badges"] .bd-table-row > .bd-cycle { order: 2; justify-self: end; }
+  [data-page="badges"] .bd-table-row > .bd-state { order: 2; justify-self: end; }
 }
 
 [data-page="badges"] .bd-table-head,

@@ -2,6 +2,7 @@
   const page = document.querySelector('[data-page="confirm-auth"]');
   if (!page || !window.createConfirmDialog) return;
   const { el, lines } = window.halaSpecimens;
+  const ACCOUNT = window.halaSample.account;
 
   const T = {
     en: {
@@ -18,8 +19,7 @@
       active: "Active",
       notifications: "Notifications",
       back: "Back",
-      rows: [["Al Baik · Olaya", "AB", 820.5, "out", "Pending", "pending"], ["Nour Trading Co", "NT", 820.5, "out", "Pending", "pending"], ["Jarir Bookstore", "JA", 1240, "in", "Settled", "settled"]],
-      detail: "12:41 · mada •• 3301",
+      rows: [["Savings •• 4410", "SA", "11:52 · Own accounts", 5000, "out", "Settled", "settled"], ["Nour Trading Co", "NT", "09:30 · Al Rajhi •• 6080", 25000, "out", "Pending", "pending"], ["Omar Bakr", "OB", "09:05 · Expense claim", 2349.75, "out", "Settled", "settled"]],
       receipt: { amount: 8250, recipient: "Almarai Supply Co.", bank: "Al Rajhi Bank", iban: "SA44 8000 •••• 8812", date: "19 Oct 2026, 12:41", fee: 0 },
       noticeTitle: "Second approval needed",
       notice: (amount) => ["Over ", amount, ", so Faisal A. is asked to approve once you confirm."],
@@ -38,8 +38,7 @@
       active: "نشطة",
       notifications: "الإشعارات",
       back: "رجوع",
-      rows: [["البيك · العليا", "ب", 820.5, "out", "معلّق", "pending"], ["نور للتجارة", "ن", 820.5, "out", "معلّق", "pending"], ["مكتبة جرير", "ج", 1240, "in", "مُسدَّد", "settled"]],
-      detail: "12:41 · مدى \u200e•• 3301",
+      rows: [["الادخار \u200e•• 4410", "ا", "11:52 · بين حساباتك", 5000, "out", "مُسدَّد", "settled"], ["نور للتجارة", "ن", "09:30 · الراجحي \u200e•• 6080", 25000, "out", "معلّق", "pending"], ["عمر بكر", "ع", "09:05 · مطالبة مصروفات", 2349.75, "out", "مُسدَّد", "settled"]],
       receipt: { amount: 8250, recipient: "شركة المراعي للتوريد", bank: "مصرف الراجحي", iban: "SA44 8000 •••• 8812", date: "19 أكتوبر 2026، 12:41", fee: 0 },
       noticeTitle: "تحتاج موافقة ثانية",
       notice: (amount) => ["المبلغ أكثر من ", amount, "، لذلك سيُطلب من فيصل أ. الموافقة بعد تأكيدك."],
@@ -102,7 +101,7 @@
       const card = el("section", "cad-list");
       card.append(createList({
         label: t.transfers,
-        items: t.rows.map(([merchant, initials, amount, flow, status, tone]) => createTransactionRow({ merchant, initials, detail: t.detail, amount, flow, tone: 1, status: { label: status, tone } })),
+        items: t.rows.map(([merchant, initials, detail, amount, flow, status, tone]) => createTransactionRow({ merchant, initials, detail, amount, flow, status: { label: status, tone } })),
       }));
       body.replaceChildren(head, card);
       return create;
@@ -113,6 +112,7 @@
       root.querySelector(".ca-overlay")?.remove();
       const dialog = createConfirmDialog({
         lang,
+        from: ACCOUNT[lang],
         open,
         onConfirm(box) {
           box.remove();
@@ -148,7 +148,7 @@
       createWalletBadge({ wallet: platform === "android" ? "google" : "apple", lang }),
       createDetails([
         { label: t.number, value: "•••• 3399", style: "mono" },
-        { label: t.limit, value: 50000, style: "amount" },
+        { label: t.limit, value: 20000, style: "amount" },
         { label: t.status, value: t.active },
       ]),
     );
@@ -215,13 +215,21 @@
     const row = el("div", "cad-dialogs");
     ["en", "ar"].forEach((lang) => {
       const stage = el("div", "cad-stage");
-      const dialog = createConfirmDialog({ lang, onCancel: () => {}, ...options });
+      const dialog = createConfirmDialog({ lang, from: ACCOUNT[lang], onCancel: () => {}, ...options });
       if (prepare) prepare(dialog, lang);
       stage.append(dialog);
       row.append(stage);
     });
     return row;
   }
+
+  const HEROES = [
+    ["success", "Success: it is done", ["Transfer sent", "The money will reach the recipient in seconds."], ["تم إرسال التحويل", "ستصل الأموال إلى المستفيد خلال ثوانٍ."]],
+    ["info", "Info: someone else acts next", ["Waiting for approval", "Faisal A. has been asked to approve this transfer."], ["بانتظار الموافقة", "طُلب من فيصل أ. الموافقة على هذا التحويل."]],
+    ["warning", "Warning: nothing was sent, try again", ["The request expired", "Send a new request to try again."], ["انتهت صلاحية الطلب", "أرسل طلباً جديداً للمحاولة مرة أخرى."]],
+    ["error", "Error: it failed, and why", ["Transfer failed", "The beneficiary bank rejected the IBAN. No money left your account."], ["فشل التحويل", "رفض بنك المستفيد رقم الآيبان. لم يُخصم أي مبلغ من حسابك."]],
+  ];
+  const hero = (tone, lang, [title, body]) => createResultHero({ tone, lang, title, body });
 
   function fillParts() {
     const small = { size: "lg", block: false };
@@ -248,6 +256,7 @@
         ["Apple", createWalletBadge({ wallet: "apple", lang: "en", block: false }), createWalletBadge({ wallet: "apple", lang: "ar", block: false })],
         ["Google", createWalletBadge({ wallet: "google", lang: "en", block: false }), createWalletBadge({ wallet: "google", lang: "ar", block: false })],
       ])),
+      group("Result hero", lines(HEROES.map(([tone, label, en, ar]) => [label, wide(hero(tone, "en", en)), wide(hero(tone, "ar", ar))]))),
       group("Second approver", lines([
         ["Before the confirm", notice("en"), scope(notice("ar"), "ar")],
         ["After it", wide(createWaitingApproval({ lang: "en", amount: 8250 })), wide(createWaitingApproval({ lang: "ar", amount: 8250 }))],
@@ -267,8 +276,6 @@
       paint();
     });
   }
-  /* The studio phone on this page shows the same screens. */
-  window.halaConfirmScreens = { review, cardReady };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 })();

@@ -1,7 +1,7 @@
 /* File upload. Measures follow the Figma File upload page; values come from styles/foundations.css. */
 
 .upl-copy { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.upl-title { font-size: var(--type-label-medium-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
+.upl-title { font-size: var(--type-label-medium-size); line-height: var(--type-compact-line); font-weight: var(--type-label-medium-weight); color: var(--text-primary); }
 .upl-hint { text-wrap: balance; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
 /* Tiles: the dropzone icon, and the status icon on a document slot. */
@@ -34,7 +34,7 @@
   background: var(--background-subtle);
   text-align: center;
 }
-.upl-drop .upl-copy { align-items: center; gap: var(--space-4); }
+.upl-drop .upl-copy { align-items: center; gap: var(--space-2); }
 .upl-drop[data-size="compact"] {
   flex-direction: row;
   align-items: center;
@@ -45,9 +45,9 @@
 }
 .upl-drop[data-size="compact"] .upl-copy { align-items: flex-start; }
 .upl-drop[data-size="compact"] .upl-tile { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); }
-.upl-drop[data-size="compact"] .upl-title { font-size: var(--type-compact-size); }
+.upl-drop[data-size="compact"] .upl-title { font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
 .upl-drop[role="button"] { cursor: pointer; }
-.upl-drop[role="button"]:focus-visible { outline: var(--stroke-focus) solid var(--focus-ring); outline-offset: var(--stroke-focus); }
+.upl-drop[role="button"]:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-4); }
 
 .upl-drop[data-state="drag"] { border-color: var(--action-primary); background: var(--status-success-tint); }
 .upl-drop[data-state="error"] { border-color: var(--status-error-border); background: var(--input-bg-error); }
@@ -56,6 +56,7 @@
 .upl-drop[data-state="disabled"] { border-color: var(--border-quiet); background: var(--input-bg-disabled); }
 .upl-drop[data-state="disabled"] .upl-title,
 .upl-drop[data-state="disabled"] .upl-hint { color: var(--text-disabled); }
+.upl-drop[data-state="disabled"] .upl-tile { color: var(--text-disabled); --icon-secondary: currentColor; }
 
 /* File type tile */
 .upl-type {
@@ -74,10 +75,11 @@
 .upl-type[data-type="png"] { background: var(--status-info-tint); color: var(--status-info-text); }
 .upl-type[data-type="csv"] { background: var(--status-success-tint); color: var(--status-success-text); }
 
-/* File row */
+/* File row. When the name has no room left, the actions go under it. */
 .upl-row,
 .upl-slot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-12);
   border: var(--stroke-default) solid var(--input-border-muted);
@@ -102,9 +104,11 @@
   color: var(--text-secondary);
 }
 
-.upl-row .upl-copy { flex: 1 1 auto; gap: var(--space-4); }
+.upl-row .upl-copy { flex: 1 1 calc(var(--space-56) * 2); gap: var(--space-4); }
 .upl-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .upl-file { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-compact-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
+/* The name reads left to right, and starts next to the file type in Arabic too. */
+.upl-row[dir="rtl"] .upl-file { text-align: right; }
 .upl-percent { flex: none; font-family: var(--font-mono); font-size: var(--type-number-medium-size); line-height: var(--type-number-medium-line); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
 .upl-meta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 .upl-row[data-state="failed"] .upl-meta { color: var(--status-error-text); }
@@ -126,10 +130,12 @@
 
 /* Document slot */
 .upl-slot { padding: var(--space-12) var(--space-16); }
-.upl-slot .upl-copy { flex: 1 1 auto; }
+.upl-slot .upl-copy { flex: 1 1 calc(var(--space-56) * 2 + var(--space-28)); }
+.upl-slot > .button,
+.upl-row > .upl-tail { margin-inline-start: auto; }
 .upl-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
-.upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); margin-top: var(--space-4); }
+.upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); }
 
 /* Import check */
 .upl-stat {
@@ -154,7 +160,7 @@
   border-radius: var(--radius-8);
   background: var(--input-bg-error);
 }
-.upl-issue .upl-copy { flex: 1 1 auto; gap: 0; }
+.upl-issue .upl-copy { flex: 1 1 auto; gap: var(--space-2); }
 .upl-row-no { font-family: var(--font-mono); font-size: var(--type-number-medium-size); line-height: var(--type-number-medium-line); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
 .upl-who { font-size: var(--type-compact-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 .upl-why { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--status-error-text); }

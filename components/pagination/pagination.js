@@ -7,7 +7,7 @@
  *   tone (dots): "brand" | "neutral"
  * createPageButton({ number, state })   state: default | hover | current | focus | gap
  * createPageArrow({ direction, state, lang })   direction: previous | next
- * createListEnd({ state, lang, onRetry, onClear })
+ * createListEnd({ state, message, lang, onRetry, onClear })
  *   state: "loading" | "failed" | "end" | "filtered"
  */
 (function () {
@@ -182,7 +182,7 @@
         });
       }
       const position = el("span", "pgz-position");
-      position.append(el("span", "pgz-current", String(page)), el("span", "pgz-total", copy.of(total)));
+      position.append(el("span", "pgz-current", String(page)), el("span", "pgz-total", copy.of("").trim()), el("span", "pgz-figure", String(total)));
       nav.append(newer, position, older);
       return withDir(nav);
     }
@@ -252,7 +252,7 @@
       for (let i = 0; i < 3; i += 1) node.append(createSkeleton({ shape: "list-row" }));
       return node;
     }
-    node.append(el("p", "", copy[state]));
+    node.append(el("p", "", options.message || copy[state]));
     const action = state === "failed" ? [copy.retry, options.onRetry] : state === "filtered" ? [copy.clear, options.onClear] : null;
     if (action) {
       const button = createButton({ label: action[0], variant: "secondary", size: "xs" });

@@ -18,7 +18,7 @@
     ["Jarir Bookstore", "Office supplies", "info", "Marketing", "brand", "4417", "Omar Bakr", "2026-10-14", "11:08", true, 1249, "Pending"],
     ["Google Ads", "Advertising", "warning", "Marketing", "brand", "4417", "Omar Bakr", "2026-10-12", "09:00", true, 2000, "Pending"],
     ["Careem", "Transport", "success", "Travel", "ink", "7731", "Omar Bakr", "2026-10-13", "22:10", false, 38.5, "Missing receipt"],
-    ["Saudia Airlines", "Travel", "success", "Travel", "ink", "7731", "Sara Al-Otaibi", "2026-10-10", "14:22", true, 4380, "Approved"],
+    ["Saudia Airlines", "Travel", "success", "Operations", "metal", "2086", "Sara Al-Otaibi", "2026-10-10", "14:22", true, 4380, "Approved"],
     ["ADNOC Fuel", "Fuel", "neutral", "Fuel", "fuel", "9902", "Fahad Al-Qahtani", "2026-10-11", "07:45", true, 210, "Pending"],
     ["Amazon Web Services", "Software", "scheduled", "Operations", "metal", "2086", "Sara Al-Otaibi", "2026-10-09", "00:00", false, 1875.4, "Declined"],
   ].map(([merchant, category, tone, card, art, last, holder, date, time, receipt, amount, status], index) => ({
@@ -97,9 +97,7 @@
     return `${parts[2]} ${MONTHS[parts[1] - 1]}`;
   }
 
-  function initials(name) {
-    return name.split(" ").map((word) => word[0] || "").join("").slice(0, 2).toUpperCase();
-  }
+  const initials = window.companyInitials;
 
   function liveBadge(label) {
     return el("span", "tbl-live", label || "Interactive");
@@ -892,7 +890,7 @@
       const phone = el("div", "tbl-phone");
       phone.append(el("h3", "tbl-phone-title", "To review"), el("span", "tbl-overline", "This week"));
       const group = el("div", "tbl-list");
-      list.forEach((row, index) => {
+      list.forEach((row) => {
         const status = state.status[row.id] || row.status;
         const open = state.open === row.id;
         const item = el("div", "tbl-swipe");
@@ -932,7 +930,6 @@
           merchant: row.merchant,
           detail: `${row.holder.split(" ")[0]} · ${row.card} •• ${row.last}`,
           initials: initials(row.merchant),
-          tone: index % 5 + 1,
           amount: row.amount,
           flow: status === "Declined" ? "declined" : "out",
           status: { label: status, tone: TONE[status] },

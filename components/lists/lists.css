@@ -76,6 +76,7 @@
 .list-avatar[data-tone="5"] { background: var(--avatar-tint-5); color: var(--avatar-text-5); }
 .list-avatar[data-tone="none"] { background: var(--background-primary); color: var(--text-primary); box-shadow: inset 0 0 0 var(--stroke-default) var(--border-default); }
 .list-avatar[data-type="icon"], .list-avatar[data-type="image"] { color: var(--text-primary); }
+.list-avatar[data-type="logo"] { color: var(--text-secondary); }
 .list-avatar > .avatar-user { fill: currentColor; stroke: none; }
 .list-avatar > .avatar-user .avatar-user-head { fill: var(--text-primary); }
 .list-avatar > .avatar-user .avatar-user-body { fill: var(--text-secondary); }
@@ -84,8 +85,7 @@
 .list-avatar[data-size="s"] > .hala-icon { width: var(--size-icon-inline); height: var(--size-icon-inline); }
 .list-avatar[data-size="l"] > .hala-icon { width: var(--space-24); height: var(--space-24); }
 .list-avatar[data-size="xl"] > .hala-icon { width: var(--size-icon-feature); height: var(--size-icon-feature); }
-.list-avatar > .badge,
-.list-avatar-check { position: absolute; right: calc(var(--stroke-default) * -1); bottom: calc(var(--stroke-default) * -1); }
+.list-avatar > .badge { position: absolute; right: calc(var(--stroke-default) * -1); bottom: calc(var(--stroke-default) * -1); }
 /* The dot stays on the edge of the circle: a large circle needs it further in. */
 .list-avatar > .badge[data-variant="presence"] { right: var(--stroke-default); bottom: var(--stroke-default); }
 .list-item[data-density="compact"] .list-avatar > .badge[data-variant="presence"],
@@ -95,9 +95,12 @@
 .list-avatar[data-size="xl"] > .badge[data-variant="presence"] { right: calc(var(--space-4) + var(--stroke-default)); bottom: calc(var(--space-4) + var(--stroke-default)); }
 .list-avatar > .badge[data-variant="count"] { right: calc(var(--space-8) * -1); bottom: calc(var(--space-8) * -1); }
 .list-avatar-check {
+  position: absolute;
+  right: calc(var(--space-4) * -1 - var(--stroke-focus));
+  bottom: calc(var(--space-4) * -1 - var(--stroke-focus));
   display: grid;
   place-items: center;
-  box-sizing: border-box;
+  box-sizing: content-box;
   width: var(--size-check);
   height: var(--size-check);
   border: var(--stroke-focus) solid var(--background-primary);
@@ -131,6 +134,7 @@
   font-size: var(--type-body-small-size);
   line-height: var(--type-body-small-line);
 }
+.list-number { display: inline-block; direction: ltr; } /* moves to the next line as one piece, with the dots before the digits in Arabic too */
 .list-meta {
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
@@ -149,6 +153,10 @@
   align-items: flex-end;
   gap: var(--space-4);
 }
+/* One line: the badge of a declined payment sits before the amount, so the row stays 48.
+   On a very narrow row the badge goes under the amount, so the name keeps its room. */
+.list-item[data-density="compact"] .list-side { flex: 0 1 auto; flex-flow: row-reverse wrap; align-items: center; gap: var(--space-4) var(--space-8); }
+.list-item[data-density="compact"]:has(.list-side > .badge) .list-copy { min-width: min(calc(var(--space-56) * 2 + var(--space-8)), 40%); }
 .list-trailing { display: inline-flex; flex: none; color: var(--text-tertiary); }
 
 /* States: hover is web only, pressed is touch and click. */
@@ -271,6 +279,8 @@
   line-height: var(--type-body-small-line);
   text-align: end;
 }
+/* The dots and the digits of a card stay on one line. */
+.list-detail-value bdi { white-space: nowrap; }
 .list-detail[data-style="mono"] .list-detail-value {
   direction: ltr;
   unicode-bidi: isolate;
@@ -341,6 +351,9 @@
 }
 .list-check[aria-checked="true"] { border-color: var(--action-primary); background: var(--action-primary); }
 .list-check .hala-icon { width: var(--size-icon-trend); height: var(--size-icon-trend); }
+/* The box is 18. The area that takes the tap is 44. */
+.list-product .list-check { position: relative; }
+.list-product .list-check::after { content: ""; position: absolute; top: 50%; left: 50%; width: var(--target-web); height: var(--target-web); transform: translate(-50%, -50%); }
 .list-check:focus-visible,
 .list-step:focus-visible { outline: var(--focus-ring); outline-offset: var(--stroke-focus); }
 .list-image {
@@ -424,4 +437,7 @@
 :lang(ar) .list-product,
 :lang(ar) .list-product-card { font-family: var(--font-arabic); letter-spacing: 0; }
 /* Narrow rows: the stepper moves the price above it; names keep their room. */
-@media (max-width: 420px) { .list-product { gap: var(--space-8); padding-inline: var(--space-12); } }
+@media (max-width: 420px) {
+  .list-product { gap: var(--space-8); padding-inline: var(--space-12); }
+  .list-product .list-price { flex-direction: column; align-items: flex-end; gap: 0; }
+}

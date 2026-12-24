@@ -21,7 +21,8 @@
   position: relative;
   display: inline-grid;
   grid-auto-flow: column;
-  grid-auto-columns: var(--segment-width);
+  /* Equal segments that grow together when a label is longer than the set width. */
+  grid-auto-columns: minmax(var(--segment-width), 1fr);
   align-self: flex-start;
   width: max-content;
   padding: var(--space-4);
@@ -64,23 +65,18 @@
   top: var(--space-4);
   bottom: var(--space-4);
   inset-inline-start: var(--space-4);
-  width: var(--segment-width);
+  width: calc((100% - (var(--space-4) * 2)) / var(--segment-count));
   border-radius: var(--radius-pill);
   background: var(--background-primary);
   box-shadow: var(--shadow-1);
   pointer-events: none;
-  transform: translateX(calc(var(--segment-width) * var(--segment-index)));
-  transition: transform var(--motion-emphasis) var(--ease-standard);
-}
-
-.button-group[data-block="true"] .button-group-pill {
-  width: calc((100% - (var(--space-4) * 2)) / var(--segment-count));
   transform: translateX(calc(100% * var(--segment-index)));
+  transition: transform var(--motion-emphasis) var(--ease-standard);
 }
 
 .button-group-segment {
   position: relative;
-  width: var(--segment-width);
+  width: 100%;
   height: var(--segment-height);
   margin: 0;
   padding: 0 var(--space-8);
@@ -100,11 +96,6 @@
     color var(--motion-fast) var(--ease-out),
     background var(--motion-fast) var(--ease-out),
     box-shadow var(--motion-fast) var(--ease-out);
-}
-
-.button-group[data-block="true"] .button-group-segment {
-  width: 100%;
-  padding: 0 var(--space-8);
 }
 
 .button-group-segment[aria-selected="true"] {
@@ -639,10 +630,6 @@
 }
 
 [dir="rtl"] .button-group-pill {
-  transform: translateX(calc(var(--segment-width) * var(--segment-index) * -1));
-}
-
-[dir="rtl"] .button-group[data-block="true"] .button-group-pill {
   transform: translateX(calc(100% * var(--segment-index) * -1));
 }
 

@@ -372,8 +372,9 @@
       ariaLabel: options.menuLabel || "More options",
     });
     chevron.classList.add("button-group-chevron");
+    chevron.title = options.menuLabel || "More options";
     if (items.length) {
-      chevron.setAttribute("aria-haspopup", presentation === "sheet" ? "dialog" : "menu");
+      chevron.setAttribute("aria-haspopup", "menu");
       chevron.setAttribute("aria-expanded", "false");
     }
     bar.append(main, divider, chevron);
@@ -382,15 +383,17 @@
     const menu = el("div", "button-group-menu");
     menu.hidden = true;
     menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", options.menuLabel || "More options");
     const sheet = el("div", "button-group-sheet");
     sheet.hidden = true;
     const sheetGroup = el("div", "button-group-sheet-group");
     sheetGroup.setAttribute("role", presentation === "sheet" ? "menu" : "presentation");
+    if (presentation === "sheet") sheetGroup.setAttribute("aria-label", options.menuLabel || "More options");
     const scrim = el("button", "button-group-scrim");
     scrim.type = "button";
     scrim.hidden = true;
     scrim.tabIndex = -1;
-    scrim.setAttribute("aria-label", "Close");
+    scrim.setAttribute("aria-label", options.cancelLabel || "Cancel");
     const entries = [];
 
     items.forEach((item) => {

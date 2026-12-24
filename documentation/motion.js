@@ -4,7 +4,7 @@
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="motion"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, panel, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
   const code = (text) => ({ text, code: true });
@@ -151,18 +151,19 @@
 
   const WORDS = {
     en: {
-      rows: [["Al Baik", 86.25], ["Jarir Bookstore", 449], ["Careem", 32.5]], at: ["Today, 12:41", "Today, 10:05", "Yesterday, 18:20"],
+      rows: [["Al Baik · Olaya", 86.25, "in"], ["Jarir Bookstore", 1249], ["Careem", 38.5]], at: ["19 Oct, 12:41", "19 Oct, 11:08", "18 Oct, 08:44"],
       toast: "Changes saved", balance: "Available balance", hint: "Without card holds.", question: "How long do transfers take?", answer: "Between Hala accounts: instantly.", press: "Send money",
     },
     ar: {
-      rows: [["البيك", 86.25], ["مكتبة جرير", 449], ["كريم", 32.5]], at: ["اليوم، 12:41", "اليوم، 10:05", "أمس، 18:20"],
+      rows: [["البيك · العليا", 86.25, "in"], ["مكتبة جرير", 1249], ["كريم", 38.5]], at: ["19 أكتوبر، 12:41", "19 أكتوبر، 11:08", "18 أكتوبر، 08:44"],
       toast: "تم حفظ التغييرات", balance: "الرصيد المتاح", hint: "بدون الحجوزات.", question: "كم تستغرق التحويلات؟", answer: "بين حسابات هلا: فوراً.", press: "إرسال الأموال",
     },
   };
 
+  /* The first row is the payment that the drawer opens. */
   const payments = (lang) => {
     const t = WORDS[lang];
-    return window.createList({ label: lang === "ar" ? "العمليات" : "Transactions", items: t.rows.map(([merchant, amount], i) => window.createTransactionRow({ merchant, amount, detail: t.at[i] })) });
+    return window.createList({ label: lang === "ar" ? "العمليات" : "Transactions", items: t.rows.map(([merchant, amount, flow = "out"], i) => window.createTransactionRow({ merchant, amount, flow, detail: t.at[i] })) });
   };
 
   /* A demo rests on its last frame. play() runs the exit and then the entrance on the real component. */
@@ -188,7 +189,7 @@
       const overlay = window.createOverlay({
         kind: id, contained: true, open: false, lang,
         ...(id === "modal" ? { type: "small" } : {}),
-        ...(id === "sheet" ? { state: "full", pay: true } : {}),
+        ...(id === "sheet" ? { state: "full", pay: true, accounts: window.halaSample.accounts[lang] } : {}),
         onClose: () => { if (closed) closed(); },
       });
       overlay.panel.removeAttribute("aria-modal");
@@ -276,6 +277,17 @@
       busy = false;
     }
     return { node: host, play };
+  }
+
+  /* A demo on the ground of its card, in the theme of the page, with a Play button under it. */
+  function sample(id, options, label, change) {
+    const { node, play } = demo(id, options);
+    node.classList.remove("studio-light");
+    delete node.dataset.theme;
+    if (change) change(node);
+    const box = el("div", "studio-ax-play mo-sample");
+    box.append(node, playButton(label, () => play()));
+    return box;
   }
 
   /* Rows with the name and a Play button first, then the same motion in English and in Arabic. */
@@ -531,7 +543,7 @@
     page: "motion",
     group: ["Foundations", "#space"],
     title: "Motion",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Calm and smooth. Small feedback is instant, large surfaces glide and settle.",
     figma: `${FIGMA_FILE}?node-id=142-29`,
     source: `${REPO}/styles/foundations.css`,
@@ -617,13 +629,14 @@
       reduced.append(still);
 
       const dodont = withId("motion-rules", section("Do and don't", "Four habits that keep motion calm and useful."));
-      dodont.append(rules([
+      dodont.append(doDont(
+        ["Fade the backdrop first, then bring the surface 50 ms later.", sample("modal", {}, "Play the right way")],
+        ["Blur the page behind an overlay.", sample("modal", {}, "Play the wrong way", (node) => { node.dataset.blur = "true"; })],
+      ), rules([
         [true, "Keep feedback instant, 100 ms. Let large surfaces glide, 300 to 480 ms."],
         [false, "Slow down hover and press, or add bounce to everyday actions."],
         [true, "Leave faster than you enter: about 65% of the enter time."],
         [false, "Play the entrance backwards when something leaves."],
-        [true, "Fade the backdrop first, then bring the surface 50 ms later."],
-        [false, "Blur the page behind an overlay."],
         [true, "Use a short fade when Reduce Motion is on."],
         [false, "Let heights jump. Animate them or keep them fixed."],
       ]));
@@ -672,7 +685,7 @@
 
       /* Specs */
       const times = section("Durations", "Figma name, value and CSS variable.");
-      times.append(table(["Name", "Time", "CSS variable", "Used for"], DURATIONS.map(([name, ms, css, , use]) => [name, `${ms} ms`, code(css), use])));
+      times.append(table(["Name", "Time", "CSS variable", "Used for", "Match"], DURATIONS.map(([name, ms, css, , use]) => [name, `${ms} ms`, code(css), use, { text: "✓", className: "studio-ok" }])));
       const eases = section("Curves", "The curves in the code.");
       eases.append(table(["Curve", "CSS variable", "Used for"], [
         ["Smooth spring, bounce 0", code("--ease-standard"), "Enter, move, change size, leave"],
@@ -689,17 +702,55 @@
       panes.specs.append(times, eases, styles, more);
 
       /* Accessibility */
-      panes.accessibility.append(rows("Motion for everyone", "Movement can make some people dizzy. They must be able to turn it off.", [
-        ["Where the setting is", "iOS: Settings, Accessibility, Motion. Android: Settings, Accessibility, Colour and motion, Remove animations. On the web it is prefers-reduced-motion."],
-        ["What happens then", "Slides, scales and springs become a 200 ms fade. The feedback itself stays."],
-        ["Loaders", "Spinners keep turning. Skeletons, dots and the loading bar stand still."],
-        ["Animated icons", "They stay on their still drawing."],
-        ["Screen readers", "Motion says nothing to them. A toast is announced, and a dialog takes the focus."],
-        ["Focus", "It moves into the dialog when it opens, and back to the button when it has left."],
-        ["Flashing", "Nothing flashes more than three times in one second."],
+      const { icons, createElement } = globalThis.halaIcons;
+      const bell = (reduce) => {
+        const svg = createElement(icons.Bell, { animated: true });
+        svg.classList.add("hala-icon");
+        svg.dataset.size = "feature";
+        svg.dataset.animated = "off";
+        svg.setAttribute("aria-hidden", "true");
+        const box = el("div", "studio-ax-play");
+        if (reduce) box.dataset.reduceMotion = "true";
+        const play = playButton(reduce ? "Play the bell with Reduce Motion" : "Play the bell", () => {
+          svg.dataset.animated = "on";
+          svg.addEventListener("animationiteration", () => { svg.dataset.animated = "off"; }, { once: true });
+        });
+        box.append(svg, play);
+        return box;
+      };
+      const loader = (node, reduce) => {
+        const box = el("div", "mo-loader");
+        if (reduce) box.dataset.reduceMotion = "true";
+        box.append(node);
+        return box;
+      };
+      const setting = (title) => panel(window.createListItem({ title, side: window.createChoice({ kind: "switch", visual: true, checked: true }) }));
+      const field = panel(window.createInput({ label: "Card name", value: "Marketing team", state: "focus" }), window.createButton({ label: "Save", size: "sm" }));
+      field.classList.add("mo-ax-dialog");
+      const toast = window.createFeedback({ kind: "toast", tone: "success", title: "Changes saved" });
+      const dialog = window.createOverlay({ kind: "modal", inline: true, title: "Rename card", text: "Only your team sees this name.", content: [], actions: [window.createButton({ label: "Save", size: "sm" })] });
+      panes.accessibility.append(access("Movement can make some people dizzy. They must be able to turn it off.", [
+        ["Reduce Motion", "Slides, scales and springs become a 200 ms fade. The feedback itself stays. Press Play to see both.",
+          [[sample("toast", {}, "Play the toast"), "Normal", "Rises and fades in"], [sample("toast", { reduce: true }, "Play the toast with Reduce Motion"), "Reduce Motion on", "Fades in place"]]],
+        ["Loaders", "With Reduce Motion, spinners keep turning, so loading stays visible. Skeletons, dots and the loading bar stand still.",
+          [[loader(window.createSpinner({ size: "l" }), true), "Spinner", "Keeps turning"], [loader(window.createSkeleton({ shape: "list-row" }), true), "Skeleton", "Stands still"], [loader(window.createLoadingGuide().querySelector(".ld-dots").parentElement, true), "Bar and dots", "Stand still"]]],
+        ["Animated icons", "With Reduce Motion they stay on their still drawing.",
+          [[bell(false), "Normal", "Rings once"], [bell(true), "Reduce Motion on", "Stays still"]]],
+        ["Flashing", "Nothing flashes more than three times in one second.",
+          [[loader(window.createSkeleton({ shape: "list-row" })), "Skeleton", "One pulse in 1.2 s"], [loader(window.createSpinner({ size: "l" })), "Spinner", "One turn in 1 s"]]],
+        ["Screen readers", "Motion says nothing to them. A toast is announced, and a dialog takes the focus.",
+          [[toast, "Toast", `role="${toast.getAttribute("role")}"`], [dialog, "Dialog", `role="${dialog.panel.getAttribute("role")}"`]], { stack: true }],
+        ["Focus", "It moves into the dialog when it opens, and back to the button when the dialog has left.",
+          [[field, "The dialog opens", "On the first field"], [window.createButton({ label: "Rename", variant: "secondary", size: "md", state: "focus" }), "The dialog has left", "Back on the button"]], { stack: true }],
+        ["Where the setting is", "The person turns it on once, in the Settings of the device. Your app reads it.",
+          [[setting("Reduce Motion"), "iOS", "Accessibility, Motion"], [setting("Remove animations"), "Android", "Accessibility, Colour and motion"], [el("code", "mo-ax-code", "@media (prefers-reduced-motion: reduce)"), "Web", "Follows the setting of the device"]], { wide: true, columns: 3, stack: true }],
+        ["Arabic and RTL", "A drawer, and a page on a phone, comes from the left in Arabic. A sheet, a toast, a tooltip and a modal move the same way in both languages.",
+          [[sample("drawer", {}, "Play the drawer in English"), "English", "From the right"], [sample("drawer", { lang: "ar" }, "Play the drawer in Arabic"), "العربية", "From the left"]], { wide: true, columns: 2, stack: true }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The drawer opens over its own payment: same name, date and amount as the row in the list."],
+        ["2026-12-24", "Docs", "The Accessibility tab shows each rule on real components, with Play. New: a drawn Do and Don't for the backdrop, and a Match column for the seven durations."],
         ["2026-12-23", "Figma", "The Motion board now says that spinners keep turning with Reduce Motion, like the Icons board."],
         ["2026-12-23", "Code", "The two springs are now the exact Figma springs. Before, they were a close guess."],
         ["2026-12-23", "Code", "Modals, drawers and sheets start 50 ms after the backdrop, and leave with their own shorter motion."],

@@ -89,7 +89,7 @@
     node.dataset.size = size;
     node.dataset.state = state;
     const tile = el("span", "upl-tile");
-    tile.dataset.tone = size === "compact" ? "brand" : "neutral";
+    tile.dataset.tone = size === "compact" && state !== "disabled" ? "brand" : "neutral";
     const mark = glyph(state === "error" ? "TriangleAlert" : "Upload");
     if (mark) tile.append(mark);
     const copy = el("div", "upl-copy");
@@ -168,6 +168,7 @@
     if (state === "uploading") {
       const track = el("span", "upl-track");
       track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", options.name || "Contract-signed-final-v3.pdf");
       track.setAttribute("aria-valuemin", "0");
       track.setAttribute("aria-valuemax", "100");
       track.setAttribute("aria-valuenow", String(progress));
@@ -227,6 +228,7 @@
     if (status === "uploading") {
       const track = el("span", "upl-track");
       track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", options.title || t.slot.uploading);
       track.setAttribute("aria-valuemin", "0");
       track.setAttribute("aria-valuemax", "100");
       track.setAttribute("aria-valuenow", String(progress));

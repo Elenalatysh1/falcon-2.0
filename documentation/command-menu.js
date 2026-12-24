@@ -20,7 +20,7 @@
     node.querySelectorAll("button, input").forEach((control) => { control.tabIndex = -1; });
     return node;
   }
-  const menu = (options) => still(createCommandMenu({ label: "Command menu example", ...options }));
+  const menu = (options) => still(createCommandMenu({ label: options.lang === "ar" ? "مثال لقائمة الأوامر" : "Command menu example", ...options }));
 
   /* Web stage: the menu over a page, under the scrim. */
   const live = createCommandMenu({ shortcut: true, label: "Command menu" });
@@ -51,7 +51,13 @@
     [label("Scoped", "Tab picks a scope. Backspace on an empty field removes it."), menu({ scope: "Cards" })],
     [label("Loading", "A spinner while server results load. Local results show at once."), menu({ query: "SA44", loading: true })],
     [label("No results", "Says what was searched and offers support."), menu({ query: "zzz" })],
-    [label("Arabic"), box("cm-stack", menu({ lang: "ar" }), menu({ lang: "ar", query: "نور" }))],
+    [label("Arabic", "Every state, right to left."), box("cm-stack",
+      menu({ lang: "ar" }),
+      menu({ lang: "ar", query: "نور" }),
+      menu({ lang: "ar", scope: "Cards" }),
+      menu({ lang: "ar", query: "SA44", loading: true }),
+      menu({ lang: "ar", query: "zzz" }),
+    )],
   ]));
 
   const rowList = (...nodes) => {
@@ -74,6 +80,8 @@
     [label("Match", "Typed letters highlighted"), rowList(row("match"))],
     [label("Selected", "The row Enter will open"), rowList(row("transaction", true))],
     [label("Arabic"), rowList(row("action", false, "ar"), row("transaction", true, "ar"), row("match", false, "ar"))],
+    [label("Arabic, all types"), rowList(...["recent", "risky", "goto", "person", "card", "document"].map((type) => row(type, false, "ar")))],
+    [label("Keycap", "Field size in the field and the footer. Key size on a row."), box("cm-keys", el("span", "command-menu-kbd", "ESC"), el("span", "command-menu-key", "G"))],
   ]));
 
   const entry = (type, state, lang) => {
@@ -88,6 +96,7 @@
     [label("Mobile", "On Home"), entry("mobile")],
     [label("Mobile, focused", "Just before the screen opens"), entry("mobile", "focus")],
     [label("Arabic"), box("cm-stack", entry("web", "default", "ar"), entry("mobile", "default", "ar"))],
+    [label("Arabic, focused"), box("cm-stack", entry("web", "focus", "ar"), entry("mobile", "focus", "ar"))],
   ]));
 
   /* Phones are built from the studio blocks, which load after this script. */
@@ -100,12 +109,12 @@
     const ar = lang === "ar";
     if (screen === "home") {
       const home = el("div", "cm-home");
-      const pill = createSearchEntry({ type: "mobile", lang, placeholder: ar ? "ابحث في هلا" : "Search Hala" });
+      const pill = createSearchEntry({ type: "mobile", lang });
       const list = createList({
         divided: true,
         items: (ar
-          ? [["البيك · العليا", "اليوم 12:41", 86.25, "in"], ["مكتبة جرير", "أمس", 1249, "out"], ["كريم", "أمس", 38.5, "out"], ["بنده", "3 مارس", 214, "out"]]
-          : [["Al Baik · Olaya", "Today 12:41", 86.25, "in"], ["Jarir Bookstore", "Yesterday", 1249, "out"], ["Careem", "Yesterday", 38.5, "out"], ["Panda", "3 Mar", 214, "out"]]
+          ? [["البيك · العليا", "اليوم 12:41", 86.25, "in"], ["مكتبة جرير", "أمس", 1249, "out"], ["كريم", "أمس", 38.5, "out"], ["بنده", "15 أكتوبر", 214, "out"]]
+          : [["Al Baik · Olaya", "Today 12:41", 86.25, "in"], ["Jarir Bookstore", "Yesterday", 1249, "out"], ["Careem", "Yesterday", 38.5, "out"], ["Panda", "15 Oct", 214, "out"]]
         ).map(([merchant, detail, amount, flow]) => createTransactionRow({ merchant, detail, amount, flow })),
       });
       home.append(pill, list);
@@ -121,7 +130,6 @@
     still(frame);
     return frame;
   }
-  window.halaCommandPhone = phone;
 
   const painters = [];
   function host(screen, lang) {

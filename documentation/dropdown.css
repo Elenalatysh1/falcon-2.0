@@ -62,26 +62,8 @@
   color: var(--error);
 }
 
-[data-page="dropdown"] .ddn-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
-  contain: inline-size;
-  padding-bottom: var(--space-16);
-}
 
-[data-page="dropdown"] .ddn-bottom {
-  background: var(--background-primary);
-  border-radius: var(--radius-24) var(--radius-24) 0 0;
-  box-shadow: var(--shadow-menu);
-}
 
-[data-page="dropdown"] .ddn-bottom .input-menu {
-  position: static;
-  border: 0;
-  box-shadow: none;
-}
 
 @media (max-width: 760px) {
   [data-page="dropdown"] .ddn-dd {
@@ -90,4 +72,45 @@
   [data-page="dropdown"] .spec-lines > .spec-row {
     padding-top: 0;
   }
+}
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="dropdown"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="dropdown"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 2.5);
+}
+
+/* Accessibility cards and the drawn Do and Don't: a field takes the width of its place. */
+[data-page="dropdown"] .studio-ax-slot > .input,
+[data-page="dropdown"] .studio-ax-slot > .ddn-cell,
+[data-page="dropdown"] .studio-ax-slot > .ddn-bottom {
+  width: 100%;
+  text-align: start;
+}
+
+[data-page="dropdown"] .studio-ax-slot > .ddn-bottom {
+  max-width: calc(var(--space-56) * 5);
+  padding-block-end: var(--space-16);
+}
+
+[data-page="dropdown"] .studio-ax-arabic:has(> :is(.input, .ddn-cell)) {
+  width: 100%;
+  justify-items: stretch;
+  text-align: start;
+}
+
+[data-page="dropdown"] .studio-dodont-sample > .input {
+  width: calc(100% - var(--space-40));
+  text-align: start;
+}
+
+[data-page="dropdown"] .ddn-line {
+  width: var(--space-40);
+  height: var(--space-24);
+  border: var(--stroke-default) solid currentColor;
+  border-radius: var(--radius-8);
 }

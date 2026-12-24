@@ -119,6 +119,21 @@ tr:has(.cl-pair-cell) > td { vertical-align: middle; }
 .cl-layer-subtle span { color: var(--text-secondary); }
 .cl-avatars { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-8); }
 
+/* Do and don't, and the accessibility cards */
+[data-page="colors"] .studio-dodont-sample { padding: var(--space-16); }
+[data-page="color-roles"] .studio-dodont-sample .cl-layer { padding: var(--space-24); background: none; }
+.cl-layer[data-flat="true"] .cl-layer-card { border-color: transparent; background: var(--background-canvas); }
+.cl-layer[data-flat="true"] .cl-layer-subtle { padding: 0; background: none; }
+.cl-ax-off { display: grid; justify-items: center; gap: var(--space-12); color: var(--text-secondary); font-size: var(--type-body-small-size); }
+.cl-ax-layer { display: grid; justify-items: center; text-align: start; inline-size: 100%; border-radius: var(--radius-16); color: var(--text-primary); }
+.cl-ax-layer .cl-layer { padding: var(--space-16); }
+.cl-ax-theme { display: grid; justify-items: center; inline-size: 100%; padding: var(--space-24) var(--space-12); border-radius: var(--radius-16); background: var(--background-primary); box-sizing: border-box; }
+.cl-ax-theme .feedback { max-inline-size: 100%; }
+@media (max-width: 600px) {
+  [data-page="colors"] .studio-dodont-sample { padding: var(--space-4); }
+  [data-page="colors"] .studio-dodont-sample .list-avatar { display: none; }
+}
+
 @media (max-width: 1240px) {
   .cl-cards { grid-template-columns: minmax(0, 1fr); }
 }

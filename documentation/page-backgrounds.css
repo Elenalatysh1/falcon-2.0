@@ -1,7 +1,7 @@
 /* Page backgrounds docs page. The screens come from screens.css, the stage card and facts from typography.css and space.css. */
 
 .pb-stage { overflow: hidden; }
-.pb-shot { display: grid; justify-items: center; min-inline-size: 0; padding: var(--space-16); --size-phone: calc(var(--space-56) * 16); }
+.pb-shot { display: grid; justify-items: center; min-inline-size: 0; padding: var(--space-16); }
 .pb-shot > .scr-fit { inline-size: 100%; }
 
 .pb-board { container-type: inline-size; display: grid; gap: var(--space-8); }
@@ -10,13 +10,14 @@
 .pb-cell { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-inline-size: 0; min-block-size: 232px; padding: var(--space-16); border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
 .pb-cell[data-background="primary"] { background: var(--background-primary); }
 
-.pb-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
-.pb-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-32) var(--space-16); --size-phone: calc(var(--space-56) * 16); }
-.pb-phone { display: flex; justify-content: center; min-inline-size: 0; }
-/* Three phones in a row, drawn whole at a smaller scale so no text is cut. */
-.pb-phone > .studio-device { zoom: 0.78; }
+.pb-cell .list-subtitle { white-space: normal; }
 
-@container (max-width: 740px) {
+.pb-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.pb-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-32) var(--space-16); }
+.pb-phone { display: flex; justify-content: center; min-inline-size: 0; }
+
+/* The words go above the two samples before a sample gets too narrow for its rows. */
+@container (max-width: 960px) {
   .pb-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--space-16); }
   .pb-row > .sp-head { grid-column: 1 / -1; }
 }
@@ -26,11 +27,15 @@
 
 @media (max-width: 699px) {
   .pb-shot { padding-inline: 0; }
-  [data-page="page-backgrounds"] .pb-shot > .studio-device { zoom: 0.6; }
 }
-@media (max-width: 429px) {
-  [data-page="page-backgrounds"] .pb-shot > .studio-device { zoom: 0.52; }
-}
-@media (max-width: 389px) {
-  [data-page="page-backgrounds"] .pb-phone > .studio-device { zoom: 0.7; }
-}
+
+/* A small piece of a screen, for the rule cards. */
+[data-page="page-backgrounds"] .pb-piece { position: relative; display: grid; grid-template-rows: 1fr auto; grid-template-columns: minmax(0, 1fr); inline-size: 100%; min-inline-size: 0; overflow: hidden; border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); text-align: start; }
+[data-page="page-backgrounds"] .pb-piece[data-background="primary"] { background: var(--background-primary); }
+[data-page="page-backgrounds"] .pb-piece-content { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-16); padding: var(--space-16); }
+[data-page="page-backgrounds"] .pb-piece .scr-action { padding-inline: var(--space-16); }
+[data-page="page-backgrounds"] .pb-piece .scr-actions { flex: 1; }
+[data-page="page-backgrounds"] .pb-piece .scr-actions .button { flex: 1; min-inline-size: 0; }
+[data-page="page-backgrounds"] .pb-piece[data-large="true"] { zoom: 1.25; }
+[data-page="page-backgrounds"] .pb-soft { margin-inline: var(--space-16); border-radius: var(--radius-12); background: var(--background-subtle); }
+[data-page="page-backgrounds"] .studio-ax-arabic:has(> .pb-piece) { inline-size: 100%; }

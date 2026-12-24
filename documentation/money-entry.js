@@ -2,7 +2,7 @@
   const page = document.querySelector('[data-page="money-entry"]');
   if (!page || !window.createAmountEntry) return;
 
-  const BALANCE = 45000;
+  const BALANCE = window.halaSample.balance;
   const RECIPIENTS = [
     { name: "Almarai", nameAr: "المراعي", initials: "AS", initialsAr: "م", tone: 1, account: "SA44 8000 •••• 8812 · Al Rajhi", accountAr: "الراجحي · SA44 8000 •••• 8812" },
     { name: "STC", nameAr: "إس تي سي", initials: "ST", initialsAr: "س", tone: 2, account: "SA03 1000 •••• 2210 · SNB", accountAr: "الأهلي · SA03 1000 •••• 2210" },
@@ -165,7 +165,7 @@
   }
 
   function pinKeys() {
-    return createKeypad({ type: "pin", style: "keys", label: "PIN keypad" });
+    return createKeypad({ type: "code", style: "keys", label: "Code keypad" });
   }
 
   function phone(name, theme) {
@@ -226,20 +226,27 @@
   function fillStates() {
     const host = mount("states");
 
-    const pads = matrix(["Plain", "Keys"], [["Amount", "amount"], ["PIN", "pin"], ["Phone", "phone"]], (style, type) => {
+    const pads = matrix(["Plain", "Keys"], [["Amount", "amount"], ["PIN", "pin"], ["Phone", "phone"], ["Code", "code"]], (style, type) => {
       return cellOf(still(createKeypad({ type, style: style.toLowerCase(), label: `${type} keypad, ${style}` })), "med-cell med-pad");
     });
 
-    const keys = matrix(["Default", "Pressed", "Disabled"], [["Digit", "digit"], ["Delete", "delete"], ["Biometric", "biometric"]], (state, kind) => {
+    const keys = matrix(["Default", "Pressed", "Disabled"], [["Digit", "digit"], ["Decimal", "decimal"], ["Delete", "delete"], ["Biometric", "biometric"]], (state, kind) => {
       return cellOf(still(keyOf(kind, state.toLowerCase())), "med-cell med-key");
     });
 
-    const ENTRIES = [["Empty", "", false], ["Filled", 1250, false], ["Warning", 1250, true], ["Error", 52000, false]];
+    const ENTRIES = [["Empty", "", false], ["Filled", 1250, false], ["Warning", 1250, true], ["Error", 1500000, false]];
     const entries = matrix(["English", "Arabic"], ENTRIES.map(([label]) => [label, label]), (column, label) => {
       const [, value, warning] = ENTRIES.find(([name]) => name === label);
       const lang = column === "Arabic" ? "ar" : "en";
       return cellOf(createAmountEntry({ value, balance: BALANCE, lang, ...(warning ? { state: "warning" } : {}) }), "med-cell med-entry");
     });
+
+    const meanings = lines([
+      ["Empty", "Nothing typed yet. The 0 is grey."],
+      ["Filled", "The amount is inside the balance, so people can continue."],
+      ["Warning", "Set by the product, never by typing. Only the caption turns amber."],
+      ["Error", "The amount is over the balance. The caption gives the reason and Continue is off."],
+    ].map(([name, text]) => [name, el("p", "med-note med-meaning", text)]));
 
     const chips = lines([["Default", false], ["Selected", true]].map(([label, selected]) => {
       const chip = createButton({ label: "1,000", variant: "ghost", size: "sm", role: "amount", selected });
@@ -253,9 +260,10 @@
     ]);
 
     host.append(
-      group("Keypad · Amount, PIN, Phone", pads),
+      group("Keypad · Amount, PIN, Phone, Code", pads),
       group("Key", keys),
       group("Amount entry", entries),
+      group("What each state means", meanings),
       group("Chip · role amount", chips),
       group("Recipient strip", strips),
     );

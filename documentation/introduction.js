@@ -53,9 +53,10 @@
 
   const GROUPS = [["actions", "Actions"], ["forms", "Forms"], ["money", "Money"], ["data", "Data"], ["feedback", "Feedback"], ["layout", "Layout"]];
   const segment = (kind, options, value, extra) => group({ kind, label: "Example", options: options.map((label) => ({ label, value: label })), value, ...extra });
-  const transaction = (merchant, initials, tone, amount, flow, label, status) => window.createTransactionRow({ merchant, detail: "12:41 · mada •• 3301", initials, tone, amount, flow, status: { label, tone: status, icon: true } });
+  const transaction = (merchant, initials, tone, amount, flow, label, status, detail = "12:41 · mada •• 3301") => window.createTransactionRow({ merchant, detail, initials, tone, amount, flow, status: { label, tone: status, icon: true } });
 
   /* id, group, one line, drawing, width it is drawn at, and a scale for a wide part that shows only its start */
+  const { balance: BALANCE, received, iban } = window.halaSample;
   const LIBRARY = [
     ["button", "actions", "The main way to act. One primary on each screen.", () => row(button("Pay", { amount: "44.00" }), button("Cancel", { variant: "secondary" }))],
     ["button-groups", "actions", "Pick one, pick many, or act on a set.", () => stack(segment("segment", ["Day", "Week", "Month"], "Week"), segment("filter", ["Paid", "Pending", "Failed"], ["Paid"])), 340],
@@ -65,20 +66,20 @@
     ["textarea", "forms", "A note, a reason or a comment.", () => window.createTextArea({ label: "Reason", value: "The amount does not match the invoice.", maxLength: 140 }), 320],
     ["dropdown", "forms", "Choose from a list, with search when it is long.", () => window.createSelect({ kind: "select", label: "Purpose", value: "supplier", options: [{ value: "supplier", label: "Supplier payment" }, { value: "rent", label: "Rent" }] }), 300],
     ["selection", "forms", "Checkbox, radio and toggle.", () => stack(window.createChoice({ kind: "checkbox", label: "Save this card", checked: true }), window.createChoice({ kind: "radio", label: "Send now", checked: true }), window.createChoice({ kind: "switch", label: "Alerts", checked: true })), 210],
-    ["date-pickers", "forms", "A day or a range. The week starts on Sunday.", () => window.createDatePicker({ inline: true }), 340],
+    ["date-pickers", "forms", "A day or a range. The week starts on Sunday.", () => window.createDatePicker({ inline: true, today: window.halaSample.today }), 340],
     ["time-picker", "forms", "Slots, columns, a wheel or a dial.", () => window.createTimeWheel({ lang: "en" }), 360],
     ["file-upload", "forms", "Drop a file and follow it until it is done.", () => stack(window.createFileRow({ name: "Commercial-registration.pdf", meta: "1.2 MB · Uploaded", state: "uploaded" }), window.createFileRow({ name: "payroll_oct.csv", type: "csv", state: "uploading", progress: 64 })), 400],
-    ["amounts", "money", "The riyal mark, the sign, then the number.", () => stack(money(45000, { size: "l" }), money(1240, { size: "s", kind: "credit", signed: true }), money(-820.5, { size: "s", kind: "debit", signed: true }))],
-    ["money-entry", "money", "Type an amount and pick who gets it.", () => window.createAmountEntry({ value: 1250, balance: 45000 }), 380],
-    ["balance-receipts", "money", "The balance on Home and the receipt after a payment.", () => window.createBalanceHero({ style: "card", balance: 45000, received: 2530, label: "Available balance", iban: "SA57 3010 •••• 1951" }), 390],
-    ["payment-cards", "money", "Every Hala card, in every state.", () => window.createPaymentCard({ product: "purchase", size: "medium", last4: "4417" })],
+    ["amounts", "money", "The riyal mark, the sign, then the number.", () => stack(money(BALANCE, { size: "l" }), money(86.25, { size: "s", kind: "credit", signed: true }), money(-1249, { size: "s", kind: "debit", signed: true }))],
+    ["money-entry", "money", "Type an amount and pick who gets it.", () => window.createAmountEntry({ value: 1250, balance: BALANCE }), 380],
+    ["balance-receipts", "money", "The balance on Home and the receipt after a payment.", () => window.createBalanceHero({ style: "card", balance: BALANCE, received, label: "Available balance", iban }), 390],
+    ["payment-cards", "money", "Every Hala card, in every state.", () => window.createPaymentCard({ product: "purchase", size: "medium", last4: "3399" })],
     ["qr-links", "money", "Get paid with a code or a link.", () => row(window.createQrCode({ data: "https://hala.link/albaik-64", size: "s", logo: true }), window.createLinkChip({ domain: "hala.link", slug: "albaik-64" })), 420],
     ["confirm-auth", "money", "Check it, prove it is you, then send.", () => window.createOtp({ title: "Enter the code", description: "We sent it to 05• ••• ••12", value: "482", active: 3, interactive: false }), 400],
-    ["data-tables", "data", "Sort, filter and act on many rows.", () => window.createDataTable({}), 980, 0.56],
-    ["lists", "data", "Transactions, settings and people.", () => window.createList({ label: "Example", items: [transaction("Al Baik", "AB", 1, 86.25, "in", "Settled", "settled"), transaction("Nour Trading", "NT", 2, 25000, "out", "Pending", "pending")] }), 380],
+    ["data-tables", "data", "Sort, filter and act on many rows.", () => window.halaSample.table({}), 980, 0.56],
+    ["lists", "data", "Transactions, settings and people.", () => window.createList({ label: "Example", items: [transaction("Al Baik", "AB", 1, 86.25, "in", "Settled", "settled"), transaction("Nour Trading", "NT", 3, 25000, "out", "Pending", "pending", "09:30 · Al Rajhi")] }), 380],
     ["charts", "data", "Money over time, and where it goes.", () => window.createBarChart({ count: 7, series: "single", selected: 6 }), 440],
     ["badges", "data", "The status of a payment, always in words.", () => row(badge({ label: "Settled", tone: "settled", icon: true }), badge({ label: "Pending", tone: "pending", icon: true }), badge({ label: "Declined", tone: "declined", icon: true }))],
-    ["avatars", "data", "A person or a company, by letters or logo.", () => row(...[["KA", 1], ["NT", 2], ["AB", 3], ["MO", 4]].map(([initials, tone]) => window.createAvatar({ initials, tone, size: "l" })))],
+    ["avatars", "data", "A person or a company, by letters or logo.", () => row(...[["KA", 4], ["NT", 3], ["AB", 1], ["MO", 2]].map(([initials, tone]) => window.createAvatar({ initials, tone, size: "l" })))],
     ["icon-tiles", "data", "An icon on a soft square, for rows and cards.", () => row(glyph("transfers", "brand"), glyph("cards", "info"), glyph("documents", "warning"), glyph("help"))],
     ["pagination", "data", "Move through a long table or a set of cards.", () => window.createPagination({ page: 2, pages: 5, size: 10, total: 48 }), 340],
     ["feedback", "feedback", "Alerts, toasts and notifications.", () => stack(window.createFeedback({ kind: "alert", tone: "success", style: "subtle", title: "Transfer sent", description: "It arrives the next business day." }), window.createFeedback({ kind: "snackbar", tone: "success", title: "Card frozen", action: "Undo" })), 380],

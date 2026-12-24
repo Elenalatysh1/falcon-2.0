@@ -1,15 +1,15 @@
 /**
  * Empty and error states. Load vendor/hala-icons.js, then this script.
  *
- * createEmptyState({ size, icon, title, body, action, showIcon, showAction, lang, onAction })
- *   The Figma component. size "inline" | "page"; one action at most.
+ * createEmptyState({ size, icon, tone, title, body, action, showIcon, showAction, lang, onAction })
+ *   The Figma component. size "inline" | "page"; one main action.
+ *   tone: "neutral", or the status of a problem: "error" | "warning" | "info".
  * createEmptyAnatomy()
  * createEmptyCharts()
  * createEmptyTable()
- * createEmptyWidgets()
- * createEmptyPages()
- * createEmptyPhones()
- * createEmptyWriting()
+ * createEmptyWidgets({ lang })
+ * createEmptyPages({ lang })
+ * createEmptyWriting({ lang })
  *
  * Chart and table examples keep their frame. Retry shows a short loading
  * state, then the data. Search filters the live table.
@@ -17,7 +17,7 @@
 (function () {
   const LOAD_MS = 1100;
   const NS = "http://www.w3.org/2000/svg";
-  const MIRROR = new Set(["arrow-left-right", "arrow-down"]);
+  const MIRROR = new Set(["arrow-left-right"]);
 
   function pascal(kebab) {
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
@@ -64,7 +64,7 @@
   }
 
   function cta(label, kind, onClick, glyph, size = "sm") {
-    const node = window.createButton({ label, variant: kind === "primary" ? "primary" : "secondary", size, icon: glyph });
+    const node = window.createButton({ label, variant: ["primary", "ghost"].includes(kind) ? kind : "secondary", size, icon: glyph });
     if (onClick) node.addEventListener("click", onClick);
     return node;
   }
@@ -84,7 +84,7 @@
       root.lang = lang;
       root.dir = lang === "ar" ? "rtl" : "ltr";
     }
-    if (options.showIcon !== false) root.append(window.createIconTile({ icon: options.icon || "arrow-left-right", size: size === "page" ? "feature" : "nav", tone: "neutral" }));
+    if (options.showIcon !== false) root.append(window.createIconTile({ icon: options.icon || "arrow-left-right", size: size === "page" ? "feature" : "nav", tone: options.tone || "neutral" }));
     const stack = el("div", "es-state-stack");
     stack.append(el("strong", "es-state-title", options.title || title), el("p", "es-state-body", options.body || body));
     root.append(stack);
@@ -124,10 +124,10 @@
     });
     const legend = el("div", "es-legend");
     [
-      ["①", "Icon", "A neutral icon tile, larger on a page than inline. No illustrations of people or money."],
+      ["①", "Icon", "Larger on a page than inline. Neutral by default. When the state is a problem, the tile can take its status colour: red when loading failed, amber when access is missing, blue when offline. No illustrations of people or money."],
       ["②", "Title", "What is going on, in plain words: \"No transactions yet\"."],
       ["③", "Description", "One sentence: why it is empty or what happens next."],
-      ["④", "Action", "One button that fixes it. Skip it if there is nothing to do."],
+      ["④", "Action", "One main button that fixes it. A second one is optional and quiet. Skip both if there is nothing to do."],
     ].forEach(([n, name, text]) => {
       const row = el("div", "es-legend-row");
       const copy = el("div", "");
@@ -418,7 +418,7 @@
     [
       ["Same size", "Empty, loading and error keep the card height. Nothing below moves."],
       ["KPI values", "Zero is a real value: show it with the Riyal sign. Unknown is \"—\", never 0."],
-      ["Loading", "Gray skeleton of the chart shape, pulsing. Never a spinner on its own."],
+      ["Loading", "Grey skeleton of the chart shape, pulsing. Never a spinner on its own."],
       ["Partial data", "Missing days are gaps in the line, not drops to zero."],
     ].forEach(([name, text]) => {
       const note = el("div", "es-note");
@@ -478,7 +478,7 @@
       const specs = {
         first: ["arrow-left-right", "neutral", "No transactions yet", "Payments you send and receive will appear here. Add money or share your IBAN to get started.", "Add money", "primary", "Copy IBAN"],
         none: ["search-x", "neutral", "", "Try a different search, or clear the filters to see everything.", "Clear search and filters", "ink"],
-        error: ["circle-alert", "danger", "Couldn't load transactions", "Something went wrong on our side. Your money and data are safe.", "Try again", "ink", "Contact support"],
+        error: ["circle-alert", "danger", "Couldn't load transactions", "Something went wrong on our side. Your money and data are safe.", "Try again", "primary", "Contact support"],
         access: ["lock", "warning", "You don't have access to transactions", "Ask an account admin (Abdulaziz Ali) to give you the Viewer or Finance role.", "Request access", "ink"],
       };
       const [glyphName, tone, title, desc, primary, kind, secondary] = specs[key];
@@ -501,7 +501,7 @@
           timer = setTimeout(() => { mode = "Data"; paint(); }, LOAD_MS);
         }));
       } else actions.append(cta(primary, kind));
-      if (secondary) actions.append(cta(secondary, "secondary"));
+      if (secondary) actions.append(cta(secondary, "ghost"));
       block.append(actions);
       if (key === "error") {
         const id = el("span", "es-id", "Error ID ");
@@ -556,7 +556,7 @@
     const notes = el("div", "es-notes");
     [
       ["First use vs no results", "First use sells the feature. No results helps fix the search. Never mix them."],
-      ["Skeleton rows", "Show 5 gray rows while loading; switch to empty only after the response."],
+      ["Skeleton rows", "Show 5 grey rows while loading; switch to empty only after the response."],
       ["Errors keep context", "Header, search and filters stay. Only the rows area changes."],
       ["Error ID", "Show a short ID on server errors so support can find the log."],
     ].forEach(([name, text]) => {
@@ -568,126 +568,122 @@
     return root;
   }
 
-  function createEmptyWidgets() {
-    const root = el("div", "es-widgets");
-    [
-      ["Cards", "first", "brand", "No cards yet", "Create virtual cards for your team in seconds.", "Create a card", "credit-card"],
-      ["Beneficiaries", "first", "brand", "No saved beneficiaries", "Save people you pay often to send faster.", "Add beneficiary", "user-plus"],
-      ["POS terminals", "first", "brand", "No terminals yet", "Accept mada, Visa and Apple Pay in your store.", "Order terminals", "smartphone"],
-      ["Tasks", "done", "brand", "You're all caught up", "New approvals and tasks will show up here.", "", "check"],
-      ["Invoices", "none", "neutral", "No unpaid invoices", "All invoices in this period are paid.", "View paid invoices", "receipt"],
-      ["Settlements", "error", "danger", "Couldn't load settlements", "This card failed; the rest of the page works.", "Try again", "circle-alert"],
-      ["Payroll", "access", "warning", "Only admins can see payroll", "Ask Abdulaziz Ali for the Payroll role.", "Request access", "lock"],
-      ["Balance", "offline", "info", "You're offline", "Showing balance from 10:42. It updates when you reconnect.", "Try again", "wifi-off"],
-    ].forEach(([head, type, tone, title, desc, link, glyph]) => {
+  /* A sample in the language it is asked for. */
+  function local(className, options = {}) {
+    const node = el("div", className);
+    node.lang = options.lang === "ar" ? "ar" : "en";
+    node.dir = node.lang === "ar" ? "rtl" : "ltr";
+    return node;
+  }
+
+  /* Figma: the tile is neutral; only problems keep a status tint. */
+  const KINDS = {
+    first: { badge: "brand", tile: "neutral", en: "First use", ar: "أول استخدام" },
+    done: { badge: "brand", tile: "neutral", en: "All done", ar: "مكتمل" },
+    none: { badge: "neutral", tile: "neutral", en: "No results", ar: "لا نتائج" },
+    error: { badge: "danger", tile: "danger", en: "Error", ar: "خطأ" },
+    access: { badge: "warning", tile: "warning", en: "No access", ar: "بلا صلاحية" },
+    offline: { badge: "info", tile: "info", en: "Offline", ar: "غير متصل" },
+  };
+  /* kind, icon, then the words: name of the card, title, sentence, link. */
+  const WIDGETS = [
+    ["first", "credit-card", { en: ["Cards", "No cards yet", "Create virtual cards for your team in seconds.", "Create a card"], ar: ["البطاقات", "لا بطاقات بعد", "أنشئ بطاقات افتراضية لفريقك خلال ثوانٍ.", "إنشاء بطاقة"] }],
+    ["first", "user-plus", { en: ["Beneficiaries", "No saved beneficiaries", "Save people you pay often to send faster.", "Add beneficiary"], ar: ["المستفيدون", "لا يوجد مستفيدون محفوظون", "احفظ من تدفع لهم كثيراً لترسل أسرع.", "إضافة مستفيد"] }],
+    ["first", "smartphone", { en: ["POS terminals", "No terminals yet", "Accept mada, Visa and Apple Pay in your store.", "Order terminals"], ar: ["نقاط البيع", "لا توجد أجهزة بعد", "اقبل مدى وفيزا وApple Pay في متجرك.", "طلب أجهزة"] }],
+    ["done", "check", { en: ["Tasks", "You're all caught up", "New approvals and tasks will show up here.", ""], ar: ["المهام", "أنجزت كل مهامك", "تظهر هنا الموافقات والمهام الجديدة.", ""] }],
+    ["none", "receipt", { en: ["Invoices", "No unpaid invoices", "All invoices in this period are paid.", "View paid invoices"], ar: ["الفواتير", "لا فواتير غير مدفوعة", "كل فواتير هذه الفترة مدفوعة.", "عرض الفواتير المدفوعة"] }],
+    ["error", "circle-alert", { en: ["Settlements", "Couldn't load settlements", "This card failed; the rest of the page works.", "Try again"], ar: ["التسويات", "تعذّر تحميل التسويات", "تعطّل هذا الجزء فقط، وباقي الصفحة يعمل.", "أعد المحاولة"] }],
+    ["access", "lock", { en: ["Payroll", "Only admins can see payroll", "Ask Abdulaziz Ali for the Payroll role.", "Request access"], ar: ["الرواتب", "الرواتب للمسؤولين فقط", "اطلب صلاحية الرواتب من عبدالعزيز علي.", "طلب الصلاحية"] }],
+    ["offline", "wifi-off", { en: ["Balance", "You're offline", "Showing balance from 10:42. It updates when you reconnect.", "Try again"], ar: ["الرصيد", "أنت غير متصل", "نعرض الرصيد كما كان عند 10:42، ونحدّثه عند عودة الاتصال.", "أعد المحاولة"] }],
+  ];
+
+  function createEmptyWidgets(options) {
+    const root = local("es-widgets", options);
+    WIDGETS.forEach(([type, glyph, words]) => {
+      const kind = KINDS[type];
+      const [head, title, desc, link] = words[root.lang];
       const card = el("div", "es-widget");
       const top = el("div", "es-widget-head");
-      const badge = el("span", "es-type", type.replace("first", "First use").replace("done", "All done").replace("none", "No results").replace("error", "Error").replace("access", "No access").replace("offline", "Offline"));
-      badge.dataset.tone = tone === "brand" && type === "none" ? "neutral" : tone;
-      if (type === "none") badge.dataset.tone = "neutral";
-      if (type === "error") badge.dataset.tone = "danger";
-      if (type === "access") badge.dataset.tone = "warning";
-      if (type === "offline") badge.dataset.tone = "info";
-      if (type === "first" || type === "done") badge.dataset.tone = "brand";
-      /* Figma: the empty tile is neutral; only problems keep a status tint. */
+      const badge = el("span", "es-type", kind[root.lang]);
+      badge.dataset.tone = kind.badge;
       top.append(el("strong", "", head), badge);
       const body = el("div", "es-widget-body");
-      const mark = tile(glyph, badge.dataset.tone === "brand" ? "neutral" : badge.dataset.tone, "es-badge");
       const copy = el("div", "");
       copy.append(el("strong", "", title), el("p", "", desc));
       if (link) {
         const more = el("span", "es-link", link);
-        if (tone !== "brand" || type === "none") more.dataset.ink = type === "error" || type === "access" || type === "offline" ? "true" : "false";
-        if (type === "first" || type === "done" || type === "none") delete more.dataset.ink;
-        if (type === "error" || type === "access" || type === "offline") more.dataset.ink = "true";
+        if (kind.tile !== "neutral") more.dataset.ink = "true";
         copy.append(more);
       }
-      body.append(mark, copy);
+      body.append(tile(glyph, kind.tile, "es-badge"), copy);
       card.append(top, body);
       root.append(card);
     });
     return root;
   }
 
-  function createEmptyPages() {
-    const root = el("div", "es-pages");
-    [
-      ["404", "quiet", "Page not found", "The link may be old or mistyped.", "Go to dashboard", ""],
-      ["500", "danger", "Something went wrong", "We've been notified and are fixing it. Your money is safe.", "Try again", "Status page"],
-      ["03:00", "brand", "Back soon", "Scheduled maintenance until 3:00 am. POS keeps accepting payments.", "See status", ""],
-      ["0:00", "warning", "Session expired", "For your security we signed you out after 15 minutes.", "Sign in again", ""],
-    ].forEach(([code, tone, title, desc, primary, secondary]) => {
+  /* code, tone, then the words: title, sentence, main action, second action. */
+  const PAGES = [
+    ["404", "quiet", { en: ["Page not found", "The link may be old or mistyped.", "Go to dashboard"], ar: ["الصفحة غير موجودة", "قد يكون الرابط قديماً أو فيه خطأ.", "العودة إلى الرئيسية"] }],
+    ["500", "danger", { en: ["Something went wrong", "We've been notified and are fixing it. Your money is safe.", "Try again", "Status page"], ar: ["حدث خطأ ما", "وصلنا البلاغ ونعمل على إصلاحه. أموالك في أمان.", "أعد المحاولة", "حالة الخدمة"] }],
+    ["03:00", "brand", { en: ["Back soon", "Scheduled maintenance until 3:00 am. POS keeps accepting payments.", "See status"], ar: ["سنعود قريباً", "صيانة مجدولة حتى 3:00 صباحاً. تستمر نقاط البيع في استقبال المدفوعات.", "عرض الحالة"] }],
+    ["0:00", "warning", { en: ["Session expired", "For your security we signed you out after 15 minutes.", "Sign in again"], ar: ["انتهت الجلسة", "سجّلنا خروجك بعد 15 دقيقة لحمايتك.", "تسجيل الدخول"] }],
+  ];
+
+  function createEmptyPages(options) {
+    const root = local("es-pages", options);
+    PAGES.forEach(([code, tone, words]) => {
+      const [title, desc, primary, secondary] = words[root.lang];
       const card = el("div", "es-page");
       const mark = el("span", "es-code", code);
       mark.dataset.tone = tone;
       const actions = el("div", "es-actions");
-      actions.append(cta(primary, "ink", undefined, undefined, "md"));
-      if (secondary) actions.append(cta(secondary, "secondary", undefined, undefined, "md"));
+      actions.append(cta(primary, "primary", undefined, undefined, "md"));
+      if (secondary) actions.append(cta(secondary, "ghost", undefined, undefined, "md"));
       card.append(mark, el("h3", "", title), el("p", "", desc), actions);
       root.append(card);
     });
     return root;
   }
 
-  function createEmptyPhones() {
-    const root = el("div", "es-phones");
-    const phones = [
-      { kicker: "First use · home", tone: "neutral", icon: "plus", title: "Your account is ready", desc: "Add money or share your IBAN to receive your first payment.", button: "Add money", kind: "primary" },
-      { kicker: "No results · search", tone: "neutral", icon: "search-x", title: "No matches for \"Nour Tradng\"", desc: "Check the spelling or search by IBAN or amount.", button: "Clear search", kind: "secondary", search: true },
-      { kicker: "Error · list", tone: "danger", icon: "circle-alert", title: "Couldn't load activity", desc: "Your money is safe. Pull down or tap to try again.", button: "Try again", kind: "ink", hint: true },
-      { kicker: "Offline · cards", tone: "info", icon: "wifi-off", title: "Can't freeze cards offline", desc: "Card controls need a connection. Your cards keep their last settings.", button: "Open settings", kind: "secondary", banner: true },
-    ];
-    phones.forEach((item) => {
-      const card = el("div", "es-phone");
-      card.append(el("span", "es-kicker", item.kicker));
-      if (item.banner) {
-        const banner = el("div", "es-banner", "Offline · showing data from 10:42");
-        const mark = icon("wifi-off", "inline");
-        if (mark) banner.prepend(mark);
-        card.append(banner);
-      }
-      if (item.search) {
-        const find = el("div", "es-find");
-        const mark = icon("search", "inline");
-        if (mark) find.append(mark);
-        find.append(el("b", "", "Nour Tradng"), el("span", "es-clear"));
-        card.append(find);
-      }
-      const body = el("div", "es-phone-body");
-      body.append(tile(item.icon, item.tone, "es-phone-tile"), el("h3", "", item.title), el("p", "", item.desc));
-      card.append(body, cta(item.button, item.kind, undefined, undefined, "md"));
-      if (item.hint) {
-        const hint = el("div", "es-hint", "Pull down to refresh");
-        const mark = icon("arrow-down");
-        if (mark) hint.prepend(mark);
-        card.append(hint);
-      }
-      root.append(card);
-    });
-    return root;
-  }
-
-  function createEmptyWriting() {
-    const root = el("div", "es-stack");
-    const table = el("div", "es-write");
-    const head = el("div", "es-wrow es-whead");
-    ["Case", "✓ Write", "× Avoid"].forEach((label) => head.append(el("span", "", label)));
-    table.append(head);
-    [
+  const WRITING = {
+    en: [
+      ["Case", "✓ Write", "× Avoid"],
       ["First use", "No cards yet. Create one for each team member.", "Nothing here!"],
       ["No results", "No transactions match \"Nour\". Try another name or clear filters.", "Your search returned 0 results."],
       ["Error", "Couldn't load transactions. Your money is safe. Try again.", "Error 500: Internal server error."],
       ["No access", "Only admins can see payroll. Ask Abdulaziz Ali for access.", "Access denied."],
       ["Offline", "You're offline. Showing balance from 10:42.", "Network request failed."],
-    ].forEach(([name, good, bad]) => {
-      const row = el("div", "es-wrow");
-      row.append(el("strong", "", name), el("span", "", good), el("span", "es-avoid", bad));
+    ],
+    ar: [
+      ["الحالة", "✓ اكتب", "× تجنّب"],
+      ["أول استخدام", "لا بطاقات بعد. أنشئ بطاقة لكل عضو في الفريق.", "لا شيء هنا!"],
+      ["لا نتائج", "لا توجد عمليات باسم «نور». جرّب اسماً آخر أو امسح الفلاتر.", "أعاد البحث 0 نتائج."],
+      ["خطأ", "تعذّر تحميل العمليات. أموالك في أمان. أعد المحاولة.", "خطأ 500: خطأ داخلي في الخادم."],
+      ["بلا صلاحية", "الرواتب للمسؤولين فقط. اطلب الصلاحية من عبدالعزيز علي.", "تم رفض الوصول."],
+      ["غير متصل", "أنت غير متصل. نعرض الرصيد كما كان عند 10:42.", "فشل طلب الشبكة."],
+    ],
+  };
+
+  function writingTable(options) {
+    const table = local("es-write", options);
+    WRITING[table.lang].forEach(([name, good, bad], index) => {
+      const row = el("div", index ? "es-wrow" : "es-wrow es-whead");
+      row.append(el(index ? "strong" : "span", "", name), el("span", "", good), el("span", index ? "es-avoid" : "", bad));
       table.append(row);
     });
+    return table;
+  }
+
+  /* The rules are for the whole group, so only the English one brings them. */
+  function createEmptyWriting(options = {}) {
+    const table = writingTable(options);
+    if (options.lang === "ar") return table;
+    const root = el("div", "es-stack");
     const rules = el("div", "es-rules");
     [
       [true, "Design the empty state together with the full state, in the same space."],
-      [true, "One action at most. If nothing can be done, say when it will change."],
+      [true, "One main action. A second one is optional and quiet. If nothing can be done, say when it will change."],
       [true, "Show loading skeletons first; decide between empty and error only after the response."],
       [true, "Errors in one card never blank the whole page."],
       [false, "Don't show \"0\" or an empty chart for data that failed to load. Use \"—\" and an error."],
@@ -709,6 +705,5 @@
   window.createEmptyTable = createEmptyTable;
   window.createEmptyWidgets = createEmptyWidgets;
   window.createEmptyPages = createEmptyPages;
-  window.createEmptyPhones = createEmptyPhones;
   window.createEmptyWriting = createEmptyWriting;
 })();

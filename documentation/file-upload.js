@@ -14,6 +14,15 @@
     node.append(...nodes);
     return node;
   };
+  const meanings = (title, items) => {
+    const list = el("div", "studio-rows");
+    items.forEach(([name, text]) => {
+      const line = el("div");
+      line.append(el("b", "", name), el("span", "", text));
+      list.append(line);
+    });
+    return group(title, list);
+  };
   const pair = (...nodes) => stack("upl-pair", ...nodes);
 
   /* Specimens don't take focus or join the tab order. */
@@ -43,10 +52,13 @@
   };
   const COMPACT = [
     ["Default", { state: "default", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }],
-    ["Drag over", { state: "drag", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }],
+    ["Drag over", { state: "drag", title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }],
     ["Error", { state: "error", title: "This is a .docx file", hint: "Upload a PDF or JPG." }],
     ["Disabled", { state: "disabled", title: "CR already added", hint: "Remove it to upload another." }],
   ];
+
+  /* One rule for every logo. */
+  const LOGO = { en: "JPG or PNG · at least 512 × 512 · up to 10 MB", ar: "JPG أو PNG · مقاس 512 × 512 على الأقل · حتى 10 ميجابايت" };
 
   const row = (lang, state, extra) => createFileRow({ lang, state, ...extra });
   const ROWS = {
@@ -72,6 +84,7 @@
     rowsEn.push(["File type", types]);
     const rowsAr = el("div", "upl-stack");
     ["uploading", "uploaded", "failed"].forEach((state) => rowsAr.append(still(row("ar", state, ROWS.ar[state]))));
+    rowsAr.append(still(row("ar", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 ميجابايت · تم الرفع", preview: true })));
 
     const several = (lang) => {
       const list = el("div", "upl-stack");
@@ -86,8 +99,8 @@
         list.append(
           createDropzone({ lang }),
           row(lang, "uploaded", ROWS.en.uploaded),
-          row(lang, "uploaded", { name: "Delivery-note-scan.jpg", type: "jpg", meta: "3.4 MB · Uploaded" }),
-          row(lang, "failed", { name: "Contract-signed-final-v3.pdf", meta: "Too large · 14.2 MB. Max 10 MB." }),
+          row(lang, "uploaded", { name: "Contract-signed-final-v3.pdf", meta: "2.1 MB · Uploaded" }),
+          row(lang, "failed", ROWS.en.failed),
           el("span", "upl-count-note", "2 of 3 uploaded"),
         );
       }
@@ -97,8 +110,19 @@
     mount("dropzone").append(
       group("Dropzone", lines(FULL.map(([name, spec]) => [name, still(createDropzone(spec))]))),
       group("Dropzone · Arabic", ar),
+      meanings("What each state means", [
+        ["Default", "Ready for files. It says the types, the size and how many."],
+        ["Drag over", "A file is held over the dropzone. Let go to upload it."],
+        ["Error", "The last file was not accepted. The words say why and what to choose instead."],
+        ["Disabled", "No more files can be added. The words say what to do first."],
+      ]),
       group("File row", lines(rowsEn)),
       group("File row · Arabic", rowsAr),
+      meanings("What each file state means", [
+        ["Uploading", "The file is on its way. The row shows the percentage, the time left and Cancel."],
+        ["Uploaded", "The file arrived. The row shows a check mark and Remove."],
+        ["Failed", "The file did not arrive. The row shows the reason, Try again and Remove."],
+      ]),
       group("Several files", pair(several("en"), several("ar"))),
     );
   }
@@ -110,14 +134,14 @@
     form.append(
       createDropzone({ size: "compact", ...COMPACT[0][1] }),
       row("en", "uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left", progress: 64 }),
-      row("en", "uploaded", { name: "CR-2346041544.pdf", meta: "1.2 MB · Uploaded" }),
+      row("en", "uploaded", { name: "CR-2346041544.pdf", meta: "2.1 MB · Uploaded" }),
     );
     const logos = el("div", "upl-stack");
     logos.append(
-      createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: "JPG أو PNG · حتى 10 ميجابايت" }),
+      createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.ar }),
       row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 64, preview: true }),
       row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: true }),
-      row("ar", "failed", { type: "png", name: "noor-logo.png", meta: "كبير جداً · الحد 10 ميجابايت." }),
+      row("ar", "failed", { type: "png", name: "noor-logo-large.png", meta: "كبير جداً · الحد 10 ميجابايت." }),
     );
     mount("compact").append(
       group("Compact dropzone", lines(COMPACT.map(([name, spec]) => [name, still(createDropzone({ size: "compact", ...spec }))]))),
@@ -153,6 +177,13 @@
     mount("slots").append(
       group("Company documents", el("p", "upl-note", "2 of 5 submitted · 3 need action"), build("en")),
       group("Company documents · Arabic", build("ar")),
+      meanings("What each status means", [
+        ["Required", "Nothing uploaded yet. The action is Upload."],
+        ["Uploading", "The file is on its way. The action is Cancel."],
+        ["In review", "We are checking the document. There is nothing to do."],
+        ["Approved", "The document is accepted. The action is View."],
+        ["Rejected", "The document was not accepted. The reason is under the title, and the action is Upload again."],
+      ]),
     );
   }
 
@@ -185,15 +216,20 @@
 
     const total = el("div", "upl-total");
     const sum = el("span", "upl-sum");
-    sum.append("39 employees · ", window.createAmount(329550, { size: "s" }));
-    total.append(sum, window.createButton({ label: "Fix 3 rows to continue", variant: "primary", state: "disabled", disabled: true }));
+    sum.append("39 employees · ", window.createAmount(166900, { size: "s" }));
+    total.append(sum, window.createButton({ label: "Continue with 39 rows", variant: "primary" }));
     const step2 = el("div", "upl-stack");
-    step2.append(check("en"), total);
+    step2.append(check("en"), total, el("p", "upl-note", "3 rows are saved as a draft to fix later."));
 
     mount("import").append(
       group("Step 1 · Upload", still(upload)),
       group("Step 2 · Check", still(step2)),
       group("Step 2 · Check · Arabic", check("ar")),
+      meanings("What each result means", [
+        ["Ready", "The row is complete and can be paid."],
+        ["Fix", "Something in the row is wrong or missing. Fix is for correcting it, Skip leaves the row out."],
+        ["Skipped", "The row was left out by the user."],
+      ]),
     );
   }
 
@@ -238,7 +274,7 @@
         platform: "ios", title: "Company profile", sheet: true,
         node: sheetNode(
           el("h4", "upl-sheet-title", "Company logo"), preview, zoomRow(), shape,
-          el("p", "upl-note", "Square PNG or SVG · at least 512 × 512"),
+          el("p", "upl-note", LOGO.en),
           window.createButton({ label: "Save logo", variant: "primary", size: "lg", block: true }),
         ),
       };
@@ -251,15 +287,16 @@
       const controls = el("div", "upl-scan-controls");
       controls.append(el("span", "", "Upload file"), el("span", "upl-shutter"), el("span", "", "Auto capture"));
       const hold = window.createBadge ? window.createBadge({ variant: "frosted", label: "Hold still · capturing", size: "md" }) : el("span", "", "Hold still · capturing");
+      /* A camera screen is dark in both themes, bars included. */
       return { platform: "android", title: "Owner ID · front", dark: true, node: stack("upl-scan-body", bar, frame, hold, controls) };
     },
     logos() {
       const list = el("div", "upl-stack");
       list.append(
-        createDropzone({ size: "compact", title: "Add your store logo", hint: "JPG or PNG · up to 10 MB" }),
+        createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.en }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 64, preview: true }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: true }),
-        createFileRow({ type: "png", name: "noor-logo.png", meta: "Too large · Max 10 MB.", state: "failed" }),
+        createFileRow({ type: "png", name: "noor-logo-large.png", meta: "Too large · Max 10 MB.", state: "failed" }),
       );
       return { platform: "android", title: "Store logo", node: list };
     },
@@ -267,7 +304,7 @@
 
   function phone(view, theme) {
     const spec = VIEWS[view]();
-    const frame = window.halaStudio.device({ lang: "en", platform: spec.platform, theme: spec.dark ? "light" : theme }, null, () => ({ title: spec.title, node: spec.node }));
+    const frame = window.halaStudio.device({ lang: "en", platform: spec.platform, theme: spec.dark ? "dark" : theme }, null, () => ({ title: spec.title, node: spec.node }));
     const body = frame.querySelector(".studio-body");
     if (spec.sheet) body.classList.add("upl-sheet-body");
     if (spec.dark) body.classList.add("upl-camera-body");

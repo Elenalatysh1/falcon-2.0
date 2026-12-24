@@ -33,7 +33,7 @@
     {
       n: "2",
       k: "Cards",
-      v: "White card on mint-gray. For separate objects: KPIs, accounts.",
+      v: "White card on mint-grey. For separate objects: KPIs, accounts.",
       bg: "canvas",
       gap: "cards",
       bars: [
@@ -71,7 +71,7 @@
     ["Subtle", "card", "subtle", "Default between list rows and inside cards."],
     ["Default", "card", "default", "Card edges, labelled dividers, section breaks."],
     ["Strong", "card", "strong", "Table header bottom and focused regions only."],
-    ["On tint", "subtle", "tint", "Lines inside gray containers and mobile lists."],
+    ["On tint", "subtle", "tint", "Lines inside grey containers."],
     ["Dashed", "card", "dashed", "Before a total, empty drop zones."],
     ["On dark", "inverse", "inverse", "Ink cards and dark mode."],
     ["Danger", "card", "danger", "Only for “Unread from here”."],
@@ -99,7 +99,7 @@
 
   const peopleAr = [
     ["ب", "البيك · العليا", "12:41 · مدى", "+ 86.25"],
-    ["ج", "مكتبة جرير", "11:08 · فيزا", "− 1,249.00"],
+    ["م", "مكتبة جرير", "11:08 · فيزا", "− 1,249.00"],
     ["ن", "نور للتجارة", "09:30 · تحويل", "− 25,000.00"],
   ];
 
@@ -139,7 +139,7 @@
     return page.querySelector(`[data-dividers="${name}"]`);
   }
 
-  /* "+ 86.25", "− 1,249.00" or "175,000" drawn with the Riyal sign. */
+  /* "+ 86.25", "− 1,249.00" or "1,284,530.20" drawn with the Riyal sign. */
   function amount(value, className) {
     const sign = value.startsWith("−") ? -1 : 1;
     const number = sign * Number(value.replace(/[^\d.]/g, ""));
@@ -206,7 +206,7 @@
     }
     if (!last) {
       main.append(createDivider({
-        tone: hairline ? "tint" : "subtle",
+        tone: "subtle",
         weight: hairline ? "hairline" : "regular",
       }));
     }
@@ -261,6 +261,62 @@
     root.append(inset, arabicInset(), bleed, bad);
   }
 
+  const inlineCopy = {
+    en: {
+      kicker: "Inline · dot and vertical", name: "Al Baik · Olaya", facts: ["12:41", "mada •• 3301", "Terminal 04"],
+      stats: [["Balance", "1,284,530.20"], ["Pending", "25,000"], ["Cards", "8"]], filters: "Filters",
+      note: "A small dot splits facts on one line. A vertical line, shorter than the row, splits stats and toolbar groups. On an ink card it uses the On dark tone.",
+    },
+    ar: {
+      rtl: true, kicker: "نقاط وخطوط رأسية", name: "البيك · العليا", facts: ["12:41", "مدى •• 3301", "جهاز 04"],
+      stats: [["الرصيد", "1,284,530.20"], ["المعلّق", "25,000"], ["البطاقات", "8"]], filters: "الفلاتر",
+      note: "النقطة تفصل المعلومات القصيرة في سطر واحد، والخط الرأسي يفصل الأرقام ومجموعات الأدوات.",
+    },
+  };
+
+  function inlinePanel(t) {
+    const inline = el("div", "dv-panel dv-panel-copy");
+    if (t.rtl) {
+      inline.dir = "rtl";
+      inline.lang = "ar";
+      inline.style.fontFamily = "var(--font-arabic)";
+    }
+    const facts = el("div", "dv-inline-stack");
+    inline.append(facts);
+
+    const place = el("div", "dv-facts");
+    const meta = el("span", "dv-meta");
+    t.facts.forEach((fact, index) => {
+      if (index) meta.append(createDivider({ variant: "dot" }));
+      meta.append(el("span", "", fact));
+    });
+    place.append(el("span", "dv-fact-title", t.name), meta);
+
+    const stats = (tone) => {
+      const row = el("div", "dv-stats");
+      if (tone === "inverse") row.dataset.surface = "inverse";
+      t.stats.forEach(([label, value], index) => {
+        if (index) row.append(createDivider({ variant: "vertical", tone }));
+        const stat = el("span", "dv-stat");
+        const figure = el("b");
+        figure.append(value.includes(",") ? amount(value, "dv-stat-sum") : value);
+        stat.append(el("span", "", label), figure);
+        row.append(stat);
+      });
+      return row;
+    };
+
+    const tools = el("div", "dv-toolbar");
+    tools.append(el("span", "dv-chip", t.filters), createDivider({ variant: "vertical", tone: "default", size: "toolbar" }));
+    const download = el("span", "dv-icon-btn");
+    const glyph = icon("download", "inline");
+    if (glyph) download.append(glyph);
+    tools.append(download);
+
+    facts.append(el("span", "dv-kicker", t.kicker), place, stats("default"), stats("inverse"), tools, el("p", "dv-note", t.note));
+    return inline;
+  }
+
   function fillLabels() {
     const root = mount("labels");
 
@@ -275,50 +331,7 @@
       createDivider({ tone: "danger", label: "Unread from here" }),
     );
 
-    const inline = el("div", "dv-panel dv-panel-copy");
-    const facts = el("div", "dv-inline-stack");
-    inline.append(facts);
-    facts.append(el("span", "dv-kicker", "Inline · dot and vertical"));
-
-    const place = el("div", "dv-facts");
-    const meta = el("span", "dv-meta");
-    meta.append(
-      el("span", "", "12:41"),
-      createDivider({ variant: "dot" }),
-      el("span", "", "mada •• 3301"),
-      createDivider({ variant: "dot" }),
-      el("span", "", "Terminal 04"),
-    );
-    place.append(el("span", "dv-fact-title", "Al Baik · Olaya"), meta);
-
-    const stats = el("div", "dv-stats");
-    [
-      ["Balance", "175,000"],
-      ["Pending", "25,000"],
-      ["Cards", "8"],
-    ].forEach(([label, value], index) => {
-      if (index) stats.append(createDivider({ variant: "vertical", tone: "default" }));
-      const stat = el("span", "dv-stat");
-      const figure = el("b");
-      figure.append(value.includes(",") ? amount(value, "dv-stat-sum") : value);
-      stat.append(el("span", "", label), figure);
-      stats.append(stat);
-    });
-
-    const tools = el("div", "dv-toolbar");
-    tools.append(el("span", "dv-chip", "Filters"), createDivider({ variant: "vertical", tone: "default", size: "toolbar" }));
-    const download = el("span", "dv-icon-btn");
-    const glyph = icon("download", "inline");
-    if (glyph) download.append(glyph);
-    tools.append(download);
-
-    facts.append(
-      place,
-      stats,
-      tools,
-      el("p", "dv-note", "A small dot splits facts on one line. A vertical line, shorter than the row, splits stats and toolbar groups."),
-    );
-    root.append(labelled, arabicLabels(), inline);
+    root.append(labelled, arabicLabels(), inlinePanel(inlineCopy.en), inlinePanel(inlineCopy.ar));
   }
 
   function chevron(quiet) {
@@ -341,7 +354,7 @@
     } else {
       row.append(meta);
     }
-    if (!last) row.append(createDivider({ tone: "tint", weight: "hairline" }));
+    if (!last) row.append(createDivider({ tone: "subtle", weight: "hairline" }));
     return row;
   }
 
@@ -407,7 +420,21 @@
       state.textContent = on ? "line on" : "at the top, no line";
     });
     edge.append(frame, note);
-    root.append(settings, activity, edge);
+    const settingsAr = el("div", "dv-panel");
+    settingsAr.dir = "rtl";
+    settingsAr.lang = "ar";
+    settingsAr.style.fontFamily = "var(--font-arabic)";
+    const phoneAr = el("div", "dv-phone");
+    const securityAr = el("div", "dv-group");
+    securityAr.append(
+      setting("تغيير كلمة المرور", chevron(true), false),
+      setting("الأجهزة الموثوقة", "2", false),
+      setting("اللغة", "العربية", true),
+    );
+    phoneAr.append(el("span", "dv-group-label", "الأمان"), securityAr);
+    settingsAr.append(el("span", "dv-kicker", "قائمة مجمّعة"), phoneAr, el("p", "dv-note", "يبدأ الخط الرفيع من اليمين تحت النص ويمتد حتى الحافة اليسرى."));
+
+    root.append(settings, activity, edge, settingsAr);
   }
 
   function fillSpacing() {
@@ -417,10 +444,15 @@
     root.append(head);
     spacing.forEach(([name, web, mobile, scale]) => {
       const row = el("div", "dv-space");
-      row.append(el("span", "", name), el("b", "", web), el("b", "", mobile));
+      /* On a phone the head row is gone, so each value brings its own label. */
+      const cell = (label, value) => {
+        const box = el("div", "dv-space-cell");
+        box.append(el("small", "", label), value);
+        return box;
+      };
       const bar = el("span", "dv-scale");
       bar.dataset.scale = scale;
-      row.append(bar);
+      row.append(el("span", "", name), cell("Web", el("b", "", web)), cell("Mobile", el("b", "", mobile)), bar);
       root.append(row);
     });
   }

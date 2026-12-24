@@ -1,6 +1,8 @@
 /* Icons docs page. The stage card, facts and table names come from typography.css and space.css. */
 .ic-stage { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: var(--space-40); }
 .ic-canvas { inline-size: 192px; max-inline-size: 100%; aspect-ratio: 1; border-radius: var(--radius-12); color: var(--text-primary); background: linear-gradient(to right, var(--border-quiet) 1px, transparent 1px) 0 0 / calc(100% / 16) 100%, linear-gradient(to bottom, var(--border-quiet) 1px, transparent 1px) 0 0 / 100% calc(100% / 16); box-shadow: inset 0 0 0 1px var(--border-quiet); }
+/* On ink and on green the hairlines are drawn from the icon colour, so the grid stays a hint. */
+.ic-stage[data-surface="true"] .ic-canvas { --border-quiet: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
 .ic-canvas .hala-icon { inline-size: 100%; block-size: 100%; }
 .ic-real { inline-size: var(--space-32); }
 
@@ -57,4 +59,9 @@
   .ic-well { inline-size: var(--size-icon-tile-inline); }
   .ic-examples { grid-template-columns: minmax(0, 1fr); }
   [data-page="icons"] .studio-table { min-inline-size: 720px; }
+}
+
+/* Small phones: the icon goes above the name, so no name breaks inside a word. */
+@media (max-width: 389px) {
+  .ic-cell { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 }

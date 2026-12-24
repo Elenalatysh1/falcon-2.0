@@ -5,7 +5,7 @@
  * createAmountEntry({ value, balance, quickAmounts, showQuick, showCaption, keypad, lang, state, onChange })
  *   value is a string or number. state "empty" | "filled" | "error" | "warning" fixes the look as a specimen (warning is amber and never set by typing). keypad: true when an in-app Keypad drives it (no system keyboard).
  *   Returns the root with press(kind, digit), setValue(value), getValue() and getState().
- * createKeypad({ type, style, lang, label, onKey })  type "amount" | "pin" | "phone". style "plain" | "keys".
+ * createKeypad({ type, style, lang, label, onKey })  type "amount" | "pin" | "phone" | "code". style "plain" | "keys".
  *   Digits are Western and the layout never mirrors.
  * createKey({ kind, digit, letters, style, state })  kind "digit" | "decimal" | "delete" | "empty" | "biometric".
  * createRecipientStrip({ recipients, selected, showAccount, lang, label, onSelect, onNew })
@@ -16,6 +16,7 @@
       available: "Available",
       over: "More than your available balance",
       amount: "Amount in Saudi riyals",
+      riyals: "Saudi riyals",
       quick: "Quick amounts",
       keypad: "Keypad",
       decimal: "Decimal point",
@@ -29,6 +30,7 @@
       available: "المتاح",
       over: "أكثر من رصيدك المتاح",
       amount: "المبلغ بالريال السعودي",
+      riyals: "ريال سعودي",
       quick: "مبالغ سريعة",
       keypad: "لوحة الأرقام",
       decimal: "فاصلة عشرية",
@@ -44,6 +46,7 @@
     amount: ["decimal", "0", "delete"],
     pin: ["biometric", "0", "delete"],
     phone: ["empty", "0", "delete"],
+    code: ["empty", "0", "delete"],
   };
 
   function el(tag, className, text) {
@@ -140,7 +143,7 @@
     const buttons = quick.map((amount) => {
       const button = window.createButton({ label: amount.toLocaleString("en-US"), variant: "ghost", size: "sm", role: "amount" });
       button.prepend(sar());
-      button.setAttribute("aria-label", `${amount.toLocaleString("en-US")} Saudi riyals`);
+      button.setAttribute("aria-label", `${amount.toLocaleString("en-US")} ${copy.riyals}`);
       button.addEventListener("click", () => {
         raw = clean(amount.toFixed(2));
         paint();
@@ -169,7 +172,7 @@
       } else {
         caption.removeAttribute("role");
         caption.append(el("span", "", copy.available));
-        if (balance != null) caption.append(window.createAmount(balance, { kind: "muted", size: "xs" }));
+        if (balance != null) caption.append(window.createAmount(balance, { kind: "muted", size: "xs", lang }));
       }
       buttons.forEach((button, index) => {
         const on = raw !== "" && amount === quick[index];
@@ -257,7 +260,7 @@
     pad.dir = "ltr";
     pad.setAttribute("role", "group");
     pad.setAttribute("aria-label", options.label || copy.keypad);
-    const letters = style === "keys" && type !== "amount";
+    const letters = style === "keys" && (type === "pin" || type === "phone");
     const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ kind: "digit", digit: String(n), letters: letters ? LETTERS[n - 1] : "" }));
     BOTTOM[type].forEach((entry) => keys.push(/\d/.test(entry) ? { kind: "digit", digit: entry } : { kind: entry }));
     keys.forEach((spec) => {
@@ -270,7 +273,7 @@
 
   /* Figma "Recipient item": kind "contact" | "new". state: "hover" | "pressed" | "selected" | "focus" | "disabled"
      renders an inert specimen. */
-  function createRecipientItem({ kind = "contact", initials, tone = 1, name, state } = {}) {
+  function createRecipientItem({ kind = "contact", initials, name, tone = window.companyTint?.(name) || 1, state } = {}) {
     const item = el("button", "me-recipient");
     item.type = "button";
     const ring = el("span", "me-ring");
@@ -297,6 +300,7 @@
       item.dataset.state = state;
       item.tabIndex = -1;
       if (state === "selected") item.dataset.selected = "true";
+      if (state === "disabled") item.disabled = true;
     }
     return item;
   }

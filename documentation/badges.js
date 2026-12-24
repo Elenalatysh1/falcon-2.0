@@ -12,10 +12,10 @@
     ["frozen", "Frozen", "Card temporarily blocked"],
     ["draft", "Draft", "Saved, not submitted"],
     ["expired", "Expired", "Link or document no longer valid"],
-    ["active", "Active"],
-    ["cancelled", "Cancelled"],
+    ["active", "Active", "Working and in use"],
+    ["cancelled", "Cancelled", "Stopped, it will not run"],
   ];
-  /* Figma and Board Arabic labels. Refunded, Draft and Active use the words already in these docs. */
+  /* The approved Arabic labels of the Figma set. */
   const arabic = {
     settled: "مُسدَّد",
     pending: "معلّق",
@@ -26,7 +26,8 @@
     frozen: "مُجمّد",
     draft: "مسودة",
     expired: "منتهي",
-    active: "نشطة",
+    active: "نشط",
+    cancelled: "ملغى",
   };
   const sizes = [
     ["lg", "Large", "Page headers, card details, mobile detail screens."],
@@ -56,10 +57,10 @@
   const mobileRows = [
     ["Al Baik · Olaya", "Today, 12:41", "+ 86.25", 0, true],
     ["Nour Trading", "Today, 09:30", "− 25,000.00", 1, false],
-    ["Monthly rent", "Sun 18 Oct", "− 12,000.00", 3, false],
+    ["Monthly rent", "Sun 1 Nov", "− 12,000.00", 3, false],
     ["Careem", "Yesterday", "− 38.50", 4, false],
     ["Online store #2041", "Yesterday", "+ 420.00", 0, true],
-    ["Jarir Bookstore", "Mon", "− 1,249.00", 5, false],
+    ["Jarir Bookstore", "Sun 18 Oct", "+ 1,249.00", 5, true],
   ];
   const chips = [
     ["All", null],
@@ -94,9 +95,7 @@
     return drawBadgeIcon(name);
   }
 
-  function initials(name) {
-    return name.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-  }
+  const initials = window.companyInitials;
 
   function badge(options) {
     return createBadge(options);
@@ -182,12 +181,8 @@
     const chatIcon = icon("chat");
     if (chatIcon) chat.append(chatIcon);
     chat.append(badge({ variant: "count", tone: "dot", ring: true }));
-    const online = el("span", "bd-anchor", "AA");
-    online.dataset.art = "info";
-    online.append(badge({ variant: "presence", tone: "online", size: "lg" }));
-    const offline = el("span", "bd-anchor", "OB");
-    offline.dataset.art = "warm";
-    offline.append(badge({ variant: "presence", tone: "offline", size: "lg" }));
+    const online = window.createAvatar({ initials: "AA", tone: 4, badge: "online" });
+    const offline = window.createAvatar({ initials: "OB", tone: 1, badge: "offline" });
     const fewer = createButton({ icon: "minus", iconOnly: true, variant: "secondary", size: "xs", ariaLabel: "Fewer" });
     const more = createButton({ icon: "add", iconOnly: true, variant: "secondary", size: "xs", ariaLabel: "More" });
     const big = createButton({ label: "120", variant: "secondary", size: "xs" });
@@ -201,28 +196,32 @@
     nav.dataset.badges = "nav";
     const tabs = el("div", "bd-tabs");
     tabs.dataset.badges = "tabs";
+    const verified = window.createAvatar({ initials: "AA", tone: 4 });
+    verified.append(badge({ variant: "presence", tone: "verified" }));
+    const navArabic = el("div", "bd-nav");
+    const inArabic = ar(navArabic);
     sheet("counters", [
       [note("Count", "Red. Over 99 shows 99+."), badge({ variant: "count", tone: "count", value: 4 }), badge({ variant: "count", tone: "count", value: 120 })],
       ["Warning", badge({ variant: "count", tone: "warning", value: 12 })],
       ["Neutral", badge({ variant: "count", tone: "neutral", value: 4 })],
       ["Inverse", inverse],
+      [note("Sizes", "Large 28, Medium 24, Small 20."), ...["lg", "md", "sm"].map((size) => badge({ variant: "count", tone: "count", size, value: 4 }))],
       [note("Dot", "Something new, without a number."), badge({ variant: "count", tone: "dot" })],
-      [note("On icons and avatars", "Count, new dot, online, offline."), bell, chat, online, offline],
+      [note("On icons and avatars", "Count, new dot, online, offline, verified."), bell, chat, online, offline, verified],
       ["Try the count", fewer, el("span", "bd-count", String(s.n)), more, big],
-      ["Sidebar", nav],
+      ["Sidebar", nav, inArabic],
       ["Tab bar", tabs],
     ]);
-    fillNav();
+    fillNav(nav, ["Transfers", "eCommerce", "Cards", "NEW"]);
+    fillNav(navArabic, ["التحويلات", "المتجر الإلكتروني", "البطاقات", "جديد"]);
     fillTabs();
   }
 
-  function fillNav() {
-    const root = mount("nav");
-    root.replaceChildren();
+  function fillNav(root, [transfers, store, cards, fresh]) {
     [
-      ["transfers", "Transfers", badge({ variant: "count", tone: "warning", size: "sm", value: 3 })],
-      ["ecommerce", "eCommerce", badge({ variant: "feature", tone: "brand", label: "NEW" })],
-      ["cards", "Cards", badge({ variant: "count", tone: "dot" })],
+      ["transfers", transfers, badge({ variant: "count", tone: "warning", size: "sm", value: 3 })],
+      ["ecommerce", store, badge({ variant: "feature", tone: "brand", label: fresh })],
+      ["cards", cards, badge({ variant: "count", tone: "dot" })],
     ].forEach(([name, label, mark], index) => {
       const row = el("div", "bd-nav-row");
       if (index === 1) row.dataset.on = "true";
@@ -260,7 +259,7 @@
     const kpi = el("div", "bd-amount");
     kpi.append(money("184,320"), trend("up", "arrow-up-right", "12.4%"));
     sheet("feature", [
-      ["Feature label", feature("brand", "NEW"), feature("info", "BETA"), feature("ink", "PRO")],
+      ["Feature label", feature("brand", "NEW"), feature("info", "BETA"), feature("ink", "PRO"), ar(feature("brand", "جديد"))],
       [note("Label badge", "Plan, card and status hints."),
         badge({ tone: "brand", label: "Recommended" }),
         badge({ tone: "up", label: "Save 20%" }),
@@ -277,7 +276,7 @@
         badge({ tone: "warning", icon: "pending", label: "Verification pending" }),
         badge({ tone: "error", icon: "expired", label: "Documents needed" }),
         badge({ tone: "info", icon: "info", label: "New beneficiary" }),
-        ar(badge({ tone: "brand", icon: "confirm", label: "موثّق" }))],
+        ar(badge({ tone: "brand", icon: "confirm", label: "موثّق" }), badge({ tone: "warning", icon: "pending", label: "التوثيق معلّق" }), badge({ tone: "error", icon: "expired", label: "مستندات مطلوبة" }), badge({ tone: "info", icon: "info", label: "مستفيد جديد" }))],
       ["On a company card", company],
     ]);
   }
@@ -323,7 +322,7 @@
     }
     const arabicTag = badge({ variant: "tag", key: "الحالة", label: arabic.settled, dismissible: true });
     const cards = el("div", "bd-cards");
-    const arabicArt = art("brand", badge({ variant: "frosted", tone: "settled", icon: "dot", label: arabic.active }), "•••• 4417");
+    const arabicArt = art("brand", badge({ variant: "frosted", tone: "settled", icon: "dot", label: "نشطة" }), "•••• 4417");
     arabicArt.dir = "rtl";
     arabicArt.lang = "ar";
     cards.append(
@@ -351,16 +350,9 @@
       const amt = el("span", "bd-amt");
       amt.append(money(amount));
       if (incoming) amt.dataset.in = "true";
-      const cycle = el("button", "bd-cycle");
-      cycle.type = "button";
-      cycle.setAttribute("aria-label", `Change status for ${merchant}`);
-      cycle.append(badge({ variant: "dot", tone, label: name }));
-      cycle.addEventListener("click", () => {
-        s.rowSt[index] = (s.rowSt[index] + 1) % statuses.length;
-        fillTable();
-        fillActivity();
-      });
-      line.append(who, el("span", "bd-method", method), amt, cycle);
+      const state = el("span", "bd-state");
+      state.append(badge({ variant: "dot", tone, label: name }));
+      line.append(who, el("span", "bd-method", method), amt, state);
       root.append(line);
     });
   }
@@ -389,11 +381,20 @@
     ["Merchant", "Method", "Amount", "Status"].forEach((name) => head.append(el("span", "", name)));
     const body = el("div");
     body.dataset.badges = "table";
-    table.append(head, body);
     const activity = el("div", "bd-box");
     activity.dataset.badges = "activity";
+    /* A badge is never a button, so a real button moves every row to its next status. */
+    const next = window.createButton({ label: "Show other statuses", variant: "secondary", size: "sm" });
+    next.addEventListener("click", () => {
+      s.rowSt = s.rowSt.map((at) => (at + 1) % statuses.length);
+      fillTable();
+      fillActivity();
+    });
+    const foot = el("div", "bd-table-foot");
+    foot.append(next);
+    table.append(head, body, foot);
     sheet("context", [
-      [note("Web transactions table", "Click a status to change it."), table],
+      [note("Web transactions table", "The badge only shows the status. The button changes the samples."), table],
       ["Mobile activity list", activity],
     ]);
     fillTable();
@@ -462,8 +463,7 @@
     const cards = el("div", "bd-box");
     const dot = (tone, label) => badge({ variant: "dot", tone, size: "sm", label });
     const profile = el("div", "bd-profile");
-    const face = el("span", "bd-anchor", "AA");
-    face.dataset.art = "info";
+    const face = window.createAvatar({ initials: "AA", tone: 4 });
     face.append(badge({ variant: "presence", tone: "verified" }));
     const copy = el("div", "bd-copy");
     const title = el("div", "spec-items");

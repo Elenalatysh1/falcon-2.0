@@ -14,7 +14,8 @@
       branches: "Branches", branchHelp: "Reports include these branches", all: "All branches", clear: "Clear all",
       count: (n, total) => `${n} of ${total} selected`,
       branchList: [["Olaya", "4 POS"], ["Al Malqa", "2 POS"], ["Jeddah Corniche", "3 POS"], ["Khobar Mall", "1 POS"], ["Online store", "0 POS"]],
-      contact: "Almarai Supply Co.", iban: "SA44 •••• 8812 · Al Rajhi", beneficiary: "Beneficiary", initials: "AS",
+      beneficiary: "Beneficiary",
+      contacts: [["Almarai Supply Co.", "SA44 •••• 8812 · Al Rajhi", "AS"], ["Nour Trading Co", "SA03 •••• 6080 · Al Rajhi", "NT"], ["STC", "SA03 •••• 2210 · SNB", "ST"], ["Jarir Bookstore", "SA15 •••• 2041 · SNB", "JB"]],
     },
     ar: {
       purpose: "غرض التحويل", value: "دفعة مورّد", helper: "يظهر في الإيصال",
@@ -24,7 +25,8 @@
       branches: "الفروع", branchHelp: "التقارير تشمل هذه الفروع", all: "كل الفروع", clear: "مسح الكل",
       count: (n, total) => `${n} من ${total} محددة`,
       branchList: [["العليا", "4 نقاط بيع"], ["الملقا", "نقطتا بيع"], ["كورنيش جدة", "3 نقاط بيع"], ["الخبر مول", "نقطة بيع واحدة"], ["المتجر الإلكتروني", "0 نقاط بيع"]],
-      contact: "شركة المراعي للتوريد", iban: "SA44 •••• 8812 · الراجحي", beneficiary: "المستفيد", initials: "م", reason: "غير متاح في باقتك",
+      beneficiary: "المستفيد", reason: "غير متاح في باقتك",
+      contacts: [["شركة المراعي للتوريد", "SA44 •••• 8812 · الراجحي", "م"], ["نور للتجارة", "SA03 •••• 6080 · الراجحي", "ن"], ["إس تي سي", "SA03 •••• 2210 · الأهلي", "س"], ["مكتبة جرير", "SA15 •••• 2041 · الأهلي", "م"]],
     },
   };
 
@@ -64,13 +66,19 @@
     return wrap;
   }
 
-  /* A menu on its own: the four option states of one contact. */
+  function label(name, note) {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  }
+
+  /* A menu on its own: four contacts, one for each option state. */
   function contacts(lang) {
     const t = data[lang];
-    const items = ["a", "b", "c", "d"].map((value, index) => ({
-      value, label: t.contact, code: t.iban, initials: t.initials, disabled: index === 3, reason: index === 3 ? t.reason : undefined,
+    const items = t.contacts.map(([label, code, initials], index) => ({
+      value: String(index), label, code, initials, disabled: index === 3, reason: index === 3 ? t.reason : undefined,
     }));
-    const node = window.createSelect({ kind: "combobox", label: t.beneficiary, options: items, value: "c", inline: true });
+    const node = window.createSelect({ kind: "combobox", label: t.beneficiary, options: items, value: "2", inline: true });
     const [first, hover] = node.querySelectorAll(".input-option");
     if (first) delete first.dataset.active;
     if (hover) hover.dataset.active = "true";
@@ -78,11 +86,13 @@
   }
 
   mount("states").append(lines([
-    ["Placeholder", cell(select({ value: "" }))],
-    ["Filled", cell(select())],
-    ["Open", cell(select({ open: true, inline: true }), "ddn-field-only")],
-    ["Error", cell(select({ value: "Choose a purpose", error: data.en.error }))],
-    ["Disabled", cell(select({ disabled: true }))],
+    [label("Placeholder", "Nothing is picked yet. The label sits inside the field."), cell(select({ value: "" }))],
+    [label("Filled", "The label moves up and the value shows under it."), cell(select())],
+    [label("Open", "The border turns dark and the chevron points up."), cell(select({ open: true, inline: true }), "ddn-field-only")],
+    [label("Error", "The message replaces the helper and says what to do."), cell(select({ value: "Choose a purpose", error: data.en.error }))],
+    [label("Disabled", "The whole field fades. Say why nearby."), cell(select({ disabled: true }))],
+    [label("Combobox and Multi, closed", "A picked bank, and picked values as tags."), cell(combobox({ open: false, query: "Al Rajhi Bank", value: "rjhi" })), cell(multi({ open: false }))],
+    [label("Arabic"), arabic(select({}, "ar"), select({ value: "", error: "اختر الغرض للمتابعة" }, "ar"), select({ disabled: true }, "ar"))],
   ]));
 
   mount("menus").append(lines([

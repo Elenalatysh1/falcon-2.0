@@ -1,9 +1,10 @@
 /* Illustrations docs page. Load after studio.js.
-   The three pictures are exports of the components on the Illustrations page in Figma, at three times 260. */
+   The three pictures are exports from the Illustration playground page in Figma, at three times 260.
+   The Cut-outs are exports of the Illustration set, at three times 240. */
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="illustrations"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
   const code = (text) => ({ text, code: true });
@@ -34,10 +35,23 @@
   const fileOf = (item) => `media/illustrations/${item.id}.png`;
   const androidOf = (item) => `illustration_${item.id.replace(/-/g, "_")}`;
   const SCENES = [
-    ["No activity", "Nothing has happened yet."],
-    ["No results", "A search or a filter found nothing."],
-    ["No connection", "The phone is offline."],
+    {
+      id: "no-transactions", name: "No transactions", text: "Nothing has happened yet.",
+      en: ["No transactions yet", "Payments and transfers show up here as they happen.", "Send money"],
+      ar: ["لا توجد عمليات بعد", "ستظهر هنا المدفوعات والتحويلات.", "إرسال أموال"],
+    },
+    {
+      id: "no-results", name: "No results", text: "A search or a filter found nothing.",
+      en: ["No results", "Try another word or clear the filters.", "Clear filters"],
+      ar: ["لا توجد نتائج", "جرّب كلمة أخرى أو امسح الفلاتر.", "مسح الفلاتر"],
+    },
+    {
+      id: "no-internet", name: "No internet", text: "The phone is offline.",
+      en: ["No internet", "Check your connection and try again.", "Try again"],
+      ar: ["لا يوجد اتصال بالإنترنت", "تحقق من الاتصال وحاول مرة أخرى.", "أعد المحاولة"],
+    },
   ];
+  const STATUS = [["payment-accepted", "Payment accepted", "Green light"], ["payment-pending", "Payment pending", "Amber light"], ["payment-declined", "Payment declined", "Red light"]];
 
   /* ---------- Small helpers ---------- */
 
@@ -98,24 +112,45 @@
     return node;
   };
 
-  function art(item, alt = "") {
+  function art(item, size = 160, alt = "") {
     const image = el("img", "il-art");
     image.src = `../${fileOf(item)}`;
-    image.width = 260;
-    image.height = 260;
+    image.width = size;
+    image.height = size;
+    image.loading = "lazy";
+    image.alt = alt;
+    return image;
+  }
+
+  /* A Cut-out has no ground of its own, so the page shows behind it. */
+  function cutout(id, size = 240, alt = "") {
+    const image = el("img", "il-cut");
+    image.src = `../media/illustrations/${id}.png`;
+    image.width = size;
+    image.height = size;
     image.loading = "lazy";
     image.alt = alt;
     return image;
   }
 
   /* The picture above the title, the text and the one button of an Empty state. */
-  function screen(item, lang, theme) {
+  function screen(item, lang, theme, picture = art(item)) {
     const [title, body, action] = item[lang];
     const node = themed(theme, "il-screen");
     node.lang = lang;
     node.dir = lang === "ar" ? "rtl" : "ltr";
     node.inert = true;
-    node.append(art(item), window.createEmptyState({ size: "page", showIcon: false, title, body, action, lang }));
+    node.append(picture, window.createEmptyState({ size: "page", showIcon: false, title, body, action, lang }));
+    return node;
+  }
+
+  /* A small empty screen for the cards: the picture, the words and the button. No size leaves the picture out. */
+  function small(item, { lang = "en", size = 120, showAction = false, picture } = {}) {
+    const [title, body, action] = item[lang];
+    const node = el("div", "il-small");
+    node.inert = true;
+    if (size) node.append(picture || cutout(item.id, size));
+    node.append(window.createEmptyState({ size: "page", showIcon: false, title, body, action, showAction, lang }));
     return node;
   }
 
@@ -136,13 +171,13 @@
   const snippets = () => {
     const item = byId(state.art);
     return {
-      web: [`<img src="${fileOf(item)}" width="260" height="260" alt="">`, "<!-- alt is empty: the title below says the same thing. -->"].join("\n"),
+      web: [`<img src="${fileOf(item)}" width="160" height="160" alt="">`, "<!-- alt is empty: the title below says the same thing. -->"].join("\n"),
       ios: [
         "VStack(spacing: 16) {",
         `    Image(decorative: "Illustration/${item.asset}")`,
         "        .resizable()",
         "        .scaledToFit()",
-        "        .frame(width: 260, height: 260)",
+        "        .frame(width: 160, height: 160)",
         "        .clipShape(.rect(cornerRadius: 20))",
         `    Text("${item.en[0]}")`,
         "        .font(.title2.bold())",
@@ -156,7 +191,7 @@
         "    Image(",
         `        painter = painterResource(R.drawable.${androidOf(item)}),`,
         "        contentDescription = null, // decorative",
-        "        modifier = Modifier.size(260.dp).clip(RoundedCornerShape(20.dp)),",
+        "        modifier = Modifier.size(160.dp).clip(RoundedCornerShape(20.dp)),",
         "    )",
         `    Text("${item.en[0]}", style = MaterialTheme.typography.titleLarge)`,
         "}",
@@ -173,7 +208,7 @@
     page: "illustrations",
     group: ["Foundations", "#space"],
     title: "Illustrations",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Small scenes that explain a screen at a glance, without visual noise.",
     figma: `${FIGMA_FILE}?node-id=142-30`,
     source: `${REPO}/media/illustrations`,
@@ -196,7 +231,7 @@
 
         const stage = themed(state.theme, "ty-stage il-stage");
         const facts = el("dl", "ty-facts sp-facts");
-        [["Main object", item.hero], ["Small objects", item.small], ["Size", "260 × 260, always square"], ["File", code(`${item.id}.png`)]].forEach(([term, value]) => {
+        [["Main object", item.hero], ["Small objects", item.small], ["Size", "160 on a screen, always square"], ["File", code(`${item.id}.png`)]].forEach(([term, value]) => {
           const fact = el("div");
           const dd = el("dd");
           if (value.code) dd.append(el("code", "", value.text));
@@ -205,7 +240,7 @@
           facts.append(fact);
         });
         const well = state.view === "screen" ? screen(item, state.lang, state.theme) : el("div", "il-screen");
-        if (state.view === "alone") well.append(art(item, item.alt));
+        if (state.view === "alone") well.append(art(item, 240, item.alt));
         stage.append(well, facts);
         api.stage.replaceChildren(bar, stage);
         codeTab.refresh();
@@ -221,44 +256,54 @@
       });
       library.append(board);
 
-      const scenes = withId("illustrations-samples", section("Empty-state scenes", "The artwork is still in design. Until then, an Empty state shows its icon."));
+      const scenes = withId("illustrations-samples", section("Cut-outs for empty screens", "They have no background, so the same file sits on the light and the dark page. Each one goes above an Empty state with its icon off."));
       const list = el("div", "il-board");
-      SCENES.forEach(([name, text]) => {
+      SCENES.forEach((item) => {
         const row = el("div", "il-row");
-        row.append(head(name, text), ...["light", "dark"].map((theme) => {
-          const cell = themed(theme, "il-slot");
-          cell.append(el("b", "", theme === "light" ? "Light" : "Dark"), el("span", "", "Artwork in design"));
-          return cell;
-        }));
+        row.append(head(item.name, item.text), screen(item, "en", "light", cutout(item.id, 160)), screen(item, "ar", "dark", cutout(item.id, 160)));
         list.append(row);
       });
       scenes.append(list);
 
-      const dodont = withId("illustrations-rules", section("Do and don't", "For the empty-state scenes."));
-      dodont.append(rules([
-        [true, "Keep one object in the centre, with the same composition."],
-        [false, "Add decoration or a second main object."],
-        [true, "Draw with 2 px rounded lines and 12 px corners."],
-        [false, "Change the line or the corners from scene to scene."],
-        [true, "Change light and dark with colour roles only."],
-        [false, "Redraw a scene or change its shapes for the dark theme."],
-      ]));
+      const dodont = withId("illustrations-rules", section("Do and don't", "For every picture on a screen."));
+      dodont.append(
+        doDont(
+          ["Pick the picture that shows the message, and say it in the title too.", small(SCENES[0])],
+          ["Leave the picture alone to explain.", cutout(SCENES[0].id, 120)],
+        ),
+        rules([
+          [true, "Match the light to the message: green for good, red for a problem, amber for a wait."],
+          [false, "Recolour the light, or show green for an error."],
+          [true, "Use the exact sizes: 160 on a screen, 120 in a card, 64 beside a short message."],
+          [false, "Use 240 on a phone, or put a box behind a Cut-out."],
+          [true, "Keep the ratio, and use the same picture in English and Arabic."],
+          [false, "Mirror, crop, stretch or rotate a picture."],
+          [true, "Show one illustration on a screen at most."],
+          [false, "Use one as an icon, a real QR code, a contactless mark or a logo."],
+          [true, "Use the same Cut-out on the light and the dark page."],
+          [false, "Redraw a picture or change its shapes for the dark theme."],
+          [true, "Ask the design system team when a picture is missing."],
+          [false, "Make your own with AI."],
+        ]),
+      );
       panes.overview.append(library, scenes, dodont);
 
       /* Usage */
       panes.usage.replaceChildren(
         rows("When to use one", "A picture helps when the screen has room and little to say.", [
           ["Yes", "The first visit to a feature, a full empty page, a step that introduces a product."],
-          ["No", "Inside a table, a card or a form. Use an icon tile there."],
-          ["Errors with money", "Say what happened in words, with an alert icon. No picture."],
+          ["No", "Inside a table or a form. Use an icon tile there."],
+          ["Errors with money", "Say what happened in words first. A picture never replaces the message."],
         ]),
         rows("How to place it", "", [
           ["Order", "Picture, title, one or two lines of text, one button."],
           ["One on a screen", "Two pictures compete for the same look."],
-          ["On dark", "The background of the picture is white. Keep it as a white tile with a corner of 20."],
+          ["On dark", "A Cut-out needs nothing behind it. The three pictures on white stay a white tile with a corner of 20."],
+          ["Size", "160 on any screen, app and web. 120 in a card, a sheet or a banner. 64 beside a short message. 240 only in a large empty area, never on a phone."],
+          ["Clear space", "At least 40 around a picture of 160, 32 around 120, 24 around 64 and 48 around 240."],
           ["Arabic", "The picture does not mirror. The text and the button do."],
           ["No words in it", "Text in a picture can't be translated or read aloud."],
-          ["Shape", "Keep it square. Do not crop, stretch or tint it."],
+          ["Shape", "Keep its shape: square, or 4 : 3 for a Scene. Do not crop, stretch or tint it."],
         ]),
       );
 
@@ -267,7 +312,16 @@
       codeSection.append(codeTab);
       const files = withId("illustrations-platforms", section("Files", "The same picture, named the way each platform expects. The PNGs are in media/illustrations."));
       files.append(table(["Web", "iOS", "Android"], ART.map((item) => [code(`${item.id}.png`), code(`Illustration/${item.asset}`), code(androidOf(item))])));
-      panes.code.append(codeSection, files);
+      files.append(el("p", "studio-sub il-files", "The six Cut-outs that are in the code today:"), table(["Figma name", "Web", "iOS", "Android"], [...SCENES.map(({ id, name }) => [id, name]), ...STATUS].map(([id, name]) => [
+        name, code(`${id}.png`), code(`Illustration/${name.replace(/ (.)/g, (all, letter) => letter.toUpperCase())}`), code(`illustration_${id.replace(/-/g, "_")}`),
+      ])));
+      const mapping = section("Figma → code properties", "The Illustration set in Figma, and the code that picks the same picture.");
+      mapping.append(table(["Figma property", "Values", "Default", "Web (img)", "iOS", "Android"], [
+        ["Name", "39 pictures", "No transactions", code("src"), code("Image(decorative:)"), code("painterResource()")],
+        ["Type", "Cut-out, Scene", "Cut-out", "Part of the file. All six are Cut-outs", "Part of the file", "Part of the file"],
+        ["Angle", "Angled, Front", "Angled", "Part of the file. All six are Angled", "Part of the file", "Part of the file"],
+      ]));
+      panes.code.append(codeSection, files, mapping);
 
       /* Specs */
       const recipe = section("Recipe", "What every picture in this style shares.");
@@ -294,22 +348,40 @@
       palette.append(swatches);
       const sizes = section("Files and sizes", "");
       sizes.append(table(["Item", "Value"], [
-        ["Shown at", "260 × 260"],
-        ["File", "PNG, 780 × 780"],
-        ["Corner of the tile", "20"],
-        ["Empty-state scene", "440 × 220, corner 12"],
+        ["Pictures on white, shown at", "160, 120, 64 or 240, like a Cut-out"],
+        ["Pictures on white, file", "PNG, 780 × 780"],
+        ["Corner of the white tile", "20"],
+        ["Cut-out", "240 × 240 in Figma, no background. Shown at 160, 120, 64 or 240. File: PNG, 720 × 720"],
+        ["Scene", "320 × 240, on a dark counter"],
       ]));
       panes.specs.append(recipe, palette, sizes);
 
       /* Accessibility */
-      panes.accessibility.append(rows("A picture is an extra", "The screen must make sense without it.", [
-        ["Screen readers", "They skip the picture: an empty alt on the web, Image(decorative:) on iOS, contentDescription = null on Android."],
-        ["Meaning", "The title and the text say everything. The picture only supports them."],
-        ["Large text", "When the text grows, the picture can shrink or go away. The button must stay on the screen."],
-        ["Colour", "Do not use the colours of a picture to show success or an error."],
+      const activity = SCENES[0];
+      const large = small(activity, { size: 64, showAction: true });
+      large.dataset.large = "true";
+      const words = ["light", "dark"].flatMap((theme) => [["Title", "--text-primary"], ["Text", "--text-secondary"]].map(([name, text]) =>
+        contrast({ text, fill: "--background-primary", theme, label: `${name}, ${theme === "dark" ? "Dark" : "Light"}` })));
+      panes.accessibility.append(access("A picture is an extra. The screen must make sense without it.", [
+        ["Screen readers", "They skip the picture and read the words. The web uses an empty alt, iOS uses Image(decorative:) and Android uses contentDescription = null.",
+          [[cutout(activity.id, 120), "Picture", 'alt=""'], [panel(small(activity, { size: 0 })), "Screen readers say", "“No transactions yet. Payments and transfers show up here as they happen.”"]], { stack: true }],
+        ["A picture with no words next to it", "Then the alt text gives the message, not the object.",
+          [[cutout("no-internet", 120, "No internet"), "Screen readers say", "“No internet, image”"]]],
+        ["Meaning", "The title and the text say everything. The picture only supports them.",
+          [[panel(small(activity)), "With the picture", "Easier to see at a glance"], [panel(small(activity, { size: 0 })), "Without it", "Nothing is lost"]], { stack: true }],
+        ["Large text", "When the text grows, the picture can shrink or go away. The button must stay on the screen.",
+          [[panel(small(activity, { showAction: true })), "Default text", "Picture at 120"], [panel(large), "Larger text", "Picture at 64, same button"]], { stack: true }],
+        ["Not by colour alone", "The light in the picture follows the message. The title always says it in words, so never show success or an error with the picture only.",
+          STATUS.map(([id, title, light]) => [cutout(id, 120), light, `“${title}”`])],
+        ["Arabic and RTL", "The picture does not mirror. The text and the button do.",
+          [[panel(small(activity, { showAction: true })), "English", "Same picture"], [arabic(panel(small(activity, { lang: "ar", showAction: true }))), "العربية", "Same picture"]], { stack: true }],
+        ["Contrast", "The words carry the message, so they are measured on the page in both themes. Words need 4.5 : 1.", words, { wide: true, columns: 4 }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "Every picture shows at 160 on a screen, also in the code."],
+        ["2026-12-24", "Code", "Six Cut-outs from the Illustration set are in media/illustrations: no transactions, no results, no internet, and payment accepted, pending and declined."],
+        ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with a real picture. The empty screens show their Cut-outs, the rules follow Figma, and there is a table from Figma properties to code."],
         ["2026-12-23", "Code", "The three pictures are exported again from Figma at 780 px, so they are sharp on phones."],
         ["2026-12-23", "Docs", "Page rebuilt: pictures in a real screen, in English and Arabic, with the recipe and code for each platform."],
       ]));

@@ -99,6 +99,10 @@
             mixed: value === "mixed",
             ...options,
           }));
+          /* A narrow screen has no header row, so the name of the state stands here. */
+          const caption = el("span", "sel-cell-name", state ? state[0].toUpperCase() + state.slice(1) : "Default");
+          caption.setAttribute("aria-hidden", "true");
+          cell.append(caption);
           row.append(cell);
         });
         sheet.append(row);
@@ -116,6 +120,8 @@
       ["Disabled", "Everything is greyed out, label and icon in text/disabled. Explain why nearby."],
       ["Error", "Red border, plus a message under the group saying what to do."],
       ["Mixed", "Only for a parent checkbox. Tapping it turns all children on."],
+      ["Loading", "Toggle only. The knob waits for the server and can't be tapped again."],
+      ["Danger", "Toggle only. Red when on, for a setting that stops something. Confirm it first."],
     ].forEach(([title, copy]) => {
       const card = el("div", "sel-spec");
       card.append(el("strong", "", title), el("span", "sel-help", copy));
@@ -325,6 +331,24 @@
     ["lg", "md", "sm"].forEach((size) => {
       mount(`switch-${size}`).append(createChoice({ kind: "switch", bare: true, checked: true, label: `Toggle, ${{ lg: "large", md: "medium", sm: "small" }[size]}`, size: size === "md" ? "" : size }));
     });
+  }
+
+  function fillToggleStates() {
+    mount("toggle-states").append(
+      createChoice({ kind: "switch", label: "International", sub: "Updating…", icon: "language", checked: true, disabled: true, loading: true }),
+      createChoice({ kind: "switch", label: "Freeze all cards", sub: "All 8 team cards are stopped", icon: "freeze", checked: true, danger: true }),
+    );
+  }
+
+  function fillPlanOff() {
+    const card = el("div", "sel-plan");
+    card.dataset.disabled = "true";
+    const copy = el("span", "choice-copy");
+    copy.append(el("strong", "", "Buy outright"), el("span", "", "Not available on your plan"));
+    const cost = el("span", "sel-price");
+    cost.append(money("1,450", "strong"), el("span", "", "one-time"));
+    card.append(createChoice({ kind: "radio", visual: true, disabled: true }), copy, cost);
+    mount("plan-off").append(card);
   }
 
   function fillCardStates() {
@@ -563,7 +587,7 @@
     root.append(el("span", "sel-kicker", "Card type"));
     [
       ["Virtual", "Ready in seconds", ""],
-      ["Physical", "Delivered in 3 days", "25"],
+      ["Physical", "Delivered in 3 business days", "25"],
     ].forEach(([name, sub, price], index) => {
       const card = el("button", "sel-plan");
       card.type = "button";
@@ -591,9 +615,9 @@
       ["Virtual", "Ready in seconds · online only", ""],
       ["Virtual · single use", "New number after each payment", "soft"],
       ["Subscriptions", "Locked to one merchant", "approved"],
-      ["Physical · Mint", "Delivered in 3–5 days", "soft"],
+      ["Physical · Mint", "Delivered in 3 business days", "soft"],
       ["Physical · Ink", "Metal finish", "ink"],
-      ["Physical · Emerald", "Delivered in 3–5 days", ""],
+      ["Physical · Emerald", "Delivered in 3 business days", ""],
     ].forEach(([name, sub, art], index) => {
       const card = el("button", "sel-plan");
       card.type = "button";
@@ -756,6 +780,7 @@
     panel("ar-radio").append(createChoice({ kind: "radio", label: "يومي", sub: "يوم العمل التالي", checked: true }));
     panel("ar-toggle", "sel-list sel-w").append(
       createChoice({ kind: "switch", label: "المدفوعات الإلكترونية", sub: "المواقع والتطبيقات", checked: true }),
+      createChoice({ kind: "switch", label: "المدفوعات الدولية", sub: "جارٍ التحديث…", checked: true, disabled: true, loading: true }),
       createChoice({ kind: "switch", label: "تجميد جميع البطاقات", sub: "يطلب التأكيد أولاً", danger: true }),
     );
     fillCardText(panel("ar-cards", "sel-states"), true);
@@ -770,6 +795,36 @@
     ].forEach(([icon, title, count, disabled]) => {
       if (window.createNavTile) tiles.append(createNavTile({ icon, title, count, disabled }));
     });
+
+    const segments = el("div", "sel-stack sel-chips");
+    const items = (list) => list.map((label) => ({ value: label, label }));
+    segments.append(
+      group({ kind: "segment", size: "lg", label: "نوع التحويل", options: items(["محلي", "دولي"]), value: "محلي" }),
+      group({ kind: "segment", size: "sm", label: "المدة", options: items(["يوم", "أسبوع", "شهر"]), value: "يوم" }),
+      group({ kind: "choice", size: "sm", label: "المبلغ", options: items(["5 آلاف", "10 آلاف", "25 ألفاً", "50 ألفاً", "مبلغ آخر"]), value: "10 آلاف" }),
+      group({ kind: "filter", label: "طرق الدفع", options: items(["مدى", "فيزا", "ماستركارد", "Apple Pay"]), value: ["مدى", "فيزا"] }),
+    );
+    panel("ar-segmented").append(segments);
+
+    const screen = (className, ...nodes) => {
+      const device = el("div", "sel-device");
+      const phone = el("div", `sel-phone ${className}`.trim());
+      phone.append(...nodes);
+      device.append(phone);
+      return device;
+    };
+    const controls = (title, rows) => {
+      const block = el("div", "sel-list");
+      block.append(el("span", "sel-kicker", title), ...rows.map(([label, sub, checked, danger]) => createChoice({ kind: "switch", size: "lg", label, sub, checked, danger })));
+      return block;
+    };
+    panel("ar-mobile").append(
+      screen("", controls("إعدادات البطاقة", [["تجميد البطاقة", "يوقف جميع المدفوعات فوراً", false, true], ["المدفوعات الإلكترونية", "المواقع والتطبيقات", true], ["الدفع اللاتلامسي", "الدفع بتقريب البطاقة", true]]),
+        controls("التنبيهات", [["إشعارات الجوال", "كل دفعة فور حدوثها", true], ["ملخص بالبريد", "يومياً الساعة 8 مساءً", false]])),
+      screen("sel-list", el("span", "sel-kicker", "موعد التسوية"),
+        ...[["فوري", "خلال ثوانٍ · 0.2% لكل عملية بيع"], ["يومي", "يوم العمل التالي · مجاناً"], ["أسبوعي", "كل يوم أحد · مجاناً"]].map(([label, sub], index) => createChoice({ kind: "radio", label, sub, checked: index === 1 })),
+        createButton({ label: "حفظ الموعد", variant: "primary", size: "md", block: true })),
+    );
 
     fillCardText(mount("card-text"), false);
     fillSizeRows(mount("sizes-price"), ["Small", "Medium", "Large"]);
@@ -786,6 +841,8 @@
   fillToggles();
   fillConfirm();
   fillSwitchSizes();
+  fillToggleStates();
+  fillPlanOff();
   fillCardStates();
   fillBiz();
   fillPlans();

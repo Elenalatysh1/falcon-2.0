@@ -5,7 +5,7 @@
   const screens = window.halaScreens;
   const page = document.querySelector('[data-page="workflows"]');
   if (!studio || !screens || !page) return;
-  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const { flow, flowPhone, phone, fit, actionBar } = screens;
   const badge = (options) => window.createBadge(options);
   const button = (label, extra = {}) => window.createButton({ label, variant: "primary", size: "md", ...extra });
@@ -36,7 +36,7 @@
       rows: [["Full name", "Mona Alharbi"], ["National ID or Iqama", "1098 •••• 12"], ["Mobile number", "+966 50 333 1212"], ["Email", "mona@khamis.sa"], ["Permissions", "5 of 5"]],
       order: "Order card", orderSteps: ["Card type", "Design", "Review"],
       types: [["Purchase card", "Physical or virtual · no issuance fee", "purchase"], ["Hurr Business Card", "Regional designs · issuance fee", "hurr-sadu"]],
-      designs: [["Sadu · Bedouin weave", "السدو · نسيج البادية", "hurr-sadu"], ["Najdi · Diriyah", "الشرفات النجدية · الدرعية", "hurr-najdi"], ["Nafud · Empty Quarter", "كثبان النفود · الربع الخالي", "hurr-nafud"]],
+      designs: [["Sadu", "Bedouin weave", "hurr-sadu"], ["Najdi", "Diriyah", "hurr-najdi"], ["Nafud", "Empty Quarter", "hurr-nafud"]],
       use: "Use this design", confirm: "Confirm request", agree: "I agree to the card terms and fees.",
       offer: { name: "Hurr Business · Najdi", type: "Physical · pre-printed", facts: [["Delivery", "3 business days"], ["Delivery fee", "Free"]], fees: ["Issuance fee", "VAT (15%)", "Launch offer"] },
     },
@@ -52,7 +52,7 @@
       rows: [["الاسم الكامل", "منى الحربي"], ["رقم الهوية أو الإقامة", "1098 •••• 12"], ["رقم الجوال", "+966 50 333 1212"], ["البريد الإلكتروني", "mona@khamis.sa"], ["الصلاحيات", "5 من 5"]],
       order: "طلب بطاقة", orderSteps: ["نوع البطاقة", "التصميم", "المراجعة"],
       types: [["بطاقة المشتريات", "فعلية أو افتراضية · بدون رسوم إصدار", "purchase"], ["بطاقة حُر للأعمال", "تصاميم محلية · تطبق رسوم الإصدار", "hurr-sadu"]],
-      designs: [["السدو · نسيج البادية", "Sadu · Bedouin weave", "hurr-sadu"], ["الشرفات النجدية · الدرعية", "Najdi · Diriyah", "hurr-najdi"], ["كثبان النفود · الربع الخالي", "Nafud · Empty Quarter", "hurr-nafud"]],
+      designs: [["السدو", "نسيج البادية", "hurr-sadu"], ["الشرفات النجدية", "الدرعية", "hurr-najdi"], ["كثبان النفود", "الربع الخالي", "hurr-nafud"]],
       use: "استخدم هذا التصميم", confirm: "تأكيد الطلب", agree: "أوافق على شروط البطاقة والرسوم.",
       offer: { name: "حُر للأعمال · نجدي", type: "فعلية · مطبوعة مسبقاً", facts: [["التوصيل", "3 أيام عمل"], ["رسوم التوصيل", "مجاناً"]], fees: ["رسوم الإصدار", "ضريبة القيمة المضافة (15%)", "عرض الإطلاق"] },
     },
@@ -73,28 +73,39 @@
     return wrap;
   }
 
-  /* The switch at the top turns every permission on or off. */
-  function permissions(lang) {
+  /* The switch at the top turns every permission on or off.
+     select: a checkbox in its place, for a component page: { value: "on" | "off" | "mixed", error: the message, ...options of createChoice }. */
+  function permissions(lang, select) {
     const t = T[lang];
     const wrap = el("div", "wf-permissions");
-    const on = t.list.map((_, index) => [true, index < 4]);
+    const { value = "on", error, ...extra } = select || {};
+    const on = t.list.map((_, index) => (value === "off" || (value === "mixed" && index > 1) ? [false, false] : [true, index < 4]));
+    let touched = false;
     function paint() {
+      touched = touched || wrap.childElementCount > 0;
       const all = on.every(([main, sub], index) => main && (index === 4 || sub));
-      const head = el("div", "wf-permission wf-permission-all");
-      const flip = window.createChoice({ kind: "switch", bare: true, label: t.all, checked: all, onChange: () => {
+      const head = el("div", select ? "wf-permission" : "wf-permission wf-permission-all");
+      const flipAll = () => {
         on.forEach((entry, index) => { entry[0] = !all; entry[1] = !all && index < 4; });
         paint();
-      } });
-      head.append(el("span", "", t.all), flip);
+      };
+      if (select) {
+        head.append(window.createChoice({ kind: "checkbox", label: t.all, checked: all, mixed: !all && on.some(([main]) => main), ...(touched ? {} : { ...extra, error: Boolean(error) }), onChange: flipAll }));
+        if (error && !touched) {
+          const message = el("p", "ft-note", error);
+          message.dataset.tone = "error";
+          head.append(message);
+        }
+      } else head.append(el("span", "", t.all), window.createChoice({ kind: "switch", bare: true, label: t.all, checked: all, onChange: flipAll }));
       wrap.replaceChildren(head, ...t.list.map(([label, sub], index) => {
         const row = el("div", "wf-permission");
-        row.append(window.createChoice({ kind: "checkbox", label, sub, checked: on[index][0], onChange: () => {
+        row.append(window.createChoice({ kind: "checkbox", label, sub, checked: on[index][0], disabled: extra.disabled, onChange: () => {
           on[index][0] = !on[index][0];
           if (!on[index][0]) on[index][1] = false;
           paint();
         } }));
         if (index < 4) {
-          const child = window.createChoice({ kind: "checkbox", label: t.verify, checked: on[index][1], disabled: !on[index][0], onChange: () => { on[index][1] = !on[index][1]; paint(); } });
+          const child = window.createChoice({ kind: "checkbox", label: t.verify, checked: on[index][1], disabled: extra.disabled || !on[index][0], onChange: () => { on[index][1] = !on[index][1]; paint(); } });
           child.classList.add("wf-permission-sub");
           row.append(child);
         }
@@ -113,25 +124,33 @@
 
   const stepper = (lang, names, current) => window.createStepper({ steps: names, current, lang, label: names[current - 1] });
 
+  const arrow = (lang, extra = {}) => window.createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: T[lang].next, ...extra });
+
   /* step: 1 details, 2 permissions, 3 summary. go(step) runs from the main button. */
-  function userStep(step, lang, { two, go, sticky } = {}) {
+  function userStep(step, lang, { two, go, sticky, select } = {}) {
     const t = T[lang];
     const last = step === 3;
     const action = last
       ? button(t.send, { size: "lg" })
-      : window.createButton({ variant: "primary", size: "lg", shape: "wide", icon: "forward", iconOnly: true, ariaLabel: t.next });
+      : arrow(lang);
     if (go && !last) action.addEventListener("click", () => go(step + 1));
     return {
       lang, sticky, crumbs: t.crumbs, stepper: stepper(lang, two ? [t.accountStep, ...t.steps.slice(1)] : t.steps, step), width: two && step === 1 ? "two" : "one", action,
       title: [two ? t.account : t.details, t.permissions, t.summary][step - 1],
       note: [t.detailsNote, t.permissionsNote, t.summaryNote][step - 1],
-      body: [step === 1 ? fields(lang, two) : step === 2 ? permissions(lang) : summary(lang)],
+      body: [step === 1 ? fields(lang, two) : step === 2 ? permissions(lang, select) : summary(lang)],
     };
   }
 
-  /* The Order card steps in the app. */
-  function cardStep(step, lang, platform, theme, go) {
+  /* The Order card steps in the app. A task has no tab bar, only its own top bar.
+     show: what a component page asks for. product: the card of one type, size: of the small cards, selected and onPick: the design.
+     terms: nodes in the place of the checkbox over the last button. */
+  function cardStep(step, lang, platform, theme, go, { terms, ...show } = {}) {
     const t = T[lang];
+    /* A Hurr card has the second type, every other card the first. */
+    const own = String(show.product).startsWith("hurr") ? 1 : 0;
+    const types = t.types.map(([title, subtitle, product], index) => (show.product && index === own ? [own ? title : window.PAYMENT_CARD_PRODUCTS[show.product][lang === "ar" ? "ar" : "name"], subtitle, show.product] : [title, subtitle, product]));
+    const chosen = show.selected || "hurr-najdi";
     const next = (label) => {
       const node = button(label);
       if (go && step < 3) node.addEventListener("click", () => go(step + 1));
@@ -140,25 +159,37 @@
     const body = [stepper(lang, t.orderSteps, step)];
     let footer;
     if (step === 1) {
-      body.push(...t.types.map(([title, subtitle, product]) => window.createListItem({
-        title, subtitle, leadingNode: window.createCardMini({ product, size: "s" }), trailing: "chevron", onClick: go ? () => go(2) : undefined,
+      body.push(...types.map(([title, subtitle, product]) => window.createListItem({
+        title, subtitle, leadingNode: window.createCardMini({ product, size: show.size || "s" }), trailing: "chevron", onClick: go ? () => go(2) : undefined,
       })));
     } else if (step === 2) {
       const face = el("div", "wf-face");
       const draw = (product) => face.replaceChildren(window.createPaymentCard({ product, last4: "5842", lang }));
-      draw("hurr-najdi");
-      body.push(face, window.createDesignOptions({ lang, selected: "hurr-najdi", options: t.designs.map(([title, subtitle, product]) => ({ product, title, subtitle })), onChange: (option) => draw(option.product) }));
+      draw(chosen);
+      body.push(face, window.createDesignOptions({ lang, selected: chosen, options: t.designs.map(([title, subtitle, product]) => ({ product, title, subtitle })), onChange: (option) => { draw(option.product); show.onPick?.(option.product); } }));
       footer = [actionBar({ actions: [next(t.use)] })];
     } else {
       body.push(window.createCardOfferSummary({
         lang, product: "hurr-najdi", ...t.offer, reference: "042917001824",
         fees: [[100], [15], [-115, "success"]].map(([amount, tone], index) => ({ label: t.offer.fees[index], amount, tone })),
       }));
-      const bar = actionBar({ actions: [next(t.confirm)] });
-      bar.prepend(window.createChoice({ kind: "checkbox", label: t.agree }));
+      const confirm = next(t.confirm);
+      const bar = actionBar({ actions: [confirm] });
+      const agree = (checked) => {
+        const node = window.createChoice({ kind: "checkbox", label: t.agree, checked, onChange: () => { node.replaceWith(agree(!checked)); bar.querySelector(".choice").focus(); } });
+        return node;
+      };
+      bar.prepend(...(terms || [agree(false)]));
+      /* The button waits for the box. When the box shows an error, the button was the one that asked for it. */
+      const follow = () => {
+        const { checked, error } = bar.querySelector(".choice").dataset;
+        confirm.disabled = checked !== "true" && error !== "true";
+      };
+      bar.addEventListener("click", follow);
+      follow();
       footer = [bar];
     }
-    return phone({ lang, platform, theme, background: step === 1 ? "primary" : "canvas", bar: { type: "standard", title: t.order }, body, footer, tabs: "cards" });
+    return phone({ lang, platform, theme, background: step === 1 ? "primary" : "canvas", bar: { type: "standard", title: t.order }, body, footer });
   }
 
   /* ---------- The journeys ---------- */
@@ -207,7 +238,7 @@
       meta: [["Time", "2 min + approval"], ["Steps", "7"], ["Approval", "1 level"], ["Platforms", "Web, iOS, Android"]],
       actors: [["Employee", "Requests and activates"], ["Manager", "Approves or rejects"], ["Hala", "Issues and ships"]],
       steps: [
-        step("Choose card type", "Virtual or physical", "Employee", web, "Cards › Request", ["Selection cards", "Progress bar"], "Two selection cards. Virtual is ready instantly; physical arrives in 3–5 business days.", ["Virtual preselected", "Physical needs a delivery address"], [["Card limit reached", "Company has the maximum number of cards; banner with link to Settings."]]),
+        step("Choose card type", "Virtual or physical", "Employee", web, "Cards › Request", ["Selection cards", "Progress bar"], "Two selection cards. Virtual is ready instantly; physical arrives in 3 business days.", ["Virtual preselected", "Physical needs a delivery address"], [["Card limit reached", "Company has the maximum number of cards; banner with link to Settings."]]),
         step("Set limit and purpose", "Amount chips + reason", "Employee", web, "Cards › Request › Limit", ["Amount input", "Chips", "Text area"], "Monthly limit with chips (5k, 10k, 25k) and a short reason the approver will read.", ["Limit ≤ company policy", "Reason required above SAR 10,000"], [["Above policy", 'Amber note: "Needs Owner approval".']]),
         step("Review and submit", "Check details", "Employee", web, "Review", ["Review summary", "Primary button"], "Card type, holder, limit, merchant categories and who will approve.", ["Shows approver by name"], [["Network error", "Keep draft; retry button."]]),
         step("Approve?", "Manager decides", "Manager", web, "Approvals", ["Approval chain", "Drawer", "Text area"], "Manager gets a push and sees the request in Approvals with the reason.", ["Reject needs a reason", "Cannot approve own request"], [["No response 24 h", "Reminder, then escalate to Owner."]], "decision"),
@@ -458,6 +489,9 @@
     return node;
   }
 
+  /* The screens that show a component at work, on its own page. The app has no invite, so a phone opens it in its browser. */
+  screens.examples.invite = ({ lang, theme, platform, select }) => (platform === "web" ? flow({ theme, ...userStep(2, lang, { select }) }) : flowPhone({ theme, platform, ...userStep(2, lang, { select }) }));
+
   /* ---------- Page ---------- */
 
   const now = () => (["ios", "android"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web");
@@ -531,6 +565,9 @@
     android: "The system back button works by itself. Keep the values in one ViewModel, so nothing is lost.",
   };
 
+  /* The Order card steps with a component at work, on its own page. */
+  screens.examples.order = ({ step = 2, lang, platform, theme, show }) => cardStep(step, lang, platform, theme, undefined, show);
+
   screens.samples.workflows = ({ lang, theme, platform }) => (platform === "web"
     ? fit(flow({ theme, ...userStep(1, lang, { go: () => {} }) }), 1120)
     : cardStep(1, lang, platform, theme, () => {}));
@@ -564,10 +601,6 @@
         );
         bar.append(tools);
         const two = isWeb && state.columns === "two";
-        const shot = el("div", "wf-shot");
-        shot.append(isWeb
-          ? fit(flow({ theme: state.theme, ...userStep(state.step, state.lang, { two, go }) }), 1120)
-          : cardStep(state.step, state.lang, state.platform, state.theme, go));
         const background = !isWeb && state.step > 1 ? "background/canvas" : isWeb ? "Gradient/Haze" : "background/primary";
         const facts = el("dl", "ty-facts sp-facts");
         [["Background", code(background)], ["Width", isWeb ? (two && state.step === 1 ? "Two columns of 500" : "500") : "Full width"]].forEach(([term, value]) => {
@@ -578,9 +611,10 @@
           fact.append(el("dt", "", term), dd);
           facts.append(fact);
         });
-        const stage = el("div", "ty-stage wf-stage");
-        stage.append(shot, facts);
-        api.stage.replaceChildren(bar, stage);
+        screens.pattern(api, {
+          bar, facts, key: `${state.platform}/${state.step}`, address: "business.hala.com/team/invite",
+          screen: isWeb ? flow({ theme: state.theme, ...userStep(state.step, state.lang, { two, go, sticky: state.step === 2 }) }) : cardStep(state.step, state.lang, state.platform, state.theme, go),
+        });
         codeTab.refresh();
       }
 
@@ -614,14 +648,23 @@
         ...journeys(),
         withId("workflows-rules", rows("Rules for every journey", "", rules)),
       );
-      const list = section("Do and don't", "");
-      list.append(dos([
+      const list = section("Do and don't", "What keeps a flow short and safe.");
+      const ending = (action) => {
+        const node = el("div", "wf-ending");
+        node.inert = true;
+        const card = el("section", "scr-card");
+        card.append(window.createDetails([T.en.rows[0], T.en.rows[4]].map(([label, value]) => ({ label, value }))));
+        node.append(card, action);
+        return node;
+      };
+      list.append(doDont(
+        ["End with a summary, and a button that says what will happen.", ending(button(T.en.send, { size: "lg" }))],
+        ["Use the arrow button for the last step. It sends something.", ending(arrow("en"))],
+      ), dos([
         [true, "Name every step with one or two words."],
         [false, "Use more than five steps. Join the short ones."],
         [true, "Keep what the person entered when they go back."],
         [false, "Put two main buttons on one step."],
-        [true, "End with a summary, and a button that says what will happen."],
-        [false, "Use the arrow button for the last step. It sends something."],
       ]));
       panes.overview.append(list);
 
@@ -648,7 +691,13 @@
       /* Code */
       const codeSection = section("Code", "How to move from one step to the next.");
       codeSection.append(codeTab);
-      panes.code.append(codeSection);
+      const mapping = section("Figma → code properties", "The Workflow component in Figma, and what sets the same thing in code. The app uses its own bars, so it has no version of it.");
+      mapping.append(table(["Figma property", "Values", "Default", "Web", "iOS", "Android"], [
+        ["Device", "Web, Mobile Web", "Web", code("@media (max-width: 599px)"), "Web only", "Web only"],
+        ["Direction", "LTR, RTL", "LTR", code("dir"), code("layoutDirection"), code("LayoutDirection")],
+        ["Contents, a slot", "Any fields", "Empty", "The fields of the step", "The fields of the step", "The fields of the step"],
+      ]));
+      panes.code.append(codeSection, mapping);
 
       /* Specs */
       const sizes = section("Sizes", "");
@@ -666,23 +715,52 @@
       const type = section("Text", "");
       type.append(table(["Item", "Style", "Web", "Phone"], [
         ["Title", "Title/XLarge", "34 / 40", "28 / 34"],
-        ["Text under it", "Body/Regular", "16 / 22", "16 / 22"],
+        ["Text under it", "Body/Regular", "15 / 22", "16 / 22"],
       ]));
       panes.specs.append(sizes, type);
 
       /* Accessibility */
-      panes.accessibility.append(rows("Moving between steps", "", [
-        ["New step", "Move the focus to the title of the new step, so a screen reader starts there."],
-        ["Stepper", "The current step is marked for screen readers with aria-current."],
-        ["Arrow button", "It has no words, so it needs a label: “Next step”."],
-        ["Errors", "When a field is wrong, stay on the step and move the focus to that field."],
-        ["Back", "Going back never clears a field."],
-        ["Arabic", "The steps and the arrow run from right to left. The numbers in a field do not."],
+      const still = (node) => {
+        node.inert = true;
+        return node;
+      };
+      const words = el("div", "scr-flow-words wf-words");
+      const heading = el("h4", "", T.en.permissions);
+      heading.dataset.focus = "true";
+      words.append(heading, el("p", "", T.en.permissionsNote));
+      const filled = () => still(panel(input(T.en.name, { value: "Mona Alharbi" })));
+      const texts = [["Title", "--text-primary"], ["Text under it", "--text-secondary"]];
+      panes.accessibility.append(access("Moving between steps: where the focus goes, what is read, and what stays.", [
+        ["New step", "Move the focus to the title of the new step, so a screen reader starts there.",
+          [[words, "Screen readers say", `“${T.en.permissions}, heading”`]]],
+        ["Errors", "When a field is wrong, stay on the step and move the focus to that field. The message under it is read too.",
+          [[still(panel(input(T.en.mobile, { value: "50 333", state: "error", format: "phone", prefix: "+966", hint: "The number has 9 digits." }))), "Focus goes to", "The field with the error"]]],
+        ["Arrow button", "It has no words, so it needs a label in the language of the screen.",
+          [[arrow("en"), "aria-label", `“${T.en.next}”`], [arabic(arrow("ar")), "aria-label", `“${T.ar.next}”`]]],
+        ["Focus (web)", "Tab goes through the fields and then to the main button. Enter or Space presses it. The focus ring is always visible.",
+          [[arrow("en", { state: "focus" }), "Focus ring", "2 px, always visible"]]],
+        ["Back", "Going back never clears a field.",
+          [[filled(), "Before", "The person fills it in"], [filled(), "After Back", "Still there"]], { stack: true }],
+        ["On a phone", "When there is no room for the names, the stepper says the step in words. Nothing is cut.",
+          [[still(panel(stepper("en", T.en.steps, 2))), "Stepper", "“Step 2 of 3, Permissions”"]]],
+        ["Stepper", "The current step is marked for screen readers with aria-current. The ones before it are read as completed.",
+          [[still(panel(stepper("en", T.en.steps, 2))), "Permissions", 'aria-current="step"']], { wide: true }],
+        ["Arabic and RTL", "The steps and the arrow run from right to left. The numbers in a field do not.", [
+          [arabic(still(panel(stepper("ar", T.ar.steps, 2)))), "Steps", "From the right"],
+          [arabic(arrow("ar")), "Arrow", "Points to the left"],
+          [arabic(still(panel(mobile(T.ar, T.ar.mobile)))), "Numbers", "Stay left to right"],
+        ], { wide: true, stack: true }],
+        ["Contrast", "The words on the page, measured from the tokens in both themes. Words need 4.5 : 1.",
+          ["light", "dark"].flatMap((theme) => texts.map(([name, text]) => contrast({ text, fill: "--background-primary", theme, label: `${name}, ${theme === "dark" ? "Dark" : "Light"}` }))),
+          { wide: true, columns: 4 }],
       ]));
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["2026-12-24", "Docs", "The web example is now one big window, 1440 by 900, under the options. The arrow button on a phone is 120 wide, as in the Specs."],
+        ["2026-12-24", "Docs", "The Order card steps have no tab bar, and each design is written in the language of the screen."],
+        ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with the real parts, and the last step has a drawn Do and Don't. The text under a title is 15 / 22 on the web, as in Figma and in the code."],
         ["2026-12-24", "Docs", "The new card is Hurr Business, Najdi design, with 5842. Its Arabic button says تأكيد الطلب. Same change in Figma."],
         ["2026-12-23", "Figma", "The step pages now turn dark. On a phone the steps read “Step 1 of 3”, and the Arabic labels are complete."],
         ["2026-12-23", "Code", "The page behind a step is background/primary in Dark, no longer black. The card on the summary step is background/sunken."],

@@ -10,15 +10,23 @@
 [data-page="time-picker"] .tp-pair > .tp-slots,
 [data-page="time-picker"] .tp-pair > .tp-exact { flex: 0 1 calc(var(--space-56) * 6 - var(--space-8)); }
 
-/* A taller phone, so the dial and the sheet fit. */
-[data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-56) * 8); --size-phone: calc(var(--space-56) * 16); }
-[data-page="time-picker"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
+[data-page="time-picker"] .tp-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-56) * 8); }
+[data-page="time-picker"] .tp-day-states { display: flex; flex-direction: column; gap: var(--space-12); }
+[data-page="time-picker"] .tp-day-states .spec-row:not(:first-child) { margin-top: var(--space-12); }
+[data-page="time-picker"] .tp-day-states .tp-hours { padding-block: var(--space-8); }
+[data-page="time-picker"] .tp-day-states .tp-day { border-bottom: 0; }
 
-/* A sheet sits on the bottom edge and a dialog in the middle, both over the scrim. */
-.studio-screen .studio-body.tp-wheel-body,
-.studio-screen .studio-body.tp-dial-body {
-  padding: 0;
-}
+/* Drawn Do and Don't, and the Accessibility cards */
+[data-page="time-picker"] :is(.studio-dodont-sample, .studio-ax-slot) > .tp-menu { width: min(var(--size-calendar), 100%); max-height: none; text-align: start; }
+[data-page="time-picker"] .studio-ax-slot > .input { width: min(var(--size-calendar), 100%); text-align: start; }
+[data-page="time-picker"] .tp-option[data-state] { pointer-events: none; }
+[data-page="time-picker"] .tp-option[data-state="selected"] { background: var(--background-selected); }
+[data-page="time-picker"] .tp-option[data-state="off"] { color: var(--text-disabled); }
+[data-page="time-picker"] .tp-option[data-state="focus"] { outline: var(--stroke-1-5) solid var(--text-primary); outline-offset: calc(-1 * var(--stroke-1-5)); }
+[data-page="time-picker"] .studio-ax-target .tp-num { position: static; transform: none; }
+[data-page="time-picker"] .studio-ax-slot > .tp-big { width: calc(var(--space-56) * 2); }
+/* 328 wide as in Figma, the same in both languages. */
+[data-page="time-picker"] .studio-ax-slot .tp-exact { width: min(calc(var(--space-56) * 6 - var(--space-8)), 100%); text-align: start; }
+[data-page="time-picker"] .studio-ax-arabic:has(> .tp-exact) { width: 100%; }
+[data-page="time-picker"] .studio-ax-slot .tp-dial { width: calc(var(--space-56) * 4 + var(--space-32)); max-width: 100%; }
 
-.studio-screen .studio-body.tp-wheel-body { justify-content: flex-end; }
-.studio-screen .studio-body.tp-dial-body { justify-content: center; align-items: center; padding-inline: var(--space-8); }

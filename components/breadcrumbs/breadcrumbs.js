@@ -3,8 +3,8 @@
  *
  * createBreadcrumbs({ items, back, locale })
  * createBreadcrumbItem({ label, current, onClick, home, state })
- * createBreadcrumbHeader()
- * createMobileBreadcrumbs()   needs specimens.js
+ * createBreadcrumbHeader({ locale })
+ * createMobileBreadcrumbs({ locale })   needs specimens.js, lists.js and navigation.js (the Mobile top bar)
  *
  * Web trails link every level except the current page. More than four
  * levels collapse the middle. Mobile uses a back button instead.
@@ -72,6 +72,7 @@
     const slot = el("span", "bc-slot");
     const more = el("button", "bc-link bc-more", "…");
     more.type = "button";
+    more.setAttribute("aria-haspopup", "menu");
     more.setAttribute("aria-label", locale === "ar" ? "إظهار المستويات المخفية" : "Show hidden levels");
     const menu = el("div", "bc-menu");
     menu.setAttribute("role", "menu");
@@ -101,9 +102,17 @@
     }
     more.addEventListener("click", () => set(!open));
     slot.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || !open) return;
-      set(false);
-      more.focus();
+      if (!open) return;
+      if (event.key === "Escape") {
+        set(false);
+        more.focus();
+      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      const rows = [...menu.children];
+      const at = rows.indexOf(document.activeElement);
+      const next = event.key === "ArrowDown" ? at + 1 : at < 0 ? rows.length - 1 : at - 1;
+      rows[(next + rows.length) % rows.length].focus();
     });
     slot.append(more, menu);
     set(false);
@@ -144,51 +153,52 @@
     return node;
   }
 
-  function createBreadcrumbHeader() {
+  function createBreadcrumbHeader({ locale } = {}) {
+    const say = (en, ar) => (locale === "ar" ? ar : en);
     const pages = [
       {
-        label: "Dashboard",
-        title: "Good morning, Abdulaziz",
-        sub: "Khamis Arabia Trading Co",
-        action: "New transfer",
+        label: say("Dashboard", "لوحة التحكم"),
+        title: say("Good morning, Mona", "صباح الخير، منى"),
+        sub: say("Khamis Arabia Trading", "خميس العربية للتجارة"),
+        action: say("New transfer", "تحويل جديد"),
         primary: true,
         items: [
-          ["Cards", "5 cards · 1 frozen", 1],
-          ["Transactions", "248 this month"],
-          ["POS", "9 terminals"],
+          [say("Cards", "البطاقات"), say("5 cards · 1 frozen", "5 بطاقات · 1 مجمّدة"), 1],
+          [say("Transactions", "العمليات"), say("248 this month", "248 هذا الشهر")],
+          [say("POS", "نقاط البيع"), say("9 terminals", "9 أجهزة")],
         ],
       },
       {
-        label: "Cards",
-        title: "Cards",
-        sub: ["5 cards · ", 42000, " monthly limit"],
-        action: "Create card",
+        label: say("Cards", "البطاقات"),
+        title: say("Cards", "البطاقات"),
+        sub: say(["5 cards · ", 42000, " monthly limit"], ["5 بطاقات · الحد الشهري ", 42000]),
+        action: say("Create card", "إنشاء بطاقة"),
         items: [
-          ["Marketing card", "•• 4417 · Omar Bakr", 2],
-          ["Operations card", "•• 2086 · Frozen"],
-          ["Travel card", "•• 7731 · Omar Bakr"],
+          [say("Marketing card", "بطاقة التسويق"), say("•• 4417 · Omar Bakr", "\u200e•• 4417 · عمر بكر"), 2],
+          [say("Operations card", "بطاقة العمليات"), say("•• 2086 · Frozen", "\u200e•• 2086 · مجمّدة")],
+          [say("Travel card", "بطاقة السفر"), say("•• 7731 · Omar Bakr", "\u200e•• 7731 · عمر بكر")],
         ],
       },
       {
-        label: "Marketing card",
-        title: "Marketing card",
-        sub: "•• 4417 · Omar Bakr · Active",
-        action: "Freeze card",
+        label: say("Marketing card", "بطاقة التسويق"),
+        title: say("Marketing card", "بطاقة التسويق"),
+        sub: say("•• 4417 · Omar Bakr · Active", "\u200e•• 4417 · عمر بكر · نشطة"),
+        action: say("Freeze card", "تجميد البطاقة"),
         items: [
-          ["Transactions", "38 this month", 3],
-          ["Limits", [5000, " / month"]],
-          ["Settings", "Online, ATM, abroad"],
+          [say("Transactions", "العمليات"), say("38 this month", "38 هذا الشهر"), 3],
+          [say("Limits", "الحدود"), say([5000, " / month"], [5000, " / شهرياً"])],
+          [say("Settings", "الإعدادات"), say("Online, ATM, abroad", "الإنترنت والصراف والخارج")],
         ],
       },
       {
-        label: "Transactions",
-        title: "Transactions",
-        sub: "Marketing card •• 4417 · October",
-        action: "Export",
+        label: say("Transactions", "العمليات"),
+        title: say("Transactions", "العمليات"),
+        sub: say("Marketing card •• 4417 · October", "بطاقة التسويق \u200e•• 4417 · أكتوبر"),
+        action: say("Export", "تصدير"),
         items: [
-          ["Careem", [-38.5, " · Yesterday"]],
-          ["Jarir Bookstore", [-1249, " · Today"]],
-          ["Google Ads", [-2000, " · 12 Oct"]],
+          [say("Careem", "كريم"), [-38.5, say(" · Yesterday", " · أمس")]],
+          [say("Jarir Bookstore", "مكتبة جرير"), [-1249, say(" · Today", " · اليوم")]],
+          [say("Google Ads", "إعلانات جوجل"), [-2000, say(" · 12 Oct", " · 12 أكتوبر")]],
         ],
       },
     ];
@@ -206,7 +216,7 @@
           level = index;
           paint();
         },
-      })) }));
+      })), locale }));
       body.replaceChildren();
       const heading = el("div", "bc-heading");
       const copy = el("div", "");
@@ -235,104 +245,77 @@
     return root;
   }
 
-  function createMobileBreadcrumbs() {
+  /* The app has no breadcrumbs: the back button of the Mobile top bar goes up one level. */
+  function createMobileBreadcrumbs({ locale } = {}) {
+    const say = (en, ar) => (locale === "ar" ? ar : en);
+    const cards = say("Cards", "البطاقات");
+    const card = say("Marketing card", "بطاقة التسويق");
+    const list = say("Transactions", "العمليات");
+    /* [title, second line, icon, screen that it opens] */
     const screens = [
-      {
-        title: "Cards",
-        rows: [
-          ["Marketing card", "•• 4417 · Active", 1],
-          ["Operations card", "•• 2086 · Frozen"],
-          ["Travel card", "•• 7731 · Active"],
-        ],
-      },
-      {
-        title: "Marketing card",
-        rows: [
-          ["Transactions", "38 this month", 2],
-          ["Limits", [5000, " / month"]],
-          ["Card settings", "Online, ATM, abroad"],
-        ],
-      },
-      {
-        title: "Transactions",
-        rows: [
-          ["Careem", [-38.5, " · Yesterday"]],
-          ["Jarir Bookstore", [-1249, " · Today"]],
-          ["Google Ads", [-2000, " · 12 Oct"]],
-        ],
-      },
+      { title: cards, rows: [
+        [card, say("•• 4417 · Active", "\u200e•• 4417 · نشطة"), "credit-card", 1],
+        [say("Operations card", "بطاقة العمليات"), say("•• 2086 · Frozen", "\u200e•• 2086 · مجمّدة"), "credit-card"],
+        [say("Travel card", "بطاقة السفر"), say("•• 7731 · Active", "\u200e•• 7731 · نشطة"), "credit-card"],
+      ] },
+      { title: card, rows: [
+        [list, say("38 this month", "38 هذا الشهر"), "arrow-swap-horizontal", 2],
+        [say("Limits", "الحدود"), say("Each month", "كل شهر"), "wallet", undefined, 5000],
+        [say("Card settings", "إعدادات البطاقة"), say("Online, ATM, abroad", "الإنترنت والصراف والخارج"), "settings"],
+      ] },
+      { title: list, payments: [
+        [say("Careem", "كريم"), say("Yesterday", "أمس"), -38.5],
+        [say("Jarir Bookstore", "مكتبة جرير"), say("Today", "اليوم"), -1249],
+        [say("Google Ads", "إعلانات جوجل"), say("12 Oct", "12 أكتوبر"), -2000],
+      ] },
     ];
     let depth = 1;
     const root = el("div", "bc-phones");
+    const open = (to) => {
+      depth = to;
+      paint();
+    };
+
     function phone(platform) {
-      const card = el("div", "bc-phone-card");
-      const device = el("div", "bc-phone");
-      const bar = el("div", "bc-bar");
-      const screen = el("div", "bc-screen");
-      device.append(bar, screen);
-      card.append(device);
-      card.paint = () => {
+      const node = el("div", "bc-phone");
+      node.dataset.platform = platform;
+      node.paint = () => {
         const page = screens[depth];
-        const parent = depth > 0 ? screens[depth - 1].title : "";
-        bar.replaceChildren();
-        bar.dataset.align = platform === "ios" ? "center" : "start";
-        if (depth > 0) {
-          const back = el("button", "bc-back");
-          back.type = "button";
-          back.dataset.platform = platform;
-          back.setAttribute("aria-label", `Back to ${parent}`);
-          const glyph = icon(platform === "ios" ? "chevron-left" : "line-arrow-left");
-          if (glyph) back.append(glyph);
-          if (platform === "ios") back.append(document.createTextNode(parent.length > 12 ? "Back" : parent));
-          back.addEventListener("click", () => {
-            depth -= 1;
-            paint();
-          });
-          bar.append(back);
+        const large = depth === 0;
+        const bar = createNavPart("topbar", { locale, platform, type: large ? "large" : "standard", showLarge: large, back: !large, scrolled: false, title: page.title });
+        if (!large) {
+          const back = bar.querySelector("button");
+          back.setAttribute("aria-label", say(`Back to ${screens[depth - 1].title}`, `رجوع إلى ${screens[depth - 1].title}`));
+          back.addEventListener("click", () => open(depth - 1));
         }
-        const title = el("span", "bc-bar-title", platform === "ios" && depth === 0 ? "" : page.title);
-        bar.append(title);
-        if (platform === "ios" && depth > 0) bar.append(el("span", "bc-balance"));
-        screen.replaceChildren();
-        if (platform === "ios" && depth === 0) screen.append(el("h3", "bc-large", page.title));
-        const rows = el("div", "bc-rows");
-        page.rows.forEach(([name, sub, to]) => {
-          const row = el(to == null ? "div" : "button", "bc-row");
-          if (to != null) {
-            row.type = "button";
-            row.addEventListener("click", () => {
-              depth = to;
-              paint();
-            });
-          }
-          const copy = el("div", "");
-          copy.append(el("strong", "", name), rich("span", sub));
-          row.append(copy);
-          if (to != null) {
-            const next = icon("chevron-right");
-            if (next) row.append(next);
-          }
-          rows.append(row);
-        });
-        screen.append(rows);
+        const rows = page.payments
+          ? page.payments.map(([merchant, detail, amount]) => createTransactionRow({ merchant, detail, amount }))
+          : page.rows.map(([title, subtitle, icon, to, amount]) => createListItem({
+            title, subtitle, leading: { icon },
+            side: amount && createAmount(amount, { size: "s", whole: true, lang: locale }),
+            onClick: to === undefined ? undefined : () => open(to),
+          }));
+        const screen = el("div", "bc-screen");
+        const box = el("div", "bc-rows");
+        box.append(createList({ label: page.title, items: rows }));
+        screen.append(box);
+        node.replaceChildren(bar, screen);
       };
-      return card;
+      return node;
     }
 
-    const ios = phone("ios");
-    const android = phone("android");
+    const phones = [phone("ios"), phone("android")];
     function paint() {
-      ios.paint();
-      android.paint();
+      phones.forEach((node) => node.paint());
     }
-    const row = (name, note, card) => {
+    const row = (name, note, node) => {
       const label = el("span", "spec-row", name);
       label.append(el("small", "", note));
-      return [label, card];
+      return [label, node];
     };
     root.append(window.halaSpecimens.lines([
-      row("iOS · back with parent name", "Parent name next to the chevron; switch to \"Back\" if it is longer than 12 characters. Swipe from the left edge also goes back.", ios),
-      row("Android · top app bar", "Arrow icon, title beside it. The system back gesture and button do the same.", android),
+      row(say("iOS · top bar", "iOS · الشريط العلوي"), say("A chevron, with the title in the centre. Swipe from the edge also goes back.", "سهم صغير والعنوان في الوسط. السحب من الحافة يرجع أيضاً."), phones[0]),
+      row(say("Android · top bar", "Android · الشريط العلوي"), say("An arrow, with the title beside it. The system back gesture does the same.", "سهم والعنوان بجانبه. إيماءة الرجوع في النظام تفعل الشيء نفسه."), phones[1]),
     ]));
     paint();
     return root;

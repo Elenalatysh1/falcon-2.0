@@ -114,6 +114,7 @@
 .tab:not([aria-selected="true"]):not(:disabled):active,
 .tab[data-state="pressed"] {
   color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
 .tab:not([aria-selected="true"]):not(:disabled):active .tab-underline,
@@ -140,7 +141,7 @@
 
 .tab:disabled .tab-counter,
 .tab[data-state="disabled"] .tab-counter {
-  color: var(--text-disabled);
+  opacity: 0.4;
 }
 
 .tab[data-state] {

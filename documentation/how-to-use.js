@@ -112,7 +112,10 @@
     names.forEach((name) => {
       const dot = el("i");
       dot.style.background = `var(--${name.replace(/\//g, "-")})`;
-      node.append(dot, el("code", "", name));
+      /* One piece, so a dot never stays behind on the line before its name. */
+      const part = el("span");
+      part.append(dot, el("code", "", name));
+      node.append(part);
     });
     return node;
   }
@@ -122,15 +125,15 @@
       steps("designers", "Set up a file", "Five steps before the first screen.", [
         ["Turn on the library", "Assets, then Libraries, then Hala DNA. Never detach a component."],
         ["Start from the App shell", "It brings the bars, the page background and the slots for content, footer and overlays."],
-        ["Set the shell", "Choose Breakpoint, Platform, Direction and Background in its panel. The parts inside follow."],
+        ["Set the shell", "Choose Breakpoint, Platform, Direction, Lang and Background in its panel. The parts inside follow."],
         ["Fill the slots", "Use library components, and let every one fill the width."],
         ["Set Light or Dark on the screen frame", "Only there. A mode on a part inside wins over the frame and breaks Dark."],
       ]),
       tabled("how-shell", "Pick the screen size", "The App shell has three breakpoints.",
         ["Breakpoint", "Width", "What it is", "In code"], [
-          ["Desktop", "1440", "The web app. It stays fluid down to 1024.", "Media query from 1024"],
-          ["Tablet", "834", "The iPad app", "Native app"],
-          ["Mobile", "390", "The phone app, iOS and Android", "Native app"],
+          ["Desktop", "1440", "The web app, with the full sidebar. It stays fluid down to 1024.", "Media query from 1024"],
+          ["Tablet", "834", "The iPad app. The web from 600 to 1023 has a rail.", "Native app. On the web, media query from 600 to 1023"],
+          ["Mobile", "390", "The phone app, iOS and Android. The web under 600 has a drawer.", "Native app. On the web, media query under 600"],
         ]),
       tabled("how-mobile", "Web part, phone part", "Some parts change to another one on a phone. Swap the component, do not shrink it.",
         ["On the web", "On a phone"], [
@@ -231,7 +234,7 @@ tile.append(icon("cards", { tone: "default" }));    // two tones`;
 .badge { inset-inline-end: 0; }
 
 <!-- Numbers keep their order. -->
-<bdi dir="ltr">SA57 •••• 1951</bdi>
+<bdi dir="ltr">SA03 •••• 7519</bdi>
 
 // Riyal mark, sign, number. Screen readers hear "Saudi riyals".
 row.append(createAmount(-25000, { signed: true }));`;
@@ -251,7 +254,8 @@ row.append(createAmount(-25000, { signed: true }));`;
           ["iOS, Android", code('data-platform="ios"'), "The app itself", "The app itself"],
           ["LTR, RTL", code('dir="rtl"'), code("\\.layoutDirection"), code("LocalLayoutDirection")],
           ["Desktop", code("@media (min-width: 1024px)"), "Not used", "Not used"],
-          ["Tablet, Mobile", "Not used", "The app itself", "The app itself"],
+          ["Tablet", code("@media (min-width: 600px) and (max-width: 1023px)"), "The app itself", "The app itself"],
+          ["Mobile", code("@media (max-width: 599px)"), "The app itself", "The app itself"],
         ]),
       tabled("how-platforms", "Each platform", "The same names and numbers, with the habits of the platform.",
         ["Platform", "Build with", "Smallest tap target", "Good to know"], [
@@ -294,7 +298,7 @@ Follow Hala DNA exactly. If something is missing, ask. Do not invent it.
 - Riyal mark, sign, number, two decimals: createAmount(-25000, { signed: true }).
 - Never write the currency as letters.
 - Amounts, IBANs, card digits, dates and codes use --font-mono.
-- Dates are DD/MM/YYYY. The week starts on Sunday. VAT is 15%.
+- Dates are DD/MM/YYYY in fields, and 19 Oct 2026 in lists and details. The week starts on Sunday. VAT is 15%.
 
 ## Icons
 - icon("transfers") from icons/api.js, in 16, 20, 22 or 28. No other icon set and no emoji.
@@ -389,10 +393,11 @@ Keep 16 between the content and the edge of the screen.`],
           ["Money", money(25000), wrong("25000 SR")],
           ["Money out", money(-1249, { signed: true, kind: "debit" }), wrong("-1249")],
           ["Money in", money(86.25, { signed: true, kind: "credit" }), wrong("86.25+")],
-          ["Date", mono("14/10/2026"), wrong("10/14/2026")],
+          ["Date in lists and details", "19 Oct, or 19 Oct 2026 when the year matters", wrong("Oct 19th")],
+          ["Date in fields", mono("14/10/2026"), wrong("10/14/2026")],
           ["Today", "Today, 12:41", wrong("14 Oct 2026 12:41:07")],
           ["Time", "04:00 PM, or 16:00 if the whole screen uses 24 hours", wrong("Both on one screen")],
-          ["IBAN", mono("SA57 •••• 1951"), wrong("The full number in a list")],
+          ["IBAN", mono("SA03 •••• 7519"), wrong("The full number in a list")],
           ["Card", mono("•• 4417"), wrong("XXXX-XXXX-XXXX-4417")],
         ]),
       tabled("how-words", "Words", "Short, clear and never blaming.",
@@ -420,7 +425,7 @@ Keep 16 between the content and the edge of the screen.`],
     page: "how-to-use",
     group: ["Get started", "#introduction"],
     title: "How to use",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "Set it up once, then build with the same parts and names in Figma and in code.",
     figma: `${studio.FIGMA_FILE}?node-id=3-2`,
     tabs: [["start", "Start here"], ["designers", "Designers"], ["developers", "Developers"], ["assistants", "AI assistants"], ["words", "Words and formats"], ["changelog", "Changelog"]],
@@ -433,11 +438,15 @@ Keep 16 between the content and the edge of the screen.`],
       panes.words.append(...content());
 
       const log = section("Changelog", "What changed in this guide, newest first.");
+      const news = el("div");
+      const day = el("time", "", "2026-12-24");
+      day.dateTime = "2026-12-24";
+      news.append(day, el("b", "", "Docs"), el("span", "", "The tables now say what the web does at tablet and phone widths, and dates have one format for lists and one for fields."));
       const entry = el("div");
       const time = el("time", "", "2026-12-23");
       time.dateTime = "2026-12-23";
       entry.append(time, el("b", "", "Docs"), el("span", "", "Guide rebuilt with a tab for each role. The names, setup and rules are checked against the Figma guides and the code. New: phone parts, colours to reach for, and skills for Figma work."));
-      log.append(box("studio-log", entry));
+      log.append(box("studio-log", news, entry));
       panes.changelog.append(log);
 
       /* The same button, by its name in each place. */

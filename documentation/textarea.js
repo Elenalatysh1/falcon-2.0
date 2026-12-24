@@ -21,27 +21,33 @@
 
   const note = "Note to beneficiary";
   const value = "Invoice INV-2041, September supplies";
-  const long = "Invoice INV-2041, September supplies for the Olaya branch, second of three payments under the signed contract";
+  /* Near is just under 140 and over is just over it. */
+  const long = "Invoice INV-2041, September supplies for the Olaya branch, second of three payments under the signed supply contract, order 118";
+  const over = `${long}, due by the end of October`;
+  const arabicLong = "فاتورة INV-2041، توريدات سبتمبر لفرع العليا في الرياض، الدفعة الثانية من ثلاث دفعات حسب عقد التوريد الموقّع، أمر الشراء رقم 118";
   const help = "Shown on their statement";
 
+  /* The counter counts the real text. */
+  const counted = (value, options) => ({ value, count: `${value.length}/140`, ...options });
   const specimen = (options) => field({ label: note, hint: help, visual: true, grip: false, ...options });
 
   function states() {
     const rows = [
       ["Empty", "The label sits inside as the placeholder.", { count: "0/140" }],
       ["Hover", "Web only. The border darkens.", { state: "hover", count: "0/140" }],
-      ["Focus", "The label floats and the border turns dark.", { state: "focus", value, count: "36/140" }],
-      ["Filled", "Resting state after input.", { state: "filled", value, count: "36/140" }],
-      ["Near limit", "The counter turns amber.", { value: long, count: "128/140", tone: "warn" }],
-      ["Error", "The message replaces the helper.", { state: "error", error: "Note is too long", value: long, count: "152/140", tone: "over" }],
-      ["Disabled", "Explain why it is locked.", { state: "disabled", value, count: "36/140" }],
+      ["Focus", "The label floats and the border turns dark.", counted(value, { state: "focus" })],
+      ["Filled", "Resting state after input.", counted(value, { state: "filled" })],
+      ["Near limit", "The counter turns amber.", counted(long, { tone: "warn" })],
+      ["Error", "The message replaces the helper.", counted(over, { state: "error", error: "Note is too long", tone: "over" })],
+      ["Disabled", "Explain why it is locked.", counted(value, { state: "disabled" })],
       ["Read only", "Selectable and copyable, not editable.", { state: "readonly", value, lock: true }],
     ].map(([name, text, options]) => [label(name, text), cell(specimen(options))]);
 
     const arabic = (options) => cell(field({ label: "ملاحظة للمستفيد", hint: "تظهر في كشف حسابه", visual: true, grip: false, ...options }));
     rows.push([label("Arabic", "Text aligns right; the counter moves to the left and stays left to right."), rtl(
-      arabic({ state: "filled", value: "فاتورة INV-2041، توريدات سبتمبر", count: "36/140" }),
-      arabic({ value: "فاتورة INV-2041، توريدات سبتمبر لفرع العليا، الدفعة الثانية من ثلاث دفعات حسب العقد الموقّع", count: "128/140", tone: "warn" }),
+      arabic(counted("فاتورة INV-2041، توريدات سبتمبر", { state: "filled" })),
+      arabic(counted(arabicLong, { tone: "warn" })),
+      arabic(counted(`${arabicLong}، تستحق قبل نهاية شهر أكتوبر القادم`, { state: "error", error: "الملاحظة طويلة جداً", tone: "over" })),
     )]);
     mount("states").append(lines(rows));
   }
@@ -61,7 +67,7 @@
       item.append(el("b", "", name), el("span", "", copy));
       parts.append(item);
     });
-    root.append(cell(specimen({ state: "filled", value, count: "36/140" })), parts);
+    root.append(cell(specimen(counted(value, { state: "filled" }))), parts);
   }
 
   states();
@@ -75,7 +81,31 @@
   variants.append(createRejectNote(), createCommentComposer(), createTermsArea());
   mount("variants").append(variants);
 
-  const phones = el("div", "ta-phones");
-  phones.append(createCardRequestPhone(), createSupportComposer());
-  mount("mobile").append(phones);
+  /* The two app samples stand in the phones of the other pages. The sample keeps its own body, and the phone gives the bars. */
+  function phone(sample, platform, theme) {
+    const node = sample.querySelector(".ta-phone");
+    const place = document.createComment("");
+    node.replaceWith(place);
+    const title = node.querySelector(".ta-phone-title")?.textContent || "";
+    node.querySelector(".ta-phone-bar")?.remove();
+    const frame = window.halaStudio.device({ lang: "en", platform, theme }, null, () => ({ title, node }));
+    frame.querySelector(".studio-body").classList.add("ta-phone-host");
+    const chat = node.querySelector(".ta-chat-bar");
+    if (chat) frame.querySelector(".studio-appbar strong").replaceWith(chat);
+    place.replaceWith(frame);
+    return sample;
+  }
+
+  function ready() {
+    const phones = el("div", "ta-phones");
+    const theme = document.querySelector(".docs-scroll")?.dataset.theme || "light";
+    phones.append(phone(createCardRequestPhone(), "ios", theme), phone(createSupportComposer(), "android", theme));
+    mount("mobile").append(phones);
+    /* Only the theme changes, so an open keyboard stays open. */
+    document.addEventListener("docs:modes", (event) => {
+      phones.querySelectorAll(".studio-screen").forEach((screen) => { screen.dataset.theme = event.detail.theme; });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

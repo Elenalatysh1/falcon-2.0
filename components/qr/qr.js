@@ -289,6 +289,7 @@
     const show = window.createButton
       ? createButton({ label: copy.showQr, variant: "secondary", size: "md", icon: "scan" })
       : el("button", "", copy.showQr);
+    if (!options.onShowQr) show.setAttribute("aria-expanded", "false");
     share.addEventListener("click", () => {
       if (options.onShare) options.onShare(data, root);
       else if (navigator.share) navigator.share({ title: `${options.merchant || copy.merchant}`, url: data }).catch(() => {});

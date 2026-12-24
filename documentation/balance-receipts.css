@@ -75,8 +75,10 @@
 
 /* States */
 [data-br="states"] .spec-matrix { padding-block-end: var(--space-8); }
-/* A receipt card never gets narrower than its longest row; a narrow page scrolls the row instead. */
-[data-br="states"] .spec-matrix:has(> .br-receipt) { grid-template-columns: fit-content(calc(var(--space-56) * 2)) repeat(var(--cols), minmax(calc(var(--space-56) * 5), 1fr)); overflow-x: auto; }
+/* A receipt card never gets narrower than its longest row, so the cards go under each other on a narrow page. */
+.brd-receipts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 5)), 1fr)); align-items: start; gap: var(--space-24); padding: var(--space-24); border-radius: var(--radius-24); background: var(--background-canvas); }
+.brd-receipts > div { display: grid; justify-items: center; gap: var(--space-12); min-inline-size: 0; }
+@media (max-width: 480px) { .brd-receipts { padding: var(--space-16); } }
 /* Balance cards keep the phone width, so the IBAN and its button stay on one line. */
 [data-br="states"] .spec-matrix:has(> .br-hero) { grid-template-columns: fit-content(calc(var(--space-56) * 2)) repeat(var(--cols), minmax(calc(var(--space-56) * 6 + var(--space-8)), 1fr)); overflow-x: auto; }
 [data-br="states"] .br-balance-header,
@@ -84,6 +86,26 @@
 [data-br="states"] .list-details { inline-size: 100%; box-sizing: border-box; }
 [data-br="states"] .br-hero[data-style="card"],
 [data-br="states"] .br-hero[data-style="hero"] { max-inline-size: calc(var(--space-56) * 7); }
+
+/* One line for each state, under the states. */
+[data-page="balance-receipts"] .brd-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 4 + var(--space-16)), 1fr));
+  gap: var(--space-16) var(--space-24);
+  margin-top: var(--space-24);
+  padding-top: var(--space-24);
+  border-top: var(--stroke-default) solid var(--border-quiet);
+}
+
+[data-page="balance-receipts"] .brd-notes div { display: grid; align-content: start; gap: var(--space-4); }
+[data-page="balance-receipts"] .brd-notes b { font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); }
+[data-page="balance-receipts"] .brd-notes span { color: var(--docs-text-tertiary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+
+/* Parts inside the cards take the width of their place. */
+[data-page="balance-receipts"] :is(.studio-ax-slot, .studio-ax-arabic) > :is(.br-hero, .br-receipt),
+[data-page="balance-receipts"] .studio-dodont-sample > .br-hero { box-sizing: border-box; width: 100%; max-width: calc(var(--space-56) * 7); text-align: start; }
+[data-page="balance-receipts"] .studio-ax-arabic:has(> .br-receipt) { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: calc(var(--space-56) * 7); }
+[data-page="balance-receipts"] .studio-dodont-sample { padding-block: var(--space-16); }
 
 /* Responsive */
 .brd-switcher { align-self: flex-start; margin-block-end: var(--space-8); }
@@ -103,8 +125,3 @@
 
 [data-br="states"] .spec-items > .br-balance-header { flex: 1; }
 [data-br="states"] .brd-group > .br-perforation { inline-size: 100%; box-sizing: border-box; background: var(--background-primary); --br-notch: var(--background-canvas); }
-
-/* Studio stage */
-.brd-view { display: grid; justify-items: center; inline-size: 100%; }
-/* These two take the width of what holds them. */
-.brd-view > :is(.br-balance-header, .br-perforation) { inline-size: 100%; box-sizing: border-box; --br-notch: var(--background-canvas); }

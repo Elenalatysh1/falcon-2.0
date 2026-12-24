@@ -81,34 +81,23 @@
   border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-16);
   background: var(--background-primary);
+  overflow: clip; /* a sticky header or a skeleton keeps the round corners */
 }
 [data-page="lists"] .lst-box > .list-details { padding: 0 var(--space-16); }
-.spec-matrix .lst-box { justify-self: stretch; inline-size: 100%; border-color: transparent; background: transparent; }
+.spec-matrix .lst-box { justify-self: stretch; inline-size: 100%; border-color: transparent; background: transparent; overflow: visible; }
+/* The words wrap first, so the rows keep room for the name and the amount. */
+@media (min-width: 761px) {
+  [data-page="lists"] .spec-matrix { grid-template-columns: fit-content(calc(var(--space-56) * 3)) repeat(var(--cols), minmax(0, 1fr)); }
+}
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"]:has(> .lst-box) { flex: 0 1 calc(var(--space-56) * 9); }
-[data-page="lists"] .spec-items > .spec-items[dir="rtl"]:has(> .lst-phone) { flex: 0 1 calc(var(--space-56) * 7); }
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"] > * { inline-size: 100%; }
 [data-page="lists"] .spec-items > .spec-items[dir="rtl"] > .lst-cards { inline-size: auto; }
 [data-page="lists"] .lst-cards { display: flex; flex-wrap: wrap; gap: var(--space-12); }
 
-[data-page="lists"] .lst-phone {
-  box-sizing: border-box;
-  height: auto;
-  inline-size: calc(var(--space-56) * 7);
-  max-inline-size: 100%;
-  padding-bottom: var(--space-16);
-  border: var(--stroke-default) solid var(--border-quiet);
-  border-radius: var(--radius-phone);
-  background: var(--background-primary);
-  overflow: clip;
-}
-[data-page="lists"] .lst-phone-bar { padding: var(--space-20) var(--space-16) var(--space-8); }
-[data-page="lists"] .lst-phone-title { display: block; text-align: center; font-weight: var(--font-weight-semibold); color: var(--text-primary); }
-[data-page="lists"] .lst-phone-large { display: block; font-size: var(--type-title-xlarge-size); line-height: var(--type-title-xlarge-line); font-weight: var(--type-title-xlarge-weight); color: var(--text-primary); }
-[data-page="lists"] .lst-phone[dir="rtl"] { font-family: var(--font-arabic); }
-
-/* Studio screen */
-[data-page="lists"] .lst-screen { display: flex; flex-direction: column; }
-[data-page="lists"] .lst-screen > .lst-screen-card { border-radius: var(--radius-16); background: var(--background-primary); }
+/* The rows have their own side padding, so the list runs to the edges of the phone. */
+[data-page="lists"] .lst-screen .scr-content { padding-inline: 0; }
+[data-page="lists"] .lst-screen .scr-content:not(:has(.scr-large)) { padding-block-start: 0; }
+[data-page="lists"] .lst-screen .scr-large { padding-inline: var(--space-16); }
 
 @media (max-width: 760px) {
   [data-lists="web"] { grid-template-columns: minmax(0, 1fr); }

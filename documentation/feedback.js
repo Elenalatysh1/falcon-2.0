@@ -24,6 +24,7 @@
     info: ["New: instant settlement", "Get POS sales in your account in seconds for 0.2% per sale.", "Turn on"],
     warning: ["Daily limit almost reached", "SAR 46,000 of SAR 50,000 used today. Limits reset at midnight.", "Request higher limit"],
     error: ["Transfer failed", "The beneficiary bank rejected the IBAN. No money left your account.", "Edit transfer"],
+    neutral: ["New statement", "Your September statement is ready to download.", "View"],
   };
   const tasks = [
     { tone: "warning", title: "Approve 3 transfers", desc: "SAR 48,200 waiting for your approval since 9:12 am.", primary: "Review", secondary: "Later", time: "now" },
@@ -35,26 +36,26 @@
   const centerItems = [
     ["Today", 0, "warning", "Approve 3 transfers", "SAR 48,200 waiting since 9:12 am", "10:24"],
     ["Today", 1, "success", "Payment received", "SAR 1,250 from POS Olaya · counter 1", "10:02"],
-    ["Today", 2, "info", "Statement ready", "September statement for SA57 •• 1951", "08:00"],
+    ["Today", 2, "info", "Statement ready", "September statement for SA03 •• 7519", "08:00"],
     ["Earlier", 3, "error", "Card payment declined", "Amazon SA · insufficient card limit", "Yesterday"],
-    ["Earlier", 4, "success", "Payroll sent", "September salaries · 41 employees", "Mon"],
-    ["Earlier", 5, "neutral", "New sign-in", "Chrome on macOS · Riyadh", "Sun"],
+    ["Earlier", 4, "success", "Payroll sent", "September salaries · 42 employees", "25 Sep"],
+    ["Earlier", 5, "neutral", "New sign-in", "Chrome on macOS · Riyadh", "24 Sep"],
   ];
   const people = [
-    ["KA", "Khalid Al-Harbi", "SA44 •• 7519"],
+    ["KA", "Khalid Al-Harbi", "SA44 •• 5303"],
     ["NT", "Nour Trading", "SA03 •• 6080"],
     ["FM", "Faisal Motors", "SA12 •• 2433"],
   ];
   const banners = [
     ["Payment received", "SAR 1,250.00 from POS Olaya · counter 1"],
-    ["Settlement arrived", "SAR 18,430.50 credited to SA57 •• 1951"],
+    ["Settlement arrived", "SAR 18,430.50 credited to SA03 •• 7519"],
     ["Card used abroad", "USD 84.00 at Uber, Dubai. Not you? Freeze the card."],
   ];
   const inboxItems = [
     ["warning", "Approve 2 transfers", "Before 3 pm to arrive today", "10:24", false],
     ["success", "Payment received", "SAR 1,250 from POS Olaya", "10:02", false],
-    ["info", "New statement", "September · SA57 •• 1951", "08:00", true],
-    ["error", "Card payment declined", "Amazon SA · card limit reached", "Mon", true],
+    ["info", "New statement", "September · SA03 •• 7519", "08:00", true],
+    ["error", "Card payment declined", "Amazon SA · card limit reached", "Sat", true],
   ];
 
   function el(tag, className, text) {
@@ -104,7 +105,7 @@
     [
       ["Inline alert", "Something about this page or form: a problem, a limit, a requirement.", "In the page, near the cause", "Until fixed", "Web + mobile"],
       ["Page banner", "Account-wide or system-wide: maintenance, expiring CR.", "Top of the page", "Until fixed", "Web + mobile"],
-      ["Notification", "A task that needs action: approvals, documents, offline POS.", "Top-right stack + center", "Until closed", "Web"],
+      ["Notification", "A task that needs action: approvals, documents, offline POS.", "Top-right stack + centre", "Until closed", "Web"],
       ["Toast", "Confirmation of what the user just did.", "Bottom-right", "4 s · 6 s with action", "Web"],
       ["Snackbar", "Confirmation on mobile, often with Undo.", "Bottom, above tab bar", "4 s", "Mobile"],
       ["In-app banner", "Something that happened in the background: payment received.", "Top of the screen", "4 s, swipe up", "Mobile"],
@@ -159,7 +160,7 @@
     const root = mount("alerts");
     const { matrix } = window.halaSpecimens;
     const names = { Subtle: "subtle", Outline: "outline", Filled: "filled" };
-    const rows = [["Success", "success"], ["Info", "info"], ["Warning", "warning"], ["Error", "error"]];
+    const rows = [["Success", "success"], ["Info", "info"], ["Warning", "warning"], ["Error", "error"], ["Neutral", "neutral"]];
     const grid = matrix(Object.keys(names), rows, (column, tone) => {
       const style = names[column];
       const id = tone + style;
@@ -261,7 +262,14 @@
       return;
     }
     visible.forEach((id) => root.append(taskNode(id)));
-    if (s.notifs.length > 3) root.append(el("span", "fb-more", `+${s.notifs.length - 3} more in notification center`));
+    if (s.notifs.length > 3) root.append(el("span", "fb-more", `+${s.notifs.length - 3} more in the notification centre`));
+  }
+
+  function fillNoteTypes() {
+    mount("note-types").append(...[4, 3].map((id) => {
+      const item = tasks[id];
+      return createFeedback({ kind: "notification", tone: item.tone, title: item.title, description: money(item.desc), action: item.primary, secondary: item.secondary, time: item.time, dismissible: true });
+    }));
   }
 
   function fillCenter() {
@@ -389,7 +397,7 @@
       ["Info", "--info", () => fireToast("info", "Export started", "We'll email the CSV when it's ready.")],
       ["Error", "--error", () => fireToast("error", "Couldn't freeze card", "Check your connection and try again.", "Try again")],
       ["Loading → success", "--text-disabled", () => {
-        const id = fireToast("neutral", "Sending SAR 25,000…", "To Nour Trading · SNB", "", { loading: true, dur: 0 });
+        const id = fireToast("neutral", "Sending SAR 25,000…", "To Nour Trading · Al Rajhi", "", { loading: true, dur: 0 });
         setTimeout(() => {
           s.toasts = s.toasts.map((item) => (item.id === id
             ? { ...item, tone: "success", title: "SAR 25,000 sent", description: "Arrives within minutes.", loading: false, at: Date.now(), dur: 4000 }
@@ -415,6 +423,7 @@
     ].forEach(([name, tone, title, action]) => {
       mount(name).append(createFeedback({ kind: "toast", tone, title, action, dismissible: tone === "error" }));
     });
+    mount("static-loading").append(createFeedback({ kind: "toast", tone: "neutral", title: money("Sending SAR 25,000…"), loading: true }));
   }
 
   function showSnack(message, glyph, undo) {
@@ -494,7 +503,6 @@
       title,
       description: money(description),
       time: "now",
-      avatar: "H",
     }));
   }
 
@@ -504,7 +512,7 @@
       kind: "alert",
       tone: "warning",
       title: "2 transfers need approval",
-      description: "before 3 pm to arrive today.",
+      description: "Approve before 3 pm so they arrive today.",
       action: "Review now",
     });
     const success = createFeedback({
@@ -607,6 +615,7 @@
     stack.append(tools, slot("stack", "fb-stage"));
     group("rows-notifications", [
       ["Stack, top-right", stack],
+      ["Success and error", slot("note-types")],
       ["Notification centre", slot("center", "fb-center")],
     ], note({ action: "مراجعة", secondary: "لاحقاً" }));
 
@@ -623,6 +632,7 @@
       ["Action", slot("static-action")],
       ["Info", slot("static-info")],
       ["Error", slot("static-error")],
+      ["Loading", slot("static-loading")],
     ], make({ kind: "toast", tone: "success", title: "تم تجميد البطاقة", action: "تراجع" }));
 
     const people = slot("people-row");
@@ -639,8 +649,8 @@
       ["Inbox", inbox],
     ],
     make({ kind: "snackbar", tone: "success", title: "تم حذف المستفيد", action: "تراجع" }),
-    make({ kind: "snackbar", tone: "success", title: money("تمت جدولة تحويل SAR 25,000 يوم الأحد 18 أكتوبر، 9:00 ص."), action: "عرض", icon: false }),
-    make({ kind: "push", tone: "success", title: "تم استلام دفعة", description: money("وصل SAR 1,250.00 من نقطة بيع العليا · الكاشير 1"), time: "الآن", avatar: "H" }),
+    make({ kind: "snackbar", tone: "success", title: money("تمت جدولة تحويل SAR 25,000 يوم الأحد 25 أكتوبر، 9:00 ص."), action: "عرض", icon: false }),
+    make({ kind: "push", tone: "success", title: "تم استلام دفعة", description: money("وصل SAR 1,250.00 من نقطة بيع العليا · الكاشير 1"), time: "الآن" }),
     make({ kind: "inbox", tone: "warning", title: "اعتماد 3 تحويلات", description: money("بانتظار الاعتماد SAR 48,200 منذ 9:12 ص"), time: "10:24", unread: true }));
 
     group("rows-actions", [
@@ -657,7 +667,7 @@
       createFeedback({ kind: "snackbar", tone: "success", title: "Card details copied" }),
       createFeedback({ kind: "snackbar", tone: "success", title: "Beneficiary deleted", action: "Undo" }),
       createFeedback({ kind: "snackbar", tone: "error", title: "No connection. Changes not saved.", action: "Try again" }),
-      createFeedback({ kind: "snackbar", tone: "success", title: money("Transfer of SAR 25,000 scheduled for Sunday 18 Oct, 9:00 am."), action: "View", icon: false }),
+      createFeedback({ kind: "snackbar", tone: "success", title: money("Transfer of SAR 25,000 scheduled for Sunday 25 Oct, 9:00 am."), action: "View", icon: false }),
     );
   }
 
@@ -668,6 +678,7 @@
   fillCompact();
   fillBanners();
   fillStack();
+  fillNoteTypes();
   fillCenter();
   fillToastButtons();
   fillToastStatic();

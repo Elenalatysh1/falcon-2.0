@@ -63,6 +63,7 @@
     bubble.append(createLinkPreview({ lang }), meta);
     return bubble;
   }
+  window.halaLinkChat = chat;
 
   function fillSharing() {
     mount("sharing").append(

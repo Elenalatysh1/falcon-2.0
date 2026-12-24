@@ -45,10 +45,15 @@ button.input-box {
   font: inherit;
   text-align: start;
   cursor: pointer;
+  outline: 0;
 }
 
 .input[data-action="true"] .input-box {
-  padding-right: var(--space-8);
+  padding-inline-end: var(--space-8);
+}
+
+.input:is([data-format], [data-prefix="true"]) .input-box {
+  gap: var(--space-12);
 }
 
 .input[data-size="md"] .input-box {
@@ -116,6 +121,7 @@ button.input-box {
   box-shadow: var(--shadow-input-error);
 }
 
+.input[data-error="true"] .input-box,
 .input[data-fill="error"] .input-box {
   background: var(--input-bg-error);
 }
@@ -189,6 +195,10 @@ button.input-box {
   font-size: var(--type-compact-size);
   line-height: var(--type-compact-line);
   color: var(--text-tertiary);
+}
+
+.input[data-float="false"][data-disabled="true"] .input-label {
+  color: var(--text-disabled);
 }
 
 .input[data-size="sm"][data-float="false"] .input-label,
@@ -304,7 +314,7 @@ button.input-box {
   margin-inline: 0 var(--gap-input-label);
 }
 
-.input[data-size="md"] .input-caret {
+.input:is([data-size="md"], [data-size="sm"]) .input-caret {
   height: var(--size-icon-inline);
 }
 
@@ -345,6 +355,7 @@ button.input-box {
 .input-prefix {
   display: inline-flex;
   align-items: center;
+  min-height: var(--space-28);
   gap: var(--icon-gap-inline);
   padding-inline-end: var(--space-12);
   border-inline-end: var(--stroke-default) solid var(--input-divider);
@@ -442,13 +453,11 @@ button.input-box {
 }
 
 .input-bank {
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-6);
   background: var(--background-sunken);
-  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--type-caption-line);
 }
 
 .input-kbd {
@@ -483,7 +492,7 @@ button.input-box {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-compact);
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--text-secondary);
   display: inline-flex;
@@ -519,7 +528,6 @@ button.input-box {
 .input-clear:focus-visible,
 .input-text-btn:focus-visible,
 .input-tag-remove:focus-visible,
-.otp-box:focus-visible,
 .otp-resend-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--gap-input-label);
@@ -748,7 +756,7 @@ button.input-box {
   cursor: pointer;
 }
 
-.input[data-kind="combobox"]:not([data-open]) .input-menu {
+.input[data-kind="combobox"] .input-menu {
   box-shadow: var(--shadow-menu-soft);
 }
 
@@ -762,7 +770,7 @@ button.input-box {
   margin: 0;
   border: 0;
   border-radius: var(--radius-8);
-  padding: 0 var(--pad-chip-x);
+  padding: var(--space-6) var(--pad-chip-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -781,12 +789,6 @@ button.input-box {
   justify-content: flex-start;
 }
 
-.input[data-kind="multi"] .input-option,
-.input[data-kind="combobox"] .input-option-copy {
-  font-size: var(--type-menu-size);
-  line-height: var(--type-menu-line);
-}
-
 .input-option:hover,
 .input-option[data-active="true"] {
   background: var(--background-sunken);
@@ -795,6 +797,7 @@ button.input-box {
 .input-option[aria-selected="true"] {
   background: var(--background-selected);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--type-label-medium-line);
 }
 
 .input-option[aria-selected="true"]:hover {
@@ -836,6 +839,16 @@ button.input-box {
   line-height: var(--type-overline-line);
 }
 
+/* The second line of a person is an IBAN. */
+.input-mark[data-mark="contact"] + .input-option-copy {
+  gap: var(--gap-input-label);
+}
+
+.input-mark[data-mark="contact"] + .input-option-copy .input-option-code {
+  font-size: var(--type-mono-caption-size);
+  line-height: var(--type-mono-caption-line);
+}
+
 :lang(ar) .input-option-code,
 :lang(ar) .input-option-meta {
   font-family: var(--font-arabic);
@@ -850,6 +863,7 @@ button.input-box {
   color: var(--text-label);
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
+  line-height: var(--type-caption-line);
 }
 
 .input-mark {
@@ -858,7 +872,7 @@ button.input-box {
   border-radius: var(--radius-8);
   color: var(--text-on-action);
   font-size: var(--type-caption-size);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -938,11 +952,12 @@ button.input-box {
 
 .input-tag {
   height: var(--size-badge-lg);
-  padding: 0 var(--space-4) 0 var(--pad-badge-x);
+  padding-block: 0;
+  padding-inline: var(--pad-badge-x) var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--status-success-tint);
   color: var(--status-success-text);
-  font-size: var(--type-hint-size);
+  font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
   display: inline-flex;
   align-items: center;
@@ -976,6 +991,18 @@ button.input-box {
   background: var(--action-soft-pressed);
 }
 
+.input[data-disabled="true"] .input-tag {
+  background: var(--background-disabled);
+  color: var(--text-disabled);
+}
+
+.input[data-disabled="true"] .input-tag-remove {
+  background: transparent;
+  color: var(--text-disabled);
+  --icon-secondary: currentColor;
+  cursor: not-allowed;
+}
+
 .input-footer {
   display: flex;
   justify-content: space-between;
@@ -993,15 +1020,15 @@ button.input-box {
   background: transparent;
   color: var(--action-ghost-text);
   font: inherit;
-  font-size: var(--type-compact-size);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-body-small-size);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
 .input-count-label {
   color: var(--text-tertiary);
-  font-size: var(--type-hint-size);
-  line-height: var(--type-hint-line);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
 }
 
 .otp {
@@ -1065,6 +1092,7 @@ button.input-box {
 
 .otp-box:focus,
 .otp-box[data-current="true"] {
+  outline: 0;
   border-width: var(--stroke-1-5);
   border-color: var(--text-primary);
 }
@@ -1112,7 +1140,7 @@ button.input-box {
 
 .otp-caret {
   width: var(--stroke-focus);
-  height: var(--size-switch-small);
+  height: var(--space-32);
   background: var(--action-primary);
 }
 

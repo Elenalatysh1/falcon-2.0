@@ -7,7 +7,7 @@
  * createDateWheel({ value, lang, onChange }) — date-of-birth wheel.
  * createDateCell(state, day, size) — one day cell, for specimens.
  *
- * Dates are [year, monthIndex, day]. Today in the examples is 15 Oct 2026.
+ * Dates are [year, monthIndex, day]. today sets the current day of the picker, the range and the sheet. In the examples it is 15 Oct 2026.
  * Weeks start on Sunday. Transfer dates skip the past and Friday–Saturday.
  */
 (function () {
@@ -39,7 +39,7 @@
       birth: "تاريخ الميلاد", columns: ["اليوم", "الشهر", "السنة"],
       days: (count) => (count === 1 ? "يوم واحد" : count === 2 ? "يومان" : count <= 10 ? `${count} أيام` : `${count} يوماً`),
       age: (years) => `العمر ${years}. يجب أن يكون عمرك 18 عاماً أو أكثر لتملّك حساب تجاري.`,
-      arrives: (text) => text,
+      arrives: (text) => `${text} · يصل في اليوم نفسه`,
       closed: (day) => `${day}: البنوك مغلقة. اختر من الأحد إلى الخميس.`,
       pickDate: "اختر تاريخاً",
     },
@@ -137,14 +137,35 @@
   }
 
   function weekday(date, t) {
-    const options = t === COPY.ar ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" };
-    return new Date(date[0], date[1], date[2]).toLocaleDateString(t.locale, options);
+    const day = new Date(date[0], date[1], date[2]);
+    if (t === COPY.ar) return `${day.toLocaleDateString(t.locale, { weekday: "long" })} ${date[2]} ${t.months[date[1]]}`;
+    return day.toLocaleDateString(t.locale, { weekday: "long", day: "numeric", month: "long" });
   }
 
-  function blocked(date) {
+  function blocked(date, today) {
     const stamp = key(date);
     const dow = new Date(date[0], date[1], date[2]).getDay();
-    return stamp < key(TODAY) || dow === 5 || dow === 6;
+    return stamp < key(today) || dow === 5 || dow === 6;
+  }
+
+  /* The day that is so many days after a date. */
+  function plus(date, count) {
+    const day = new Date(date[0], date[1], date[2] + count);
+    return [day.getFullYear(), day.getMonth(), day.getDate()];
+  }
+
+  /* Tomorrow, or the Sunday after a weekend. */
+  function nextBusinessDay(today) {
+    let day = plus(today, 1);
+    while (blocked(day, today)) day = plus(day, 1);
+    return day;
+  }
+
+  /* The last day of the month that banks are open. */
+  function monthEnd(today) {
+    let day = [today[0], today[1], new Date(today[0], today[1] + 1, 0).getDate()];
+    while (blocked(day, today) && key(day) > key(today)) day = plus(day, -1);
+    return day;
   }
 
   function button(label, variant, size, icon, aria, trailing) {
@@ -182,8 +203,12 @@
     const node = el("button", "date-cell", String(date[2]));
     node.type = "button";
     node.setAttribute("aria-label", `${date[2]} ${t.months[date[1]]}`);
+    node.setAttribute("aria-pressed", flags.selected ? "true" : "false");
     if (flags.selected) node.dataset.selected = "true";
-    if (flags.today) node.dataset.today = "true";
+    if (flags.today) {
+      node.dataset.today = "true";
+      node.setAttribute("aria-current", "date");
+    }
     if (flags.past) node.dataset.past = "true";
     if (flags.inRange) node.dataset.in = "true";
     if (flags.disabled) node.disabled = true;
@@ -209,12 +234,26 @@
       let next = current + step;
       while (next >= 0 && next < buttons.length && buttons[next].disabled) next += Math.sign(step);
       if (buttons[next] && !buttons[next].disabled) buttons[next].focus();
-      else if (onMove) onMove(step > 0 ? 1 : -1);
+      else if (onMove) {
+        onMove(Math.sign(step));
+        if (grid.contains(document.activeElement)) return;
+        const days = [...grid.querySelectorAll(".date-cell:not(:disabled)")];
+        (step > 0 ? days[0] : days[days.length - 1])?.focus();
+      }
     });
   }
 
+  /* The days are rebuilt on every change, so keep the keyboard on the same day. */
+  function redraw(grid, draw) {
+    const held = grid.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
+    grid.replaceChildren();
+    draw();
+    if (held) [...grid.querySelectorAll(".date-cell")].find((node) => node.getAttribute("aria-label") === held)?.focus({ preventScroll: true });
+  }
+
   function createDatePicker(options = {}) {
-    let value = options.value || [2026, 9, 18];
+    const today = options.today || TODAY;
+    let value = options.value || nextBusinessDay(today);
     let month = value[1];
     let year = value[0];
     let open = options.open !== false;
@@ -291,7 +330,7 @@
       const hint = field.querySelector(".input-hint");
       const parsed = parse(text || (control ? control.value : ""));
       if (!hint) return;
-      if (parsed && blocked(parsed)) {
+      if (parsed && blocked(parsed, today)) {
         const name = new Date(parsed[0], parsed[1], parsed[2]).toLocaleDateString(t.locale, { weekday: "long" });
         hint.textContent = t.closed(name);
         field.dataset.error = "true";
@@ -302,6 +341,7 @@
         hint.textContent = t.pickDate;
         field.dataset.error = "false";
       }
+      if (control) control.setAttribute("aria-invalid", field.dataset.error);
     }
 
     function syncOpen() {
@@ -313,19 +353,18 @@
 
     function renderGrid() {
       title.textContent = `${t.months[month]} ${year}`;
-      grid.replaceChildren();
-      cells(year, month).forEach((day) => {
+      redraw(grid, () => cells(year, month).forEach((day) => {
         if (!day) {
           grid.append(el("span", ""));
           return;
         }
         const date = [year, month, day];
-        const past = key(date) < key(TODAY);
+        const past = key(date) < key(today);
         grid.append(dayButton(date, {
           selected: same(date, value),
-          today: same(date, TODAY),
+          today: same(date, today),
           past,
-          disabled: blocked(date),
+          disabled: blocked(date, today),
         }, (picked) => {
           value = picked;
           if (control) control.value = fmt(picked);
@@ -333,30 +372,32 @@
           renderGrid();
           if (options.onChange) options.onChange(value);
         }, t));
-      });
+      }));
     }
 
     nextDay.addEventListener("click", () => {
-      value = [2026, 9, 18];
-      month = 9;
-      year = 2026;
+      value = nextBusinessDay(today);
+      [year, month] = value;
       if (control) control.value = fmt(value);
       syncHint(fmt(value));
       renderGrid();
       if (options.onChange) options.onChange(value);
     });
-    done.addEventListener("click", () => {
+    function close() {
       open = false;
       syncOpen();
-    });
+      field.querySelector("button.input-trail")?.focus();
+    }
+
+    done.addEventListener("click", close);
     root.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && open) {
         event.preventDefault();
-        open = false;
-        syncOpen();
+        close();
       }
     });
     bindGrid(grid, (dir) => {
+      if (dir < 0 && key([year, month, 1]) <= key(today)) return;
       [year, month] = shift(year, month, dir);
       renderGrid();
     });
@@ -367,6 +408,7 @@
   }
 
   function createDateRange(options = {}) {
+    const today = options.today || TODAY;
     let start = options.start || [2026, 9, 1];
     let end = options.end || [2026, 9, 14];
     let hover = null;
@@ -377,12 +419,12 @@
     const CUSTOM = 6;
 
     const presets = [
-      [[2026, 9, 15], [2026, 9, 15]],
-      [[2026, 9, 14], [2026, 9, 14]],
-      [[2026, 9, 9], [2026, 9, 15]],
-      [[2026, 9, 1], [2026, 9, 15]],
+      [today, today],
+      [plus(today, -1), plus(today, -1)],
+      [plus(today, -6), today],
+      [[today[0], today[1], 1], today],
       [[2026, 8, 1], [2026, 8, 30]],
-      [[2026, 6, 18], [2026, 9, 15]],
+      [plus(today, -89), today],
       [null, null],
     ];
 
@@ -451,7 +493,7 @@
         }
         const date = [year, month, day];
         const stamp = key(date);
-        const future = stamp > key(TODAY);
+        const future = stamp > key(today);
         const edge = stamp === lo || stamp === hi;
         const inside = lo && hi && stamp > lo && stamp < hi;
         if (edge && lo !== hi && stamp === lo) band.dataset.edge = "start";
@@ -459,7 +501,7 @@
         if (inside) band.dataset.in = "true";
         const cell = dayButton(date, {
           selected: edge,
-          today: same(date, TODAY),
+          today: same(date, today),
           inRange: inside,
           disabled: future,
         }, (picked) => {
@@ -566,6 +608,10 @@
       syncOpen();
       trigger.focus();
     });
+    bindGrid(months, (dir) => {
+      cursor = Math.min(cursor + dir, 9);
+      render();
+    });
     render();
     root.dataset.panel = open ? "true" : "false";
     syncOpen();
@@ -573,10 +619,11 @@
   }
 
   function createDateSheet(options = {}) {
-    let value = options.value || [2026, 9, 18];
+    const today = options.today || TODAY;
+    let value = options.value || nextBusinessDay(today);
     let month = value[1];
     const t = copyFor(options.lang);
-    const quick = [[2026, 9, 18], [2026, 9, 22], [2026, 9, 29]];
+    const quick = [nextBusinessDay(today), plus(today, 7), monthEnd(today)];
     const root = setLang(el("div", "date-sheet"), options.lang);
     root.append(el("span", "date-handle"));
     const title = el("div", "date-sheet-title");
@@ -617,8 +664,7 @@
         });
         chips.append(chip);
       });
-      grid.replaceChildren();
-      cells(2026, month).forEach((day) => {
+      redraw(grid, () => cells(2026, month).forEach((day) => {
         if (!day) {
           grid.append(el("span", ""));
           return;
@@ -626,17 +672,21 @@
         const date = [2026, month, day];
         grid.append(dayButton(date, {
           selected: same(date, value),
-          today: same(date, TODAY),
-          past: key(date) < key(TODAY),
-          disabled: blocked(date),
+          today: same(date, today),
+          past: key(date) < key(today),
+          disabled: blocked(date, today),
         }, (picked) => {
           value = picked;
           render();
           if (options.onChange) options.onChange(value);
         }, t));
-      });
+      }));
     }
 
+    bindGrid(grid, (dir) => {
+      month = Math.max(9, Math.min(11, month + dir));
+      render();
+    });
     render();
     return root;
   }
@@ -662,7 +712,10 @@
       const column = el("div", "date-column");
       column.dataset.part = ["day", "month", "year"][index];
       column.tabIndex = 0;
+      column.setAttribute("role", "spinbutton");
       column.setAttribute("aria-label", t.columns[index]);
+      column.setAttribute("aria-valuemin", index === 2 ? "1929" : "1");
+      column.setAttribute("aria-valuemax", String(index === 2 ? 2008 : list.length));
       column.append(el("div", "date-column-pad"));
       list.forEach((label) => column.append(el("div", "date-wheel-item", label)));
       column.append(el("div", "date-column-pad"));
@@ -702,6 +755,8 @@
       note.textContent = t.age(age());
       const indexes = [value[2] - 1, value[1], 2008 - value[0]];
       columns.forEach((column, index) => {
+        column.setAttribute("aria-valuenow", String([value[2], value[1] + 1, value[0]][index]));
+        column.setAttribute("aria-valuetext", [String(value[2]), t.months[value[1]], String(value[0])][index]);
         [...column.querySelectorAll(".date-wheel-item")].forEach((item, itemIndex) => {
           item.dataset.on = itemIndex === indexes[index] ? "true" : "false";
           /* Rows fade towards the edges: the neighbours are tertiary, the rest lighter. */

@@ -24,6 +24,9 @@
 
 .overlay[data-open="false"] { display: none; }
 
+/* The page behind stays where it is while a layer is open over it. */
+html:has(.overlay[data-open="true"]:not([data-contained], [data-inline], [hidden])) { overflow: hidden; }
+
 .overlay-scrim {
   position: absolute;
   inset: 0;
@@ -91,11 +94,11 @@
   left: 0;
   right: 0;
   bottom: 0;
-  box-shadow: var(--shadow-3);
 }
 
 .overlay[data-kind="sheet"] .overlay-panel {
   border-radius: var(--radius-28) var(--radius-28) 0 0;
+  box-shadow: var(--shadow-3);
   transition: height var(--motion-sheet) var(--ease-sheet);
 }
 
@@ -111,7 +114,7 @@
 .overlay[data-kind="action"] .overlay-panel {
   left: var(--space-8);
   right: var(--space-8);
-  bottom: var(--space-8);
+  bottom: var(--space-32);
   gap: var(--space-8);
   background: transparent;
 }
@@ -502,7 +505,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-12);
   background: var(--background-subtle);
   color: var(--text-secondary);
   font-size: var(--type-body-small-size);
@@ -569,6 +572,12 @@
 .overlay[data-kind="fullscreen"] .overlay-head { padding: var(--space-8) var(--space-20) var(--space-12); }
 
 .overlay[data-kind="fullscreen"] .overlay-body { padding: var(--space-8) var(--space-20) var(--space-16); }
+
+.overlay[data-kind="fullscreen"] .list-details {
+  padding: var(--space-4) var(--space-16);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-16);
+}
 
 .overlay[data-kind="fullscreen"] .overlay-foot { border-top: var(--stroke-default) solid var(--border-quiet); }
 

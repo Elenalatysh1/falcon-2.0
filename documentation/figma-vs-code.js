@@ -22,14 +22,32 @@
   const OPEN = [
     ["Fonts", "typography", "Hala DS Font and Hala Mono", "IBM Plex stands in until the font files arrive", "code"],
     ["Letters on keypad keys", "money-entry", "11 on a 16 line, spacing 1.5", "11 on a 14 line, spacing 1.32", "code"],
+    ["Counter on an avatar", "avatars", "20, with a ring of 2", "16, with a ring of 2", "code"],
     ["Cards inside a wallet", "payment-cards", "The new card art", "Older pictures", "code"],
     ["iOS and Android", "how-to-use/how-names", "Drawn for both platforms", "Suggested code on each page, no package yet", "code"],
+    ["Words in a list that loads more", "pagination", "Avatar 36, bars 10", "Avatar 38, bars 12 and 10", "code"],
+    ["Chart card, web header", "charts", "40 and 36 high, Compare as a chip after the series", "36 and 32 high, Compare beside the range", "code"],
+    ["Number on a card, type", "payment-cards", "Hala DS Font Regular 15, spacing 1.5", "Mono 15", "code"],
+    ["Riyal sign of a receipt total", "balance-receipts", "34", "26", "code"],
+    ["Loading rows, order", "data-tables", "Checkbox, date, merchant, method, status, amount", "The merchant before the date", "code"],
+    ["Filters, no result message", "filters", "Padding 40 and 24, gap 8", "Padding 24, gap 12", "code"],
+    ["Product card, corners and width", "lists", "No corners in a row, a card 165 wide", "Corners of 12, a card 168 wide", "code"],
+    ["Product card, not available", "lists", "Picture at 48%", "Picture at 45%", "code"],
     ["LinkedIn icon", "icons", "Not in the library", "Drawn from Lucide, for the web footer", "figma"],
     ["Text on the Space board", "space", "Six phone sizes show a CSS name", "The phone sizes are native only, with no CSS variable", "figma"],
     ["Table rows in Arabic", "data-tables", "Latin letters in the avatar", "One Arabic letter", "figma"],
     ["More filters drawer in Dark", "filters", "The light shadow", "The dark shadow, like Drawer", "figma"],
     ["Notification in Arabic", "feedback", "Two letters in the avatar", "One Arabic letter", "figma"],
+    ["Icon tile in an Empty state", "empty-states", "Neutral only", "Red, amber or blue when the state is a problem", "decision"],
     ["Green glow behind a flow", "workflows", "Blurred shapes", "The Gradient/Haze style", "figma"],
+    ["Text on a filled alert", "feedback", "White at 88%", "White at 100%, so Warning reads at 4.5 : 1", "decision"],
+    ["Scopes in the command menu", "command-menu", "Transactions, People, Cards and Documents", "The same four and Actions", "decision"],
+    ["Low bottom sheet", "overlays", "No close button", "A close button in the header", "decision"],
+    ["Focus on a table row", "data-tables", "A ring of 2 round the row", "The ring is on the checkbox and on the row menu", "decision"],
+    ["Empty table", "data-tables", "No button", "Clear filters, when the table works", "decision"],
+    ["Day name in Opening hours", "time-picker", "120 wide", "140 wide, so “Thursday · today” fits", "decision"],
+    ["Note in a dialog", "confirm-auth", "88 high", "As high as its text, about 94", "decision"],
+    ["Foot of a multi-select", "dropdown", "29 high, with Clear all at 20", "53 high, with a tap area of 44", "decision"],
   ];
   const countOf = (who) => OPEN.filter((row) => row[4] === who).length;
 
@@ -65,7 +83,6 @@
     ["Selection card", "A large choice with a picture or an icon", "selection"],
     ["Plan card", "A plan with its price", "selection"],
     ["Image card", "A picture with a title", "payment-cards"],
-    ["Keypad, Type = Code", "The keypad for a one-time code", "money-entry"],
     ["Keypad, Style = POS", "The keypad on a payment terminal", "money-entry"],
     ["Amount entry, Caption", "Your own text under the amount. The code always says Available", "money-entry"],
   ];
@@ -196,6 +213,7 @@
       const log = section("Changelog", "What changed on this page, newest first.");
       const lines = el("div", "studio-log");
       [
+        ["2026-12-24", "Docs", "Every difference on the Specs tabs is now listed here, with an owner. The Code keypad is in the code, so it left the list."],
         ["2026-12-24", "Docs", "Three differences are closed: the texts on the Shadows board and on the Icons board, and the Arabic avatars in the side menu, top bar, account header and recipients. Three new ones are listed: the avatars of Arabic table rows and of Arabic notifications, and the More filters drawer in Dark."],
         ["2026-12-23", "Docs", "First version: the open differences with an owner, the parts that are only on one side, and a search over all the names."],
       ].forEach(([date, where, text]) => {

@@ -10,7 +10,15 @@
 
 [data-page="empty-states"] .es-box { inline-size: calc(var(--space-56) * 9); max-inline-size: 100%; border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-24); background: var(--background-primary); }
 [data-page="empty-states"] .spec-items > .spec-items[dir="rtl"] { flex: 0 1 calc(var(--space-56) * 9); }
-[data-page="empty-states"] .es-phone { inline-size: calc(var(--space-56) * 6); max-inline-size: 100%; border: var(--stroke-default) solid var(--border-quiet); }
+[data-page="empty-states"] .es-arabic { margin-block-start: var(--space-24); align-items: start; }
+[data-page="empty-states"] .es-arabic > .spec-items > .spec-items[dir="rtl"] { flex: 1 1 100%; }
+[data-page="empty-states"] .es-arabic .spec-items > * { flex: 1 1 100%; min-inline-size: 0; }
+@media (min-width: 761px) { [data-page="empty-states"] .es-arabic .es-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The phones. */
+[data-page="empty-states"] .scr-content > .es-room { flex: 1; display: grid; align-content: center; }
+[data-page="empty-states"] .es-room > .es-state { padding-inline: var(--space-16); }
+[data-page="empty-states"] .input-clear > .hala-icon { position: relative; }
 
 @media (max-width: 760px) {
   [data-page="empty-states"] .es-mhead { display: none; }
@@ -18,6 +26,3 @@
   [data-page="empty-states"] .es-mname { grid-column: 1 / -1; }
 }
 
-.es-screen { display: flex; flex-direction: column; justify-content: center; flex: 1; }
-.es-screen-card { border-radius: var(--radius-12); background: var(--background-primary); }
-.es-screen .es-state[data-size="page"] { padding-inline: var(--space-16); }

@@ -29,7 +29,7 @@
     const root = mount("anatomy");
     const sample = cell(
       field({ label: "Company name (English)", state: "empty", hint: "As written on your CR" }),
-      field({ label: "CR number", value: "2346041544", state: "success", hint: "Verified with Wathq" }),
+      field({ label: "CR number", value: "2346041544", mono: true, state: "success", hint: "Verified with Wathq" }),
     );
     const parts = el("ol", "in-parts");
     [
@@ -53,8 +53,8 @@
       ["Hover", "Web only. The border darkens.", { state: "hover", label: "Company name (English)", hint: "As written on your CR" }],
       ["Focus", "Label floats up, caret in the action colour.", { state: "focus", label: "Company name (English)", value: "Khamis Arabia Trading Co", hint: "As written on your CR" }],
       ["Filled", "Resting state after input.", { state: "filled", label: "Company name (English)", value: "Khamis Arabia Trading Co", hint: "As written on your CR" }],
-      ["Error", "Shown on blur or submit. Says how to fix it.", { state: "error", fill: "error", label: "Mobile number", value: "50 333 12", hint: "Enter 9 digits starting with 5" }],
-      ["Success", "Only after a server check, not for format.", { state: "success", label: "CR number", value: "2346041544", hint: "Verified with Wathq" }],
+      ["Error", "Shown on blur or submit. Says how to fix it.", { state: "error", fill: "error", label: "Mobile number", value: "50 333 12", mono: true, hint: "Enter 9 digits starting with 5" }],
+      ["Success", "Only after a server check, not for format.", { state: "success", label: "CR number", value: "2346041544", mono: true, hint: "Verified with Wathq" }],
       ["Disabled", "Explain why it is locked.", { state: "disabled", label: "Number of locations", value: "3–10", hint: "Turn off \"Apply to all CRs\" to edit" }],
       ["Read-only", "Selectable and copyable, not editable.", { state: "readonly", label: "Commercial registration", value: "Khamis Arabia Trading Co", hint: "From Wathq. Contact support to change." }],
     ].map(([name, note, options]) => [label(name, note), cell(field(options))]);
@@ -78,12 +78,18 @@
     const meta = el("div", "in-meta");
     const link = el("a", "in-link", "Forgot password?");
     link.href = "#inputs/inputs-password";
+    const shown = field({ type: "password", label: "Password", value: "Hala@2026" });
+    shown.querySelector(".input-action")?.click();
     meta.append(el("span", "", "3 attempts left before a 15-minute lock"), link);
     root.append(lines([
       [label("Create password", "Strength meter and a live checklist."), cell(field({ type: "password", label: "Create password", value: "Hala2026", strength: true }))],
-      [label("Sign-in", "Hidden, with show and hide."), cell(field({ type: "password", label: "Password", value: "Hala@2026" }))],
+      [label("Strength", "Weak, Fair, Good and Strong. The bars, the word and the checklist change as people type."), ...["hala", "hala2026", "Hala2026", "Hala@2026"].map((value) => cell(field({ type: "password", label: "Create password", value, strength: true })))],
+      [label("Sign-in", "Hidden, with show and hide."), cell(field({ type: "password", label: "Password", value: "Hala@2026" })), cell(shown)],
       [label("Error"), cell(field({ label: "Password", value: "•••••••", mask: "strong", state: "error", fill: "error", hint: "Wrong password", trailingIcon: "show" }), meta)],
-      [label("Arabic"), arabic(field({ type: "password", label: "كلمة المرور", value: "Hala@2026", hint: "8 أحرف على الأقل" }))],
+      [label("Arabic"), arabic(
+        field({ type: "password", label: "كلمة المرور", value: "Hala@2026", hint: "8 أحرف على الأقل" }),
+        field({ type: "password", label: "إنشاء كلمة المرور", value: "Hala2026", strength: true }),
+      )],
     ]));
   }
 
@@ -120,7 +126,7 @@
       [label("Phone, verify"), cell(field({ label: "Store contact number", value: "55 214 7380", mono: true, prefix: "+966", state: "filled", hint: "New number. Verify it before customers see it.", action: { label: "Verify" } }))],
       [label("Phone, verified"), cell(field({ label: "Store contact number", value: "55 214 7380", mono: true, prefix: "+966", state: "success", hint: "Verified number. Visible to customers." }))],
       [label("IBAN", "The bank is detected from the number."), cell(field({ label: "IBAN", value: "SA03 8000 0000 6080 1016 7519", format: "iban", placeholder: "SA00 0000 0000 0000 0000 0000", iban: { banks, done: "24 characters · bank detected from the IBAN" } }))],
-      [label("Amount", "Riyal sign, Hala Mono digits."), cell(field({ label: "Amount", value: "25,000.00", format: "amount", placeholder: "0.00", amount: { limit: 175000, available: "Available  175,000.00", over: "More than your available  175,000.00" } }))],
+      [label("Amount", "Riyal sign, Hala Mono digits."), cell(field({ label: "Amount", value: "25,000.00", format: "amount", placeholder: "0.00", amount: { limit: 1284530.2, available: "Available  1,284,530.20", over: "More than your available  1,284,530.20" } }))],
       [label("Date"), cell(field({ label: "Date of birth", value: "12 / 12 / 1991", mono: true, state: "filled", hint: "DD / MM / YYYY. Gregorian or Hijri in the picker." }))],
       [label("Link"), cell(field({ label: "Store link", value: "noor-perfumes", format: "link", prefix: "hala.com/", state: "filled", hint: "Customers use this link to open your store." }))],
       [label("Link, available"), cell(field({ label: "Store link", value: "noor-perfumes", format: "link", prefix: "hala.com/", state: "success", hint: "Link available" }))],
@@ -128,7 +134,7 @@
       [label("Arabic"), arabic(
         field({ label: "رقم الجوال", value: "50 333 12", format: "phone", prefix: "+966", phone: { togo: () => "بقي رقمان" } }),
         field({ label: "رابط المتجر", value: "noor-perfumes", format: "link", prefix: "hala.com/", state: "success", hint: "الرابط متاح" }),
-        field({ label: "المبلغ", value: "25,000.00", format: "amount", amount: { available: "المتاح  175,000.00" } }),
+        field({ label: "المبلغ", value: "25,000.00", format: "amount", amount: { available: "المتاح  1,284,530.20" } }),
       )],
     ]));
   }
@@ -153,6 +159,10 @@
     root.append(lines([
       [label("Toolbar", "Pill shape."), row(search, pill("Status", "Settled"), pill("Terminal", "All"), amount)],
       [label("Tables and side panels", "Rect shape, 36 high."), row(byName, bad, off)],
+      [label("Hover and focus", "The border darkens, then gets a soft ring."), row(
+        filter({ label: "Max", value: "5,000", format: "amount", state: "hover" }),
+        filter({ label: "Max", value: "5,000", format: "amount", state: "focus" }),
+      )],
       [label("Arabic"), ar],
     ]));
   }

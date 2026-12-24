@@ -16,7 +16,7 @@
   letter-spacing: 0;
 }
 
-/* Icon buttons and chips are 36 and 28 tall; the hit area reaches 44. */
+/* Icon buttons, chips and the logo are 36, 28 and 32 tall; the hit area reaches 44. */
 .br-hit { position: relative; }
 .br-hit::after {
   content: "";
@@ -24,6 +24,7 @@
   inset: calc(var(--space-4) * -1);
 }
 .br-switcher.br-hit::after { inset: calc(var(--space-8) * -1) 0; }
+.br-logo.br-hit::after { inset: calc(var(--space-6) * -1); }
 
 .br-sr {
   position: absolute;
@@ -79,9 +80,20 @@
   color: var(--card-on-dark);
 }
 
-/* A balance in the millions steps down one size on a narrow card, so it stays inside the padding. */
-.br-hero[data-style="card"][data-long] { container: br-hero / inline-size; }
+/* A balance in the millions steps down one size on a narrow card, so it stays inside the padding.
+   The Balance header does the same on a narrow page, so the eye stays beside the amount. */
+.br-hero[data-style="card"][data-long] { box-sizing: border-box; inline-size: 100%; container: br-hero / inline-size; }
 @container br-hero (max-width: 323px) {
+  .br-amount .list-amount[data-size="xl"] {
+    --amount-sign: var(--type-title-xlarge-size);
+    --amount-line: var(--type-title-xlarge-line);
+    font-size: var(--type-number-large-size);
+    line-height: var(--type-number-large-line);
+    letter-spacing: var(--type-number-large-tracking);
+  }
+}
+@container br-balance (max-width: 400px) {
+  .br-amount-row { gap: var(--space-8); }
   .br-amount .list-amount[data-size="xl"] {
     --amount-sign: var(--type-title-xlarge-size);
     --amount-line: var(--type-title-xlarge-line);
@@ -241,7 +253,7 @@
 }
 
 .br-logo img { inline-size: 60%; block-size: 60%; }
-.br-logo:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.br-logo:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-2); }
 
 /* Balance header (web) */
 .br-balance-header { container: br-balance / inline-size; }
@@ -284,6 +296,17 @@
 @container br-balance (max-width: 480px) {
   .br-bh-actions { flex: 1 1 100%; }
   .br-bh-actions > .button { flex: 1; }
+}
+/* On a narrow page a long balance is smaller, so the eye button is never cut. */
+@container br-balance (max-width: 359px) {
+  .br-amount-row { gap: var(--space-8); }
+  .br-amount .list-amount[data-size="xl"] {
+    --amount-sign: var(--type-title-large-size);
+    --amount-line: var(--type-title-large-line);
+    font-size: var(--type-number-drawer-size);
+    line-height: var(--type-number-drawer-line);
+    letter-spacing: var(--type-number-large-tracking);
+  }
 }
 
 /* Receipt card */
@@ -363,7 +386,12 @@
 .br-notch:first-child { inset-inline-start: calc(var(--size-notch) / -2); }
 .br-notch:last-child { inset-inline-end: calc(var(--size-notch) / -2); }
 
-.br-details { padding: var(--space-4) var(--space-20) 0; }
+.br-details { container: br-details / inline-size; padding: var(--space-4) var(--space-20) 0; }
+/* The total steps down on a very narrow card, so it stays inside the padding. */
+@container br-details (max-width: 239px) {
+  .br-details .list-detail[data-style="total"] .list-amount { font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line); }
+  .br-details .list-detail[data-style="total"] .list-amount .list-sar { width: var(--space-24); height: var(--space-24); }
+}
 
 .br-receipt-actions {
   display: flex;

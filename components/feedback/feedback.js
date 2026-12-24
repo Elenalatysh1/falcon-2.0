@@ -6,7 +6,8 @@
  *   kind: "alert" | "compact" | "banner" | "notification" | "toast" | "snackbar" | "inbox" | "push",
  *   tone: "success" | "info" | "warning" | "error" | "neutral",
  *   style: "subtle" | "outline" | "filled" | "inverse",
- *   title, description, action, secondary, time, avatar, icon,
+ *   title, description, action, secondary, time, icon,
+ *   avatar                          initials in place of the icon tile (notification),
  *   loading, progress, unread, dismissible,
  *   actions: "buttons" | "links"   (notification),
  *   enter,                          plays the entrance once
@@ -15,6 +16,8 @@
  * .leave() fades the message out, then removes it.
  */
 (function () {
+  const APP_ICON = "../media/type=app-icon, surface=white.svg";
+
   const catalog = {
     add: "plus",
     close: "x",
@@ -163,7 +166,10 @@
     } else if (kind === "notification" && avatar) {
       root.append(el("span", "feedback-avatar", avatar));
     } else if (kind === "push") {
-      root.append(el("span", "feedback-avatar", avatar || "H"));
+      const app = el("img", "feedback-app");
+      app.src = APP_ICON;
+      app.alt = "";
+      root.append(app);
     } else if (kind === "notification" || kind === "inbox") {
       const well = el("span", "feedback-well");
       if (glyph) well.append(glyph);
@@ -185,6 +191,8 @@
       copy.append(row);
     }
     if (description && kind !== "compact" && kind !== "snackbar") {
+      /* The banner is running text, so a line may end between the title and the description. */
+      if (kind === "banner" && title) copy.append(el("wbr"));
       copy.append(el("span", "feedback-desc", description));
     }
     if (kind === "snackbar" && title) {
@@ -237,7 +245,7 @@
     if (dismissible && kind !== "inbox") {
       const close = el("button", "feedback-close");
       close.type = "button";
-      close.setAttribute("aria-label", "Dismiss");
+      close.setAttribute("aria-label", /[\u0600-\u06FF]/.test(`${title}${description}`) ? "إغلاق" : "Dismiss");
       const x = drawIcon("close");
       if (x) close.append(x);
       close.addEventListener("click", (event) => stop(event, onDismiss));

@@ -21,7 +21,8 @@
   gap: var(--icon-gap-inline);
   height: var(--size-control-fixed);
   margin: 0;
-  padding: 0 var(--space-12) 0 var(--space-14);
+  padding-block: 0;
+  padding-inline: var(--space-14) var(--space-12);
   border: var(--stroke-default) solid var(--border-button);
   border-radius: var(--radius-pill);
   background: var(--background-primary);
@@ -67,6 +68,7 @@
   background: var(--background-selected);
   color: var(--text-selected);
   --icon-secondary: currentColor;
+  font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -90,6 +92,19 @@
 
 .flt-pill[data-state="disabled"] .flt-chevron {
   color: currentColor;
+}
+
+/* More filters is a Medium secondary button. */
+.flt-pill.flt-more {
+  gap: var(--space-8);
+  padding-inline: var(--space-20);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+.flt-pill.flt-more .hala-icon {
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }
 
 /* In the live bar the pill holds its own buttons. */
@@ -310,7 +325,8 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-10) var(--space-10) var(--space-4) 0;
+  padding-block: var(--space-10) var(--space-4);
+  padding-inline: 0 var(--space-10);
   border-top: var(--stroke-default) solid var(--border-quiet);
 }
 
@@ -474,7 +490,17 @@
 }
 
 .flt-chart-head {
+  container-type: inline-size;
   align-items: flex-start;
+}
+
+/* In a narrow card the periods share the width, so they stay inside it. */
+.flt-chart-tools {
+  max-width: 100%;
+}
+
+.flt-chart-tools .button-group[data-kind="segment"] {
+  --segment-width: min(var(--size-segment-small), calc((100cqi - var(--space-8)) / 4));
 }
 
 .flt-toolbar {
@@ -508,15 +534,24 @@
   display: none;
 }
 
-/* Input tag: 28 high, mint tint. */
-.flt-tags .badge[data-variant="tag"] {
+/* Without tags the count takes no room, but it is still announced. */
+.flt-tags[data-empty="true"] {
+  position: absolute;
+  width: var(--stroke-default);
+  height: var(--stroke-default);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Input tag: 28 high, mint tint. The table filters show the same tag. */
+:is(.flt-tags, .dt-tags) .badge[data-variant="tag"] {
   height: var(--space-28);
   padding-inline: var(--pad-badge-x) var(--space-4);
-  border-color: transparent;
+  border: 0;
   background: var(--status-success-tint);
 }
 
-.flt-tags .badge-remove {
+:is(.flt-tags, .dt-tags) .badge-remove {
   width: var(--space-20);
   height: var(--space-20);
 }
@@ -525,6 +560,7 @@
   margin-inline-start: auto;
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
   white-space: nowrap;
 }
 
@@ -633,7 +669,8 @@
   box-sizing: border-box;
   width: calc(var(--space-40) * 10);
   max-width: 100%;
-  border-radius: var(--radius-20);
+  border-start-start-radius: var(--radius-20);
+  border-end-start-radius: var(--radius-20);
   background: var(--background-primary);
   box-shadow: var(--shadow-drawer-stage);
   display: flex;
@@ -665,7 +702,8 @@
 .flt-drawer-head h3,
 .flt-sheet-title {
   margin: 0;
-  font-size: var(--type-body-large-size);
+  font-size: var(--type-title-small-size);
+  line-height: var(--type-title-small-line);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -687,6 +725,7 @@
 
 .flt-group-label {
   font-size: var(--type-overline-size);
+  line-height: var(--type-overline-line);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--type-overline-tracking);
   text-transform: uppercase;
@@ -962,6 +1001,7 @@
 
 .flt-sheet .flt-group-label {
   font-size: var(--type-label-medium-size);
+  line-height: var(--type-label-medium-line);
   letter-spacing: 0;
   text-transform: none;
   color: var(--text-primary);
@@ -1015,12 +1055,13 @@
 .flt-kicker {
   color: var(--text-tertiary);
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 
 .flt-total-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-input-label);
+  gap: var(--space-4);
 }
 
 .flt-total {

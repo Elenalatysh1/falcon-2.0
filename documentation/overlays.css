@@ -126,7 +126,12 @@
 
 /* Phones at about the Figma screen size, so sheet heights hold their content. */
 [data-page="overlays"] .ov-phone { display: flex; justify-content: center; }
-[data-page="overlays"] .ov-phone, [data-page="overlays"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
+/* The bottom bar of the phone stays over a sheet and a full-screen modal. */
+[data-page="overlays"] .ov-phone .studio-screen:has(> .overlay:is([data-kind="sheet"], [data-kind="fullscreen"])) > :is(.studio-home, .studio-nav3) { position: relative; z-index: 7; background: none; }
+[data-page="overlays"] .ov-phone { --ov-bar: var(--space-24); }
+[data-page="overlays"] .ov-phone:has(.studio-device[data-platform="android"]) { --ov-bar: var(--space-40); }
+[data-page="overlays"] .ov-phone .overlay:is([data-kind="sheet"], [data-kind="fullscreen"]) .overlay-panel { padding-block-end: var(--ov-bar); }
+[data-page="overlays"] .ov-phone .overlay[data-kind="fullscreen"] .overlay-foot { padding-block-end: var(--space-12); }
 [data-page="overlays"] .ov-handle-demo {
   display: flex;
   justify-content: center;
@@ -139,21 +144,38 @@
 
 [data-page="overlays"] .ov-copy { color: var(--text-secondary); font-size: var(--type-body-small-size); }
 
+/* Accessibility cards: one part of a layer, on a page that shows its edge. */
+[data-page="overlays"] .studio-ax-slot > .overlay,
+[data-page="overlays"] .studio-ax-slot > .overlay-alert,
+[data-page="overlays"] .studio-dodont-sample > .overlay { inline-size: 100%; }
+[data-page="overlays"] .studio-ax-slot > .overlay-alert,
+[data-page="overlays"] .studio-ax-slot > .overlay-ask-card { text-align: start; }
+[data-page="overlays"] .studio-ax-panel:has(> .overlay-handle) { display: flex; justify-content: center; }
+[data-page="overlays"] .studio-ax-slot > .overlay .overlay-panel,
+[data-page="overlays"] .studio-dodont-sample > .overlay .overlay-panel { width: 100%; box-shadow: none; }
+[data-page="overlays"] .studio-ax-slot > .overlay .overlay-panel { border: var(--stroke-default) solid var(--border-quiet); }
+[data-page="overlays"] .studio-ax-panel > .overlay .overlay-panel { width: 100%; border: 0; box-shadow: none; }
+[data-page="overlays"] .ov-ax-tip { display: flex; justify-content: center; inline-size: 100%; padding-block-end: var(--space-56); }
+[data-page="overlays"] .ov-scrim {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--background-primary);
+  color: var(--text-primary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+[data-page="overlays"] .ov-scrim::after { content: ""; position: absolute; inset: 0; background: var(--overlay-scrim-sheet); }
+[data-page="overlays"] .ov-scrim[data-kind="modal"]::after { background: var(--overlay-scrim-modal); }
+[data-page="overlays"] .ov-scrim[data-kind="drawer"]::after { background: var(--overlay-scrim-drawer); }
+
 /* Studio stage */
-[data-page="overlays"] .studio-box > h4 { display: none; }
-[data-page="overlays"] .studio-browser .ov-web { position: relative; min-height: calc(var(--space-56) * 9); contain: layout; }
-[data-page="overlays"] .ov-web { display: flex; flex-direction: column; gap: var(--space-8); }
-[data-page="overlays"] .ov-web-row { padding: var(--space-12) var(--space-16); border-radius: var(--radius-12); background: var(--background-subtle); font-size: var(--type-body-small-size); }
-[data-page="overlays"] .ov-web-row:has(button) { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-4); }
-/* The menu opens over the rows, under the button it belongs to. */
-[data-page="overlays"] .ov-web-menu { position: absolute; inset-block-start: calc(var(--space-56) + var(--space-8)); inset-inline-end: var(--space-24); }
 /* On a phone the full-screen modal starts under the status bar, so the time stays readable. */
-[data-page="overlays"] .studio-device .overlay[data-kind="fullscreen"] .overlay-panel { top: var(--size-status-bar); }
-[data-page="overlays"] .ov-web-tip { display: flex; align-items: center; gap: var(--space-8); padding-block-end: var(--space-40); font-size: var(--type-body-small-size); }
-/* The scrim covers the whole page card in the browser frame. */
-[data-page="overlays"] .studio-browser .studio-box { padding: 0; }
-[data-page="overlays"] .studio-browser .ov-web { padding: var(--space-16); border-radius: inherit; }
+[data-page="overlays"] .studio-screen:not(.scr-phone) > .overlay[data-kind="fullscreen"] .overlay-panel { top: var(--size-status-bar); }
 /* The Arabic tooltip is wider than its label; keep it off the menu beside it. */
 [data-page="overlays"] .ov-tip-space:has([lang="ar"]) { margin-inline: var(--space-40); }
-/* Same reason in the browser frame: keep it inside the white card. */
-[data-page="overlays"] .ov-web-tip:lang(ar) { padding-inline-start: var(--space-12); }

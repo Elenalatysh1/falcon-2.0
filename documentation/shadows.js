@@ -5,7 +5,7 @@
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="shadows"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, arabic, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
 
@@ -193,6 +193,7 @@
       row.append(head);
       ["light", "dark"].forEach((theme) => {
         const cell = themed(theme, "sh-cell");
+        if (item && item.name === "Shadow/Dialog") cell.dataset.room = "true";
         cell.append(el("span", "sh-theme", theme === "light" ? "Light" : "Dark"), surface(item));
         row.append(cell);
       });
@@ -444,7 +445,9 @@
           fact.append(el("dt", "", i || (item.name !== "Focus/Ring" && !(item.name in FROST)) ? term : "Value"), dd);
           facts.append(fact);
         });
-        stage.append(backdrop(item, "ty-box sh-box"), facts);
+        const box = backdrop(item, "ty-box sh-box");
+        if (["Shadow/Dialog", "Shadow/Modal", "Shadow/Command"].includes(item.name)) box.dataset.room = "true";
+        stage.append(box, facts);
         api.stage.replaceChildren(bar, stage);
         codeTab.refresh();
       }
@@ -466,14 +469,26 @@
       const focus = withId("shadow-focus", section("Focus and touch", "A ring or a soft halo around the control. It never changes the size."));
       focus.append(gallery(onFocus));
       const dodont = withId("shadow-rules", section("Do and don't", "Four habits that keep a shadow meaningful."));
-      dodont.append(rules([
-        [true, "Leave cards flat on the page."],
-        [false, "Add a shadow to every card to separate it from the page."],
+      const accounts = (wrong) => {
+        /* On Light in both themes: a shadow does not show on a black page. */
+        const page = themed("light", "sh-dd-page");
+        if (wrong) page.dataset.wrong = "true";
+        [["Main account", window.halaSample.balance], ["Payroll account", 268400]].forEach(([title, amount]) => {
+          const card = el("div", "sh-dd-card");
+          card.append(window.createListItem({ title, side: window.createAmount(amount, { size: "s" }) }));
+          page.append(card);
+        });
+        return page;
+      };
+      dodont.append(doDont(
+        ["Leave cards flat on the page.", accounts(false)],
+        ["Add a shadow to every card to separate it from the page.", accounts(true)],
+      ), rules([
         [true, "Pick the style by what floats: Floating for a toast, Modal for a modal, Menu for a list."],
         [false, "Use a black or hand-made shadow on a Light screen."],
         [true, "Keep the green glow for the primary action."],
         [false, "Blur the page behind a modal. Use the scrim colour only."],
-        [true, "On a Dark screen in Figma, use the Shadow/Dark styles."],
+        [true, "On a Dark screen in Figma, use the Shadow/Dark style where one exists."],
         [false, "Use the Light shadows on a Dark screen. They disappear on the dark background."],
       ]));
       panes.overview.append(levels, real, focus, dodont);
@@ -507,7 +522,7 @@
       panes.code.append(code);
 
       /* Specs */
-      const specTable = (list) => table(["Style", "Light", "Dark", "CSS variable", "Used by"], list.map((item) => {
+      const specTable = (list) => table(["Style", "Light", "Dark", "CSS variable", "Used by", "Match"], list.map((item) => {
         const names = el("span", "ty-css");
         names.append(el("span", "ty-name", item.name));
         if (item.dark) names.append(el("span", "ty-name sh-second", item.dark));
@@ -516,7 +531,7 @@
           shown(item, theme).forEach((text) => cell.append(el("span", "", text)));
           return cell;
         };
-        return [names, value("light"), JSON.stringify(shown(item, "light")) === JSON.stringify(shown(item, "dark")) ? el("span", "ty-same", "Same") : value("dark"), item.css ? { text: item.css, code: true } : "No CSS variable", item.parts];
+        return [names, value("light"), JSON.stringify(shown(item, "light")) === JSON.stringify(shown(item, "dark")) ? el("span", "ty-same", "Same") : value("dark"), item.css ? { text: item.css, code: true } : "No CSS variable", item.parts, item.css ? { text: "✓", className: "studio-ok" } : ""];
       }));
       [["Levels", "The numbers are x, y, blur and spread in px, then the colour.", LEVELS], ["One part", "Made for one kind of surface.", PARTS], ["Brand glow", "", BRAND], ["Focus, hover and pressed", "Drawn outside the control.", FOCUS], ["Glass", "For glass on iOS and for card art.", GLASS], ["Lines", "Drawn inside the edge.", LINES]].forEach(([title, sub, list]) => {
         const block = section(title, sub);
@@ -532,15 +547,42 @@
       panes.specs.append(extra);
 
       /* Accessibility */
-      panes.accessibility.append(rows("Contrast, focus and settings", "A shadow helps the eye. It is never the only sign.", [
-        ["Edges", "Many people do not see a soft shadow. A menu or a field keeps its border, and a modal keeps its scrim."],
-        ["Focus", "The ring is 2 px and stands out from the page by more than 3:1 in both themes. Never remove it."],
-        ["Halos", "Focus/Input and Focus/Soft are too light to be the only sign. The border changes colour at the same time."],
-        ["High contrast on Windows", "The browser removes every box-shadow there. That is why the focus ring is an outline."],
-        ["Reduce Transparency on iOS", "The system makes its glass and materials solid. Check that the words on them still read."],
+      const menu = (lang) => window.createOverlay({ kind: "menu", inline: true, lang, items: lang === "ar" ? [["تعديل الاسم", "pencil"], ["تجميد البطاقة", "snowflake"]] : [["Edit name", "pencil"], ["Freeze card", "snowflake"]] });
+      const scrim = el("div", "sh-ax-scrim");
+      scrim.append(window.createOverlay({ kind: "modal", inline: true, title: "Rename card", text: "Only your team sees this name.", content: [], actions: [window.createButton({ label: "Save", size: "sm" })] }));
+      const ring = (theme) => {
+        const holder = themed(theme, "sh-ax-page");
+        holder.append(window.createButton({ label: "Pay", variant: "primary", size: "md", state: "focus" }));
+        const [, , value, tone] = contrast({ text: "--brand-600", fill: "--background-canvas", theme, need: 3 });
+        return [holder, `Ring on the page, ${theme === "dark" ? "Dark" : "Light"}`, value, tone];
+      };
+      const flat = el("div", "sh-ax-flat");
+      flat.append(window.createQuantityStepper({ surface: "raised", quantity: 2 }));
+      const glass = (solid) => {
+        const art = el("div", "sh-ax-art");
+        const bar = el("span", "sh-ax-bar", "Cards");
+        if (solid) bar.dataset.solid = "true";
+        art.append(el("i"), bar);
+        return art;
+      };
+      panes.accessibility.append(access("A shadow helps the eye. It is never the only sign.", [
+        ["Edges", "Many people do not see a soft shadow. A menu or a field keeps its border, and a modal keeps its scrim.",
+          [[menu("en"), "Menu", "Border and shadow"], [scrim, "Modal", "Scrim and shadow"]], { stack: true }],
+        ["Focus", "The ring is 2 px and stands out from the page by more than 3 : 1 in both themes. Never remove it.",
+          [ring("light"), ring("dark")]],
+        ["Halos", "Focus/Input and Focus/Soft are too light to be the only sign. The border changes colour at the same time.",
+          [[window.createInput({ label: "Full name", value: "Sara Ahmed", state: "focus" }), "Focus/Input", "New border and halo"], [window.createFilterPill({ label: "Status", state: "open" }), "Focus/Soft", "New border and halo"]], { stack: true }],
+        ["High contrast on Windows", "The browser removes every box-shadow there. That is why the focus ring is an outline.",
+          [[window.createButton({ label: "Pay", variant: "primary", size: "md", state: "focus" }), "Focus ring", "Outline, it stays"], [flat, "Shadow", "Removed"]]],
+        ["Reduce Transparency on iOS", "The system makes its glass and materials solid. Check that the words on them still read.",
+          [[glass(false), "Usual", "The page shows through"], [glass(true), "Reduce Transparency", "Solid"]], { stack: true }],
+        ["Arabic and RTL", "The light comes from above, so a shadow never moves to the side. It is the same in both languages.",
+          [[menu("en"), "English", "Straight down"], [arabic(menu("ar")), "العربية", "Straight down"]], { stack: true }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab shows each rule on real components. New: a drawn Do and Don't for cards, and a Match column in Specs for the values that are the same in Figma and in the code."],
+        ["2026-12-24", "Code", "The variable --card-badge-blur is 12 px, like Frost/12 in Figma. It was 6."],
         ["2026-12-24", "Figma", "In Dark, a drawer uses Shadow/Dark/Overlay. The cards on the board name the right parts, and the green glow says 0 8 24 in Light."],
         ["2026-12-24", "Code", "The drawer has the same dark shadow, with a thin light edge."],
         ["2026-12-23", "Code", "Three styles that no Figma component uses are marked: Hover/Control, Frost/12 and Frost/6. The toggle and the card badge do not use them any more."],

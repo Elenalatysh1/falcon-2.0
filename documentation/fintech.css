@@ -1,11 +1,5 @@
-/* Fintech core and Banking docs pages. The screens come from screens.css, the stage card and facts from typography.css and space.css. */
+/* Fintech core and Banking docs pages. The screens come from screens.css, the facts from typography.css and space.css. */
 
-.ft-stage { overflow: hidden; }
-.ft-shot { display: grid; justify-items: center; min-inline-size: 0; padding: var(--space-16); --size-phone: calc(var(--space-56) * 16); }
-.ft-shot > .scr-fit { inline-size: 100%; }
-/* The Confirm dialog opens inside the example, not over the docs. */
-.ft-shot .scr-web { position: relative; isolation: isolate; }
-.ft-shot .scr-web > .overlay { z-index: var(--z-overlay); }
 .ft-slot { display: contents; }
 
 .ft-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--space-32) var(--space-16); --size-phone: calc(var(--space-56) * 16); }
@@ -21,7 +15,10 @@
 .ft-tools + .ft-pair { margin-block-start: var(--space-20); }
 
 .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-16); }
-.ft-grid > .scr-card { grid-template-rows: auto 1fr auto auto; }
+.ft-grid > .scr-card { grid-template: auto 1fr auto auto / minmax(0, 1fr); }
+/* A total in the millions takes its own line on a narrow phone. */
+.ft-grid .list-detail[data-style="total"] { flex-wrap: wrap; }
+.ft-grid .list-detail[data-style="total"] .list-detail-value { margin-inline-start: auto; }
 
 .ft-lines { container-type: inline-size; display: grid; }
 .ft-pair + .ft-lines { margin-block-start: var(--space-32); }
@@ -57,13 +54,18 @@
 .ft-part strong { color: var(--text-primary); font-family: var(--font-mono); font-size: var(--type-body-regular-size); font-weight: var(--font-weight-regular); line-height: var(--type-body-regular-line); }
 
 @media (max-width: 699px) {
-  .ft-shot { padding-inline: 0; }
-  :is([data-page="fintech"], [data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .ft-shot > .studio-device { zoom: 0.6; }
   :is([data-page="fintech"], [data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .ft-phone > .studio-device { zoom: 0.78; }
 }
 @media (max-width: 429px) {
-  :is([data-page="fintech"], [data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .ft-shot > .studio-device { zoom: 0.52; }
+  .scr-stage + .sp-facts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 389px) {
   :is([data-page="fintech"], [data-page="banking"], [data-page="dash"], [data-page="summary-confirm"]) .ft-phone > .studio-device { zoom: 0.7; }
 }
+
+/* The rule cards. */
+[data-page="fintech"] .ft-wrong .list-amount { color: var(--status-error-text); }
+[data-page="fintech"] .studio-ax-panel:has(> .input) { padding-block: var(--space-12); }
+[data-page="fintech"] .studio-ax-panel:has(> .pg-check) { padding: var(--space-20); }
+[data-page="fintech"] .studio-ax :is(.otp, .studio-ax-arabic) { inline-size: 100%; }
+[data-page="fintech"] .studio-ax .otp { max-inline-size: calc(var(--space-56) * 6); }

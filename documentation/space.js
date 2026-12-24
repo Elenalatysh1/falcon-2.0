@@ -5,7 +5,7 @@
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="space"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, target, panel, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
 
@@ -614,13 +614,20 @@
       const icons = withId("space-icons", section("Icon tiles", "Each icon size has its own tile."));
       icons.append(tiles());
       const dodont = withId("space-rules", section("Do and don't", "Three habits that keep spacing, height and corners the same in Figma and in the code."));
-      dodont.append(rules([
+      const dialog = (wrong) => {
+        const node = panel(window.createInput({ label: "Full name", value: "Sara Ahmed" }), window.createButton({ label: "Save", size: "md" }));
+        node.classList.add("sp-dd-dialog");
+        if (wrong) node.dataset.wrong = "true";
+        return node;
+      };
+      dodont.append(doDont(
+        ["Use the radius the component owns: radius/8 on fields, radius/20 on dialogs, pill on buttons.", dialog(false)],
+        ["Type a corner value like 14, or make up a corner for one screen.", dialog(true)],
+      ), rules([
         [true, "Use a space token for gaps and padding, like space/16."],
         [false, "Type a value that has no token, like 15."],
         [true, "Use size/control for the height of a button. It becomes 52 in the app by itself."],
         [false, "Type 44 as a button height. It stays 44 in the app."],
-        [true, "Use the radius the component owns: radius/8 on fields, radius/20 on dialogs, pill on buttons."],
-        [false, "Type a corner value like 14, or make up a corner for one screen."],
       ]));
       panes.overview.append(space, radius, stroke, sizes, icons, dodont);
 
@@ -719,10 +726,10 @@
       panes.code.append(code);
 
       /* Specs */
-      const specTable = (list) => table(["Token", "Value", "CSS variable", "For", "Used by"], list.map((token) => {
+      const specTable = (list) => table(["Token", "Value", "CSS variable", "For", "Used by", "Match"], list.map((token) => {
         const css = el("span", "ty-css");
         cssOf(token).forEach((name) => css.append(el("code", "", name)));
-        return [el("span", "ty-name", token.name), { text: shown(token), className: "mono ty-size" }, css, token.use, token.parts];
+        return [el("span", "ty-name", token.name), { text: shown(token), className: "mono ty-size" }, css, token.use, token.parts, { text: "✓", className: "studio-ok" }];
       }));
       [["Spacing", "All 20 steps, in px on the web, pt on iOS and dp on Android.", SPACE], ["Radius", "All 11 corners.", RADIUS], ["Stroke", "All 7 line weights.", STROKE], ...SIZES.map(([, title, sub, list]) => [title, sub, list])].forEach(([title, sub, list]) => {
         const block = section(title, sub);
@@ -752,16 +759,38 @@
       panes.specs.append(code2);
 
       /* Accessibility */
-      panes.accessibility.append(rows("Touch, zoom and focus", "What the sizes do for people.", [
-        ["Tap area", "At least 44 on iOS and the web, and 48 on Android. Keep the icon small and grow the area around it."],
-        ["Small controls", "Button S and XS, chips and badges are shorter than that. Give them empty space around, or use a larger size on a phone."],
-        ["Larger text", "On iOS and Android use the height as a minimum, so a button grows with the person's text size."],
-        ["Zoom on the web", "At 400% zoom the page is as narrow as a phone. Nothing may need sideways scrolling, so give panels a maximum width, not a fixed one."],
-        ["Focus", "The ring is stroke/focus. Leave room for it, and never cut it off with a hidden overflow."],
-        ["Lines", "Do not use stroke/0-5 as the only sign of something. It can disappear on a low-density screen."],
+      const button = (options) => window.createButton({ label: "Continue", variant: "primary", ...options });
+      const more = () => window.createButton({ label: "More", icon: "more", iconOnly: true, variant: "secondary", size: "sm" });
+      const clear = el("div", "studio-ax-pair sp-ax-room");
+      clear.append(window.createButton({ label: "Copy", variant: "secondary", size: "xs" }), window.createButton({ label: "Share", variant: "secondary", size: "xs" }));
+      const bigger = button({ size: "lg" });
+      bigger.classList.add("sp-ax-larger");
+      const cut = el("div", "sp-ax-cut");
+      cut.append(button({ size: "md", state: "focus" }));
+      const notice = (width) => {
+        const node = el("div", "sp-ax-screen");
+        node.dataset.width = width;
+        node.append(window.createFeedback({ kind: "alert", tone: "info", title: "New fees", description: "They start on 1 January." }));
+        return node;
+      };
+      const line = (weight) => panel(window.createListItem({ title: "Payment" }), window.createDivider({ tone: "strong", weight }), window.createListItem({ title: "Refund" }));
+      panes.accessibility.append(access("What the sizes do for touch, zoom and focus.", [
+        ["Touch target", "At least 44 on iOS and the web, and 48 on Android. Keep the icon small and grow the area around it.",
+          [[target(more(), "ios"), "iOS and web", "44 × 44"], [target(more(), "android"), "Android", "48 × 48 dp"]]],
+        ["Small controls", "Button S and XS, chips and badges are shorter than that. Give them empty space around, or use a larger size on a phone.",
+          [[clear, "Button XS, 28 high", "Space around it"], [button({ size: "lg" }), "On a phone", "Button L, 52 high"]]],
+        ["Larger text", "On iOS and Android use the height as a minimum, so a button grows with the person's text size.",
+          [[button({ size: "lg" }), "Usual text size", "52 high"], [bigger, "Larger text", "Taller, never cut"]], { stack: true }],
+        ["Zoom on the web", "At 400% zoom the page is as narrow as a phone. Nothing may need sideways scrolling, so give panels a maximum width, not a fixed one.",
+          [[notice("wide"), "100%", "As wide as it needs"], [notice("narrow"), "400%", "Shrinks with the page"]], { stack: true }],
+        ["Focus", "The ring is stroke/focus. Leave room for it, and never cut it off with a hidden overflow.",
+          [[button({ size: "md", state: "focus" }), "Room around it", "The ring shows"], [cut, "Hidden overflow", "The ring is cut"]]],
+        ["Lines", "Do not use stroke/0-5 as the only sign of something. It can disappear on a low-density screen.",
+          [[line("regular"), "stroke/default", "1 px, always there"], [line("hairline"), "stroke/0-5", "0.5 px, can disappear"]], { stack: true }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab shows each rule on real components. New: a drawn Do and Don't for corners, and a Match column in Specs. Every value there is the same in Figma and in the code."],
         ["2026-12-24", "Figma", "The checkbox has corners of 4 again. No component uses radius/5 now."],
         ["2026-12-24", "Code", "The checkbox and the shortcut key in the search field have the same corners."],
         ["2026-12-22", "Code", "Every spacing, size, radius, stroke and opacity variable now has the same name as in Figma. The old names are in the table below."],

@@ -33,8 +33,7 @@
   line-height: var(--type-body-small-line);
 }
 
-.ld-trio,
-.ld-phones {
+.ld-trio {
   display: grid;
   gap: var(--space-12);
   align-items: start;
@@ -42,10 +41,6 @@
 
 .ld-trio {
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 4 + var(--space-32) + var(--space-4)), 1fr));
-}
-
-.ld-phones {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 5 + var(--space-20)), 1fr));
 }
 
 .ld-stack {
@@ -59,12 +54,6 @@
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: var(--space-12);
   align-items: start;
-}
-
-.ld-home {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
 }
 
 .ld-part p {
@@ -179,8 +168,7 @@
   justify-content: flex-end;
 }
 
-.ld-reload,
-.ld-btn {
+.ld-reload {
   margin: 0;
   border: 0;
   font-family: inherit;
@@ -500,8 +488,7 @@
   --spin-arc: var(--text-tertiary);
 }
 
-.ld-spin[hidden],
-.ld-btn-spin[hidden] {
+.ld-spin[hidden] {
   display: none;
 }
 
@@ -615,83 +602,6 @@
   align-items: center;
 }
 
-.ld-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-}
-
-.ld-btn[data-variant="primary"] {
-  position: relative;
-  height: var(--space-48);
-  min-width: calc(var(--space-56) * 3 + var(--space-12));
-  padding: 0 var(--space-24);
-  border-radius: var(--radius-pill);
-  background: var(--gradient-primary);
-  color: var(--text-on-action);
-  --icon-secondary: currentColor;
-  font-size: var(--type-body-regular-size);
-  font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-brand);
-}
-
-.ld-btn[data-variant="secondary"] {
-  height: var(--size-control-fixed);
-  min-width: var(--size-segment-large);
-  padding: 0 var(--space-20);
-  border: var(--stroke-default) solid var(--border-button);
-  border-radius: var(--radius-pill);
-  background: var(--background-primary);
-  color: var(--text-primary);
-  --icon-secondary: var(--text-tertiary);
-  font-size: var(--type-compact-size);
-  font-weight: var(--font-weight-medium);
-}
-
-.ld-btn[data-variant="icon"] {
-  width: var(--size-control-fixed);
-  height: var(--size-control-fixed);
-  border: var(--stroke-default) solid var(--border-button);
-  border-radius: var(--radius-pill);
-  background: var(--background-primary);
-  color: var(--text-primary);
-  --icon-secondary: var(--text-tertiary);
-}
-
-.ld-btn[data-busy="true"] {
-  cursor: progress;
-}
-
-.ld-btn[data-variant="primary"][data-busy="true"] .ld-btn-label {
-  opacity: 0;
-}
-
-.ld-btn[data-variant="primary"] .ld-btn-spin {
-  position: absolute;
-}
-
-.ld-btn-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-
-.ld-btn .hala-icon,
-.ld-btn-label .hala-icon {
-  width: var(--size-icon-inline);
-  height: var(--size-icon-inline);
-}
-
-.ld-btn[data-variant="icon"] .hala-icon {
-  width: var(--size-check);
-  height: var(--size-check);
-}
-
-.ld-btn[data-busy="true"][data-variant="icon"] .hala-icon {
-  animation: ld-spin var(--motion-spin) linear infinite;
-}
-
 .ld-field {
   height: var(--size-input);
   border: var(--stroke-default) solid var(--border-input);
@@ -719,8 +629,18 @@
   font-size: var(--type-input-size);
 }
 
+/* One line at every width. On a small phone the digits step down, so the whole IBAN shows. */
 .ld-field b[data-mono="true"] {
   font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .ld-field b[data-mono="true"] { font-size: var(--type-caption-size); word-spacing: calc(var(--space-2) * -1); }
+}
+@media (max-width: 380px) {
+  .ld-field b[data-mono="true"] { font-size: var(--type-overline-size); }
 }
 
 .ld-menu {
@@ -741,169 +661,6 @@
 
 .ld-option .ld-lines {
   flex: 1;
-}
-
-.ld-phone-card {
-  gap: var(--space-12);
-  padding: var(--space-20);
-}
-
-.ld-phone {
-  height: calc(var(--space-56) * 10);
-  border-radius: calc(var(--space-32) + var(--space-4));
-  background: var(--background-subtle);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.ld-phone[data-pad="true"] {
-  padding: var(--size-control-mobile) var(--pad-card-mobile) var(--pad-card-mobile);
-  gap: var(--space-12);
-}
-
-.ld-hello {
-  margin: 0;
-  color: var(--text-tertiary);
-  font-size: var(--type-hint-size);
-}
-
-.ld-company {
-  margin: 0;
-  font-size: var(--type-body-regular-line);
-  font-weight: var(--font-weight-bold);
-}
-
-.ld-balance {
-  border-radius: var(--radius-24);
-  background: var(--background-primary);
-  padding: var(--space-20);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.ld-balance .ld-hello {
-  font-size: var(--type-hint-size);
-}
-
-.ld-balance strong {
-  font-family: var(--font-mono);
-  font-size: var(--type-number-large-size);
-  font-weight: var(--type-number-large-weight);
-  letter-spacing: var(--type-number-large-tracking);
-  line-height: var(--type-number-large-line);
-}
-
-.ld-chips {
-  display: flex;
-  gap: var(--space-8);
-}
-
-.ld-chips span {
-  flex: 1;
-  height: var(--size-md);
-  border-radius: var(--radius-pill);
-  background: var(--background-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--type-hint-size);
-  font-weight: var(--font-weight-medium);
-}
-
-.ld-block-title {
-  margin: var(--space-4) 0 0;
-  font-size: var(--type-label-medium-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-.ld-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.ld-rows[data-dim="true"] {
-  opacity: var(--opacity-60);
-  padding: 0 var(--pad-card-mobile);
-}
-
-.ld-mrow {
-  border-radius: var(--radius-16);
-  background: var(--background-primary);
-  padding: var(--space-12) var(--pad-input-x);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.ld-mavatar {
-  width: var(--size-md);
-  height: var(--size-md);
-  border-radius: var(--radius-pill);
-  background: var(--background-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-size: var(--type-hint-size);
-  font-weight: var(--font-weight-semibold);
-}
-
-.ld-mrow div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-day);
-}
-
-.ld-mrow strong {
-  font-size: var(--type-label-medium-size);
-  font-weight: var(--font-weight-medium);
-}
-
-.ld-mrow em {
-  font-style: normal;
-  color: var(--text-tertiary);
-  font-size: var(--type-caption-size);
-}
-
-.ld-mamt {
-  font-family: var(--font-mono);
-  font-size: var(--type-number-medium-size);
-  font-weight: var(--font-weight-medium);
-}
-
-.ld-phone-title {
-  margin: 0;
-  padding: var(--size-control-mobile) var(--pad-card-mobile) var(--space-8);
-  font-size: var(--type-number-drawer-size);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--type-title-xlarge-tracking);
-}
-
-.ld-pull {
-  height: var(--space-56);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ld-more {
-  height: calc(var(--space-56) + var(--space-8));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-12);
-  color: var(--text-tertiary);
-  font-size: var(--type-body-small-size);
-}
-
-.ld-phone[data-end="true"] {
-  justify-content: flex-end;
-  padding: var(--pad-card-mobile);
 }
 
 .ld-timeline {
@@ -946,8 +703,7 @@
   line-height: var(--type-overline-line);
 }
 
-.ld-reload:focus-visible,
-.ld-btn:focus-visible {
+.ld-reload:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--space-4);
 }
@@ -985,13 +741,8 @@
 }
 [data-reduce-motion="true"] :is(.ld-bone, .ld-dot, .ld-bar-fill) { animation: none; }
 
-.ld-btn .list-amount,
 .ld-kpi .list-amount,
-.ld-fact .list-amount,
-.ld-balance .list-amount { color: inherit; }
-.ld-btn .list-amount { font-size: inherit; line-height: inherit; }
-.ld-balance strong .list-amount { font-size: inherit; line-height: inherit; font-weight: inherit; }
-.ld-balance strong .list-amount { --amount-sign: var(--type-number-large-size); --amount-line: var(--type-number-large-line); }
+.ld-fact .list-amount { color: inherit; }
 .ld-amt .list-amount[data-kind="credit"] { color: var(--status-credit); }
 /* The checkbox keeps its square when a row is narrow. */
 .ld-skeleton[data-shape="table-row"] .ld-bone:first-child { flex: none; }

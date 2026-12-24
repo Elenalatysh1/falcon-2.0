@@ -33,3 +33,11 @@
 
 .sc-done { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: 500px; margin-inline: auto; }
 [data-page="summary-confirm"] .scr-card { grid-template-columns: minmax(0, 1fr); }
+
+/* Accessibility cards */
+.sc-ax-focus { outline: var(--focus-ring); outline-offset: var(--space-4); }
+[data-page="summary-confirm"] .studio-ax-slot > .scr-card { inline-size: 100%; }
+[data-page="summary-confirm"] .studio-ax-slot > .ca-dialog { position: static; inline-size: 100%; max-block-size: none; overflow: hidden; border-radius: var(--radius-20); box-shadow: none; text-align: start; }
+@media (max-width: 600px) {
+  [data-page="summary-confirm"] .studio-ax-vis[data-stack="true"] { padding-inline: var(--space-12); }
+}

@@ -60,9 +60,11 @@
   font-family: var(--font-mono);
   font-size: var(--type-number-medium-size);
   line-height: var(--type-number-medium-line);
+  font-weight: var(--type-number-medium-weight);
 }
 
 .ch-empty { min-height: var(--chart-empty); }
+.ch-card[data-platform="web"] .ch-empty { min-height: calc(var(--chart-empty) + var(--space-20)); }
 .ch-empty strong,
 .ch-empty p { text-align: center; text-wrap: balance; }
 
@@ -186,7 +188,7 @@
 .ch-bar[data-state="muted"] .ch-part[data-series="online"],
 .ch-bar[data-state="muted"] .ch-part[data-series="pos"] { background: var(--chart-bar-muted); }
 .ch-bar[data-series="pair"][data-state="muted"] .ch-part { opacity: 0.35; }
-.ch-bar[data-series="pair"][data-state="selected"] { background: var(--background-subtle); }
+.ch-bar[data-series="pair"][data-state="selected"] { border-radius: var(--radius-4); background: var(--background-subtle); }
 
 /* The value of the tapped or hovered bar, above it. */
 .ch-tip {
@@ -231,7 +233,7 @@
   position: absolute;
   inset-inline: 0;
   inset-block-end: var(--ch-avg, 50%);
-  border-block-start: var(--stroke-focus) dashed var(--chart-average);
+  border-block-start: var(--border-width-step) dashed var(--chart-average);
   pointer-events: none;
 }
 
@@ -341,6 +343,7 @@
   overflow: hidden;
   font-size: var(--type-body-medium-size);
   line-height: var(--type-body-medium-line);
+  font-weight: var(--type-body-medium-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -354,10 +357,10 @@
   flex-wrap: wrap;
   min-height: var(--size-input);
   padding-block: 0;
-  border-block-end: var(--stroke-default) solid var(--border-quiet);
+  border-block-start: var(--stroke-default) solid var(--border-quiet);
 }
 
-.ch-rank[data-style="stacked"] { min-height: var(--size-input); border-block-end: var(--stroke-default) solid var(--border-quiet); }
+.ch-rank[data-style="stacked"] { min-height: var(--size-input); border-block-start: var(--stroke-default) solid var(--border-quiet); }
 
 /* Sparkline: the shape of a trend, no axes. */
 .ch-spark {
@@ -368,7 +371,7 @@
   overflow: visible;
 }
 
-.ch-spark-area { fill: var(--chart-1); fill-opacity: 0.18; stroke: none; }
+.ch-spark-area { fill: var(--chart-1); fill-opacity: 0.16; stroke: none; }
 .ch-spark-line { fill: none; stroke: var(--chart-1); stroke-width: var(--stroke-focus); stroke-linecap: round; stroke-linejoin: round; }
 .ch-spark[data-tone="negative"] .ch-spark-area { fill: var(--error); }
 .ch-spark[data-tone="negative"] .ch-spark-line { stroke: var(--error); }
@@ -431,6 +434,7 @@
 }
 
 .ch-line-axis {
+  container-type: inline-size;
   display: flex;
   justify-content: space-between;
   color: var(--text-tertiary);
@@ -440,6 +444,11 @@
 }
 
 .ch-line:lang(ar) .ch-line-axis { font-family: var(--font-arabic); }
+
+/* A narrow chart names every second date, back from the last, so two dates never touch. */
+@container (max-width: 320px) {
+  :is(.ch-line-axis, .ch-line-dates) span:nth-last-child(even) { visibility: hidden; }
+}
 
 /* Not in Figma, kept from the earlier page: cash flow, balance line, spark rows, category meter. */
 .ch-kicker {
@@ -660,6 +669,7 @@
 .ch-line-hit:focus-visible { outline: var(--focus-ring); }
 
 .ch-line-dates {
+  container-type: inline-size;
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;

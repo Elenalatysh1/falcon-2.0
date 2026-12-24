@@ -25,8 +25,8 @@
 
   const words = {
     en: {
+      menu: "Command menu",
       placeholder: "Search or type a command…",
-      scoped: (scope) => `Search ${scope.toLowerCase()}…`,
       search: "Search",
       mobile: "Search Hala",
       entry: { web: "Search or jump to…", mobile: "Search or jump to…" },
@@ -39,14 +39,17 @@
       noResults: (q) => `No results for "${q}"`,
       hint: "Try a name, IBAN, amount or the last 4 card digits.",
       support: (q) => `Ask support about "${q}"`,
+      starting: (name) => `Starting: ${name}`,
+      opening: (name) => `Opening: ${name}`,
+      chat: "Opening chat with support",
       action: "Action",
       remove: (scope) => `Remove scope: ${scope}`,
       groups: { SUGGESTED: "Suggested" },
       scopes: {},
     },
     ar: {
+      menu: "قائمة الأوامر",
       placeholder: "ابحث أو اكتب أمراً…",
-      scoped: () => "ابحث أو اكتب أمراً…",
       search: "بحث",
       mobile: "ابحث في هلا",
       entry: { web: "ابحث أو انتقل إلى…", mobile: "ابحث أو انتقل إلى…" },
@@ -59,6 +62,9 @@
       noResults: (q) => `لا نتائج لـ "${q}"`,
       hint: "جرّب اسماً أو آيباناً أو مبلغاً أو آخر 4 أرقام من البطاقة.",
       support: (q) => `اسأل الدعم عن "${q}"`,
+      starting: (name) => `جارٍ البدء: ${name}`,
+      opening: (name) => `جارٍ الفتح: ${name}`,
+      chat: "جارٍ فتح المحادثة مع الدعم",
       action: "إجراء",
       remove: (scope) => `إزالة النطاق: ${scope}`,
       groups: {
@@ -83,21 +89,21 @@
     { group: "ACTIONS", title: "Create virtual card", icon: "credit-card", mobileIcon: "plus", mobileSub: ["For online payments", "للدفع عبر الإنترنت"], kbd: ["C"], tone: "brand", suggest: true, ar: ["إنشاء بطاقة افتراضية"] },
     { group: "ACTIONS", title: "Add beneficiary", icon: "user-plus", mobileIcon: "plus", mobileSub: ["Name and IBAN", "الاسم والآيبان"], tone: "brand", suggest: true, ar: ["إضافة مستفيد"] },
     { group: "ACTIONS", title: "Freeze a card", sub: "Pick which card next", icon: "snowflake", tone: "error", start: true, ar: ["تجميد بطاقة", "اختر البطاقة بعدها"] },
-    { group: "ACTIONS", title: "Order POS terminals", icon: "smartphone", tone: "brand" },
+    { group: "ACTIONS", title: "Order POS terminals", icon: "smartphone", tone: "brand", ar: ["طلب أجهزة نقاط بيع"] },
     { group: "GO TO", title: "Dashboard", icon: "category", kbd: ["G", "D"], start: true, ar: ["لوحة التحكم"] },
-    { group: "GO TO", title: "Transactions", icon: "arrow-left-right", kbd: ["G", "T"] },
-    { group: "GO TO", title: "Cards", icon: "credit-card", kbd: ["G", "C"] },
-    { group: "GO TO", title: "Settings & Preferences", icon: "settings" },
+    { group: "GO TO", title: "Transactions", icon: "arrow-left-right", kbd: ["G", "T"], ar: ["العمليات"] },
+    { group: "GO TO", title: "Cards", icon: "credit-card", kbd: ["G", "C"], ar: ["البطاقات"] },
+    { group: "GO TO", title: "Settings & Preferences", icon: "settings", ar: ["الإعدادات والتفضيلات"] },
     { group: "PEOPLE", title: "Nour Trading", sub: "Beneficiary · SA03 •• 6080", initials: "NT", scope: "People", ar: ["نور للتجارة", "مستفيد · SA03 •• 6080"] },
-    { group: "PEOPLE", title: "Khalid Al-Harbi", sub: "Beneficiary · SA44 •• 7519", initials: "KH", scope: "People", ar: ["خالد الحربي", "مستفيد · SA44 •• 7519"] },
-    { group: "PEOPLE", title: "Omar Bakr", sub: "Team · Accountant", initials: "OB", scope: "People" },
-    { group: "TRANSACTIONS", title: "Nour Trading", sub: "Today 09:30 · Transfer · Pending", mobileSub: ["09:30 · Transfer · Pending"], initials: "NT", amount: -25000, suggest: true, scope: "Transactions", ar: ["نور للتجارة", "اليوم 09:30 · تحويل · معلّق"] },
-    { group: "TRANSACTIONS", title: "Al Baik · Olaya", sub: "Today 12:41 · mada", initials: "AB", amount: 86.25, scope: "Transactions" },
-    { group: "TRANSACTIONS", title: "Careem", sub: "Yesterday · Visa •• 4417", initials: "CA", amount: -38.5, scope: "Transactions" },
+    { group: "PEOPLE", title: "Khalid Al-Harbi", sub: "Beneficiary · SA44 •• 5303", initials: "KH", scope: "People", ar: ["خالد الحربي", "مستفيد · SA44 •• 5303"] },
+    { group: "PEOPLE", title: "Omar Bakr", sub: "Team · Accountant", initials: "OB", scope: "People", ar: ["عمر بكر", "الفريق · محاسب"] },
+    { group: "TRANSACTIONS", title: "Nour Trading", sub: "Today 09:30 · Transfer · Pending", mobileSub: ["Today 09:30 · Pending", "اليوم 09:30 · معلّق"], initials: "NT", amount: -25000, suggest: true, scope: "Transactions", ar: ["نور للتجارة", "اليوم 09:30 · تحويل · معلّق"] },
+    { group: "TRANSACTIONS", title: "Al Baik · Olaya", sub: "Today 12:41 · mada", initials: "AB", amount: 86.25, scope: "Transactions", ar: ["البيك · العليا", "اليوم 12:41 · مدى"] },
+    { group: "TRANSACTIONS", title: "Careem", sub: "Today 08:15 · Visa •• 2086", initials: "CA", amount: 38.5, scope: "Transactions", ar: ["كريم", "اليوم 08:15 · فيزا \u200e•• 2086"] },
     { group: "CARDS", title: "Marketing card", sub: "Virtual · •• 4417 · Active", icon: "credit-card", scope: "Cards", ar: ["بطاقة التسويق", "افتراضية · \u200e•• 4417 · نشطة"] },
     { group: "CARDS", title: "Operations card", sub: "Physical · •• 2086 · Frozen", icon: "credit-card", scope: "Cards", ar: ["بطاقة العمليات", "فعلية · \u200e•• 2086 · مجمّدة"] },
     { group: "DOCUMENTS", title: "September statement", sub: "Main account · PDF", icon: "document-text", scope: "Documents", ar: ["كشف سبتمبر", "الحساب الرئيسي · PDF"] },
-    { group: "DOCUMENTS", title: "CR certificate", sub: "Uploaded 3 Mar 2026", icon: "document-text", scope: "Documents" },
+    { group: "DOCUMENTS", title: "CR certificate", sub: "Uploaded 3 Mar 2026", icon: "document-text", scope: "Documents", ar: ["السجل التجاري", "رُفع في 3 مارس 2026"] },
   ];
 
   function pascal(kebab) {
@@ -139,7 +145,7 @@
     if (item.initials) {
       const initials = initialsOf(item, lang);
       return window.createAvatar
-        ? window.createAvatar({ initials, tone: 1, size: "s" })
+        ? window.createAvatar({ initials, tone: window.companyTint?.(item.title) || 1, size: "s" })
         : el("span", "command-menu-tile", initials);
     }
     const name = (mobile && item.mobileIcon) || item.icon;
@@ -181,8 +187,14 @@
     copy.append(title);
     const sub = subOf(item, lang, variant) || (variant === "mobile" && item.group === "ACTIONS" ? t.action : "");
     if (sub) {
-      const line = el("span", "command-menu-sub", sub);
+      const line = el("span", "command-menu-sub");
       line.dir = "auto";
+      /* A masked number reads left to right and moves to a new line as one piece. */
+      sub.split(/((?:SA\d+ )?•• \d+)/).forEach((part) => {
+        const number = part.includes("••") ? el("bdi", "command-menu-number", part) : part;
+        if (number.nodeType) number.dir = "ltr";
+        line.append(number);
+      });
       copy.append(line);
     }
     node.append(leading(item, variant === "mobile", lang), copy);
@@ -238,7 +250,7 @@
     root.dir = lang === "ar" ? "rtl" : "ltr";
     if (variant === "web") {
       root.setAttribute("role", "dialog");
-      root.setAttribute("aria-label", options.label || "Command menu");
+      root.setAttribute("aria-label", options.label || t.menu);
     }
 
     const field = el("div", "command-menu-field");
@@ -250,6 +262,7 @@
     const input = el("input", "command-menu-input");
     input.type = "text";
     input.autocomplete = "off";
+    if (variant === "mobile") input.enterKeyHint = "search";
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "true");
@@ -312,7 +325,7 @@
     }
 
     function run(item) {
-      if (lang === "en") status = `${item.group === "ACTIONS" ? "Starting" : "Opening"}: ${item.title}`;
+      status = (item.group === "ACTIONS" ? t.starting : t.opening)(titleOf(item, lang));
       if (options.onRun) options.onRun(item, status);
       paint();
     }
@@ -355,7 +368,7 @@
       const busy = Boolean(options.loading) || q.length === 1;
       if (active > list.length - 1) active = Math.max(0, list.length - 1);
       if (input.value !== query) input.value = query;
-      input.placeholder = scope && variant === "web" ? t.scoped(scope) : variant === "mobile" ? t.mobile : t.placeholder;
+      input.placeholder = variant === "mobile" ? t.mobile : t.placeholder;
       if (spin) spin.dataset.on = busy ? "true" : "false";
       scopeHost.hidden = !scope || variant === "mobile";
       if (scope) {
@@ -377,7 +390,7 @@
           const support = window.createButton({ label: t.support(query), variant: "secondary", size: "sm" });
           support.classList.add("command-menu-support");
           support.addEventListener("click", () => {
-            if (lang === "en") status = "Opening chat with support";
+            status = t.chat;
             paint();
           });
           empty.append(support);

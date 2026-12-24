@@ -9,10 +9,10 @@
     ar: ["المستفيد", "المبلغ", "المراجعة", "الموافقة", "التأكيد"],
   };
   const METERS = [
-    ["Normal", { spent: 12000, limit: 20000, note: { en: "Resets 1 Nov", ar: "يتجدد 1 نوفمبر" } }],
-    ["Near limit", { spent: 18000, limit: 20000 }],
-    ["Over limit", { spent: 21200, limit: 20000 }],
-    ["Frozen", { spent: 12000, limit: 20000, status: "frozen" }],
+    ["Normal", { spent: 12000, limit: 20000, note: { en: "Resets 1 Nov", ar: "يتجدد 1 نوفمبر" } }, "Under 80% of the limit. Says what is left."],
+    ["Near limit", { spent: 18000, limit: 20000 }, "80% to 100% used. Amber, with a warning icon."],
+    ["Over limit", { spent: 21200, limit: 20000 }, "More than the limit. Red, and says by how much."],
+    ["Frozen", { spent: 12000, limit: 20000, status: "frozen" }, "The card is frozen, so nothing can be spent."],
   ];
   const CHECKLIST = {
     en: [
@@ -31,6 +31,11 @@
   const TONES = [["Brand", "brand"], ["Warning", "warning"], ["Error", "error"], ["Neutral", "neutral"]];
   const SIZES = { S: "s", M: "m", L: "l" };
 
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  };
   const mount = (name) => page.querySelector(`[data-pg="${name}"]`);
   const box = (node, className) => {
     const wrap = el("div", className ? `pgd-fill ${className}` : "pgd-fill");
@@ -38,7 +43,7 @@
     return wrap;
   };
 
-  const meter = (spec, lang = "en") => createSpendMeter({ spent: spec.spent, limit: spec.limit, status: spec.status, note: spec.note && spec.note[lang], lang });
+  const meter = (spec, lang = "en") => createSpendMeter({ label: spec.label, spent: spec.spent, limit: spec.limit, status: spec.status, note: spec.note && spec.note[lang], lang });
   const checklist = (options = {}) => createProgressChecklist({ ...options, steps: CHECKLIST[options.lang || "en"] });
   const stepper = (current, lang = "en", count = 4) => createStepper({ steps: STEPS[lang].slice(0, count), current, lang, label: lang === "ar" ? "خطوات التحويل" : "Transfer steps" });
 
@@ -94,8 +99,8 @@
 
   function fillMeter() {
     mount("meter").append(lines([
-      ...METERS.map(([name, spec]) => [name, box(meter(spec), "pgd-meter")]),
-      ["Arabic", rtl(box(meter(METERS[0][1], "ar"), "pgd-meter"))],
+      ...METERS.map(([name, spec, note]) => [label(name, note), box(meter(spec), "pgd-meter")]),
+      ...METERS.map(([name, spec]) => [`Arabic · ${name}`, rtl(box(meter(spec, "ar"), "pgd-meter"))]),
     ]));
   }
 
@@ -104,6 +109,7 @@
       ["Try it", box(liveChecklist(), "pgd-meter")],
       ["Horizontal", box(checklist({ layout: "horizontal" }), "pgd-desk")],
       ["Arabic", rtl(box(checklist({ lang: "ar" }), "pgd-meter"))],
+      ["Arabic · Horizontal", rtl(box(checklist({ lang: "ar", layout: "horizontal" }), "pgd-desk"))],
     ]));
   }
 
@@ -131,50 +137,85 @@
   function fillMarker() {
     const markers = el("div", "pgd-markers");
     ["done", "current", "upcoming", "error", "scheduled"].forEach((status) => markers.append(createStepMarker({ status, number: 1 })));
-    const step = (status) => {
+    const words = {
+      en: { title: "Activate your card", description: "Tap Activate when the card arrives.", current: "Activate", error: "Try again" },
+      ar: { title: "فعّل بطاقتك", description: "اضغط تفعيل عند وصول البطاقة.", current: "تفعيل", error: "أعد المحاولة" },
+    };
+    const step = (status, lang = "en") => {
+      const { title, description, ...actions } = words[lang];
       const list = createProgressChecklist({
+        lang,
         steps: [
-          { title: "Activate your card", description: "Tap Activate when the card arrives.", status, action: status === "current" ? "Activate" : status === "error" ? "Try again" : undefined },
+          { title, description, status, action: actions[status] },
           { title: "", status: "upcoming" },
         ],
       });
-      const only = el("ol", "pg-check-steps");
-      only.append(list.querySelector(".pg-check-step"));
-      return only;
+      /* One step inside its own list, which sets the language and the font. */
+      list.querySelector(".pg-check-head").remove();
+      list.querySelector(".pg-check-step + .pg-check-step").remove();
+      return list;
     };
+    const statuses = [
+      ["Done", "done", "Finished. A green check."],
+      ["Current", "current", "The step to do now. It is the one with the main action."],
+      ["Upcoming", "upcoming", "Not started yet. The title is quiet."],
+      ["Error", "error", "Something went wrong. The person can try again."],
+      ["Scheduled", "scheduled", "Will happen by itself on a set date."],
+    ];
     mount("marker").append(lines([
       ["Status", markers],
-      ...[["Done", "done"], ["Current", "current"], ["Upcoming", "upcoming"], ["Error", "error"], ["Scheduled", "scheduled"]].map(([name, status]) => [name, box(step(status), "pgd-meter")]),
+      ...statuses.map(([name, status, note]) => [label(name, note), box(step(status), "pgd-meter")]),
+      ...statuses.map(([name, status]) => [`Arabic · ${name}`, rtl(box(step(status, "ar"), "pgd-meter"))]),
     ]));
   }
 
-  function phone(title, body, lang = "en") {
-    const screen = el("div", "lst-phone pgd-device");
-    screen.lang = lang;
-    const bar = el("div", "lst-phone-bar");
-    bar.append(el("span", "lst-phone-large", title));
-    const scroll = el("div", "lst-phone-scroll pgd-phone");
-    scroll.append(...[].concat(body));
-    screen.append(bar, scroll);
-    return screen;
-  }
+  const MOBILE = {
+    en: {
+      send: "Send money", next: "Continue", limits: "Card limits", activate: "Activate card",
+      cards: ["Purchase card •• 3399", "Marketing card •• 4417", "Travel card •• 7731"],
+      details: [["To", "Almarai Supply Co."], ["Amount", 2500], ["From", "Main account •• 7519"], ["Arrives", "Today, before 5 pm"], ["Reference", "INV-2026-1043"]],
+    },
+    ar: {
+      send: "إرسال أموال", next: "متابعة", limits: "حدود البطاقات", activate: "تفعيل البطاقة",
+      cards: ["بطاقة المشتريات \u200e•• 3399", "بطاقة التسويق \u200e•• 4417", "بطاقة السفر \u200e•• 7731"],
+      details: [["إلى", "شركة المراعي للتوريد"], ["المبلغ", 2500], ["من", "الحساب الرئيسي \u200e•• 7519"], ["الوصول", "اليوم، قبل 5 مساءً"], ["الرقم المرجعي", "INV-2026-1043"]],
+    },
+  };
+  const card = (...nodes) => {
+    const node = el("section", "scr-card");
+    node.append(...nodes);
+    return node;
+  };
+  const SCREENS = {
+    stepper: (lang, t) => ({
+      title: t.send,
+      body: [stepper(2, lang), card(createDetails(t.details.map(([name, value]) => ({ label: name, value, style: typeof value === "number" ? "amount" : "text" }))))],
+      footer: [window.halaScreens.actionBar({ actions: [createButton({ label: t.next, variant: "primary", size: "lg" })] })],
+    }),
+    meters: (lang, t) => ({ title: t.limits, body: t.cards.map((name, index) => card(meter({ ...METERS[index][1], label: name }, lang))) }),
+    checklist: (lang, t) => ({ title: t.activate, body: [card(checklist({ lang }))] }),
+  };
 
+  /* The screens load after this script. Each phone follows the platform and the theme of the page. */
   function fillMobile() {
-    const details = createDetails([
-      { label: "To", value: "Almarai Supply Co." },
-      { label: "Amount", style: "amount", value: 2500 },
-      { label: "From", value: "Main account •• 1951" },
-      { label: "Arrives", value: "Today, before 5 pm" },
-      { label: "Reference", value: "INV-2026-1043" },
-    ]);
-    const stack = el("div", "pgd-stack");
-    METERS.slice(0, 3).forEach(([, spec]) => stack.append(meter(spec)));
-    mount("mobile").append(lines([
-      ["Stepper", phone("Send money", [stepper(2), details])],
-      ["Spend meters", phone("Card limits", stack)],
-      ["Checklist", phone("Activate card", checklist())],
-      ["Arabic", rtl(phone("إرسال أموال", stepper(2, "ar"), "ar"))],
-    ]));
+    const scroll = document.querySelector(".docs-scroll");
+    const modes = { platform: scroll?.dataset.platform, theme: scroll?.dataset.theme || "light" };
+    const painters = [];
+    const phone = (name, lang) => {
+      const host = el("div", "pgd-phone");
+      painters.push(() => {
+        const { title, ...screen } = SCREENS[name](lang, MOBILE[lang]);
+        host.replaceChildren(window.halaScreens.phone({ lang, theme: modes.theme, platform: modes.platform === "android" ? "android" : "ios", bar: { type: "standard", title }, ...screen }));
+      });
+      return host;
+    };
+    mount("mobile").append(lines([["Stepper", "stepper"], ["Spend meters", "meters"], ["Checklist", "checklist"]].map(([name, key]) => [label(name, "English and Arabic"), phone(key, "en"), phone(key, "ar")])));
+    const paint = () => painters.forEach((draw) => draw());
+    paint();
+    document.addEventListener("docs:modes", ({ detail }) => {
+      Object.assign(modes, { platform: detail.platform, theme: detail.theme });
+      paint();
+    });
   }
 
   fillStepper();
@@ -183,5 +224,6 @@
   fillBar();
   fillRing();
   fillMarker();
-  fillMobile();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fillMobile);
+  else fillMobile();
 })();

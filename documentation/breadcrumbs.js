@@ -49,17 +49,21 @@
   mount("depth").append(lines([
     ...depths.map(([name, note, en]) => [label(name, note), createBreadcrumbs({ items: path(...en) })]),
     [label("Back", "Narrow web: chevron and parent"), createBreadcrumbs({ items: path("Home", "Review"), back: true })],
+    arRow("Arabic · 2 levels", arTrail(["الرئيسية", "مراجعة"])),
     arRow("Arabic · 3 levels", arTrail(["الرئيسية", "التحويلات", "مراجعة"])),
+    arRow("Arabic · 4 levels", arTrail(["الرئيسية", "المدفوعات", "التحويلات", "مراجعة"])),
     arRow("Arabic · collapsed", arTrail(["الرئيسية", "المدفوعات", "المحلية", "التحويلات", "مراجعة"])),
     arRow("Arabic · back", arTrail(["الرئيسية", "مراجعة"], true)),
   ]));
 
-  mount("header").append(createBreadcrumbHeader());
+  mount("header").append(createBreadcrumbHeader(), rtl(createBreadcrumbHeader({ locale: "ar" })));
 
   mount("long").append(lines([
     [label("Collapsed middle", "Full path: Dashboard › Accept payments › POS › Jeddah Corniche › Terminal T-0412"), createBreadcrumbs({ items: path("Dashboard", "Accept payments", "POS", "Jeddah Corniche", "Terminal T-0412") })],
     [label("Truncated name", "Hover the middle crumb to see the full name."), createBreadcrumbs({ items: path("Transfers", "Khamis Arabia Trading and Contracting Company", "TRF-88213") })],
     [label("Home icon", "Show home icon on the first step."), createBreadcrumbs({ items: [{ label: "Home", home: true, onClick: () => {} }, ...path("Transfers", "Review")] })],
+    arRow("Arabic · truncated name", createBreadcrumbs({ items: path("التحويلات", "شركة خميس العربية للتجارة والمقاولات والخدمات اللوجستية المحدودة", "مراجعة"), locale: "ar" })),
+    arRow("Arabic · home icon", createBreadcrumbs({ items: [{ label: "الرئيسية", home: true, onClick: () => {} }, ...path("التحويلات", "مراجعة")], locale: "ar" })),
   ]));
 
   const heading = el("strong", "type-title-small", "Marketing card");
@@ -69,5 +73,19 @@
     [label("Arabic", "Numbers stay left to right inside the path."), rtl(arabic)],
   ]));
 
-  mount("mobile").append(createMobileBreadcrumbs());
+  mount("mobile").append(createMobileBreadcrumbs(), rtl(createMobileBreadcrumbs({ locale: "ar" })));
+
+  /* The phones sit in the shared frame, which loads after this script. It takes the theme of the page. */
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.halaStudio) return;
+    mount("mobile").querySelectorAll(".bc-phone").forEach((phone) => {
+      const lang = phone.closest('[lang="ar"]') ? "ar" : "en";
+      const frame = window.halaStudio.device({ lang, platform: phone.dataset.platform, theme: "light" }, null, () => ({ title: "", node: el("div") }));
+      const screen = frame.querySelector(".studio-screen");
+      delete screen.dataset.theme;
+      screen.querySelectorAll(".studio-appbar, .studio-foot").forEach((part) => part.remove());
+      phone.replaceWith(frame);
+      screen.querySelector(".studio-body").replaceChildren(phone);
+    });
+  });
 })();

@@ -44,10 +44,28 @@
 .mo-curve-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
 .mo-curve .mo-track { background: var(--background-primary); }
 
+/* Do and don't, and the accessibility cards */
+[data-page="motion"] .studio-dodont-sample { padding: var(--space-16); }
+.mo-sample { grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
+.mo-sample > .mo-demo { inline-size: 100%; background: transparent; }
+.mo-sample > .mo-demo[data-demo="toast"] { min-block-size: 0; padding: var(--space-4); overflow: visible; }
+.mo-demo[data-blur="true"] .overlay-scrim { backdrop-filter: blur(var(--space-8)); }
+.mo-loader { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; inline-size: 100%; }
+.mo-loader > .ld-skeleton { border-radius: var(--radius-12); }
+.mo-ax-dialog.studio-ax-panel { display: grid; justify-items: end; gap: var(--space-12); padding: var(--space-16); box-sizing: border-box; }
+.mo-ax-dialog > .input { inline-size: 100%; }
+.mo-ax-code { font-family: var(--font-mono); font-size: var(--type-mono-caption-size); }
+
 @media (max-width: 800px) {
   .mo-time { grid-template-columns: minmax(0, 1fr) auto; }
   .mo-time .mo-track { grid-column: 1 / -1; }
   [data-page="motion"] .studio-table { min-inline-size: 720px; }
+}
+
+@media (max-width: 600px) {
+  [data-page="motion"] .studio-ax-vis[data-stack="true"] { --columns: 1 !important; }
+  [data-page="motion"] .studio-dodont-sample { padding: var(--space-4); }
+  [data-page="motion"] .studio-dodont-sample .mo-demo { min-block-size: calc(var(--size-chart) * 2.2); }
 }
 
 /* Narrow boards: the name goes above the two demos, then the demos stack. */

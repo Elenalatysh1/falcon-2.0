@@ -43,6 +43,8 @@
   font-family: var(--font-mono);
 }
 
+.choice[data-disabled="true"] .choice-extra { color: var(--text-disabled); }
+
 /* An amount keeps its own left-to-right direction, so its margin is set by side. */
 [dir="rtl"] .choice-extra { margin-left: 0; margin-right: auto; }
 
@@ -349,6 +351,7 @@
 .choice:disabled,
 .choice:disabled .choice-sub,
 .choice:disabled .choice-glyph {
+  --icon-secondary: currentColor;
   color: var(--text-disabled);
 }
 

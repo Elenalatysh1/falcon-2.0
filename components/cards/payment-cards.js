@@ -3,12 +3,13 @@
  * Artwork comes from the HALA DNA _Card face (media/cards/*.svg); label and last four are live text, the network mark is the official file.
  * Load selection.js and lists.js before this script.
  *
- * createPaymentCard({ product, size, state, label, last4, ribbon, lang, scheme, tier, onAdd })
+ * createPaymentCard({ product, size, state, label, last4, ribbon, lang, scheme, tier, name, onAdd })
+ *   name replaces the name of the product for screen readers.
  *   Layout: network mark and Visa product identifier (tier) top-left, as Visa asks so the mark shows in a stacked wallet;
  *   Hala logo top-right in the art; last 4 bottom-left; card type bottom-right.
  *   size "full" | "medium". state "active" | "frozen" | "inactive" | "expired" | "placeholder".
  *   scheme overrides the product's network: "Visa" | "mada" | "Mastercard". The card never mirrors in Arabic.
- *   contactless: true shows the tap icon on the right (Show contactless). side "details" shows number, expiry, CVV and name with a copy button each and Hide;
+ *   contactless: true shows the tap icon on the right (Show contactless). side "details" shows number, expiry and CVV with a copy button each, the name and Hide;
  *   onShowDetails adds the Show details button on the front. onCopy(field) runs after a copy; readOnlyDetails: true leaves out copy and Hide.
  *   To ask for Face ID or a PIN, hide the details again after 30 s, or add a card, use card-patterns.js.
  * createNetworkMark({ network, surface, mono, label })  network "visa" | "mada" | "mastercard", surface "light" | "dark" | "auto".
@@ -56,6 +57,8 @@
       ending: (scheme, last4) => `${scheme} ending ${last4}`,
       add: "Add a card",
       cards: "Cards",
+      carousel: "carousel",
+      slide: "slide",
       card: (index, count) => `Card ${index} of ${count}`,
       total: "Total",
       reference: "Reference number",
@@ -72,6 +75,8 @@
       ending: (scheme, last4) => `${scheme} تنتهي بـ ${last4}`,
       add: "أضف بطاقة",
       cards: "البطاقات",
+      carousel: "عارض البطاقات",
+      slide: "شريحة",
       card: (index, count) => `البطاقة ${index} من ${count}`,
       total: "الإجمالي",
       reference: "الرقم المرجعي",
@@ -181,7 +186,7 @@
     card.setAttribute("role", holdsButtons ? "group" : "img");
     const status = copy.states[state];
     const network = spec.tier && !options.scheme ? `${spec.scheme} ${spec.tier}` : spec.scheme;
-    card.setAttribute("aria-label", [productName(product, lang), copy.ending(network, last4), status].filter(Boolean).join(", "));
+    card.setAttribute("aria-label", [options.name || productName(product, lang), last4 && copy.ending(network, last4), status].filter(Boolean).join(lang === "ar" ? "، " : ", "));
 
     const face = el("span", "pay-face");
     if (!holdsButtons) face.setAttribute("aria-hidden", "true");
@@ -328,7 +333,7 @@
     const copy = copyFor(lang);
     const root = el("section", "pay-carousel");
     root.dataset.style = style;
-    root.setAttribute("aria-roledescription", "carousel");
+    root.setAttribute("aria-roledescription", copy.carousel);
     root.setAttribute("aria-label", options.label || copy.cards);
     const stage = el("div", "pay-stage");
     if (style === "carousel") {
@@ -339,7 +344,7 @@
     const slides = cards.map((spec, index) => {
       const slide = el("div", "pay-slide");
       slide.setAttribute("role", "tabpanel");
-      slide.setAttribute("aria-roledescription", "slide");
+      slide.setAttribute("aria-roledescription", copy.slide);
       slide.setAttribute("aria-label", copy.card(index + 1, cards.length));
       slide.append(createPaymentCard({ ...spec, size: "full", lang }));
       stage.append(slide);
@@ -353,6 +358,10 @@
       button.setAttribute("aria-controls", id);
       button.setAttribute("aria-label", copy.card(index + 1, cards.length));
     });
+
+    function paintRow() {
+      slides.forEach((slide, index) => { slide.dataset.front = index === current ? "true" : "false"; });
+    }
 
     function paintFan() {
       slides.forEach((slide, index) => {
@@ -369,6 +378,7 @@
       current = index;
       if (style === "fanned") paintFan();
       else {
+        paintRow();
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduceMotion === "true";
         const slide = slides[index];
         stage.scrollTo({ left: slide.offsetLeft - (stage.clientWidth - slide.clientWidth) / 2, behavior: reduce ? "auto" : "smooth" });
@@ -378,6 +388,7 @@
 
     if (style === "carousel") {
       let frame;
+      paintRow();
       stage.addEventListener("scroll", () => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
@@ -391,6 +402,7 @@
           });
           if (best !== current) {
             current = best;
+            paintRow();
             nav.update(current, false);
           }
         });

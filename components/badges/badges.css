@@ -15,7 +15,7 @@
   height: var(--size-badge);
   margin: 0;
   padding: 0 var(--pad-badge-x);
-  border: var(--stroke-default) solid transparent;
+  border: 0 solid transparent;
   border-radius: var(--radius-pill);
   background: var(--badge-tint);
   color: var(--badge-text);
@@ -209,6 +209,7 @@
 
 .badge[data-variant="outline"] {
   background: var(--background-primary);
+  border-width: var(--stroke-default);
   border-color: var(--badge-border);
 }
 
@@ -231,11 +232,11 @@
 .badge[data-variant="dot"] {
   height: auto;
   padding: 0;
-  border: 0;
   background: transparent;
   color: var(--text-primary);
   font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-medium);
+  line-height: var(--type-body-small-line);
   gap: var(--gap-button-icon);
 }
 
@@ -309,7 +310,7 @@
 }
 
 .badge[data-ring="true"] {
-  border: var(--stroke-focus) solid var(--background-primary);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--background-primary);
 }
 
 .badge[data-variant="count"][data-tone="dot"] {
@@ -317,25 +318,25 @@
   min-width: 0;
   height: var(--size-badge-dot);
   padding: 0;
-  border: 0;
 }
 
-.badge[data-variant="count"][data-tone="dot"][data-ring="true"] {
-  box-shadow: 0 0 0 var(--stroke-focus) var(--background-primary);
+.badge[data-variant="count"][data-tone="dot"][data-size="lg"] {
+  width: var(--size-badge-dot-large);
+  height: var(--size-badge-dot-large);
 }
 
 .badge[data-variant="presence"] {
   width: var(--size-presence);
   height: var(--size-presence);
   padding: 0;
-  border: var(--stroke-focus) solid var(--background-primary);
   background: var(--badge-solid);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--background-primary);
 }
 
 .badge[data-variant="presence"][data-size="sm"] {
   width: var(--space-8);
   height: var(--space-8);
-  border-width: 0;
+  box-shadow: none;
 }
 
 .badge[data-variant="presence"][data-size="lg"] {
@@ -360,7 +361,7 @@
   height: var(--size-sm);
   padding: 0 var(--space-12);
   background: var(--background-sunken);
-  border-color: var(--border-default);
+  border: var(--stroke-default) solid var(--border-default);
   color: var(--text-primary);
   font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-regular);
@@ -388,7 +389,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -403,19 +404,22 @@
 
 .badge-remove:hover {
   background: var(--background-pressed);
-  color: var(--text-primary);
+}
+
+.badge-remove:focus-visible {
+  outline: var(--focus-ring);
 }
 
 .badge[data-variant="frosted"] {
   padding: 0 var(--space-8);
   background: color-mix(in srgb, var(--text-on-action) 18%, transparent);
-  border-color: color-mix(in srgb, var(--text-on-action) 25%, transparent);
+  box-shadow: inset 0 0 0 var(--stroke-default) color-mix(in srgb, var(--text-on-action) 25%, transparent);
   color: var(--text-on-action);
 }
 
 .badge[data-variant="frosted"][data-surface="light"] {
   background: color-mix(in srgb, var(--text-on-action) 60%, transparent);
-  border-color: color-mix(in srgb, var(--text-on-action) 70%, transparent);
+  box-shadow: inset 0 0 0 var(--stroke-default) color-mix(in srgb, var(--text-on-action) 70%, transparent);
   color: var(--status-frozen-text-light);
 }
 

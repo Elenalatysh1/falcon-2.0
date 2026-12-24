@@ -20,7 +20,6 @@
 [data-page="amounts"] [data-am="mobile"] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
 [data-page="amounts"] [data-am="mobile"] > .amd-group { flex: 1 1 min(100%, calc(var(--space-56) * 8)); margin-top: 0; }
 [data-page="amounts"] .amd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-56) * 8)); min-width: 0; --size-phone: calc(var(--space-56) * 15); }
-[data-page="amounts"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
 .studio-screen .studio-body.amd-body { justify-content: flex-start; align-items: stretch; padding: var(--space-12) var(--space-16); overflow: hidden; }
 [data-page="amounts"] .amd-screen { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; }
 [data-page="amounts"] .amd-send { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding-block-start: var(--space-48); }
@@ -34,5 +33,46 @@
 [data-page="amounts"] .amd-states .key-stat { width: calc(var(--space-4) * 47.5); }
 [data-page="amounts"] .amd-states { display: flex; flex-wrap: wrap; gap: var(--space-32); }
 
+/* The columns are never narrower than a Key stat, so the samples scroll and do not cover each other. */
+[data-page="amounts"] .spec-matrix:has(> .amd-cell) { grid-template-columns: max-content repeat(var(--cols), minmax(calc(var(--space-4) * 47.5), 1fr)); overflow-x: auto; }
+
 /* Narrow: the badge moves under the amount, so the name keeps its room. */
 @media (max-width: 599px) { [data-page="amounts"] .amd-side { flex-direction: column-reverse; align-items: flex-end; gap: var(--space-4); } }
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="amounts"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="amounts"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 2.5);
+}
+
+/* Accessibility cards and the drawn Do and Don't: Key stat keeps the width Figma gives it. */
+[data-page="amounts"] .studio-ax-slot > .studio-ax-panel,
+[data-page="amounts"] .studio-ax-arabic > .studio-ax-panel {
+  width: auto;
+  text-align: start;
+}
+
+[data-page="amounts"] .amd-stat { width: calc(var(--space-4) * 47.5); padding: var(--space-8); }
+[data-page="amounts"] .studio-ax-arabic .amd-stat { width: calc(var(--space-4) * 52.5); }
+
+[data-page="amounts"] .studio-dodont-sample > .amd-sums {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: calc(100% - var(--space-40));
+  max-width: calc(var(--space-56) * 6);
+  text-align: start;
+}
+
+[data-page="amounts"] .amd-sums > .key-stat { padding: var(--space-12) var(--space-16) 0; }
+/* On a phone the sample uses the whole card, so the name of the card stays whole. */
+@media (max-width: 599px) {
+  [data-page="amounts"] .studio-dodont-sample > .amd-sums { width: calc(100% - var(--space-16)); padding-inline: var(--space-4); }
+}
+
+[data-page="amounts"] .spec-items:has(> .amd-view) { gap: var(--space-40); }
+[data-page="amounts"] .amd-inline { width: 100%; max-width: calc(var(--space-56) * 7); }

@@ -5,7 +5,7 @@
   const studio = window.halaStudio;
   const screens = window.halaScreens;
   if (!studio || !screens || !document.querySelector('[data-page="fintech"]')) return;
-  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const { scope, pageHeader, actionBar, web, phone, fit } = screens;
   const badge = (options) => window.createBadge(options);
   const money = (value, options) => window.createAmount(value, options);
@@ -13,8 +13,10 @@
   const scroll = document.querySelector(".docs-scroll");
   const code = (text) => ({ text, code: true });
 
-  const BALANCE = 45000;
+  const BALANCE = 1284530.2;
   const LIMIT = 5000;
+  /* More than the balance. */
+  const OVER = 1520000;
   const CODE = "123456";
   const BANKS = {
     "05": ["Alinma Bank", "مصرف الإنماء"],
@@ -50,25 +52,25 @@
       crumbs: ["Home", "Transfers", "New transfer"], done: ["Home", "Transfers", "TRF-88213"],
       send: "Send money", note: "Pay a supplier or another business from your Hala account.",
       to: "To", find: "Search by name, IBAN or phone", supplier: "Almarai Supply Co.", bank: "Al Rajhi Bank",
-      from: "From", account: "Hala Business •• 1951", fee: "Fee", vat: "VAT (15%)", total: "Total",
+      from: "From", account: "Main account •• 7519", fee: "Fee", vat: "VAT (15%)", total: "Total",
       arrives: "Arrives", soon: "Within minutes", later: "After approval", reference: "Reference",
       draft: "Changes stay a draft until you submit.", cancel: "Cancel", next: "Continue", approveNext: "Continue · needs approval", empty: "Enter an amount", over: "Not enough balance",
       review: "Review transfer", transfer: "Transfer", share: "Share receipt",
-      people: [["Almarai", "AS", "SA44 •••• 8812 · Al Rajhi", 1], ["STC", "ST", "SA03 •••• 4519 · Al Rajhi", 2], ["Khamis", "KT", "SA57 •••• 1951 · Hala", 3]],
+      people: [["Almarai", "AS", "SA44 •••• 8812 · Al Rajhi", 1], ["STC", "ST", "SA03 •••• 2210 · SNB", 2], ["Khamis", "KT", "SA61 •••• 0457 · Alinma", 3]],
       events: [["Created", "Mona Alharbi", "12:41"], ["Approved", "Faisal A.", "12:52"], ["Sent to the bank", "Via sarie", "12:53"], ["Received", "Almarai · Al Rajhi", "12:53"]],
       returned: "Returned", rejectedBy: "The bank could not accept it",
       heads: ["Waiting for Faisal to approve", "Approved. Sending to Al Rajhi Bank", "Sent. It arrives within minutes", "Almarai received it at 12:53"],
       headReturned: "Returned. The money is back in your account",
       nextEvent: "Next event", fail: "Return it", reset: "Start again",
-      amountField: "Amount", available: "Available \uE100 45,000.00", approval: "Over \uE100 5,000.00 needs approval from Faisal A.", tooMuch: "This is more than your balance. Lower the amount or add money.",
-      today: "Today", sunday: "Sunday, 18 Oct",
+      amountField: "Amount", available: "Available \uE100 1,284,530.20", approval: "Over \uE100 5,000.00 needs approval from Faisal A.", tooMuch: "This is more than your balance. Lower the amount or add money.",
+      coming: "Sunday, 25 Oct", today: "Today",
       rows: [
         ["Al Baik · Olaya", "12:41 · mada •• 3301", 86.25, "in", "", "", "AB", 1],
-        ["Nour Trading", "09:30 · Al Rajhi •• 7519", 25000, "out", "Pending", "pending", "NT", 2],
-        ["Careem", "08:15 · Visa •• 2086", 38.5, "in", "Refunded", "neutral", "CA", 3],
-        ["Amazon.sa", "07:52 · Visa •• 4417", 420, "declined", "Declined", "declined", "AM", 4],
+        ["Nour Trading", "09:30 · Al Rajhi •• 6080", 25000, "out", "Pending", "pending", "NT"],
+        ["Careem", "08:15 · Visa •• 2086", 38.5, "in", "Refunded", "neutral", "CA"],
+        ["Amazon.sa", "07:52 · Visa •• 4417", 420, "declined", "Declined", "declined", "AM"],
       ],
-      older: ["Payroll · October", "42 employees · WPS", 186400, "out", "Scheduled", "scheduled", "PR", 5],
+      planned: ["Payroll · October", "42 employees · WPS", 186400, "out", "Scheduled", "scheduled", "PR", 5],
       alertNormal: "A sent transfer cannot be cancelled. Check the IBAN first.",
       alertApproval: ["This transfer needs approval", "It is sent as soon as Faisal A. approves."],
       alertOver: ["This is more than your balance", "Lower the amount to continue."],
@@ -79,7 +81,7 @@
       chainStatus: ["1 of 2 approved", "Approved and sent", "Rejected"],
       hints: ["You are signed in as Abdulaziz.", "Omar and Sara were told. The transfer was sent at once.", "Omar was told why. He can edit it and send it again."],
       reject: "Reject", approve: "Approve", rejectedTitle: "Abdulaziz Ali rejected it", rejectedNote: "Please attach the signed invoice and send it again.",
-      short: [["Transfer to Nour Trading", "Abdulaziz Ali is next", "1 of 2", "pending", "NT", 2], ["Card limit · Marketing", "Sara Al-Qahtani is next", "0 of 1", "pending", "CL", 3], ["Payroll · October", "Everyone approved", "2 of 2", "settled", "PR", 5]],
+      short: [["Transfer to Nour Trading", "Abdulaziz Ali is next", "1 of 2", "pending", "NT"], ["Card limit · Marketing", "Sara Al-Qahtani is next", "0 of 1", "pending", "CL", 3], ["Payroll · October", "Everyone approved", "2 of 2", "settled", "PR"]],
       otpTitle: "Enter the code", otpSent: "Sent by SMS to ", otpWrong: "Wrong code. Check it and try again.", otpDone: "Code verified", otpAsk: "Didn't get it?", otpAgain: "Resend code", otpIn: "Resend in",
       ways: [["sms", "SMS"], ["nafath", "Nafath"]], way: "Confirm with",
       nafath: "Approve it in the Nafath app", nafathNote: "Open Nafath on your phone and choose this number.", nafathDone: "Approved in Nafath", nafathDoneNote: "Your identity is confirmed. Sending the transfer now.",
@@ -90,25 +92,25 @@
       crumbs: ["الرئيسية", "التحويلات", "تحويل جديد"], done: ["الرئيسية", "التحويلات", "TRF-88213"],
       send: "إرسال الأموال", note: "ادفع لمورد أو منشأة أخرى من حسابك في هلا.",
       to: "إلى", find: "ابحث بالاسم أو الآيبان أو رقم الجوال", supplier: "شركة المراعي للتوريد", bank: "مصرف الراجحي",
-      from: "من", account: "هلا للأعمال \u200e•• 1951", fee: "الرسوم", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي",
+      from: "من", account: "الحساب الرئيسي \u200e•• 7519", fee: "الرسوم", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي",
       arrives: "الوصول", soon: "خلال دقائق", later: "بعد الموافقة", reference: "الرقم المرجعي",
       draft: "تبقى التغييرات مسودة حتى ترسلها.", cancel: "إلغاء", next: "متابعة", approveNext: "متابعة · تحتاج موافقة", empty: "أدخل المبلغ", over: "الرصيد لا يكفي",
       review: "مراجعة التحويل", transfer: "التحويل", share: "مشاركة الإيصال",
-      people: [["المراعي", "م", "الراجحي · SA44 •••• 8812", 1], ["إس تي سي", "س", "الراجحي · SA03 •••• 4519", 2], ["خميس", "خ", "هلا · SA57 •••• 1951", 3]],
+      people: [["المراعي", "م", "الراجحي · SA44 •••• 8812", 1], ["إس تي سي", "س", "الأهلي · SA03 •••• 2210", 2], ["خميس", "خ", "الإنماء · SA61 •••• 0457", 3]],
       events: [["أُنشئ", "منى الحربي", "12:41"], ["تمت الموافقة", "فيصل أ.", "12:52"], ["أُرسل إلى البنك", "عبر سريع", "12:53"], ["وصل", "المراعي · الراجحي", "12:53"]],
       returned: "أُعيد", rejectedBy: "لم يتمكن البنك من قبوله",
       heads: ["بانتظار موافقة فيصل", "تمت الموافقة. جارٍ الإرسال إلى مصرف الراجحي", "أُرسل. يصل خلال دقائق", "وصل إلى المراعي الساعة 12:53"],
       headReturned: "أُعيد التحويل. رجع المبلغ إلى حسابك",
       nextEvent: "الحدث التالي", fail: "إعادة التحويل", reset: "من البداية",
-      amountField: "المبلغ", available: "المتاح \uE100 45,000.00", approval: "ما فوق \uE100 5,000.00 يحتاج موافقة فيصل أ.", tooMuch: "المبلغ أكبر من رصيدك. قلّل المبلغ أو أضف أموالاً.",
-      today: "اليوم", sunday: "الأحد، 18 أكتوبر",
+      amountField: "المبلغ", available: "المتاح \uE100 1,284,530.20", approval: "ما فوق \uE100 5,000.00 يحتاج موافقة فيصل أ.", tooMuch: "المبلغ أكبر من رصيدك. قلّل المبلغ أو أضف أموالاً.",
+      coming: "الأحد، 25 أكتوبر", today: "اليوم",
       rows: [
         ["البيك · العليا", "12:41 · مدى \u200e•• 3301", 86.25, "in", "", "", "ب", 1],
-        ["نور للتجارة", "09:30 · الراجحي \u200e•• 7519", 25000, "out", "معلّق", "pending", "ن", 2],
-        ["كريم", "08:15 · فيزا \u200e•• 2086", 38.5, "in", "مُسترد", "neutral", "ك", 3],
-        ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "مرفوض", "declined", "أ", 4],
+        ["نور للتجارة", "09:30 · الراجحي \u200e•• 6080", 25000, "out", "معلّق", "pending", "ن"],
+        ["كريم", "08:15 · فيزا \u200e•• 2086", 38.5, "in", "مُسترد", "neutral", "ك"],
+        ["أمازون", "07:52 · فيزا \u200e•• 4417", 420, "declined", "مرفوض", "declined", "أ"],
       ],
-      older: ["الرواتب · أكتوبر", "42 موظفاً · حماية الأجور", 186400, "out", "مجدول", "scheduled", "ر", 5],
+      planned: ["الرواتب · أكتوبر", "42 موظفاً · حماية الأجور", 186400, "out", "مجدول", "scheduled", "ر", 5],
       alertNormal: "لا يمكن إلغاء التحويل بعد إرساله. تحقق من الآيبان أولاً.",
       alertApproval: ["هذا التحويل يحتاج موافقة", "يُرسل فور موافقة فيصل أ."],
       alertOver: ["المبلغ أكبر من رصيدك", "قلّل المبلغ للمتابعة."],
@@ -119,7 +121,7 @@
       chainStatus: ["وافق 1 من 2", "تمت الموافقة والإرسال", "مرفوض"],
       hints: ["أنت مسجل باسم عبدالعزيز.", "وصل إشعار إلى عمر وسارة. أُرسل التحويل فوراً.", "وصل السبب إلى عمر. يمكنه التعديل والإرسال مرة أخرى."],
       reject: "رفض", approve: "موافقة", rejectedTitle: "رفض عبدالعزيز علي التحويل", rejectedNote: "أرفق الفاتورة الموقعة وأرسله مرة أخرى.",
-      short: [["تحويل إلى نور للتجارة", "الدور على عبدالعزيز علي", "1 من 2", "pending", "ن", 2], ["حد البطاقة · التسويق", "الدور على سارة القحطاني", "0 من 1", "pending", "ح", 3], ["الرواتب · أكتوبر", "وافق الجميع", "2 من 2", "settled", "ر", 5]],
+      short: [["تحويل إلى نور للتجارة", "الدور على عبدالعزيز علي", "1 من 2", "pending", "ن"], ["حد البطاقة · التسويق", "الدور على سارة القحطاني", "0 من 1", "pending", "ح", 3], ["الرواتب · أكتوبر", "وافق الجميع", "2 من 2", "settled", "ر"]],
       otpTitle: "أدخل الرمز", otpSent: "أُرسل برسالة نصية إلى ", otpWrong: "الرمز غير صحيح. تحقق منه وحاول مرة أخرى.", otpDone: "تم التحقق من الرمز", otpAsk: "لم يصلك الرمز؟", otpAgain: "إعادة الإرسال", otpIn: "إعادة الإرسال خلال",
       ways: [["sms", "رسالة"], ["nafath", "نفاذ"]], way: "التأكيد عبر",
       nafath: "وافق من تطبيق نفاذ", nafathNote: "افتح نفاذ على جوالك واختر هذا الرقم.", nafathDone: "تمت الموافقة في نفاذ", nafathDoneNote: "تم تأكيد هويتك. جارٍ إرسال التحويل.",
@@ -145,13 +147,14 @@
     });
   }
 
-  function facts(lang, amount, { approval = needsApproval(amount), reference = false } = {}) {
+  function facts(lang, amount, { approval = needsApproval(amount), reference = false, received = false } = {}) {
     const t = T[lang];
+    const [arrived, , at] = t.events[3];
     return window.createDetails([
       { label: t.to, value: t.supplier },
       { label: t.iban, value: "SA44 •••• 8812", style: "mono" },
       { label: t.from, value: t.account },
-      { label: t.arrives, value: approval ? t.later : t.soon },
+      received ? { label: arrived, value: at } : { label: t.arrives, value: approval ? t.later : t.soon },
       ...(reference ? [{ label: t.reference, value: "TRF-88213", style: "mono" }] : []),
       { label: t.fee, value: 0, style: "amount" },
       { label: t.vat, value: 0, style: "amount" },
@@ -183,16 +186,18 @@
     return { entry, slot };
   }
 
-  /* id: amount, review, code, approval, status. */
-  function webScreen(id, { lang, theme, amount, setAmount, go }) {
+  /* id: amount, review, code, approval, status. step: how far the status is, 1 to 4. The receipt comes with the last one.
+     tools: a component page puts its own actions in the header of Approval, and in the footer of Review and Approval on a phone.
+     below: nodes in the place of the facts of the transfer, from a component page. */
+  function webScreen(id, { lang, theme, amount, setAmount, go, tools, step = 4, below }) {
     const t = T[lang];
     if (id === "approval" || id === "status") {
       return web({
         lang, theme, active: "transfers",
         body: [
-          pageHeader({ lang, crumbs: t.done, title: `${t.transfer} TRF-88213`, actions: id === "status" ? [button(t.share, { variant: "secondary" })] : [] }),
-          card(checklist(lang, id === "status" ? 4 : 1)),
-          card(facts(lang, amount, { approval: id === "approval", reference: true })),
+          pageHeader({ lang, crumbs: t.done, title: `${t.transfer} TRF-88213`, actions: id === "status" ? (step === 4 ? [button(t.share, { variant: "secondary" })] : []) : tools ? [tools] : [] }),
+          card(checklist(lang, id === "status" ? step : 1)),
+          ...(below || [card(facts(lang, amount, { approval: id === "approval", reference: true, received: id === "status" && step === 4 }))]),
         ],
       });
     }
@@ -209,7 +214,7 @@
     });
     if (id !== "amount") {
       root.append(window.createConfirmDialog({
-        lang, amount, limit: LIMIT, match: CODE, step: id === "code" ? "verify" : "review",
+        lang, amount, from: t.account, limit: LIMIT, match: CODE, step: id === "code" ? "verify" : "review",
         onCancel: () => go("amount"), onContinue: () => go("code"), onBack: () => go("review"),
         onConfirm: () => go(needsApproval(amount) ? "approval" : "status"),
       }));
@@ -217,9 +222,10 @@
     return root;
   }
 
-  function appScreen(id, { lang, theme, platform, amount, setAmount, go }) {
+  function appScreen(id, { lang, theme, platform, amount, setAmount, go, tools, step = 4, below }) {
     const t = T[lang];
     const common = { lang, platform, theme };
+    const footer = tools ? [actionBar({ actions: [tools] })] : undefined;
     if (id === "amount") {
       const { entry, slot } = amountForm(lang, amount, setAmount, () => go("review"), true);
       return phone({
@@ -232,18 +238,19 @@
       const receipt = window.createReceiptCard({
         lang, platform, state: "review", amount, recipient: t.supplier, bank: t.bank, iban: "SA44 •••• 8812", date: "19 Oct 2026, 12:41", fee: 0,
         ...(lang === "ar" ? { date: "19 أكتوبر 2026، 12:41" } : {}),
+        showActions: !tools,
         onConfirm: () => go(needsApproval(amount) ? "approval" : "status"),
       });
       const body = [receipt];
       if (needsApproval(amount)) body.push(window.createFeedback({ kind: "alert", tone: "info", style: "subtle", title: t.alertApproval[0], description: t.alertApproval[1] }));
-      return phone({ ...common, background: "canvas", bar: { type: "standard", title: t.review }, body });
+      return phone({ ...common, background: "canvas", bar: { type: "standard", title: t.review }, body, footer });
     }
     if (id === "approval") {
-      return phone({ ...common, background: "primary", bar: { type: "standard", title: t.transfer }, body: [window.createWaitingApproval({ lang, amount, onBack: () => go("amount") })] });
+      return phone({ ...common, background: "primary", bar: { type: "standard", title: t.transfer }, body: [window.createWaitingApproval({ lang, amount, onBack: () => go("amount") })], footer });
     }
     return phone({
       ...common, background: "canvas", bar: { type: "standard", title: t.transfer },
-      body: [card(checklist(lang, 4, { layout: "vertical" })), card(facts(lang, amount, { approval: false, reference: true }))],
+      body: [card(checklist(lang, step, { layout: "vertical" })), ...(below || [card(facts(lang, amount, { approval: false, reference: true, received: step === 4 }))])],
     });
   }
 
@@ -294,11 +301,11 @@
     const foreign = el("span", "ft-inline");
     foreign.append(money(1200, { size: "m", currency: "usd" }), el("span", "ft-near", "≈ "), money(4503, { size: "xs", kind: "muted" }));
     const arabic = scope(el("span", "ft-inline"), "ar");
-    arabic.append(el("span", "ft-near", T.ar.hiddenBalance), money(175000, { size: "m" }));
+    arabic.append(el("span", "ft-near", T.ar.hiddenBalance), money(BALANCE, { size: "m", lang: "ar" }));
     block.append(lines([
       ["Money in", "Green, with a plus.", money(86.25, { size: "m", signed: true, kind: "credit" })],
       ["Money out", "Normal text, with a minus. Never red.", money(-1249, { size: "m", signed: true })],
-      ["Pending", "Grey until it settles.", withBadge(money(-25000, { size: "m", signed: true, kind: "muted" }), "Pending", "pending")],
+      ["Pending", "Normal text, with a badge until it settles.", withBadge(money(-25000, { size: "m", signed: true }), "Pending", "pending")],
       ["Declined", "Struck through. The money never left.", withBadge(money(-420, { size: "m", signed: true, kind: "declined" }), "Declined", "declined")],
       ["Refund", "Money in, with a label, so nobody counts it as a sale.", withBadge(money(38.5, { size: "m", signed: true, kind: "credit" }), "Refunded", "neutral")],
       ["Foreign", "The first currency, then the riyals beside it.", foreign],
@@ -312,7 +319,7 @@
   function typing() {
     return pair("fintech-input", "Typing an amount", "The balance is always in view. The note changes before the person presses anything.", (lang) => {
       const t = T[lang];
-      return ["1000", "8250", "52000"].map((value) => window.createInput({
+      return ["1000", "8250", String(OVER)].map((value) => window.createInput({
         label: t.amountField, value, format: "amount", placeholder: "0.00", emphasis: true,
         amount: { limit: BALANCE, approval: LIMIT, available: t.available, approvalNote: t.approval, over: t.tooMuch },
       }));
@@ -329,8 +336,8 @@
       const t = T[lang];
       const cell = scope(el("div", "ft-cell"), lang);
       cell.append(window.createList({ items: [
+        window.createListHeader({ label: t.coming }), row(t.planned, lang),
         window.createListHeader({ label: t.today }), ...t.rows.map((item) => row(item, lang)),
-        window.createListHeader({ label: t.sunday }), row(t.older, lang),
       ] }));
       return cell;
     }));
@@ -345,7 +352,7 @@
     const host = el("div", "ft-grid");
     ["en", "ar"].forEach((lang) => {
       const t = T[lang];
-      [1000, 8250, 52000].forEach((amount, index) => {
+      [1000, 8250, OVER].forEach((amount, index) => {
         const cell = scope(card(), lang);
         const alert = [
           { tone: "neutral", title: t.alertNormal, icon: "info" },
@@ -354,7 +361,7 @@
         ][index];
         const label = index === 0 ? t.sendNow : index === 1 ? t.sendApproval : t.over;
         const send = button(label, { block: true, disabled: index === 2, ...(index === 0 ? { amount: String(amount), amountLabel: lang === "ar" ? "ريال" : undefined } : {}) });
-        cell.append(el("h3", "scr-section", t.cases[index]), facts(lang, amount, { approval: index === 1 }), window.createFeedback({ kind: "alert", style: "subtle", ...alert }), send);
+        cell.append(el("h3", "scr-section", t.cases[index]), facts(lang, amount), window.createFeedback({ kind: "alert", style: "subtle", ...alert }), send);
         host.append(cell);
       });
     });
@@ -692,6 +699,11 @@
     android: "The Hala names are suggested until the Android library is ready.",
   };
 
+  /* The screens that show a component at work, on its own page. */
+  ["amount", "review", "code", "approval", "status"].forEach((id) => {
+    screens.examples[id] = (view) => (view.platform === "web" ? webScreen : appScreen)(id, { amount: 3500, setAmount: () => {}, go: () => {}, ...view });
+  });
+
   screens.samples.fintech = (view) => {
     const options = { ...view, amount: 8250, setAmount: () => {}, go: () => {} };
     return view.platform === "web" ? fit(webScreen("amount", options), 1120) : appScreen("amount", options);
@@ -714,10 +726,11 @@
         const steps = stepsOf(state.platform, state.amount);
         if (!steps.includes(state.step)) state.step = state.step === "code" ? "review" : "status";
         if (state.amount > BALANCE || !state.amount) state.step = "amount";
-        const go = (step) => { state.step = step; draw(); };
+        /* An amount over the balance goes no further, so a later step takes one that can be sent. */
+        const go = (step) => { if (step !== "amount" && (state.amount > BALANCE || !state.amount)) state.amount = 8250; state.step = step; draw(); };
         api.props.replaceChildren();
         choose(api.props, "Step", steps.map((id) => [id, NAMES[id]]), state.step, go);
-        choose(api.props, "Amount", [["1000", "Small"], ["8250", "Needs approval"], ["52000", "Over the balance"]], String(state.amount), (value) => { state.amount = Number(value); draw(); });
+        choose(api.props, "Amount", [["1000", "Small"], ["8250", "Needs approval"], [String(OVER), "Over the balance"]], String(state.amount), (value) => { state.amount = Number(value); draw(); });
 
         const bar = el("div", "studio-stage-bar");
         const tools = el("div", "studio-stage-tools");
@@ -727,10 +740,8 @@
           segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }),
         );
         bar.append(tools);
-        const options = { ...state, go, setAmount: (amount) => { state.amount = amount; codeTab.refresh(); } };
-        const shot = el("div", "ft-shot");
-        shot.append(isWeb ? fit(webScreen(state.step, options), 1120) : appScreen(state.step, options));
-        const stage = el("div", "ty-stage ft-stage");
+        /* Without its own step the status screen shows the last one, Received. */
+        const options = { ...state, step: undefined, go, setAmount: (amount) => { state.amount = amount; codeTab.refresh(); } };
         const facts = el("dl", "ty-facts sp-facts");
         [["Balance", money(BALANCE, { size: "s" })], ["Approval over", money(LIMIT, { size: "s" })]].forEach(([term, value]) => {
           const fact = el("div");
@@ -739,8 +750,11 @@
           fact.append(el("dt", "", term), dd);
           facts.append(fact);
         });
-        stage.append(shot, facts);
-        api.stage.replaceChildren(bar, stage);
+        const dialog = isWeb && ["review", "code"].includes(state.step);
+        screens.pattern(api, {
+          bar, facts, key: `${state.platform}/${state.step}`, address: `business.hala.com/transfers/${["approval", "status"].includes(state.step) ? "TRF-88213" : "new"}`,
+          screen: (isWeb ? webScreen : appScreen)(state.step, options), ...(dialog ? { find: ".ca-dialog" } : {}),
+        });
         codeTab.refresh();
       }
 
@@ -755,18 +769,29 @@
         return cell;
       }))));
       whole.append(host);
-      const list = withId("fintech-rules", section("Do and don't", ""));
-      list.append(dos([
+      const list = withId("fintech-rules", section("Do and don't", "What keeps a transfer clear and safe."));
+      const spending = (red) => {
+        const [merchant, detail, , , , , initials, tone] = T.en.rows[2];
+        const node = panel(
+          window.createTransactionRow({ merchant, detail, amount: 38.5, flow: "out", initials, tone }),
+          window.createTransactionRow({ merchant: "Jarir", detail: "11:08 · Visa •• 3399", amount: 1249, flow: "out", initials: "JB", tone: 2 }),
+        );
+        if (red) node.classList.add("ft-wrong");
+        return node;
+      };
+      list.append(doDont(
+        ["Show normal spending in the normal text colour, with a minus.", spending()],
+        ["Use red for normal spending. Red means a problem.", spending(true)],
+      ), dos([
         [true, "Show the balance next to any amount the person types."],
-        [false, "Use red for normal spending. Red means a problem."],
-        [true, "End with a review: the total, the fees and when it arrives."],
         [false, "Let the person who asked approve their own request."],
-        [true, "Say who approves, and why, before the person sends."],
+        [true, "End with a review: the total, the fees and when it arrives."],
         [false, "Accept an IBAN before it passes the check."],
-        [true, "Hide most of an IBAN or card number, and show it all only on request."],
+        [true, "Say who approves, and why, before the person sends."],
         [false, "Clear a code while the person can still fix it."],
-        [true, "Say what happens next in the title of a status."],
+        [true, "Hide most of an IBAN or card number, and show it all only on request."],
         [false, "Type an amount as plain text. Use the amount styles."],
+        [true, "Say what happens next in the title of a status."],
       ]));
       panes.overview.append(whole, amounts(), typing(), history(), reviews(), timeline(), approvals(), codes(), ibans(), list);
 
@@ -775,7 +800,7 @@
       formats.append(table(["Part", "Write", "Not"], [
         ["Sign", money(-1249, { size: "s", signed: true }), "-1249.00"],
         ["Decimals", money(25000, { size: "s" }), "25000"],
-        ["Separators", money(175000, { size: "s" }), "175.000,00"],
+        ["Separators", money(BALANCE, { size: "s" }), "1.284.530,20"],
         ["Currency", "The riyal sign, before the number", "The letters after it"],
         ["Large values", "1.2M, in charts only", "1.2 million"],
       ]));
@@ -835,19 +860,58 @@
       panes.specs.append(ibanSpec, bankSpec, limits);
 
       /* Accessibility */
-      panes.accessibility.append(rows("For screen readers and keyboards", "", [
-        ["Amount", "Read as “plus 86.25 Saudi riyals”. The sign alone is never read."],
-        ["Hidden amount", "Read as “Amount hidden”."],
-        ["Colour", "Money in has a plus, and a declined payment has a badge. Colour is never the only sign."],
-        ["Amount note", "“More than your balance” is read at once, without moving the focus."],
-        ["Code", "One group. Each box says its place, and a pasted code fills them all."],
-        ["Status", "The current step is marked with aria-current. A new event is read when it arrives."],
-        ["Arabic", "Amounts, IBANs, codes and times stay left to right."],
+      const t = T.en;
+      const still = (node) => {
+        node.inert = true;
+        return node;
+      };
+      const plain = (...nodes) => still(panel(...nodes));
+      const amountItem = (value, options) => {
+        const node = money(value, { size: "m", ...options });
+        return [node, "Screen readers say", `“${node.getAttribute("aria-label")}”`];
+      };
+      const withStatus = (value, kind, label, tone) => {
+        const pairNode = el("span", "studio-ax-pair");
+        pairNode.append(money(value, { size: "s", signed: true, kind }), badge({ label, tone, size: "sm" }));
+        return pairNode;
+      };
+      const tooMuch = window.createInput({
+        label: t.amountField, value: String(OVER), format: "amount", placeholder: "0.00", emphasis: true,
+        amount: { limit: BALANCE, approval: LIMIT, available: t.available, approvalNote: t.approval, over: t.tooMuch },
+      });
+      const digits = (lang) => window.createOtp({ length: 6, value: "482", status: "filled", interactive: false, active: 3, ...(lang === "ar" ? { digitLabel: T.ar.codeDigit } : {}) });
+      const kinds = [["Money in", "--text-selected"], ["Money out", "--text-primary"], ["Declined", "--text-tertiary"]];
+      panes.accessibility.append(access("What people hear and see when money moves, with a screen reader and a keyboard.", [
+        ["Amount", "The sign and the currency are read in words. The riyal sign alone is never read.",
+          [amountItem(86.25, { signed: true, kind: "credit", size: "s" }), amountItem(-1249, { signed: true, size: "s" })], { stack: true }],
+        ["Hidden amount", "A hidden amount says that it is hidden. The number is not in the page, so it can't be read by accident.",
+          [amountItem(0, { masked: true })]],
+        ["Not by colour alone", "Money in has a plus, and a declined payment has a badge and a line through it.",
+          [[money(86.25, { size: "s", signed: true, kind: "credit" }), "Money in", "Has a plus"], [withStatus(-420, "declined", "Declined", "declined"), "Declined", "Has a badge"]], { stack: true }],
+        ["Amount note", "“This is more than your balance” is read at once, without moving the focus.",
+          [[plain(tooMuch), "Note under the field", 'role="alert"']]],
+        ["Code", "The boxes are one group. Each box says its place, and a pasted code fills them all.",
+          [[still(digits("en")), "Each box says", "“Digit 1 of 6”"]]],
+        ["Focus (web)", "Tab reaches every field and button, and Enter or Space presses a button. The focus ring is always visible.",
+          [[button(t.sendNow, { amount: "1000", state: "focus" }), "Focus ring", "2 px, always visible"]]],
+        ["Status", "The current step is marked with aria-current. A new event is read when it arrives, because the steps sit in a polite live region.",
+          [[plain(checklist("en", 2)), "Sent to the bank", 'aria-current="step"']], { wide: true }],
+        ["Arabic and RTL", "The page runs from right to left. Amounts, IBANs, codes and times stay left to right.", [
+          [arabic(plain(window.createDetails([
+            { label: T.ar.amountField, value: 25000, style: "amount" },
+            { label: T.ar.iban, value: "SA44 •••• 8812", style: "mono" },
+            { label: T.ar.events[3][0], value: "12:53", style: "mono" },
+          ]))), "Amount, IBAN and time", "Left to right"],
+          [arabic(still(digits("ar"))), "Code", "First digit at the left"],
+        ], { wide: true, stack: true }],
+        ["Contrast", "The colours of an amount on a white card, measured from the tokens in both themes. Words need 4.5 : 1.",
+          kinds.flatMap(([name, text]) => ["light", "dark"].map((theme) => contrast({ text, fill: "--background-primary", theme, sample: "86.25", label: `${name}, ${theme === "dark" ? "Dark" : "Light"}` }))),
+          { wide: true, columns: 6 }],
       ]));
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
-      [["2026-12-24", "Docs", "In Arabic, the dots come before the last four digits, as in Figma, and STC is إس تي سي."], ["2026-12-23", "Docs", "Page rebuilt from the real components. One transfer can be followed from the amount to the end, on web and in the app. The example amounts and the approval limit are now the ones in Figma."]].forEach(([date, where, text]) => {
+      [["2026-12-24", "Docs", "The web example is now one big window, 1440 by 900, under the options."], ["2026-12-24", "Docs", "Over the balance now uses an amount above the balance. The scheduled payment is on a coming day."], ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with the real parts, such as amounts, codes and steps. The rules have a drawn Do and Don't."], ["2026-12-24", "Docs", "In Arabic, the dots come before the last four digits, as in Figma, and STC is إس تي سي."], ["2026-12-23", "Docs", "Page rebuilt from the real components. One transfer can be followed from the amount to the end, on web and in the app. The example amounts and the approval limit are now the ones in Figma."]].forEach(([date, where, text]) => {
         const row = el("div");
         const time = el("time", "", date);
         time.dateTime = date;

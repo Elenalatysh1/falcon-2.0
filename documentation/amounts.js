@@ -2,6 +2,7 @@
   const page = document.querySelector('[data-page="amounts"]');
   if (!page || !window.createAmount || !window.createKeyStat || !window.halaSpecimens) return;
   const { el, lines, matrix } = window.halaSpecimens;
+  const { balance: BALANCE, trend: TREND } = window.halaSample;
 
   const mount = (name) => page.querySelector(`[data-am="${name}"]`);
   const group = (title, ...content) => {
@@ -29,13 +30,13 @@
 
   const T = {
     en: {
-      balance: "Available balance", balanceCaption: "vs yesterday", sales: "Total sales · 7 days", count: "Transactions",
+      balance: "Available balance", balanceCaption: "vs 30 days ago", sales: "Total sales · 7 days", count: "Transactions",
       previous: "vs previous period", recent: "Recent activity", settled: "Settled", pending: "Pending", total: "Total sales",
-      spent: "Spent this month", resets: "resets in 20 days", send: "Send money", activity: "Activity", available: "Available",
+      spent: "Spent this month", resets: "resets in 13 days", send: "Send money", activity: "Activity", available: "Available",
       to: "To", account: "SA44 8000 •••• 8812 · Al Rajhi",
     },
     ar: {
-      balance: "الرصيد المتاح", balanceCaption: "مقارنة بالأمس", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
+      balance: "الرصيد المتاح", balanceCaption: "مقارنة بما قبل 30 يوماً", previous: "مقارنة بالفترة السابقة", recent: "آخر العمليات",
       settled: "مُسدَّد", total: "إجمالي المبيعات",
     },
   };
@@ -43,7 +44,7 @@
   const ACTIVITY = [
     { name: "Almarai Supply Co.", nameAr: "شركة المراعي للتوريد", detail: "Transfer · 10:42", detailAr: "تحويل · 10:42", initials: "AS", tone: 1, status: "settled", amount: -8250 },
     { name: "POS settlement · Olaya", nameAr: "تسوية نقاط البيع · العليا", detail: "Today · 00:14", detailAr: "اليوم · 00:14", initials: "OL", tone: 3, status: "settled", amount: 21384.5 },
-    { name: "STC Business", detail: "SADAD · 25 Feb", initials: "ST", tone: 2, status: "pending", amount: -3120 },
+    { name: "STC Business", detail: "SADAD · 18 Oct", initials: "ST", tone: 2, status: "pending", amount: -3120 },
   ];
 
   function activityRow(row, lang) {
@@ -81,7 +82,7 @@
     const t = T[lang];
     const row = el("div", "amd-kpis");
     row.append(
-      kpi(lang, { label: t.balance, value: 45000, caption: t.balanceCaption }),
+      kpi(lang, { label: t.balance, value: BALANCE, trend: `${TREND}%`, caption: t.balanceCaption }),
       kpi(lang, { label: t.sales, value: 288410, trend: "6.2%", caption: t.previous }),
       kpi(lang, { label: t.count, value: 5494, caption: t.previous, amount: { showCurrency: false, whole: true, unit: "" } }),
     );
@@ -90,11 +91,11 @@
 
   function fillSizes() {
     mount("sizes").append(lines([
-      ["XS", window.createAmount(45000, { size: "xs" })],
-      ["S", window.createAmount(45000, { size: "s" })],
-      ["M", window.createAmount(45000, { size: "m" })],
-      ["L", window.createAmount(45000, { size: "l" })],
-      ["XL", window.createAmount(45000, { size: "xl" })],
+      ["XS", window.createAmount(BALANCE, { size: "xs" })],
+      ["S", window.createAmount(BALANCE, { size: "s" })],
+      ["M", window.createAmount(BALANCE, { size: "m" })],
+      ["L", window.createAmount(BALANCE, { size: "l" })],
+      ["XL", window.createAmount(BALANCE, { size: "xl" })],
     ]));
   }
 
@@ -105,7 +106,7 @@
   /* Phones: Send money on iOS and Activity on Android. */
   const RECIPIENTS = [
     { initials: "AS", name: "Almarai", tone: 1, account: T.en.account },
-    { initials: "ST", name: "STC", tone: 2, account: "SA12 2000 •••• 4410 · Riyad Bank" },
+    { initials: "ST", name: "STC", tone: 2, account: "SA03 1000 •••• 2210 · SNB" },
     { initials: "KT", name: "Khamis", tone: 3, account: "SA61 0500 •••• 0457 · Alinma" },
   ];
 
@@ -116,7 +117,7 @@
     const money = el("div", "amd-send");
     money.dir = lang === "ar" ? "rtl" : "ltr";
     const available = el("div", "amd-available");
-    available.append(el("span", "", t.available), window.createAmount(45000, { size: "xs" }));
+    available.append(el("span", "", t.available), window.createAmount(BALANCE, { size: "xs" }));
     money.append(window.createAmount(8250, { size: "xl" }), available);
     body.append(money);
     return body;
@@ -127,7 +128,7 @@
     const body = el("div", "amd-screen");
     body.dir = lang === "ar" ? "rtl" : "ltr";
     const spent = el("div", "amd-spent");
-    spent.append(window.createKeyStat({ size: "m", lang, label: t.spent, value: 6400, caption: t.resets }));
+    spent.append(window.createKeyStat({ size: "m", lang, label: t.spent, value: 12000, caption: t.resets }));
     const rows = [
       { merchant: "Olaya POS", detail: "mada •• 3391", icon: "cards", flow: "in", amount: 1240, status: { label: T.en.settled, tone: "settled", icon: true } },
       { merchant: "Web checkout", detail: "Visa •• 8812", icon: "receipt", flow: "in", amount: 389.5, status: { label: T.en.settled, tone: "settled", icon: true } },
@@ -188,17 +189,37 @@
     return still(window.createKeyStat({ ...base, state: name }));
   }
 
+  function label(name, note) {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  }
+
   function fillStates() {
     const kinds = lines([
-      ["Plain", window.createAmount(45000, { size: "m" })],
-      ["Credit", window.createAmount(1240, { size: "m", signed: true })],
-      ["Debit", window.createAmount(-8250, { size: "m", signed: true })],
-      ["Muted · reversed", window.createAmount(2150, { size: "m", kind: "muted" })],
-      ["Declined", window.createAmount(-2150, { size: "m", signed: true, kind: "declined" })],
-      ["Masked", window.createAmount(1240, { size: "m", masked: true })],
+      [label("Plain", "A balance, a total or a price."), window.createAmount(BALANCE, { size: "m" })],
+      [label("Credit", "Money in, with a plus."), window.createAmount(1240, { size: "m", signed: true })],
+      [label("Debit", "Money out, with a minus."), window.createAmount(-8250, { size: "m", signed: true })],
+      [label("Muted · reversed", "It no longer counts."), window.createAmount(1249, { size: "m", kind: "muted" })],
+      [label("Declined", "No money moved. A line runs through it."), window.createAmount(-1249, { size: "m", signed: true, kind: "declined" })],
+      [label("Masked", "Hidden until people show their balance."), window.createAmount(1240, { size: "m", masked: true })],
+      [label("Arabic", "The sign stays on the left of the digits."), window.halaSpecimens.rtl(
+        window.createAmount(1240, { size: "m", signed: true, lang: "ar" }),
+        window.createAmount(-8250, { size: "m", signed: true, lang: "ar" }),
+        window.createAmount(1240, { size: "m", masked: true, lang: "ar" }),
+      )],
+    ]);
+    const sizes = lines([
+      ...[["Small", "s"], ["Medium", "m"], ["Large", "l"]].map(([name, size]) => [name, ...["en", "ar"].map((lang) =>
+        view(lang, window.createKeyStat({ size, lang, label: T[lang].total, value: 1240, trend: "12.4%", caption: T[lang].previous })))]),
+      [label("Inline", "Label and footer on one side, the figure on the other."), ...["en", "ar"].map((lang) => {
+        const node = view(lang, window.createKeyStat({ size: "s", layout: "inline", lang, label: T[lang].total, value: 1240, trend: "12.4%", caption: T[lang].previous }));
+        node.classList.add("amd-inline");
+        return node;
+      })],
     ]);
     const currency = lines([
-      ["Riyal sign", window.createAmount(45000, { size: "m" })],
+      ["Riyal sign", window.createAmount(BALANCE, { size: "m" })],
       ["USD · $", window.createAmount(1240, { size: "m", currency: "usd" })],
       ["EUR · €", window.createAmount(8250, { size: "m", currency: "eur" })],
     ]);
@@ -208,12 +229,12 @@
       cell.append(view(lang, keyStat(name, lang)));
       return cell;
     });
-    mount("states").append(group("Amount text kinds", kinds), group("Currency", currency), group("Key stat · size M, stack", stats));
+    mount("states").append(group("Amount text kinds", kinds), group("Currency", currency), group("Key stat · sizes and layout", sizes), group("Key stat · size M, stack", stats));
   }
 
   function fillArabic() {
     const card = el("div", "amd-card");
-    card.append(window.createKeyStat({ size: "l", lang: "ar", label: T.ar.balance, value: 45000, trend: "12.4%", caption: T.ar.balanceCaption }));
+    card.append(window.createKeyStat({ size: "l", lang: "ar", label: T.ar.balance, value: BALANCE, trend: `${TREND}%`, caption: T.ar.balanceCaption }));
     const states = el("div", "amd-states");
     states.dir = "rtl";
     ["default", "loading", "empty", "error"].forEach((name) => states.append(view("ar", keyStat(name, "ar"))));

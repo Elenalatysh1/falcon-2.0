@@ -1,9 +1,9 @@
 /**
  * Time picker. Load vendor/hala-icons.js, button.js, button-groups.js, inputs.js and selection.js, then this script.
  *
- * createTimeSlots({ value, lang })      quick picks, Time field and the slot menu
+ * createTimeSlots({ value, days, lang }) quick picks, Time field and the slot menu. days: the words for today and the next business day
  * createTimeColumns({ value, lang })    Time field and the hour, minute and AM/PM panel
- * createOpeningHours({ lang })          one week of branch hours
+ * createOpeningHours({ lang, today })   one week of branch hours. today: index of the day marked as today, 0 is Sunday; 4 as in Figma
  * createTimeWheel({ value, lang })      iOS sheet
  * createTimeDial({ value, lang })       Android dialog
  *
@@ -18,7 +18,7 @@
     en: {
       am: "AM", pm: "PM", now: "Now", beforeCutoff: "Before cut-off", sendAt: "Send at", slots: "Time slots", openList: "Open time list",
       nextDay: "Next day", after: "Outside transfer hours", cutoffNote: "Transfers after 4:00 PM go out the next business day.",
-      late: "After the cut-off · arrives Sun 18 Oct", soon: "Arrives within minutes · Thu 15 Oct", noSlot: "No slot matches. Use hh:mm, e.g. 09:30.",
+      late: (day) => `After the cut-off · arrives ${day}`, soon: (day) => `Arrives within minutes · ${day}`, arrival: ["Thu 15 Oct", "Sun 18 Oct"], noSlot: "No slot matches. Use hh:mm, e.g. 09:30.",
       payroll: "Payroll run time", hour: "HOUR", minute: "MIN", period: "AM/PM", done: "Done", twelve: "12h", twentyFour: "24h", format: "Clock format",
       openPanel: "Open time columns",
       days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], today: "today",
@@ -33,7 +33,7 @@
     ar: {
       am: "ص", pm: "م", now: "الآن", beforeCutoff: "قبل وقت الإيقاف", sendAt: "وقت الإرسال", slots: "المواعيد", openList: "فتح قائمة المواعيد",
       nextDay: "اليوم التالي", after: "خارج أوقات التحويل", cutoffNote: "التحويلات بعد 4:00 م تُرسل في يوم العمل التالي.",
-      late: "بعد وقت الإيقاف · يصل الأحد 18 أكتوبر", soon: "يصل خلال دقائق · الخميس 15 أكتوبر", noSlot: "لا يوجد موعد مطابق. اكتب الوقت مثل 09:30.",
+      late: (day) => `بعد وقت الإيقاف · يصل ${day}`, soon: (day) => `يصل خلال دقائق · ${day}`, arrival: ["الخميس 15 أكتوبر", "الأحد 18 أكتوبر"], noSlot: "لا يوجد موعد مطابق. اكتب الوقت مثل 09:30.",
       payroll: "وقت تشغيل الرواتب", hour: "ساعة", minute: "دقيقة", period: "ص/م", done: "تم", twelve: "12 س", twentyFour: "24 س", format: "صيغة الوقت",
       openPanel: "فتح أعمدة الوقت",
       days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], today: "اليوم",
@@ -168,6 +168,7 @@
       [format12(12 * 60, t), 12 * 60],
       [t.beforeCutoff, 15 * 60 + 30],
     ];
+    const arrival = options.days || t.arrival;
     let slot = options.value ?? 10 * 60;
     let query = null;
     let open = options.open !== false;
@@ -201,7 +202,7 @@
       if (input.value !== shown) input.value = shown;
       field.trail?.setAttribute("aria-expanded", open ? "true" : "false");
       const late = slot >= CUTOFF;
-      help.textContent = late ? t.late : t.soon;
+      help.textContent = late ? t.late(arrival[1]) : t.soon(arrival[0]);
       help.dataset.tone = late ? "warn" : "";
       quick.replaceChildren();
       shortcuts.forEach(([label, time]) => {
@@ -466,7 +467,7 @@
       list.replaceChildren();
       days.forEach((ranges, index) => {
         const open = !!ranges;
-        const today = index === 4;
+        const today = index === (options.today ?? 4);
         const row = el("div", "tp-day");
         row.dataset.open = open ? "true" : "false";
         if (today) row.dataset.today = "true";
@@ -591,14 +592,20 @@
         [...column.node.children].forEach((item, itemIndex) => {
           if (!item.dataset.item) return;
           item.dataset.on = itemIndex - 1 === index ? "true" : "false";
+          item.dataset.near = Math.abs(itemIndex - 1 - index) === 1 ? "true" : "false";
         });
+        column.node.setAttribute("aria-valuenow", String(index + 1));
+        column.node.setAttribute("aria-valuetext", column.node.children[index + 1].textContent);
       });
     }
 
     columns.forEach((column) => {
       const scroller = el("div", "tp-wheel");
       scroller.tabIndex = 0;
+      scroller.setAttribute("role", "spinbutton");
       scroller.setAttribute("aria-label", column.name);
+      scroller.setAttribute("aria-valuemin", "1");
+      scroller.setAttribute("aria-valuemax", String(column.items.length));
       scroller.append(el("div", "tp-wheel-pad"));
       column.items.forEach((item) => {
         const row = el("div", "tp-wheel-item", typeof item === "number" ? pad(item) : item === "AM" ? t.am : t.pm);
@@ -655,14 +662,15 @@
     const readout = el("div", "tp-readout");
     const hourButton = el("button", "tp-big");
     hourButton.type = "button";
-    hourButton.setAttribute("aria-label", t.hourName);
     const minuteButton = el("button", "tp-big");
     minuteButton.type = "button";
-    minuteButton.setAttribute("aria-label", t.minuteName);
     const ampm = el("div", "tp-ampm");
+    ampm.setAttribute("role", "group");
+    ampm.setAttribute("aria-label", t.periodName);
     readout.dir = "ltr";
     readout.append(hourButton, el("span", "tp-colon", ":"), minuteButton);
     const dial = el("div", "tp-dial");
+    dial.setAttribute("role", "group");
     const hand = el("span", "tp-hand");
     dial.append(hand, el("span", "tp-hub"));
     const foot = el("div", "tp-dial-foot");
@@ -680,8 +688,13 @@
     let suffix = "PM";
 
     function paint() {
+      /* The numbers are rebuilt, so keep the keyboard on the chosen one. */
+      const held = [ampm, dial].find((group) => group.contains(document.activeElement));
       hourButton.textContent = pad(hour);
       minuteButton.textContent = pad(minute);
+      hourButton.setAttribute("aria-label", `${t.hourName} ${hour}`);
+      minuteButton.setAttribute("aria-label", `${t.minuteName} ${pad(minute)}`);
+      dial.setAttribute("aria-label", mode === "hour" ? t.hourName : t.minuteName);
       hourButton.setAttribute("aria-pressed", mode === "hour" ? "true" : "false");
       minuteButton.setAttribute("aria-pressed", mode === "minute" ? "true" : "false");
       ampm.replaceChildren();
@@ -718,6 +731,7 @@
       });
       const degrees = mode === "hour" ? (hour % 12) * 30 : (minute / 5) * 30;
       hand.style.transform = `rotate(${degrees}deg)`;
+      if (held) held.querySelector('[aria-pressed="true"]').focus();
     }
 
     hourButton.addEventListener("click", () => {

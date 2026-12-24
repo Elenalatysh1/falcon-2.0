@@ -1,9 +1,11 @@
 /**
  * HALA DNA Data table: Table filters, Table header cell, Table cell, Responsive row,
  * Bulk bar, pagination and the Loading, Empty and Error states.
- * Load badges.js, button.js, selection.js and lists.js before this script.
+ * Load badges.js, button.js, selection.js, lists.js and pagination.js before this script.
+ * The Empty and Error states also need empty-states.js.
  *
- * createDataTable({ lang, state, density, pageSize, filters, live })
+ * createDataTable({ lang, state, density, pageSize, filters, live, rows })
+ *   rows: your own rows, in the shape of DATA_TABLE_ROWS. They repeat until the total.
  *   The preset. Rows restack below 800 (Tablet) and drop the outline below 600 (Mobile).
  * createColumnTable({ columns, rows, footer, density, label })
  *   A custom table built from Table columns. Column types: avatar, two-line, text, date,
@@ -13,17 +15,18 @@
  */
 (function () {
   const BASE = [
-    { id: "albaik", ago: 0, name: "Al Baik · Olaya", ar: "البيك · العليا", sub: "Olaya branch", subAr: "فرع العليا", time: "12:41", method: "mada", last: "3301", status: "Pending", amount: -64, tone: 4 },
-    { id: "almarai", ago: 0, name: "Almarai Supply Co.", ar: "شركة المراعي", sub: "Transfer in", subAr: "تحويل وارد", time: "10:05", method: "bank", status: "Settled", amount: 12500, tone: 2 },
-    { id: "stc", ago: 0, name: "STC Pay", ar: "STC Pay", sub: "Wallet top-up", subAr: "شحن المحفظة", time: "09:12", method: "visa", last: "1951", status: "Settled", amount: -300, tone: 3 },
-    { id: "jarir", ago: 1, name: "Jarir Bookstore", ar: "مكتبة جرير", sub: "Olaya", subAr: "العليا", time: "18:30", method: "visa", last: "1951", status: "Declined", amount: -1149, tone: 1 },
-    { id: "careem", ago: 1, name: "Careem", ar: "كريم", sub: "Ride", subAr: "رحلة", time: "08:44", method: "mada", last: "3301", status: "Settled", amount: -42.5, tone: 5 },
-    { id: "danube", ago: 1, name: "Danube · Hittin", ar: "الدانوب · حطين", sub: "Groceries", subAr: "مشتريات", time: "08:02", method: "mada", last: "3301", status: "Refunded", amount: 187.25, tone: 4 },
-    { id: "nahdi", ago: 2, name: "Nahdi Pharmacy", ar: "صيدلية النهدي", sub: "Al Malqa", subAr: "الملقا", time: "21:15", method: "mada", last: "3301", status: "Settled", amount: -96.4, tone: 2 },
-    { id: "sec", ago: 2, name: "Saudi Electricity", ar: "السعودية للكهرباء", sub: "Bill · SADAD", subAr: "فاتورة · سداد", time: "11:00", method: "sadad", status: "Scheduled", amount: -1280, tone: 3 },
-    { id: "payroll", ago: 3, name: "Payroll · October", ar: "رواتب · أكتوبر", sub: "42 employees", subAr: "42 موظفاً", time: "09:00", method: "bank", status: "Processing", amount: -186400, tone: 1 },
-    { id: "amazon", ago: 4, name: "Amazon.sa", ar: "أمازون", sub: "Online", subAr: "عبر الإنترنت", time: "16:22", method: "visa", last: "1951", status: "Settled", amount: -349, tone: 5 },
+    { id: "albaik", ago: 0, name: "Al Baik · Olaya", ar: "البيك · العليا", sub: "Olaya branch", subAr: "فرع العليا", time: "12:41", method: "mada", last: "3301", status: "Pending", amount: -64 },
+    { id: "almarai", ago: 0, name: "Almarai Supply Co.", ar: "شركة المراعي", sub: "Transfer in", subAr: "تحويل وارد", time: "10:05", method: "bank", status: "Settled", amount: 12500 },
+    { id: "stc", ago: 0, name: "STC Pay", ar: "STC Pay", sub: "Wallet top-up", subAr: "شحن المحفظة", time: "09:12", method: "visa", last: "1951", status: "Settled", amount: -300 },
+    { id: "jarir", ago: 1, name: "Jarir Bookstore", ar: "مكتبة جرير", sub: "Olaya", subAr: "العليا", time: "18:30", method: "visa", last: "1951", status: "Declined", amount: -1149 },
+    { id: "careem", ago: 1, name: "Careem", ar: "كريم", sub: "Ride", subAr: "رحلة", time: "08:44", method: "mada", last: "3301", status: "Settled", amount: -42.5 },
+    { id: "danube", ago: 1, name: "Danube · Hittin", ar: "الدانوب · حطين", sub: "Groceries", subAr: "مشتريات", time: "08:02", method: "mada", last: "3301", status: "Refunded", amount: 187.25 },
+    { id: "nahdi", ago: 2, name: "Nahdi Pharmacy", ar: "صيدلية النهدي", sub: "Al Malqa", subAr: "الملقا", time: "21:15", method: "mada", last: "3301", status: "Settled", amount: -96.4 },
+    { id: "sec", ago: 2, name: "Saudi Electricity", ar: "السعودية للكهرباء", sub: "Bill · SADAD", subAr: "فاتورة · سداد", time: "11:00", method: "sadad", status: "Scheduled", amount: -1280 },
+    { id: "payroll", ago: 3, name: "Payroll · October", ar: "رواتب · أكتوبر", sub: "42 employees", subAr: "42 موظفاً", time: "09:00", method: "bank", status: "Processing", amount: -186400 },
+    { id: "amazon", ago: 4, name: "Amazon.sa", ar: "أمازون", sub: "Online", subAr: "عبر الإنترنت", time: "16:22", method: "visa", last: "1951", status: "Settled", amount: -349 },
   ];
+  BASE.forEach((row) => { row.tone = window.companyTint(row.name); });
   const TOTAL = 248;
   const TODAY = Date.UTC(2026, 9, 19);
   const DAY = 86400000;
@@ -32,10 +35,11 @@
     return TODAY - (row.ago + cycle * 5) * DAY + (hours * 60 + minutes) * 60000;
   }
   BASE.forEach((row) => { row.when = when(row, 0); });
-  const ALL = Array.from({ length: TOTAL }, (_, index) => {
-    const base = BASE[index % BASE.length];
-    return { ...base, key: `${base.id}-${index}`, when: when(base, Math.floor(index / BASE.length)) };
+  const repeat = (rows) => Array.from({ length: TOTAL }, (_, index) => {
+    const base = rows[index % rows.length];
+    return { ...base, key: `${base.id}-${index}`, when: when(base, Math.floor(index / rows.length)) };
   });
+  const ALL = repeat(BASE);
   const TONE = { Settled: "settled", Pending: "pending", Processing: "processing", Scheduled: "scheduled", Declined: "declined", Refunded: "refunded" };
 
   const COPY = {
@@ -46,7 +50,6 @@
       keyDate: "Date", keyStatus: "Status", keyMethod: "Method", clearAll: "Clear all",
       count: (shown, total) => `${shown} of ${total} transactions`,
       selected: (count) => `${count} selected`, export: "Export", approve: "Approve", remove: "Delete", clear: "Clear",
-      range: (from, to, total) => [`${from}–${to}`, ` of ${total}`], perPage: "Rows per page", prev: "Previous page", next: "Next page", page: (page) => `Page ${page}`,
       selectAll: "Select all on this page", selectRow: (name) => `Select ${name}`, rowMenu: (name) => `More actions for ${name}`,
       emptyTitle: "No transactions match these filters", emptyBody: "Try another date range or clear the filters.", emptyAction: "Clear filters",
       errorTitle: "Couldn’t load transactions", errorBody: "Check your connection and try again.", errorAction: "Try again",
@@ -62,14 +65,13 @@
       keyDate: "التاريخ", keyStatus: "الحالة", keyMethod: "الطريقة", clearAll: "مسح الكل",
       count: (shown, total) => `${shown} من ${total} عملية`,
       selected: (count) => `${count} محددة`, export: "تصدير", approve: "موافقة", remove: "حذف", clear: "إلغاء التحديد",
-      range: (from, to, total) => [`${from}–${to}`, ` من ${total}`], perPage: "لكل صفحة", prev: "الصفحة السابقة", next: "الصفحة التالية", page: (page) => `الصفحة ${page}`,
       selectAll: "تحديد كل الصفحة", selectRow: (name) => `تحديد ${name}`, rowMenu: (name) => `إجراءات ${name}`,
       emptyTitle: "لا توجد عمليات تطابق هذه الفلاتر", emptyBody: "جرّب فترة أخرى أو امسح الفلاتر.", emptyAction: "مسح الفلاتر",
       errorTitle: "تعذّر تحميل العمليات", errorBody: "تحقق من الاتصال ثم حاول مرة أخرى.", errorAction: "أعد المحاولة",
       loading: "جارٍ تحميل العمليات",
       pageSelected: (count) => `كل العمليات الـ${count} في هذه الصفحة محددة.`, allSelected: (total) => `كل النتائج الـ${total} محددة.`, selectResults: (total) => `تحديد كل النتائج الـ${total}`, clearSelection: "إلغاء التحديد",
       methods: { mada: "مدى", visa: "فيزا", bank: "تحويل بنكي", sadad: "سداد" },
-      statuses: { Settled: "مُسدَّد", Pending: "معلّق", Processing: "قيد المعالجة", Scheduled: "مجدولة", Declined: "مرفوضة", Refunded: "مُسترد" },
+      statuses: { Settled: "مُسدَّد", Pending: "معلّق", Processing: "قيد المعالجة", Scheduled: "مجدول", Declined: "مرفوض", Refunded: "مُسترد" },
     },
   };
 
@@ -96,17 +98,11 @@
     return svg;
   }
 
-  /* Arabic shows one letter, as in Figma: without the article and without the word for shop, company or pharmacy. */
-  function initials(name, lang) {
-    if (lang === "ar" && /STC|إس تي سي/.test(name)) return "س";
-    if (/^[\u0600-\u06ff]/.test(name)) return name.replace(/^(شركة|مكتبة|صيدلية|مطاعم)\s+/, "").replace(/^ال/, "")[0];
-    const words = name.split(/[\s·]+/).filter(Boolean);
-    return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
-  }
+  const initials = window.companyInitials;
 
   function dateText(row, copy) {
     const date = new Date(row.when);
-    return `${date.getUTCDate()} ${copy.months[date.getUTCMonth()]}${copy === COPY.ar ? "" : ","} ${row.time}`;
+    return `${date.getUTCDate()} ${copy.months[date.getUTCMonth()]}${copy === COPY.ar ? "،" : ","} ${row.time}`;
   }
 
   function methodText(row, copy) {
@@ -145,7 +141,7 @@
     button.type = "button";
     button.setAttribute("aria-label", label);
     button.title = label;
-    const glyph = icon(name, "default");
+    const glyph = icon(name, "inline");
     if (glyph) button.append(glyph);
     if (onClick) button.addEventListener("click", onClick);
     return button;
@@ -206,64 +202,12 @@
     else if (type === "amount") cell.append(amount(row));
     else if (type === "checkbox") cell.append(createChoice({ kind: "checkbox", visual: true, checked: state === "selected" }));
     else if (type === "actions") {
-      const glyph = icon("more", "default");
+      const glyph = icon("more", "inline");
       const mark = el("span", "dt-icon-btn");
       if (glyph) mark.append(glyph);
       cell.append(mark);
     } else if (type === "slot") cell.append(node || el("span", "dt-slot", "Swap content"));
     return cell;
-  }
-
-  function pager(page, pages, copy, onPage) {
-    const nav = el("nav", "dt-pager");
-    nav.setAttribute("aria-label", copy === COPY.ar ? "الصفحات" : "Pagination");
-    const prev = iconButton("chevron-left", copy.prev, () => onPage(page - 1));
-    prev.classList.add("dt-page-step");
-    prev.disabled = page <= 1;
-    prev.dataset.key = "page-prev";
-    const next = iconButton("chevron-right", copy.next, () => onPage(page + 1));
-    next.classList.add("dt-page-step");
-    next.disabled = page >= pages;
-    next.dataset.key = "page-next";
-    const numbers = el("span", "dt-pages");
-    const list = new Set([1, pages, page - 1, page, page + 1].filter((value) => value >= 1 && value <= pages));
-    let last = 0;
-    [...list].sort((a, b) => a - b).forEach((value) => {
-      if (value - last > 1) numbers.append(el("span", "dt-gap", "…"));
-      const button = el("button", "dt-page", String(value));
-      button.type = "button";
-      button.dataset.key = `page-${value}`;
-      button.setAttribute("aria-label", copy.page(value));
-      if (value === page) button.setAttribute("aria-current", "page");
-      button.addEventListener("click", () => onPage(value));
-      numbers.append(button);
-      last = value;
-    });
-    const compact = el("bdi", "dt-pages-compact", `${page} / ${pages}`);
-    compact.dir = "ltr";
-    compact.setAttribute("aria-hidden", "true");
-    nav.append(prev, numbers, compact, next);
-    return nav;
-  }
-
-  function sizes(current, copy, onSize) {
-    const wrap = el("div", "dt-sizes");
-    wrap.append(el("span", "dt-sizes-label", copy.perPage));
-    const group = el("div", "dt-segment");
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", copy.perPage);
-    [10, 25, 50].forEach((value) => {
-      const button = el("button", "dt-seg", String(value));
-      button.type = "button";
-      button.dataset.key = `size-${value}`;
-      button.setAttribute("role", "radio");
-      button.setAttribute("aria-checked", value === current ? "true" : "false");
-      button.tabIndex = value === current ? 0 : -1;
-      button.addEventListener("click", () => onSize(value));
-      group.append(button);
-    });
-    wrap.append(group);
-    return wrap;
   }
 
   /* The Bulk bar. scope: "selected" (some rows), "page" (the header box is ticked)
@@ -319,6 +263,7 @@
     const lang = options.lang === "ar" ? "ar" : "en";
     const copy = COPY[lang];
     const live = options.live !== false;
+    const all = options.rows ? repeat(options.rows) : ALL;
     const state = {
       view: options.state || "default",
       query: "",
@@ -341,12 +286,15 @@
     const card = el("div", "dt-card");
     card.setAttribute("role", "region");
     card.setAttribute("aria-label", lang === "ar" ? "العمليات" : "Transactions");
-    root.append(top, card);
+    /* Stays in the page while the rest is drawn again, so screen readers hear the counts change. */
+    const say = el("span", "dt-say");
+    say.setAttribute("role", "status");
+    root.append(top, card, say);
     let previousSelection = state.selected.size;
 
     function match(source) {
       const query = state.query.trim().toLowerCase();
-      return ALL.filter((row) => {
+      return all.filter((row) => {
         if (state.date && row.when < TODAY - 30 * DAY) return false;
         if (source.type === "Money in" && row.amount <= 0) return false;
         if (source.type === "Money out" && row.amount >= 0) return false;
@@ -430,8 +378,8 @@
         tags.append(createBadge({ variant: "tag", key, label: value, dismissible: true, onDismiss: () => change("search", drop) }));
       });
       const count = el("span", "dt-count", copy.count(rows.length, TOTAL));
-      count.setAttribute("aria-live", "polite");
-      tags.append(count);
+      /* Nothing loaded, so nothing to count. */
+      if (state.view !== "error") tags.append(count);
 
       const phone = window.createMobileFilterRow(lang, { type: state.type, status: state.status, method: state.method, q: state.query }, {
         search: (value) => change("search", () => { state.query = value; }),
@@ -471,6 +419,7 @@
         onSelectAll: () => { list().forEach((row) => state.selected.add(row.key)); state.focus = "bulk-all"; paint(); },
         onClear: () => { state.selected.clear(); state.focus = "select-all"; paint(); },
       });
+      bar.querySelector(".dt-bulk-count").removeAttribute("aria-live");
       if (!previousSelection) cue(bar);
       return bar;
     }
@@ -573,36 +522,52 @@
     }
 
     function message(kind) {
+      const error = kind === "error";
       const box = el("div", "dt-message");
-      box.setAttribute("role", kind === "error" ? "alert" : "status");
-      const tile = window.createIconTile({ icon: "receipt", size: "feature", tone: "neutral" });
-      box.append(tile, el("strong", "dt-message-title", kind === "error" ? copy.errorTitle : copy.emptyTitle), el("p", "dt-message-body", kind === "error" ? copy.errorBody : copy.emptyBody));
-      const action = createButton({ label: kind === "error" ? copy.errorAction : copy.emptyAction, variant: kind === "error" ? "primary" : "secondary", size: "md" });
-      action.dataset.key = "message-action";
-      action.addEventListener("click", () => {
-        if (kind === "error") {
-          state.view = "loading";
-          paint();
-          setTimeout(() => { state.view = "default"; paint(); }, 900);
-        } else clearAll();
+      box.setAttribute("role", error ? "alert" : "status");
+      const empty = window.createEmptyState({
+        size: "page", icon: "receipt", showAction: false,
+        title: error ? copy.errorTitle : copy.emptyTitle,
+        body: error ? copy.errorBody : copy.emptyBody,
       });
-      if (live) box.append(action);
+      if (live) {
+        const action = createButton({ label: error ? copy.errorAction : copy.emptyAction, variant: error ? "primary" : "secondary", size: "md" });
+        action.dataset.key = "message-action";
+        action.addEventListener("click", () => {
+          if (error) {
+            state.view = "loading";
+            paint();
+            setTimeout(() => { state.view = "default"; paint(); }, 900);
+          } else clearAll();
+        });
+        empty.append(action);
+      }
+      box.append(empty);
       return box;
     }
 
     function footer(rows, pages) {
       const foot = el("div", "dt-foot");
-      const from = rows.length ? (state.page - 1) * state.size + 1 : 0;
-      const to = Math.min(state.page * state.size, rows.length);
-      const [range, of] = copy.range(from, to, rows.length);
-      const count = el("span", "dt-range");
-      /* Numbers read left to right in Arabic too: 1–10, not 10–1. */
-      const shown = el("bdi", "", range);
-      shown.dir = "ltr";
-      const strong = el("strong");
-      strong.append(shown);
-      count.append(strong, el("span", "dt-range-of", of));
-      foot.append(count, pager(state.page, pages, copy, (page) => { state.page = page; state.focus = `page-${page}`; paint(true); }), sizes(state.size, copy, (size) => { state.size = size; state.page = 1; state.focus = `size-${size}`; paint(true); }));
+      const turn = (page) => {
+        const key = Math.abs(page - state.page) === 1 ? document.activeElement?.dataset.key : "";
+        state.page = page;
+        /* The arrow keeps the focus, until it has nowhere left to go. */
+        if (key === "page-prev") state.focus = page > 1 ? key : "page-next";
+        else if (key === "page-next") state.focus = page < pages ? key : "page-prev";
+        else state.focus = `page-${page}`;
+        paint(true);
+      };
+      const nav = createPagination({
+        lang, page: state.page, pages, total: rows.length, size: state.size,
+        onPage: turn,
+        onSize: (size) => { state.size = size; state.page = 1; state.focus = `size-${size}`; paint(true); },
+      });
+      const [prev, next] = nav.querySelectorAll(".pgz-arrow");
+      prev.dataset.key = "page-prev";
+      next.dataset.key = "page-next";
+      nav.querySelectorAll(".pgz-page").forEach((button) => { button.dataset.key = `page-${button.textContent}`; });
+      nav.querySelectorAll("[data-value]").forEach((button) => { button.dataset.key = `size-${button.dataset.value}`; });
+      foot.append(nav);
       return foot;
     }
 
@@ -613,7 +578,7 @@
       const pageRows = rows.slice((state.page - 1) * state.size, state.page * state.size);
       const view = state.view === "default" && !rows.length ? "empty" : state.view;
       root.dataset.state = view;
-      paintTop(rows);
+      paintTop(view === "empty" ? [] : rows);
       card.replaceChildren();
       if (state.selected.size && view !== "loading") card.append(bulkBar(pageRows, rows.length));
       previousSelection = state.selected.size;
@@ -635,6 +600,7 @@
       card.append(grid);
       if (notice) card.append(notice);
       if (view !== "error" && view !== "empty") card.append(footer(rows, pages));
+      say.textContent = view === "loading" || view === "error" ? "" : state.selected.size ? copy.selected(state.selected.size) : copy.count(view === "empty" ? 0 : rows.length, TOTAL);
       if (state.focus) {
         const target = [...root.querySelectorAll(`[data-key="${CSS.escape(state.focus)}"]`)].find((node) => node.getClientRects().length) || null;
         if (target) {
@@ -657,8 +623,8 @@
     date: "minmax(max-content, 1fr)",
     status: "minmax(0, 1fr)",
     amount: "var(--table-amount-col-width)",
-    checkbox: "var(--target-web)",
-    actions: "var(--target-web)",
+    checkbox: "var(--space-48)",
+    actions: "var(--space-56)",
     slot: "max-content",
   };
 
@@ -668,6 +634,7 @@
     const { columns = [], rows = BASE, footer, label = "Table", lang = "en" } = options;
     const copy = COPY[lang];
     const root = el("div", "dt dt-columns");
+    if (options.lang) { root.lang = lang; root.dir = lang === "ar" ? "rtl" : "ltr"; }
     root.dataset.density = options.density || "default";
     const card = el("div", "dt-card");
     const grid = el("div", "dt-grid");
@@ -677,7 +644,7 @@
     root.style.setProperty("--dt-cols-full", track(columns));
     root.style.setProperty("--dt-cols-tablet", track(columns.filter((column) => column.priority !== "desktop")));
     /* Mobile keeps the "Always" columns: the identity takes what is left, the amount what it needs. */
-    const MOBILE = { avatar: "minmax(0, 1fr)", amount: "max-content" };
+    const MOBILE = { checkbox: "var(--target-web)", avatar: "minmax(0, 1fr)", amount: "max-content" };
     root.style.setProperty("--dt-cols-mobile", columns.filter((column) => !column.priority).map((column) => MOBILE[column.type] || WIDTH[column.type] || WIDTH.text).join(" "));
     const selected = new Set(options.selected || []);
     const redraw = [];

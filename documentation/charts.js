@@ -2,6 +2,7 @@
   const page = document.querySelector('[data-page="charts"]');
   if (!page || !window.createChartCard || !window.halaSpecimens) return;
   const { el, lines, rtl } = window.halaSpecimens;
+  const DAYS = window.halaSample.days;
 
   const mount = (name) => page.querySelector(`[data-ch="${name}"]`);
   const group = (title, ...content) => {
@@ -31,16 +32,16 @@
   const T = {
     en: {
       scheme: "By card scheme", branches: "Top branches", all: "See all", counterparties: "Top counterparties",
-      category: "Spend by category · October", main: "Main account · today", up: ["Up", "since 22 Sep"],
-      balance: "Total balance", moneyIn: "Money in", moneyOut: "Money out", pending: "Pending approvals", net: "Net",
+      category: "Spend by category · October", main: "Main account · today", up: ["Up", "since 20 Sep"],
+      balance: "Main account", moneyIn: "Money in", moneyOut: "Money out", pending: "Pending approvals", net: "Net",
       balanceCaption: "vs 30 days ago", monthCaption: "October · vs September", pendingCaption: "Transfers waiting for you",
       six: "6 months", twelve: "12 months", range: ["7 days", "30 days", "12 months"], sales: "Sales", rangeLabel: "Range",
     },
     ar: {
       scheme: "حسب نوع البطاقة", branches: "أعلى الفروع", all: "عرض الكل", counterparties: "أعلى الأطراف",
-      category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: ["ارتفع", "منذ 22 سبتمبر"],
-      balance: "إجمالي الرصيد", moneyIn: "الوارد", moneyOut: "الصادر", pending: "بانتظار الموافقة", net: "الصافي",
-      balanceCaption: "مقارنة بآخر 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "تحويلات بانتظارك",
+      category: "الإنفاق حسب الفئة · أكتوبر", main: "الحساب الرئيسي · اليوم", up: ["ارتفع", "منذ 20 سبتمبر"],
+      balance: "الحساب الرئيسي", moneyIn: "الوارد", moneyOut: "الصادر", pending: "موافقات معلّقة", net: "الصافي",
+      balanceCaption: "مقارنة بما قبل 30 يوماً", monthCaption: "أكتوبر · مقارنة بسبتمبر", pendingCaption: "تحويلات بانتظارك",
       six: "6 أشهر", twelve: "12 شهراً", range: ["7 أيام", "30 يوماً", "12 شهراً"], sales: "المبيعات", rangeLabel: "المدة",
     },
   };
@@ -51,7 +52,7 @@
     { label: "Jeddah Corniche", labelAr: "كورنيش جدة", amount: 53380, share: 64 },
   ];
   const COUNTERPARTIES = [
-    { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "positive" },
+    { label: "Nour Trading Co", labelAr: "نور للتجارة", amount: 25000, trend: "19%", shape: "rising", tone: "negative", trendTone: "down", trendDirection: "up" },
     { label: "Elm Software", labelAr: "علم للبرمجيات", amount: 12000, trend: "0%", shape: "flat", tone: "neutral", trendTone: "flat" },
     { label: "Careem Business", labelAr: "كريم للأعمال", amount: 2412.75, trend: "34%", shape: "rising", tone: "negative", trendTone: "down", trendDirection: "up" },
     { label: "Google Ads", labelAr: "إعلانات جوجل", amount: 2000, trend: "9%", shape: "falling", tone: "positive", trendTone: "up", trendDirection: "down" },
@@ -144,7 +145,7 @@
     const change = el("span", "chd-caption chd-change");
     change.append(el("span", "", t.up[0]), createAmount(120530.2, { size: "xs" }), el("span", "", t.up[1]));
     stat.append(el("span", "chd-caption", t.main), createAmount(1284530.2, { size: "l" }), change);
-    card.append(stat, createLineChart({ lang }));
+    card.append(stat, createLineChart({ lang, labels: DAYS[lang] }));
     return card;
   }
 
@@ -280,7 +281,18 @@
       if (series === "pair" && name === "Current") return el("span");
       return still(createBar({ series, state: name.toLowerCase(), solo: true }));
     });
-    const counts = [[7, "7 days"], [12, "12 months"], [24, "24 hours"]];
+    const meanings = el("div", "studio-rows");
+    [
+      ["Default", "A past period."],
+      ["Current", "The latest period. Single only, because a pair does not tell it apart."],
+      ["Selected", "The bar that was tapped or hovered. It shows its value."],
+      ["Muted", "A period with no data yet, or the other bars while one is selected."],
+    ].forEach(([name, text]) => {
+      const line = el("div");
+      line.append(el("b", "", name), el("span", "", text));
+      meanings.append(line);
+    });
+    const counts = [[6, "6 months"], [7, "7 days"], [12, "12 months"], [24, "24 hours"]];
     const barCharts = lines(counts.flatMap(([count, name]) => [
       [name, still(createBarChart({ count, lang: "en", selected: count === 7 ? 6 : undefined }))],
       [`${name} · Arabic`, still(createBarChart({ count, lang: "ar" }))],
@@ -311,13 +323,15 @@
       ["Neutral", ...["rising", "falling", "flat"].map((shape) => createSparkline({ shape, tone: "neutral" }))],
     ]);
     const lineCharts = lines([
-      ["Threshold", still(createLineChart({}))],
-      ["Crosshair", still(createLineChart({ crosshair: true }))],
-      ["Threshold · Arabic", still(createLineChart({ lang: "ar" }))],
+      ["Threshold", still(createLineChart({ labels: DAYS.en }))],
+      ["Crosshair", still(createLineChart({ labels: DAYS.en, crosshair: true }))],
+      ["No threshold", still(createLineChart({ labels: DAYS.en, threshold: false }))],
+      ["Threshold · Arabic", still(createLineChart({ lang: "ar", labels: DAYS.ar }))],
+      ["Crosshair · Arabic", still(createLineChart({ lang: "ar", labels: DAYS.ar, crosshair: true }))],
     ]);
     const legend = lines(["en", "ar"].map((lang) => [lang === "en" ? "Legend item" : "Legend item · Arabic", still(createLegendItem({ label: "mada", labelAr: "مدى", value: 38.8, tone: "1" }, { lang }))]));
     host.append(
-      group("Bar", bars), group("Bar chart", barCharts), group("Chart card", cards), group("Share bar", shares),
+      group("Bar", bars), group("What each bar state means", meanings), group("Bar chart", barCharts), group("Chart card", cards), group("Share bar", shares),
       group("Ranked row", ranked), group("Sparkline", sparks), group("Line chart", lineCharts), group("Legend item", legend),
     );
   }

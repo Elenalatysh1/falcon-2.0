@@ -37,7 +37,6 @@
 /* Phones from the studio device */
 .cad-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7.2)), 1fr)); gap: var(--space-32) var(--space-20); }
 .cad-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-56) * 16); }
-[data-page="confirm-auth"] .studio-stage { --size-phone: calc(var(--space-56) * 16); }
 .studio-screen .studio-body.cad-body { justify-content: flex-start; align-items: stretch; padding: var(--space-8) var(--space-16) var(--space-16); overflow: auto; }
 .cad-review { display: flex; flex-direction: column; gap: var(--space-16); }
 .cad-review .br-receipt { --br-notch: var(--background-canvas); }
@@ -68,17 +67,18 @@
 .cad-wait { box-sizing: border-box; inline-size: min(100%, calc(var(--space-56) * 6.4)); }
 [data-ca="parts"] .spec-items > .feedback { max-inline-size: calc(var(--space-56) * 7); }
 
-/* Studio stage */
-.cad-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); inline-size: 100%; }
-/* The dialog and its scrim take the whole browser page. */
-.studio-browser-page:has(.cad-stage),
-.studio-browser-page:has(.cad-stage) .studio-box { padding: 0; border-radius: 0; background: none; }
-.studio-browser-page:has(.cad-stage) h4:empty { display: none; }
-.studio-browser-page .cad-stage { border-radius: 0; }
+/* Accessibility and Code */
+[data-page="confirm-auth"] .studio-ax-slot :is(.cad-stage, .cad-ax-code) { inline-size: 100%; text-align: start; }
+[data-page="confirm-auth"] .cad-ax-code { padding-block: var(--space-16); }
+[data-page="confirm-auth"] .cad-ax-box { display: flex; inline-size: calc(var(--space-56) + var(--space-8)); }
+[data-page="confirm-auth"] .cad-codes code { display: inline-block; }
 
 @media (max-width: 760px) {
   .cad-app > .nv-side { display: none; }
   .cad-page { padding: var(--space-16); }
+  /* The whole dialog and its summary fit in a small card. */
+  [data-page="confirm-auth"] :is(.studio-ax-slot, .studio-dodont-sample) .cad-stage,
+  [data-page="confirm-auth"] .studio-ax-arabic .studio-ax-panel { zoom: 0.7; }
   .cad-stage > .ca-overlay[data-contained="true"] { padding: var(--space-16) var(--space-8); }
   .cad-ipad .cad-review { padding-inline: var(--space-12); }
 }

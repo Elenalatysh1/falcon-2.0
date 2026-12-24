@@ -237,14 +237,47 @@
 }
 
 @media (max-width: 900px) {
-  [data-page="button"] .btn-size,
-  [data-page="button"] .btn-state-head,
-  [data-page="button"] .btn-variant {
+  [data-page="button"] .btn-size {
     grid-template-columns: 1fr;
   }
+}
 
+/* The rows follow the width of the page beside the menu, so a label keeps room on both sides:
+   three states per line with the name above, two on a phone. */
+[data-page="button"] #button-states {
+  container: btn-states / inline-size;
+}
+
+[data-page="button"] .btn-sample {
+  min-width: 0;
+}
+
+[data-page="button"] .btn-sample-name {
+  display: none;
+  font-size: var(--docs-type-body-s-size);
+  line-height: var(--type-body-small-line);
+  color: var(--docs-text-tertiary);
+  text-align: center;
+}
+
+@container btn-states (max-width: 900px) {
   [data-page="button"] .btn-state-head {
     display: none;
+  }
+  [data-page="button"] .btn-variant {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-page="button"] .btn-variant-copy {
+    grid-column: 1 / -1;
+  }
+  [data-page="button"] .btn-sample-name {
+    display: block;
+  }
+}
+
+@container btn-states (max-width: 480px) {
+  [data-page="button"] .btn-variant {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -335,5 +368,21 @@
   }
   [data-page="button"] .btn-matrix-head {
     white-space: nowrap;
+  }
+}
+
+/* Five wide arrow buttons need room. Where there is none, the states go under each other with the name on the left. */
+[data-page="button"] [data-button="arrow"] {
+  container: btn-arrow / inline-size;
+}
+
+@container btn-arrow (max-width: 810px) {
+  [data-page="button"] [data-button="arrow"] > .btn-matrix:first-child {
+    grid-auto-flow: column;
+    grid-template-columns: max-content max-content;
+    grid-template-rows: repeat(6, auto);
+    column-gap: var(--space-32);
+    justify-items: start;
+    overflow: visible;
   }
 }

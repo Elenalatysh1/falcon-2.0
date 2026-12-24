@@ -4,6 +4,11 @@
   const { el, lines } = window.halaSpecimens;
 
   const mount = (name) => page.querySelector(`[data-time="${name}"]`);
+  const label = (name, note) => {
+    const node = el("span", "spec-row", name);
+    if (note) node.append(el("small", "", note));
+    return node;
+  };
   const group = (title, content) => {
     const node = el("div", "tp-group");
     node.append(el("h3", "tp-sub", title), content);
@@ -38,6 +43,15 @@
       { label: "آخر تشغيل للرواتب", value: "10:42 ص", state: "readonly", mono: true }],
   ];
 
+  const MEANING = {
+    Empty: "No time yet. The clock button opens the picker.",
+    Typing: "The field has the cursor. The colon is added as you type.",
+    Filled: "A time is set.",
+    Error: "This time can’t be used. The line under the field says why.",
+    Disabled: "The time can’t be changed here. The whole field fades.",
+    "Read-only": "The time is only shown. There is no clock button.",
+  };
+
   function field(spec, ar) {
     const node = el("div", "tp-field-box");
     if (ar) { node.dir = "rtl"; node.lang = "ar"; }
@@ -49,7 +63,7 @@
     const grid = el("div", "tp-field-grid");
     FIELDS.forEach(([, , ar]) => grid.append(field(ar, true)));
     mount("states").append(
-      lines(FIELDS.map(([name, en]) => [name, field(en)])),
+      lines(FIELDS.map(([name, en]) => [label(name, MEANING[name]), field(en)])),
       group("Arabic", grid),
     );
   }
@@ -60,15 +74,36 @@
     return row;
   }
 
+  /* Today is Monday 19 Oct 2026. Then the next business day. */
+  const TODAY = 1;
+  const DAYS = { en: ["Mon 19 Oct", "Tue 20 Oct"], ar: ["الاثنين 19 أكتوبر", "الثلاثاء 20 أكتوبر"] };
+
   function fillWeb() {
     mount("web").append(
-      group("Time slot list", pair(createTimeSlots(), createTimeSlots({ lang: "ar" }))),
+      group("Time slot list", pair(createTimeSlots({ days: DAYS.en }), createTimeSlots({ days: DAYS.ar, lang: "ar" }))),
       group("Time columns", pair(createTimeColumns(), createTimeColumns({ lang: "ar" }))),
     );
   }
 
+  /* One day out of the card. Sunday is open, Thursday runs past midnight, Saturday is closed. */
+  function day(index, lang, split) {
+    const card = createOpeningHours({ lang, today: TODAY });
+    if (split) card.querySelectorAll(".tp-day")[index].querySelector(".tp-split").click();
+    const row = card.querySelectorAll(".tp-day")[index];
+    card.replaceChildren(row);
+    return still(card);
+  }
+
   function fillHours() {
-    mount("hours").append(createOpeningHours(), group("Arabic", createOpeningHours({ lang: "ar" })));
+    const rows = [
+      ["Open", "The switch is on and the day has one range.", 0],
+      ["Split shift", "Two ranges in one day. Each can be removed.", 0, true],
+      ["Past midnight", "Closes the next day, so the time says +1.", 4],
+      ["Closed", "The switch is off and there are no times.", 6],
+    ];
+    const states = el("div", "tp-day-states");
+    rows.forEach(([name, note, index, split]) => states.append(label(name, note), day(index, "en", split), day(index, "ar", split)));
+    mount("hours").append(createOpeningHours({ today: TODAY }), group("Arabic", createOpeningHours({ lang: "ar", today: TODAY })), group("Row states", states));
   }
 
   /* Phones are built from the studio blocks, which load after this script. */
@@ -79,13 +114,9 @@
   /* The wheel is the iOS picker and the dial is Android's, whatever the page is set to. */
   function phone({ view = "wheel", lang = "en", theme }) {
     const platform = view === "dial" ? "android" : "ios";
-    const node = view === "dial" ? createTimeDial({ lang }) : createTimeWheel({ lang });
-    const title = lang === "ar" ? "تشغيل الرواتب" : "Schedule payroll";
-    const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title, node }));
-    frame.querySelector(".studio-body").classList.add(view === "dial" ? "tp-dial-body" : "tp-wheel-body");
-    return frame;
+    /* The same screen as the hero: the payroll form, with the picker over it. */
+    return window.halaScreens.atWork["time-picker"]({ lang, platform, theme }).screen;
   }
-  window.halaTimePhone = phone;
 
   const painters = [];
   function host(options) {

@@ -37,11 +37,12 @@
   mount("modal").append(lines([
     [label("Medium", "Open, over the page"), modalStage()],
     [label("Small", "One field"), inline({ kind: "modal", type: "small" })],
-    [label("Large", "Longer forms"), inline({ kind: "modal", type: "large" })],
-    [label("Error", "The dialog stays open"), inline({ kind: "modal", type: "error" })],
-    [label("Submitting"), inline({ kind: "modal", type: "submitting" })],
+    [label("Large", "Longer forms"), inline({ kind: "modal", type: "large", from: window.halaSample.account.en })],
+    [label("Error", "The dialog stays open and keeps the typed data"), inline({ kind: "modal", type: "error" })],
+    [label("Submitting", "The primary shows a spinner and keeps its width"), inline({ kind: "modal", type: "submitting" })],
     [label("Confirmation", "Closes only by a button"), inline({ kind: "modal", type: "confirm" })],
     [label("Arabic"), box("ov-stack", inline({ kind: "modal", type: "medium", lang: "ar" }), inline({ kind: "modal", type: "confirm", lang: "ar" }))],
+    [label("Arabic, all types", "Small, Large, Error and Submitting"), box("ov-stack", ...["small", "large", "error", "submitting"].map((type) => inline({ kind: "modal", type, from: window.halaSample.account.ar, lang: "ar" })))],
   ]));
 
   const transactions = [
@@ -50,7 +51,7 @@
     ["Nour Trading", -25000],
     ["Careem", -38.5],
     ["Online store #2041", 420],
-    ["STC Pay top-up", 5000],
+    ["STC Pay top-up", -300],
   ];
 
   function drawerStage() {
@@ -81,6 +82,7 @@
     [label("Read", "Pick a row to open it"), drawerStage()],
     [label("Edit", "Change the note, then close"), inline({ kind: "drawer", mode: "edit" })],
     [label("Arabic"), inline({ kind: "drawer", mode: "read", lang: "ar" })],
+    [label("Arabic, edit"), inline({ kind: "drawer", mode: "edit", lang: "ar" })],
   ]));
 
   function liveMenu() {
@@ -137,6 +139,7 @@
     [label("Tooltip", "Below the icon"), tipSpace("bottom", tip({ placement: "bottom" }))],
     [label("Popover", "Date range"), popover()],
     [label("Arabic"), createOverlay({ kind: "menu", inline: true, lang: "ar" }), tipSpace("top", tip({ lang: "ar" }))],
+    [label("Arabic, tooltip below"), tipSpace("bottom", tip({ placement: "bottom", lang: "ar" }))],
   ]));
 
   /* Phones: a screen from the studio blocks with the overlay on top of it. */
@@ -161,7 +164,7 @@
     const lang = options.lang || "en";
     const paint = () => {
       const state = { lang, platform: modes.platform, theme: modes.theme };
-      const frame = window.halaStudio.device(state, null, () => ({ title: lang === "ar" ? "البطاقات" : "Cards", node: behind(lang) }));
+      const frame = window.halaStudio.device(state, null, () => ({ title: lang === "ar" ? "النشاط" : "Activity", node: behind(lang) }));
       const overlay = createOverlay({ contained: true, open: true, fixed: true, ...options });
       overlay.querySelectorAll("button, input").forEach((node) => { if (!node.classList.contains("overlay-handle")) node.tabIndex = -1; });
       frame.querySelector(".studio-screen").append(overlay);
@@ -177,15 +180,19 @@
     actions: ["تجميد البطاقة", "إلغاء"],
   };
 
+  const OWN = window.halaSample;
   function buildPhones() {
     mount("mobile").append(lines([
-      [label("Bottom sheet", "Peek and half"), phone({ kind: "sheet", state: "peek", rows: 2 }), phone({ kind: "sheet", state: "half", rows: 3, pay: true })],
-      [label("Full height", "All choices, or a partner page"), phone({ kind: "sheet", state: "full" }), phone({ kind: "sheet", type: "web" })],
+      [label("Bottom sheet", "Peek for two choices, half for more"), phone({ kind: "sheet", state: "peek", rows: 2, accounts: OWN.accounts.en }), phone({ kind: "sheet", state: "half", rows: 3, pay: true, accounts: OWN.accounts.en })],
+      [label("Full height", "All choices, or a partner page"), phone({ kind: "sheet", state: "full", accounts: [...OWN.accounts.en, ["Branch Jeddah", "SA30 •• 7710", 12900]] }), phone({ kind: "sheet", type: "web" })],
       [label("Choices and actions", "A sheet and an action sheet"), phone({ kind: "sheet", type: "methods" }), phone({ kind: "action" })],
-      [label("Full-screen modal", "Two steps"), phone({ kind: "fullscreen", step: "details" }), phone({ kind: "fullscreen", step: "review" })],
-      [label("Alert dialog", "Default and destructive"), phone({ kind: "alert" }), phone({ kind: "alert", type: "destructive" })],
-      [label("Arabic"), phone({ kind: "sheet", state: "half", rows: 3, pay: true, lang: "ar" }), phone({ kind: "action", lang: "ar" })],
-      [label("Arabic"), phone(freeze), phone({ kind: "fullscreen", step: "details", lang: "ar" })],
+      [label("Full-screen modal", "Two steps"), phone({ kind: "fullscreen", step: "details", balance: OWN.balance }), phone({ kind: "fullscreen", step: "review", from: OWN.account.en })],
+      [label("Alert dialog", "Default asks, destructive warns that something is lost"), phone({ kind: "alert" }), phone({ kind: "alert", type: "destructive" })],
+      [label("Arabic"), phone({ kind: "sheet", state: "half", rows: 3, pay: true, accounts: OWN.accounts.ar, lang: "ar" }), phone({ kind: "action", lang: "ar" })],
+      [label("Arabic"), phone(freeze), phone({ kind: "fullscreen", step: "details", balance: OWN.balance, lang: "ar" })],
+      [label("Arabic, full height"), phone({ kind: "sheet", state: "full", accounts: [...OWN.accounts.ar, ["فرع جدة", "SA30 •• 7710", 12900]], lang: "ar" }), phone({ kind: "sheet", type: "web", lang: "ar" })],
+      [label("Arabic, peek and review"), phone({ kind: "sheet", state: "peek", rows: 2, accounts: OWN.accounts.ar, lang: "ar" }), phone({ kind: "fullscreen", step: "review", from: OWN.account.ar, lang: "ar" })],
+      [label("Arabic, choices and alert"), phone({ kind: "sheet", type: "methods", lang: "ar" }), phone({ kind: "alert", type: "destructive", lang: "ar" })],
     ]));
     phoneHosts.forEach((paint) => paint());
   }

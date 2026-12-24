@@ -5,7 +5,7 @@
   const screens = window.halaScreens;
   const shared = window.halaPatterns;
   if (!studio || !screens || !shared || !document.querySelector('[data-page="summary-confirm"]')) return;
-  const { build, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
   const { scope, pageHeader, actionBar, web, flow, flowPhone, phone, fit } = screens;
   const { el, button, badge, money, card, withId, pair, lines, segment, choose, rows, dos } = shared;
   const scroll = document.querySelector(".docs-scroll");
@@ -25,7 +25,7 @@
   const T = {
     en: {
       to: "To", bank: "Bank", iban: "IBAN", from: "From", purpose: "Purpose", arrives: "Arrives", amount: "Amount", vat: "VAT (15%)", total: "Total", reference: "Reference",
-      supplier: "Almarai Supply Co.", bankName: "Al Rajhi Bank", account: "Hala Business •• 1951", supply: "Supplier payment", soon: "Within minutes", later: "After approval",
+      supplier: "Almarai Supply Co.", bankName: "Al Rajhi Bank", account: "Main account •• 7519", supply: "Supplier payment", soon: "Within minutes", later: "After approval",
       date: "19 Oct 2026, 12:41", approver: "Faisal A.",
       terms: ["By pressing ", ", you agree to our ", "Terms of Service", " and have read our ", "Privacy Policy", "."],
       next: "What happens next", cancel: "Cancel",
@@ -61,7 +61,7 @@
     },
     ar: {
       to: "إلى", bank: "البنك", iban: "الآيبان", from: "من", purpose: "الغرض", arrives: "الوصول", amount: "المبلغ", vat: "ضريبة القيمة المضافة (15%)", total: "الإجمالي", reference: "الرقم المرجعي",
-      supplier: "شركة المراعي للتوريد", bankName: "مصرف الراجحي", account: "هلا للأعمال \u200e•• 1951", supply: "دفعة مورّد", soon: "خلال دقائق", later: "بعد الموافقة",
+      supplier: "شركة المراعي للتوريد", bankName: "مصرف الراجحي", account: "الحساب الرئيسي \u200e•• 7519", supply: "دفعة مورّد", soon: "خلال دقائق", later: "بعد الموافقة",
       date: "19 أكتوبر 2026، 12:41", approver: "فيصل أ.",
       terms: ["بالضغط على «", "»، فإنك توافق على ", "شروط الخدمة", " وتؤكد أنك قرأت ", "سياسة الخصوصية", "."],
       next: "ماذا يحدث بعد ذلك", cancel: "إلغاء",
@@ -249,11 +249,11 @@
     });
   }
 
-  function webDone(id, { lang, theme, go }) {
+  function webDone(id, { lang, theme, go, state }) {
     const own = copyOf(lang, id);
     const active = isTransfer(id) ? "transfers" : id === "invite" ? "team" : "cards";
     const body = el("div", "sc-done");
-    body.append(...doneParts(id, { lang, platform: "web", go }));
+    body.append(...doneParts(id, { lang, platform: "web", go, state }));
     return web({ lang, theme, active, background: "canvas", body: [pageHeader({ lang, crumbs: own.crumbs, title: own.title === own.facts ? own.facts : own.bar || own.crumbs[1] }), body] });
   }
 
@@ -263,9 +263,9 @@
   }
 
   /* What the person sees after it: a receipt, who approves next, or what was ordered. */
-  function doneParts(id, { lang, platform, go }) {
+  function doneParts(id, { lang, platform, go, state = "success" }) {
     const t = T[lang];
-    if (id === "transfer") return [receipt(id, { lang, platform, state: "success" })];
+    if (id === "transfer") return [receipt(id, { lang, platform, state })];
     if (id === "approval") return [card(window.createWaitingApproval({ lang, approver: t.approver, amount: APPROVE, onBack: () => go("review") }))];
     const own = copyOf(lang, id);
     const list = {
@@ -305,15 +305,15 @@
     ] });
   }
 
-  function appDone(id, { lang, theme, platform, go }) {
-    return phone({ lang, theme, platform, background: "canvas", bar: { type: "modal", title: copyOf(lang, id).bar }, body: doneParts(id, { lang, platform, go }) });
+  function appDone(id, { lang, theme, platform, go, state }) {
+    return phone({ lang, theme, platform, background: "canvas", bar: { type: "modal", title: copyOf(lang, id).bar }, body: doneParts(id, { lang, platform, go, state }) });
   }
 
   const appScreen = (step, id, options) => (step === "done" ? appDone : appReview)(id, options);
 
   function webScreen(step, id, options) {
     if (step === "done") return webDone(id, options);
-    return webReview(id, { ...options, dialog: step === "confirm" ? confirmDialog(id, options) : undefined });
+    return webReview(id, { ...options, dialog: step === "confirm" ? confirmDialog(id, { ...options, step: "verify" }) : undefined });
   }
 
   /* The web page in the browser of a phone. */
@@ -360,7 +360,7 @@
       "  contained: false,",
       "  open: false,",
       `  recipient: "Almarai Supply Co.",`,
-      `  from: "Hala Business •• 1951",`,
+      `  from: "Main account •• 7519",`,
       `  purpose: "Supplier payment",`,
       `  amount: ${amountOf(state.example)},`,
       "  fee: 0,",
@@ -481,6 +481,10 @@
     return view.platform === "web" ? fit(webScreen("review", "transfer", options), 1240) : appScreen("review", "transfer", options);
   };
 
+  /* The screen that shows the receipt at work, on its own page. */
+  screens.examples.transfer = (view) => (view.platform === "web" ? webDone : appDone)("transfer", { go: still, ...view });
+  screens.examples.confirm = ({ step = "review", example = "transfer", go = still, ...view }) => (view.platform === "web" ? webScreen : appScreen)(step, example, { go, ...view });
+
   build({
     page: "summary-confirm",
     group: ["Patterns", "#card"],
@@ -513,8 +517,6 @@
         /* A press inside the example moves on, and the focus goes with it. */
         const options = { ...state, go: (step) => { state.step = step; draw(true); } };
         const screen = isWeb ? webScreen(state.step, state.example, options) : appScreen(state.step, state.example, options);
-        const shot = el("div", "ft-shot");
-        shot.append(isWeb ? fit(screen, state.step === "done" ? 1120 : 1240) : screen);
         const facts = el("dl", "ty-facts sp-facts");
         const pairs = isWeb && state.step === "done" ? [["Background", code("background/canvas")], ["Width", "500"]]
           : isWeb ? [["Background", code("Gradient/Haze")], ["Width", "Two columns of 500"]]
@@ -527,9 +529,12 @@
           fact.append(el("dt", "", term), dd);
           facts.append(fact);
         });
-        const stage = el("div", "ty-stage ft-stage");
-        stage.append(shot, facts);
-        api.stage.replaceChildren(bar, stage);
+        const paths = { cards: "cards/order", request: "cards/request", invite: "team/invite" };
+        const shot = screens.pattern(api, {
+          bar, facts, screen, key: `${state.platform}/${state.example}/${state.step}`,
+          address: `business.hala.com/${paths[state.example] || (state.step === "done" ? "transfers/TRF-88213" : "transfers/new")}`,
+          ...(isWeb && state.step === "confirm" ? { find: ".ca-dialog" } : {}),
+        });
         codeTab.refresh();
         if (!focus) return;
         const target = shot.querySelector({ confirm: ".ca-dialog", done: ".ca-hero-title, .br-receipt-title" }[state.step] || ".sc-main, .br-receipt .button") || screen;
@@ -579,12 +584,13 @@
         ["Main button", "A verb that says what will happen.", ...both((lang) => mainButton(lang, "transfer"))],
       ]));
 
-      const list = withId("sc-rules", section("Do and don't", ""));
-      list.append(dos([
+      const list = withId("sc-rules", section("Do and don't", "What makes the last check worth reading."));
+      list.append(doDont(
+        ["Say on the button what happens, and how much.", mainButton("en", "transfer")],
+        ["Write only “OK” or “Confirm” on it.", button("OK", { size: "lg" })],
+      ), dos([
         [true, "Show the fee, the VAT and the total before the button."],
         [false, "Send money straight from the form."],
-        [true, "Say on the button what happens, and how much: “Send SAR 3,500.00”."],
-        [false, "Write only “OK” or “Confirm” on it."],
         [true, "Say who approves and when it arrives, before the person confirms."],
         [false, "Let the person who asked approve their own request."],
         [true, "Hide most of an IBAN or card number, and show it all only on request."],
@@ -598,7 +604,7 @@
       panes.overview.append(
         parts,
         wide("sc-web", "Review on the web", "The details at the start. The cost and the button at the end.", (lang) => webReview("cards", { lang, theme: modes.theme, go: still })),
-        wide("sc-confirm", "Confirm with a code", "Only when money leaves the account. The page stays behind the dialog.", (lang) => webReview("approval", { lang, theme: modes.theme, go: still, dialog: confirmDialog("approval", { lang, go: still, step: lang === "ar" ? "verify" : "review" }) })),
+        wide("sc-confirm", "Confirm with a code", "Only when money leaves the account. The page stays behind the dialog.", (lang) => webReview("approval", { lang, theme: modes.theme, go: still, dialog: confirmDialog("approval", { lang, go: still, step: "verify" }) })),
         phones("sc-browser", "Web on a phone", "One column. The button stays in view.", ["transfer", "cards", "request", "invite"].map((id) => (options) => browser(id, options))),
         phones("sc-mobile", "Review in the app", "A transfer is confirmed here with the face or the finger. There is no code.", ["transfer", "approval", "cards", "request"].map((id) => (options) => appReview(id, options))),
         phones("sc-after", "After it", "A receipt when it is done. Who approves next when it is not.", ["transfer", "approval", "cards", "request"].map((id) => (options) => appDone(id, options))),
@@ -648,7 +654,7 @@
         ["Between the cards", "24", "24"],
         ["Card corner", code("radius/20"), code("radius/20")],
         ["A row", "16 at the top, the bottom and the sides", "16 at the top, the bottom and the sides"],
-        ["Main button", "210 wide, 52 tall, at the end", "210 wide on the web, full width in the app"],
+        ["Main button", "210 wide, 52 tall, at the end", "Full width. 52 tall on the web, 44 in the bottom bar of the app"],
       ]));
       const looks = section("Colours and text", "");
       looks.append(table(["Part", "Token or style"], [
@@ -674,18 +680,44 @@
       panes.specs.append(layout, looks, used);
 
       /* Accessibility */
-      panes.accessibility.append(rows("For screen readers and keyboards", "", [
-        ["Rows", "Each value is read with its label."],
-        ["Main button", "Read with the amount: “Send 3,500.00 Saudi riyals”."],
-        ["Confirm dialog", "The focus moves into it and stays there. When it closes, the focus goes back to the button."],
-        ["After it", "The focus goes to the new title, so the result is read at once."],
-        ["Permissions", "The words “Selected” and “Not selected” and the icon say it, not only the colour."],
-        ["Arabic", "IBANs, amounts and references stay left to right."],
+      const ringed = mainButton("en", "transfer");
+      ringed.classList.add("sc-ax-focus");
+      const dialog = confirmDialog("transfer", { lang: "en", go: still, step: "review" }).querySelector(".ca-dialog");
+      dialog.inert = true;
+      const after = card(window.createResultHero({ tone: "info", title: T.en.request.doneTitle, body: T.en.request.done }));
+      const wrong = window.createOtp({ value: "482910", match: CODE, countdown: 40, wrong: "Wrong code. Check it and try again." });
+      wrong.querySelector("input").dispatchEvent(new Event("input"));
+      const allowed = (on) => badge({ label: on ? T.en.invite.on : T.en.invite.off, tone: on ? "settled" : "cancelled", icon: true, size: "sm" });
+      const inks = [["Label", "--text-secondary", "--background-sunken", "Bank"], ["Value", "--text-primary", "--background-sunken", "Al Rajhi"], ["Selected", "--status-success-text", "--status-success-tint", "Selected"], ["Not selected", "--text-secondary", "--background-subtle", "Not selected"]];
+      panes.accessibility.append(access("What a review must do for everyone.", [
+        ["Rows", "Each value is read with its label.",
+          [[panel(details(factRows("en", "transfer").slice(0, 3))), "Screen readers say", `“${T.en.bank}, ${T.en.bankName}”`]], { stack: true }],
+        ["Main button", "Read with the amount, so a person who cannot see the screen knows what will be sent.",
+          [[mainButton("en", "transfer"), "Accessible name", "“Send 3,500.00 Saudi riyals”"]], { stack: true }],
+        ["Confirm dialog", "The focus moves into it and stays there. When it closes, the focus goes back to the button.",
+          [[dialog, "Escape", "Closes it, nothing is sent"]], { stack: true }],
+        ["After it", "The focus goes to the new title, so the result is read at once.",
+          [[after, "Read first", `“${T.en.request.doneTitle}”`]], { stack: true }],
+        ["Permissions", "The words “Selected” and “Not selected” and the icon say it, not only the colour.",
+          [[allowed(true), "Allowed", "Green, with a check"], [allowed(false), "Not allowed", "Grey, with a cross"]]],
+        ["Focus (web)", "Tab reaches the links, then the main button. The focus ring is always visible.",
+          [[ringed, "Focus ring", "2 px, always visible"]], { stack: true }],
+        ["Wrong code", "The reason is written under the code and read at once. After Confirm, the focus goes back to the first digit.",
+          [[wrong, "Not only red", "Words say what to do"]], { stack: true }],
+        ["Arabic", "The labels start from the right. IBANs, amounts and references stay left to right.",
+          [[arabic(panel(details([...factRows("ar", "transfer").slice(1, 3), { label: T.ar.reference, value: "TRF-88213", style: "mono" }, sumRows("ar", "transfer").at(-1)]))), "العربية", "Latin digits, left to right"]], { stack: true }],
+        ["Contrast", "The small words on their own fills, measured from the tokens. Words need 4.5 : 1.",
+          ["light", "dark"].flatMap((theme) => inks.map(([name, ink, fill, sample]) =>
+            contrast({ text: ink, fill, theme, label: `${name}, ${theme === "dark" ? "Dark" : "Light"}`, sample }))),
+          { wide: true, columns: 4 }],
       ]));
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
       [
+        ["Docs", "The web example is now one big window, 1440 by 900, under the options. The step Code shows the six boxes.", "2026-12-24"],
+        ["Docs", "On the web on a phone, the main button has its own bar at the bottom and no longer covers the content.", "2026-12-24"],
+        ["Docs", "Accessibility is now a set of cards with real parts, and there is a drawn do and don't.", "2026-12-24"],
         ["Docs", "The example card is Hurr Business, Najdi design, like the Order card screens in Figma.", "2026-12-24"],
         ["Figma", "The page, its header and its cards now turn dark. On a phone the steps read “Step 3 of 3”, and the Arabic pages are complete."],
         ["Code", "The page behind a flow is background/primary in Dark, no longer black. Permission badges carry an icon, and the terms use text/primary."],

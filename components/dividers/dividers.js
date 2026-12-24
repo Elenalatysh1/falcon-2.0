@@ -46,7 +46,7 @@
       node.setAttribute("role", "separator");
       node.setAttribute("aria-orientation", "vertical");
       if (size) node.dataset.size = size;
-    } else if (kind === "dot") {
+    } else if (kind === "line" || kind === "dot") {
       node.setAttribute("aria-hidden", "true");
     } else if (kind === "label") {
       node.setAttribute("role", "separator");

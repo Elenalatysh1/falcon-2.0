@@ -2,7 +2,7 @@
 .scr-probe { position: absolute; inset-inline-start: -100vw; inset-block-start: 0; inline-size: calc(var(--space-56) * 20); }
 
 .scr-web { box-sizing: border-box; display: flex; min-block-size: calc(var(--space-56) * 14); overflow: hidden; border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); background: var(--background-canvas); color: var(--text-primary); }
-.scr-web[data-background="primary"] { background: var(--background-primary); }
+.scr-web[data-background="primary"], .scr-web[data-background="primary"] .nv-webbar { background: var(--background-primary); }
 .scr-web:lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 .scr-web > .nv-side { flex: none; }
 .scr-main { container: nv-main / inline-size; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
@@ -41,6 +41,8 @@
 .scr-phone .scr-action { padding-inline: var(--space-32); }
 .scr-phone .scr-action > .scr-actions { flex: 1; }
 .scr-phone .scr-action .button { flex: 1; }
+/* The arrow to the next step keeps its size, at the end. */
+.scr-phone .scr-action .button[data-shape="wide"] { flex: none; min-inline-size: 0; margin-inline-start: auto; }
 .scr-phone .scr-large { margin: 0; font-size: var(--type-title-large-size); font-weight: var(--type-title-large-weight); line-height: var(--type-title-large-line); }
 .scr-topbar { flex: none; --nv-bar: 52px; background: transparent; }
 .studio-device[data-platform="android"] .scr-topbar { --nv-bar: 64px; }
@@ -69,6 +71,8 @@
 
 .scr-phone[data-background="haze"] { background: var(--gradient-haze); }
 .scr-phone[data-background="haze"] .scr-content { padding-block-start: var(--space-24); }
+/* The bar of the main button stays white, down to the edge. */
+.scr-phone[data-background="haze"]:has(.scr-action) > :is(.studio-home, .studio-nav3) { background: var(--background-primary); }
 .scr-phone .scr-flow-content { flex: none; padding: 0; }
 .scr-flow-top { display: grid; flex: none; }
 .scr-flow-top .scr-flow-bar { block-size: var(--layout-topbar); padding-inline: var(--space-20); border-block-end: var(--stroke-default) solid var(--border-quiet); }
@@ -81,6 +85,7 @@
 .scr-window .studio-browser-bar span { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .scr-window > .scr-fit { overflow: auto hidden; }
 .scr-window .scr-web { position: relative; isolation: isolate; block-size: 900px; min-block-size: 0; border: 0; border-radius: 0; }
+.scr-window .scr-flow { block-size: 900px; min-block-size: 0; overflow: hidden auto; border: 0; border-radius: 0; }
 .scr-window .scr-main { min-block-size: 0; }
 .scr-window .scr-content { min-block-size: 0; overflow: hidden auto; }
 .scr-window .scr-content > * { flex: none; }
@@ -89,7 +94,10 @@
 
 /* The line that shows the component for 2 seconds after a choice. */
 [data-spot] { outline: var(--stroke-focus) solid var(--action-primary); outline-offset: var(--space-6); transition: outline-color var(--motion-standard) var(--ease-standard); }
-[data-spot]:not(.ch-card, .scr-card) { border-radius: var(--radius-4); }
+/* Every component keeps its own corners. A part without corners gets small ones: the rule has no weight, so any other rule wins.
+   A drawer, a full-screen modal and the wide balance are square on purpose. */
+:where([data-spot]:not(.overlay-panel, .br-hero:not([data-style="plain"]))) { border-radius: var(--radius-4); }
+[data-spot]:is(.icon-tile, .button, .list-avatar) { outline-offset: var(--space-2); }
 [data-spot="off"] { outline-color: transparent; }
 
 @media (max-width: 760px) {

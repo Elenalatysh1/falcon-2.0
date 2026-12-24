@@ -459,6 +459,22 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* On a phone the third fact has a row of its own, so the line before it goes. */
+@media (max-width: 599px) {
+  [data-page="dividers"] .dv-stats > .dv-stat:last-child { flex-basis: 100%; }
+  [data-page="dividers"] .dv-stats > .divider:nth-last-child(2) { display: none; }
+}
+
+[data-page="dividers"] .dv-stats[data-surface="inverse"] {
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--background-inverse);
+}
+
+[data-page="dividers"] .dv-stats[data-surface="inverse"] :is(.dv-stat span, .dv-stat b) {
+  color: var(--text-on-inverse);
+}
+
 [data-page="dividers"] .dv-toolbar {
   gap: var(--icon-gap-default);
 }
@@ -601,6 +617,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-inline: var(--space-16);
   font-size: var(--type-input-size);
   font-weight: var(--font-weight-semibold);
   z-index: 1;
@@ -718,8 +735,17 @@
 @media (max-width: 599px) {
   [data-page="dividers"] .dv-line,
   [data-page="dividers"] .dv-space {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12) var(--space-16);
   }
+
+  [data-page="dividers"] .dv-line > :is(:first-child, :last-child),
+  [data-page="dividers"] .dv-space > :is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+
+  [data-page="dividers"] .dv-line-head > :is(:first-child, :last-child),
+  [data-page="dividers"] .dv-space-head { display: none; }
 }
 
 /* Labels are sentence case, sans. */
@@ -740,12 +766,13 @@
 [data-page="dividers"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
 [data-page="dividers"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
 
-[data-page="dividers"] .dv-screen { display: flex; flex-direction: column; gap: var(--space-16); padding-bottom: var(--space-16); }
-[data-page="dividers"] .dv-screen-box { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-12); background: var(--background-primary); }
-[data-page="dividers"] .dv-screen-box[data-surface="inverse"] { background: var(--background-inverse); color: var(--text-on-action); }
-[data-page="dividers"] .dv-screen-box[data-surface="subtle"] { background: var(--background-subtle); }
-[data-page="dividers"] .dv-screen-row { display: flex; justify-content: space-between; gap: var(--space-12); }
-[data-page="dividers"] .dv-screen-meta { display: flex; align-items: center; justify-content: center; gap: var(--icon-gap-inline); font-size: var(--type-caption-size); }
+
+/* The drawn Don't: a thick line in brand green. */
+[data-page="dividers"] .dv-wrong { border-top: var(--space-4) solid var(--action-primary); }
+[data-page="dividers"] .dv-ax-rows .list-item { padding-inline: 0; }
+[data-page="dividers"] .dv-ax-rows .list-avatar { width: var(--size-icon-tile-nav); height: var(--size-icon-tile-nav); }
+[data-page="dividers"] .dv-ax-card { padding: var(--space-20); }
+[data-page="dividers"] .dv-ax-facts { display: inline-flex; align-items: center; gap: var(--space-8); }
 
 @media (max-width: 760px) {
   [data-page="dividers"] .bd-dd { grid-template-columns: minmax(0, 1fr); }
@@ -765,5 +792,16 @@
   [data-page="dividers"] [data-dividers="mobile"] { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Narrow: names wrap, nothing is cut. */
-@media (max-width: 599px) { [data-page="dividers"] :is(.dv-merchant, .dv-sub) { white-space: normal; } }
+[data-page="dividers"] .dv-space-cell { display: flex; align-items: baseline; gap: var(--space-8); }
+[data-page="dividers"] .dv-space-cell small { display: none; color: var(--docs-text-tertiary); font-size: var(--docs-type-caption-size); }
+
+/* Narrow: names wrap, nothing is cut. In a narrow list every amount goes under its name. */
+[data-page="dividers"] :is(.dv-list, .dv-activity) { container-type: inline-size; }
+@media (max-width: 599px) {
+  [data-page="dividers"] :is(.dv-merchant, .dv-sub) { white-space: normal; }
+  [data-page="dividers"] .dv-space-cell small { display: inline; }
+}
+@container (max-width: 290px) {
+  [data-page="dividers"] :is(.dv-row-main, .dv-activity-main) { flex-wrap: wrap; align-content: center; row-gap: var(--space-2); }
+  [data-page="dividers"] :is(.dv-copy, .dv-activity-main .dv-merchant) { flex: 1 0 100%; }
+}

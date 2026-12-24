@@ -20,6 +20,13 @@
     near: 0.8,
   };
 
+  /* What the field says by itself, in the language of its label. */
+  const COPY = {
+    en: { optional: "· optional", over: (count) => `${count} characters too long. Shorten it to send.` },
+    ar: { optional: "· اختياري", over: (count) => `عدد الأحرف الزائدة ${count}. اختصر النص للإرسال.` },
+  };
+  let nextId = 0;
+
   function pascal(kebab) {
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
   }
@@ -103,13 +110,14 @@
       onBlur,
     } = options;
 
+    const copy = /[\u0600-\u06FF]/.test(label) ? COPY.ar : COPY.en;
     const root = el("div", "ta-field");
     if (state) root.dataset.state = state;
     if (error) root.dataset.error = "true";
     if (!value && state !== "focus") root.dataset.empty = "true";
     const box = el(visual ? "div" : "label", "ta-box");
     const labelNode = el("span", "ta-label", label);
-    if (optional) labelNode.append(el("span", "ta-opt", "· optional"));
+    if (optional) labelNode.append(el("span", "ta-opt", copy.optional));
     box.append(labelNode);
 
     let area = null;
@@ -154,6 +162,10 @@
 
     if (!area) return root;
 
+    nextId += 1;
+    hintNode.id = `ta-hint-${nextId}`;
+    area.setAttribute("aria-describedby", hintNode.id);
+
     let focused = false;
     let touched = false;
 
@@ -163,11 +175,12 @@
       const over = maxLength > 0 && length > maxLength;
       const near = maxLength > 0 && length >= maxLength * LINE.near;
       const showError = over && (touched || !focused);
-      root.dataset.error = showError ? "true" : "false";
-      area.setAttribute("aria-invalid", showError ? "true" : "false");
-      hintNode.textContent = showError
-        ? `${length - maxLength} characters too long. Shorten it to send.`
-        : hint;
+      const message = showError ? copy.over(length - maxLength) : error;
+      root.dataset.error = message ? "true" : "false";
+      area.setAttribute("aria-invalid", message ? "true" : "false");
+      if (message) hintNode.setAttribute("role", "alert");
+      else hintNode.removeAttribute("role");
+      hintNode.textContent = message || hint;
       if (maxLength) {
         countNode.textContent = `${length}/${maxLength}`;
         countNode.dir = "ltr";
@@ -200,7 +213,16 @@
     root.taValue = () => area.value;
     root.taFocus = () => area;
     paint(value);
-    if (grow) requestAnimationFrame(() => fit(area));
+    if (grow) {
+      requestAnimationFrame(() => fit(area));
+      /* A field in a closed tab has no width yet, so it fits again when its width changes. */
+      let width = 0;
+      new ResizeObserver(() => {
+        if (area.clientWidth === width) return;
+        width = area.clientWidth;
+        fit(area);
+      }).observe(area);
+    }
     return root;
   }
 
@@ -370,8 +392,8 @@
     function submit() {
       if (!draft.trim()) return;
       comments.push({
-        name: "Abdulaziz Ali",
-        initials: "AA",
+        name: "Mona Alharbi",
+        initials: "MA",
         tone: "info",
         time: "now",
         text: draft.trim(),
@@ -514,7 +536,7 @@
     who.append(el("strong", "", "Hala support"), el("span", "", "Replies in about 2 min"));
     bar.append(who);
     const chat = el("div", "ta-chat");
-    const them = el("p", "ta-msg", "Hi Abdulaziz, how can we help today?");
+    const them = el("p", "ta-msg", "Hi Mona, how can we help today?");
     them.dataset.side = "them";
     const me = el("p", "ta-msg", "A card payment to Careem shows twice on my statement.");
     me.dataset.side = "me";

@@ -2,6 +2,7 @@
   const page = document.querySelector('[data-page="date-pickers"]');
   if (!page || !window.createDatePicker || !window.createInput || !window.halaSpecimens) return;
   const { el, matrix, lines } = window.halaSpecimens;
+  const TODAY = window.halaSample.today;
 
   const mount = (name) => page.querySelector(`[data-dates="${name}"]`);
   const label = (name, note) => {
@@ -35,11 +36,11 @@
       { ...calendar, label: "Date of birth", value: "12/12/19", hint: "Slashes are added for you", state: "focus" },
       { ...calendar, label: "تاريخ الميلاد", value: "12/12/19", hint: "تُضاف الشرطات تلقائياً", state: "focus" }],
     ["Filled",
-      { ...calendar, label: "Transfer date", value: "18/10/2026", hint: "Sunday", state: "filled" },
-      { ...calendar, label: "تاريخ التحويل", value: "18/10/2026", hint: "الأحد", state: "filled" }],
+      { ...calendar, label: "Transfer date", value: "20/10/2026", hint: "Tuesday", state: "filled" },
+      { ...calendar, label: "تاريخ التحويل", value: "20/10/2026", hint: "الثلاثاء", state: "filled" }],
     ["Error",
-      { ...calendar, label: "Transfer date", value: "17/10/2026", hint: "Saturday: banks are closed. Pick Sun–Thu.", state: "error", fill: "error" },
-      { ...calendar, label: "تاريخ التحويل", value: "17/10/2026", hint: "السبت: البنوك مغلقة. اختر من الأحد إلى الخميس.", state: "error", fill: "error" }],
+      { ...calendar, label: "Transfer date", value: "24/10/2026", hint: "Saturday: banks are closed. Pick Sun–Thu.", state: "error", fill: "error" },
+      { ...calendar, label: "تاريخ التحويل", value: "24/10/2026", hint: "السبت: البنوك مغلقة. اختر من الأحد إلى الخميس.", state: "error", fill: "error" }],
     ["Disabled",
       { ...calendar, label: "Statement date", value: "30/09/2026", hint: "Set by the bank", state: "disabled" },
       { ...calendar, label: "تاريخ الكشف", value: "30/09/2026", hint: "يحدده البنك", state: "disabled" }],
@@ -47,6 +48,15 @@
       { label: "Account opened", value: "03/03/2024", state: "readonly", mono: true },
       { label: "تاريخ فتح الحساب", value: "03/03/2024", state: "readonly", mono: true }],
   ];
+
+  const MEANING = {
+    Empty: "No date yet. The calendar button opens the calendar.",
+    Typing: "The field has the cursor. Slashes are added as you type.",
+    Filled: "A date is set. The line under the field says the weekday.",
+    Error: "This date can’t be used. The line under the field says why.",
+    Disabled: "The date can’t be changed here. The whole field fades.",
+    "Read-only": "The date is only shown. There is no calendar button.",
+  };
 
   function field(spec, ar) {
     const node = el("div", "dp-field");
@@ -57,7 +67,7 @@
 
   function fillFields() {
     mount("fields").append(lines([
-      ...FIELDS.map(([name, en]) => [label(name), field(en)]),
+      ...FIELDS.map(([name, en]) => [label(name, MEANING[name]), field(en)]),
     ]), group("Arabic", (() => {
       const grid = el("div", "dp-fields");
       FIELDS.forEach(([, , ar]) => grid.append(field(ar, true)));
@@ -68,9 +78,9 @@
   const CELLS = [
     ["Default", "default", "12", "Available day"],
     ["Hover", "hover", "12", "Web only"],
-    ["Today", "today", "15", "Green ring"],
-    ["Selected", "selected", "18", "Ink fill"],
-    ["Focus", "focus", "19", "Keyboard ring"],
+    ["Today", "today", "19", "Green ring"],
+    ["Selected", "selected", "20", "Ink fill"],
+    ["Focus", "focus", "22", "Keyboard ring"],
     ["In range", "range", "21", "Between start and end"],
     ["Range start", "range-start", "1", "Ink end on the band"],
     ["Range end", "range-end", "14", "Ink end on the band"],
@@ -84,30 +94,40 @@
       (size, [state, day]) => (state === "hover" && size === "Mobile" ? el("span", "", "–") : createDateCell(state, day, size.toLowerCase())));
     grid.classList.add("dp-matrix");
     grid.querySelectorAll(".spec-row").forEach((row, index) => row.append(el("small", "", CELLS[index][3])));
-    mount("cells").append(surface(grid));
+    const run = () => {
+      const node = el("div", "dp-run");
+      [["range-start", "18"], ["range", "19"], ["range", "20"], ["range-end", "21"]].forEach(([state, day]) => node.append(createDateCell(state, day, "web")));
+      return node;
+    };
+    const arabic = run();
+    arabic.dir = "rtl";
+    mount("cells").append(surface(grid), lines([
+      [label("Range", "Starts on the left"), run()],
+      [label("Range · Arabic", "Starts on the right, digits stay the same"), arabic],
+    ]));
   }
 
   function fillSingle() {
     mount("single").append(lines([
-      [label("English", "Schedule a transfer"), createDatePicker({ inline: true })],
-      [label("Arabic"), createDatePicker({ inline: true, lang: "ar" })],
+      [label("English", "Schedule a transfer"), createDatePicker({ inline: true, today: TODAY })],
+      [label("Arabic"), createDatePicker({ inline: true, today: TODAY, lang: "ar" })],
     ]));
   }
 
   function fillRange() {
     mount("range").append(
       lines([
-        [label("Closed"), still(createDateRange({ open: false })), still(createDateRange({ open: false, lang: "ar" }))],
+        [label("Closed"), still(createDateRange({ today: TODAY, open: false })), still(createDateRange({ today: TODAY, open: false, lang: "ar" }))],
         [label("Open", "Ink border, chevron up"), still(openTrigger()), still(openTrigger("ar"))],
       ]),
-      group("Panel", createDateRange()),
-      group("Panel · Arabic", createDateRange({ lang: "ar" })),
+      group("Panel", createDateRange({ today: TODAY })),
+      group("Panel · Arabic", createDateRange({ today: TODAY, lang: "ar" })),
     );
   }
 
   /* The trigger alone, as it looks while the panel is open. */
   function openTrigger(lang) {
-    const node = createDateRange({ lang });
+    const node = createDateRange({ today: TODAY, lang });
     node.querySelector(".date-range-panel").remove();
     node.dataset.panel = "false";
     return node;
@@ -120,13 +140,9 @@
   if (scroll?.dataset.theme) modes.theme = scroll.dataset.theme;
 
   function phone({ view = "sheet", lang = "en", platform, theme }) {
-    const node = view === "wheel" ? createDateWheel({ lang }) : createDateSheet({ lang });
-    const title = view === "wheel" ? (lang === "ar" ? "بيانات المالك" : "Owner details") : lang === "ar" ? "تحويل جديد" : "New transfer";
-    const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title, node }));
-    frame.querySelector(".studio-body").classList.add("dp-phone-body");
-    return frame;
+    /* The same screen as the hero: the form that asks for the date, with the picker over it. */
+    return window.halaScreens.atWork["date-pickers"]({ lang, platform, theme, mobile: view }).screen;
   }
-  window.halaDatePhone = phone;
 
   const painters = [];
   function host(options) {

@@ -6,29 +6,35 @@
 [data-page="progress"] .spec-matrix .pgd-fill { align-self: center; justify-self: stretch; inline-size: 100%; }
 [data-page="progress"] .pgd-meter { max-inline-size: calc(var(--space-56) * 8); }
 [data-page="progress"] .spec-items > .spec-items[dir="rtl"]:has(> .pgd-meter) { flex: 0 1 calc(var(--space-56) * 8); }
-[data-page="progress"] .spec-items > .spec-items[dir="rtl"]:has(> .pgd-device) { flex: 0 1 calc(var(--space-56) * 6); }
 /* Desktop and tablet examples keep their own width; on a narrow page they scroll sideways instead of turning into the phone version. */
 [data-page="progress"] .pgd-desk,
 [data-page="progress"] .pgd-width[data-width="tablet"] { overflow-x: auto; padding-block-end: var(--space-8); }
-[data-page="progress"] .pgd-desk > * { min-inline-size: calc(var(--space-56) * 13); }
+/* 720 wide is where the stepper shows every name. */
+[data-page="progress"] .pgd-desk > * { min-inline-size: calc(var(--space-56) * 12 + var(--space-48)); }
+/* Beside the menu there is no room for 720 next to the labels, so the label goes above and the example takes the whole width. */
+[data-page="progress"] :is([data-pg="stepper"], [data-pg="checklist"]) { container: pgd-wide / inline-size; }
+@container pgd-wide (max-width: 976px) {
+  [data-page="progress"] .spec-lines { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-12); }
+  [data-page="progress"] .spec-lines > .spec-items:not(:last-child) { margin-block-end: var(--space-12); }
+}
 [data-page="progress"] .pgd-width[data-width="tablet"] > * { min-inline-size: calc(var(--space-56) * 10); }
 [data-page="progress"] [data-pg="bar"] .spec-matrix { grid-template-columns: max-content repeat(var(--cols), minmax(var(--space-56), 1fr)); }
 [data-page="progress"] .pgd-width[data-width="tablet"] { max-inline-size: calc(var(--space-56) * 11); }
 [data-page="progress"] .pgd-width[data-width="mobile"] { max-inline-size: calc(var(--space-56) * 6); }
 [data-page="progress"] .pgd-cell { display: flex; justify-content: center; align-items: center; }
 [data-page="progress"] .pgd-markers { display: flex; gap: var(--space-16); }
-[data-page="progress"] .pgd-device { flex: none; inline-size: calc(var(--space-56) * 6); max-inline-size: 100%; block-size: auto; }
 
+.pgd-phone { min-inline-size: 0; }
 .pgd-flow { display: flex; flex-direction: column; gap: var(--space-16); }
 .pgd-actions { display: flex; justify-content: flex-end; gap: var(--space-8); }
 .pgd-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-12); }
 .pgd-card > .button { align-self: flex-start; }
-.pgd-stack { display: flex; flex-direction: column; gap: var(--space-24); }
-.lst-phone-scroll.pgd-phone { display: flex; flex-direction: column; gap: var(--space-20); padding: var(--space-16); }
 
-/* The studio device */
-.pgd-screen { display: flex; flex-direction: column; gap: var(--space-12); }
-.pgd-screen-card { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16); border-radius: var(--radius-12); background: var(--background-primary); }
-.pgd-goal { display: flex; align-items: center; gap: var(--space-12); }
-.pgd-goal b { display: block; color: var(--text-primary); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line); }
-.pgd-goal small { display: block; color: var(--text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+/* Drawn Do and Don't, and the Accessibility cards */
+[data-page="progress"] .pgd-dodont { inline-size: 100%; max-inline-size: calc(var(--space-56) * 7); text-align: start; }
+[data-page="progress"] .pgd-ax-bar { inline-size: 100%; max-inline-size: calc(var(--space-56) * 4); }
+[data-page="progress"] .pgd-ax-both { display: flex; flex-direction: column; gap: var(--space-24); }
+[data-page="progress"] .studio-ax-panel { padding: var(--space-16); }
+[data-page="progress"] .studio-ax-slot .pg-check-body { padding-block-end: 0; }
+[data-page="progress"] .pgd-ax-ring { width: auto; }
+

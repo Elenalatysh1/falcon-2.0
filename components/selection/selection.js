@@ -87,6 +87,8 @@
       choice.setAttribute("aria-checked", mixed ? "mixed" : checked ? "true" : "false");
     }
     if (!visual && (disabled || loading)) choice.disabled = true;
+    if (!visual && loading) choice.setAttribute("aria-busy", "true");
+    if (!visual && error && kind !== "radio") choice.setAttribute("aria-invalid", "true");
     if (!visual && bare) choice.tabIndex = -1;
     if (label) choice.setAttribute("aria-label", label);
 
@@ -157,7 +159,7 @@
       tile.disabled = true;
       tile.dataset.disabled = "true";
     }
-    tile.setAttribute("aria-label", options.title || "");
+    tile.setAttribute("aria-label", [options.title, options.count].filter(Boolean).join(", "));
     const well = document.createElement("span");
     well.className = "choice-nav-well";
     const glyph = drawIcon(options.icon);

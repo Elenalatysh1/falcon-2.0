@@ -42,7 +42,9 @@
 
 [data-page="charts"] .chd-phone-host { display: flex; justify-content: center; flex: 1 1 min(100%, calc(var(--space-56) * 8)); min-width: 0; }
 .studio-screen .studio-body.chd-body { justify-content: flex-start; align-items: stretch; padding: var(--space-12) var(--space-16); overflow: hidden auto; scrollbar-width: none; }
-[data-page="charts"] .chd-screen { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; }
+[data-page="charts"] .chd-screen { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; container-type: inline-size; }
+/* The ranges share the width of the phone, so the last one keeps its side padding. */
+[data-page="charts"] .chd-screen > .button-group { --segment-width: calc((100cqi - var(--space-4) * 2) / var(--segment-count)); }
 
 /* In the state rows, charts keep the width Figma gives them. */
 /* Room above a pair for its three-line tooltip, so it does not cover the bar in the row above. */
@@ -58,3 +60,17 @@
 [data-page="charts"] .chd-group > .ch-card[data-platform="web"] { max-width: calc(var(--space-56) * 13 - var(--space-8)); }
 [data-page="charts"] .chd-group > .ch-card.chd-w-web { max-width: 100%; }
 [data-page="charts"] .chd-legacy { display: flex; flex-direction: column; gap: var(--space-16); width: 100%; max-width: calc(var(--space-56) * 19 - var(--space-8)); }
+
+/* Overview and Accessibility cards */
+[data-page="charts"] .studio-table-wrap + .studio-rows { margin-block-start: var(--space-24); }
+[data-page="charts"] .studio-dodont-sample { padding: var(--space-24); }
+[data-page="charts"] .studio-dodont-sample > .studio-ax-panel { flex: 0 1 calc(var(--space-56) * 6); }
+[data-page="charts"] .studio-ax-panel > .ch-rank { border-block-start: 0; }
+[data-page="charts"] .studio-ax-panel > :is(.ch-bars, .ch-line) { padding-block: var(--space-24) var(--space-12); }
+[data-page="charts"] .studio-ax-arabic > .studio-ax-panel { width: 100%; }
+[data-page="charts"] .chd-ax-focus { outline: var(--focus-ring); outline-offset: var(--space-4); }
+[data-page="charts"] .chd-ax-hit .ch-bar { outline: var(--stroke-default) dashed var(--status-info-text); }
+[data-page="charts"] .chd-ax-dot { width: var(--space-28); height: var(--space-28); border-radius: var(--radius-8); background: currentColor; }
+@media (max-width: 600px) {
+  [data-page="charts"] .studio-ax-vis[data-stack="true"] { padding-inline: var(--space-12); }
+}

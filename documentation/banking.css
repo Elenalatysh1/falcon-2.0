@@ -36,3 +36,10 @@
 :is(.bk-secret .list-meta, .bk-list .list-subtitle) { white-space: normal; }
 
 .bk-phones { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+/* The rule cards. */
+[data-page="banking"] .bk-sample { inline-size: 100%; }
+[data-page="banking"] .studio-ax-panel:has(> :is(.pg-meter, .ft-note)) { padding: var(--space-16); }
+[data-page="banking"] .studio-ax-panel > .ft-note { margin: 0; }
+[data-page="banking"] .studio-ax-panel > .ft-note:only-child { text-align: center; }
+[data-page="banking"] .studio-ax .dt { inline-size: 100%; text-align: start; }

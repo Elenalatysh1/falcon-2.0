@@ -3,9 +3,9 @@
   if (!page || !window.createDataTable || !window.createTransactionRow || !window.halaSpecimens) return;
   const { el, matrix, lines } = window.halaSpecimens;
 
-  const ROWS = window.DATA_TABLE_ROWS;
+  const { rows: ROWS, table: createTable } = window.halaSample;
   const TONE = { Settled: "settled", Pending: "pending", Processing: "processing", Scheduled: "scheduled", Declined: "declined", Refunded: "refunded" };
-  const AR = { Settled: "مُسدَّد", Pending: "معلّق", Declined: "مرفوضة", Refunded: "مُسترد" };
+  const AR = { Settled: "مُسدَّد", Pending: "معلّق", Declined: "مرفوض", Refunded: "مُسترد" };
   const PICKED = ["albaik-0", "stc-2", "careem-4"];
 
   const mount = (name) => page.querySelector(`[data-dt="${name}"]`);
@@ -31,30 +31,33 @@
     return node;
   }
 
-  function reviewButton(row) {
-    const button = createButton({ label: "Review", variant: "secondary", size: "sm" });
-    button.setAttribute("aria-label", `Review ${row.name}`);
+  function reviewButton(row, ar) {
+    const label = ar ? "مراجعة" : "Review";
+    const button = createButton({ label, variant: "secondary", size: "sm" });
+    button.setAttribute("aria-label", `${label} ${ar ? row.ar : row.name}`);
     return button;
   }
 
-  function approvals(density, rows = ROWS) {
+  function approvals(density, rows = ROWS, lang) {
+    const ar = lang === "ar";
     /* The net of the rows that moved money: a declined payment is not counted. */
     const counted = rows.filter((row) => row.status !== "Declined");
     const total = counted.reduce((sum, row) => sum + row.amount, 0);
     return createColumnTable({
-      label: "Approvals",
+      lang,
+      label: ar ? "الموافقات" : "Approvals",
       density,
       rows,
       columns: [
         { type: "checkbox" },
-        { type: "avatar", label: "Requester" },
-        { type: "date", label: "Requested", sort: "desc", priority: "tablet" },
-        { type: "status", label: "Status", priority: "desktop" },
-        { type: "amount", label: "Amount" },
-        { type: "slot", label: "Action", render: reviewButton, priority: "tablet" },
+        { type: "avatar", label: ar ? "مقدّم الطلب" : "Requester" },
+        { type: "date", label: ar ? "تاريخ الطلب" : "Requested", sort: "desc", priority: "tablet" },
+        { type: "status", label: ar ? "الحالة" : "Status", priority: "desktop" },
+        { type: "amount", label: ar ? "المبلغ" : "Amount" },
+        { type: "slot", label: ar ? "الإجراء" : "Action", render: (row) => reviewButton(row, ar), priority: "tablet" },
         { type: "actions", priority: "tablet" },
       ],
-      footer: { label: `Total · ${counted.length} transactions`, total },
+      footer: { label: ar ? `الإجمالي · ${counted.length} عمليات` : `Total · ${counted.length} transactions`, total },
     });
   }
 
@@ -91,9 +94,9 @@
 
   function fillWeb() {
     stack("web", [
-      ["Preset", createDataTable()],
-      ["Filtered", createDataTable({ applied: true })],
-      ["Arabic", createDataTable({ lang: "ar", applied: true })],
+      ["Preset", createTable({})],
+      ["Filtered", createTable({ applied: true })],
+      ["Arabic", createTable({ lang: "ar", applied: true })],
     ]);
   }
 
@@ -102,6 +105,7 @@
       ["Default", approvals("default")],
       ["Compact", approvals("compact", ROWS.slice(0, 4))],
       ["Comfortable", approvals("comfortable", ROWS.slice(0, 4))],
+      ["Arabic", approvals("default", ROWS.slice(0, 4), "ar")],
     ]);
   }
 
@@ -109,7 +113,7 @@
     const at = (width) => {
       const frame = el("div", "dtd-frame");
       frame.dataset.width = width;
-      frame.append(createDataTable({ pageSize: 10 }));
+      frame.append(createTable({ pageSize: 10 }));
       return frame;
     };
     stack("widths", [["Desktop", at("desktop")], ["Tablet", at("tablet")], ["Mobile", at("mobile")]]);
@@ -127,10 +131,23 @@
       [label("Arabic"), Object.assign(header({ label: "التاريخ", sort: "desc" }), { dir: "rtl", lang: "ar" })],
     ])));
 
+    host.append(group("What each state means", lines([
+      ["Default", "The rows are ready. One column is sorted, and the newest date comes first."],
+      ["Bulk", "At least one row is ticked. The Bulk bar takes the place of the filters."],
+      ["Loading", "The rows are on their way. The header and the pages stay."],
+      ["Empty", "No row matches the filters. One button clears them."],
+      ["Error", "The rows could not load. Try again asks for them once more."],
+      ["Cell hover", "Web only. The pointer is on the row."],
+      ["Cell selected", "The row is ticked, so every cell in it has the green tint."],
+    ].map(([name, text]) => [label(name), el("p", "dtd-meaning", text)]))));
+
     const types = [["Avatar", "avatar"], ["Two line", "two-line"], ["Text", "text"], ["Date", "date"], ["Status", "status"], ["Amount", "amount"], ["Checkbox", "checkbox"], ["Actions", "actions"], ["Slot", "slot"]];
     const cells = matrix(["Default", "Hover", "Selected"], types, (state, type) => createTableCell({ type, row: ROWS[1], state: state === "Default" ? undefined : state.toLowerCase() }));
     cells.classList.add("dtd-matrix");
     host.append(group("Table cell", surface(cells)));
+    const arabicCells = matrix(["الافتراضي", "عند المرور", "محدد"], [["صورة رمزية", "avatar"], ["سطران", "two-line"], ["نص", "text"], ["تاريخ", "date"], ["حالة", "status"], ["مبلغ", "amount"]], (state, type) => createTableCell({ lang: "ar", type, row: ROWS[1], state: { "عند المرور": "hover", محدد: "selected" }[state] }));
+    arabicCells.classList.add("dtd-matrix");
+    host.append(group("Table cell · Arabic", Object.assign(surface(arabicCells), { dir: "rtl", lang: "ar" })));
     host.append(group("Slot", lines([
       [label("Empty", "Swap it for any component"), createTableCell({ type: "slot" })],
       [label("Button"), createTableCell({ type: "slot", node: reviewButton(ROWS[0]) })],
@@ -144,11 +161,13 @@
     ])));
 
     [
-      ["Loading", createDataTable({ state: "loading", filters: false })],
-      ["Empty", createDataTable({ state: "empty", filters: false, live: true })],
-      ["Error", createDataTable({ state: "error", filters: false })],
-      ["Empty · Arabic", createDataTable({ lang: "ar", state: "empty", filters: false })],
-      ["Bulk · Arabic", createDataTable({ lang: "ar", selected: PICKED })],
+      ["Loading", createTable({ state: "loading", filters: false })],
+      ["Empty", createTable({ state: "empty", filters: false, live: true })],
+      ["Error", createTable({ state: "error", filters: false })],
+      ["Loading · Arabic", createTable({ lang: "ar", state: "loading", filters: false })],
+      ["Empty · Arabic", createTable({ lang: "ar", state: "empty", filters: false })],
+      ["Error · Arabic", createTable({ lang: "ar", state: "error", filters: false })],
+      ["Bulk · Arabic", createTable({ lang: "ar", selected: PICKED })],
     ].forEach(([title, table]) => host.append(group(title, table)));
   }
 
@@ -169,12 +188,13 @@
 
   function phone({ view = "rows", lang = "en", platform, theme }) {
     const node = view === "rows" ? dayList(lang === "ar")
-      : createDataTable({ lang, state: view === "loading" ? "loading" : undefined, filters: view !== "loading" });
+      : createTable({ lang, state: view === "loading" ? "loading" : undefined, filters: view !== "loading" });
     const frame = window.halaStudio.device({ lang, platform, theme }, null, () => ({ title: lang === "ar" ? "العمليات" : "Transactions", node }));
     frame.querySelector(".studio-body").classList.add("dtd-phone-body");
     return frame;
   }
   window.halaTablesPhone = phone;
+  window.halaDayList = dayList;
 
   const painters = [];
   function host(options) {

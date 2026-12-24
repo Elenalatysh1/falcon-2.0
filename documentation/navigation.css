@@ -1,7 +1,6 @@
 /* Navigation chapter. Patterns come from components/navigation. */
 
-[data-page="navigation"] [data-nav="shell"],
-[data-page="navigation"] [data-nav="mobile"] {
+[data-page="navigation"] :is([data-nav="shell"], [data-nav="mobile"], [data-nav="liquid"], [data-nav="mobile-web"], [data-nav="headers"], [data-nav="footers"]) {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
@@ -18,6 +17,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The bars stack here, so each one says its platform. */
+  [data-page="navigation"] .nv-topbar-head { display: none; }
+  [data-page="navigation"] .nv-topbar-line { gap: var(--space-8); padding-block-end: var(--space-12); }
+  [data-page="navigation"] .nv-topbar-platform { display: block; }
+
   /* Marketing header on a phone: logo and sign in, then the links, then the call to action. */
   [data-page="navigation"] .nv-mbar { justify-content: space-between; padding-block: var(--space-16); }
   [data-page="navigation"] .nv-links { order: 1; flex: 1 1 100%; justify-content: space-between; }
@@ -30,11 +34,39 @@
   }
 }
 
+[data-page="navigation"] .nv-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 4 + var(--space-16)), 1fr));
+  gap: var(--space-16) var(--space-24);
+  margin-top: var(--space-32);
+  padding-top: var(--space-24);
+  border-top: var(--stroke-default) solid var(--border-quiet);
+}
+
+[data-page="navigation"] .nv-notes div { display: grid; align-content: start; gap: var(--space-4); }
+[data-page="navigation"] .nv-notes b { font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); }
+[data-page="navigation"] .nv-notes span { color: var(--docs-text-tertiary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+
+/* Bars and items inside the drawn Do and Don't and the accessibility cards. */
+[data-page="navigation"] .nv-example { display: grid; gap: var(--space-56); width: 100%; }
+[data-page="navigation"] .nv-example .nv-tabitem,
+[data-page="navigation"] .studio-ax-panel .nv-tabbar .nv-tabitem { flex: 1; min-width: 0; }
+[data-page="navigation"] .studio-ax-panel .nv-tabbar { border-top: 0; padding-bottom: 0; }
+[data-page="navigation"] .studio-ax-slot .nv-bar-frame { width: 100%; }
+[data-page="navigation"] .nv-example-side { padding-block: var(--space-8); }
+[data-page="navigation"] .studio-table-wrap + .studio-rows { margin-top: var(--space-24); }
+
+/* Phones in the shared frame: the screen fills it. */
+[data-page="navigation"] .studio-screen > .nv-device { width: 100%; height: 100%; border: 0; border-radius: 0; }
+[data-page="navigation"] .studio-body > .nv-phone { flex: 1; min-height: 0; height: auto; border-radius: 0; background: var(--background-canvas); }
+[data-page="navigation"] .studio-body:has(> .nv-phone) { padding: 0; }
+[data-page="navigation"] .studio-screen:has(.nv-phone > .nv-tabbar) > .studio-home { background: var(--background-primary); }
+[data-page="navigation"] .nv-phones { justify-items: center; }
+[data-page="navigation"] .nv-phone-card { max-width: calc(var(--space-56) * 6 + var(--space-24)); }
+
 /* The page's own bars are the screen chrome, so the studio app bar is hidden. */
 [data-page="navigation"] .studio-appbar { display: none; }
 [data-page="navigation"] .studio-device .studio-body { padding-inline: 0; }
-[data-page="navigation"] .nv-screen { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); min-block-size: calc(var(--space-56) * 7); }
-[data-page="navigation"] .nv-screen-main { flex: 1; padding-inline: var(--space-12); }
 [data-page="navigation"] .studio-stage .nv-tabbar:not([data-layout="floating"]) .nv-tabitem { flex: 1; min-width: 0; }
 [data-page="navigation"] [data-nav="mobile"] > [dir="rtl"] { align-self: flex-start; }
 [data-page="navigation"] [data-nav="mobile"] > * { min-width: 0; max-width: 100%; }

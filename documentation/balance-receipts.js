@@ -3,14 +3,12 @@
   if (!page || !window.createBalanceHero) return;
   const { matrix, lines } = window.halaSpecimens;
 
-  const BALANCE = 45000;
-  const RECEIVED = 2530;
-  const IBAN = "SA57 3010 •••• 1951";
+  const { balance: BALANCE, received: RECEIVED, iban: IBAN, trend: TREND, account: ACCOUNT } = window.halaSample;
   const ACTIVITY = [
     { initials: "AB", merchant: "Al Baik · Olaya", merchantAr: "البيك · العليا", detail: "12:41 · mada •• 3301", detailAr: "12:41 · مدى \u200e•• 3301", amount: 86.25, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
-    { initials: "NT", merchant: "Nour Trading Co", merchantAr: "نور للتجارة", detail: "11:20 · Bank transfer", detailAr: "11:20 · تحويل بنكي", amount: 1240, flow: "in", status: "Settled", statusAr: "مُسدَّد" },
     { initials: "ST", merchant: "STC Business", merchantAr: "إس تي سي للأعمال", detail: "10:05 · Bill payment", detailAr: "10:05 · سداد فاتورة", amount: 345, flow: "out", status: "Settled", statusAr: "مُسدَّد" },
-    { initials: "JA", merchant: "Jarir Bookstore", merchantAr: "مكتبة جرير", detail: "09:12 · mada •• 3301", detailAr: "09:12 · مدى \u200e•• 3301", amount: 219, flow: "out", status: "Pending", statusAr: "معلّق" },
+    { initials: "NT", merchant: "Nour Trading Co", merchantAr: "نور للتجارة", detail: "09:30 · Al Rajhi •• 6080", detailAr: "09:30 · الراجحي \u200e•• 6080", amount: 25000, flow: "out", status: "Pending", statusAr: "معلّق" },
+    { initials: "JB", merchant: "Jarir Bookstore", merchantAr: "مكتبة جرير", detail: "09:12 · Visa •• 3399", detailAr: "09:12 · فيزا \u200e•• 3399", amount: 1249, flow: "out", status: "Settled", statusAr: "مُسدَّد" },
   ];
   const TONE = { Pending: "pending", Settled: "settled" };
   const RECEIPT = {
@@ -26,6 +24,7 @@
       review: "Review transfer",
       sent: "Transfer sent",
       company: "Khamis Arabia Trading",
+      hello: "Good afternoon",
       compact: "Business",
       discount: "Discount",
       total: "Total",
@@ -38,6 +37,7 @@
       review: "مراجعة التحويل",
       sent: "تم التحويل",
       company: "خميس العربية للتجارة",
+      hello: "مساء الخير",
       compact: "الأعمال",
       discount: "الخصم",
       total: "الإجمالي",
@@ -78,7 +78,6 @@
         merchant: lang === "ar" ? row.merchantAr : row.merchant,
         detail: lang === "ar" ? row.detailAr : row.detail,
         initials: lang === "ar" ? window.dataTableInitials(row.merchantAr, lang) : row.initials,
-        tone: 1,
         amount: row.amount,
         flow: row.flow,
         status: { label: lang === "ar" ? row.statusAr : row.status, tone: TONE[row.status] },
@@ -120,7 +119,7 @@
     const body = el("div", "brd-page");
     const card = el("section", "brd-activity");
     card.append(el("h4", "brd-section", t.recent), activity(lang));
-    body.append(createBalanceHeader({ balance: BALANCE, trend: 8.1, lang, remember: options.remember, masked: options.masked }), card);
+    body.append(createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT[lang], lang, remember: options.remember, masked: options.masked }), card);
     main.append(createNavWebTopBar({ locale: lang }), body);
     root.append(sidebar(lang), main);
     return root;
@@ -128,7 +127,11 @@
 
   function dashboardWithDrawer(lang) {
     const stage = el("div", "brd-stage");
-    stage.append(dashboard(lang), createOverlay({ kind: "drawer", mode: "read", contained: true, open: true, lang }));
+    const drawer = createOverlay({ kind: "drawer", mode: "read", contained: true, open: true, lang });
+    /* The payment of the first row in the list, so it happened today. The other words are the sample of the drawer. */
+    drawer.querySelector(".overlay-desc").textContent = lang === "ar" ? "19 أكتوبر، 12:41 · مدى \u200e•• 3301" : "19 Oct, 12:41 · mada •• 3301";
+    drawer.querySelectorAll("dd")[2].textContent = "TX-2026-1019-0412";
+    stage.append(dashboard(lang), drawer);
     return stage;
   }
 
@@ -156,13 +159,15 @@
       createAccountHeader({
         style: options.compact ? "compact" : "greeting",
         lang,
+        greeting: t.hello,
+        tone: 3,
         company: options.compact ? t.compact : t.company,
       }),
       createBalanceHero({
         style: options.hero || "card",
         balance: BALANCE,
         received: RECEIVED,
-        label: options.hero === "plain" ? (lang === "ar" ? "هلا للأعمال · محمد" : "Hala Business · Muhammad") : undefined,
+        label: options.hero === "plain" ? ACCOUNT[lang] : undefined,
         iban: IBAN,
         lang,
         masked: options.masked,
@@ -236,6 +241,17 @@
     return createDetails([{ label: copyOf(lang).discount, value, style: "amount", signed: true, kind: "credit" }]);
   }
 
+  /* The three states of the receipt on the grey page of the app, so the card has an edge and its notches look cut out. */
+  function receipts(lang) {
+    const panel = el("div", "brd-receipts");
+    [["Review", "review"], ["Success", "success"], ["Pending", "pending"]].forEach(([name, state]) => {
+      const cell = el("div");
+      cell.append(el("span", "spec-matrix-head", lang === "ar" ? `${name} · Arabic` : name), receipt(state, lang));
+      panel.append(cell);
+    });
+    return panel;
+  }
+
   function fillStates() {
     const host = mount("states");
     const hero = (style, lang, masked, extras) => createBalanceHero({
@@ -245,7 +261,7 @@
       balance: BALANCE,
       received: RECEIVED,
       iban: IBAN,
-      label: style !== "card" ? (lang === "ar" ? "هلا للأعمال · محمد" : "Hala Business · Muhammad") : undefined,
+      label: style !== "card" ? ACCOUNT[lang] : undefined,
       ...extras,
     });
 
@@ -254,19 +270,32 @@
       group("Balance hero · Hero (Home), Card (Account card) + Show on hold + Show actions", matrix(["Hero (Home)", "Card (Account card)"], [["English", ["en", false]], ["Arabic · Hidden", ["ar", true]]], (column, [lang, masked]) => hero(column === "Hero (Home)" ? "hero" : "card", lang, masked, { showOnHold: true, showActions: true }))),
       group("Account header · Greeting, Compact · LTR + RTL", matrix(["Greeting", "Compact"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => createAccountHeader({ style: column === "Greeting" ? "greeting" : "compact", lang, company: column === "Greeting" ? copyOf(lang).company : copyOf(lang).compact }))),
       group("Balance header · Shown, Hidden × Inline, Stacked", lines([
-        ["Inline · Shown", createBalanceHeader({ balance: BALANCE, trend: 8.1, layout: "inline" })],
-        ["Inline · Hidden", createBalanceHeader({ balance: BALANCE, trend: 8.1, layout: "inline", masked: true })],
-        ["Stacked · Shown", createBalanceHeader({ balance: BALANCE, trend: 8.1, layout: "stacked" })],
-        ["Stacked · Hidden", createBalanceHeader({ balance: BALANCE, trend: 8.1, layout: "stacked", masked: true })],
-        ["Arabic · Stacked · Hidden", createBalanceHeader({ balance: BALANCE, trend: 8.1, lang: "ar", layout: "stacked", masked: true })],
+        ["Inline · Shown", createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT.en, layout: "inline" })],
+        ["Inline · Hidden", createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT.en, layout: "inline", masked: true })],
+        ["Stacked · Shown", createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT.en, layout: "stacked" })],
+        ["Stacked · Hidden", createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT.en, layout: "stacked", masked: true })],
+        ["Arabic · Stacked · Hidden", createBalanceHeader({ balance: BALANCE, trend: TREND, account: ACCOUNT.ar, lang: "ar", layout: "stacked", masked: true })],
       ])),
-      group("Receipt card · Review, Success, Pending", matrix(["Review", "Success", "Pending"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => receipt(column.toLowerCase(), lang))),
+      group("Receipt card · Review, Success, Pending", ...["en", "ar"].map(receipts)),
       group("Detail row · Amount, Total", matrix(["Amount", "Total"], [["English", "en"], ["Arabic", "ar"]], (column, lang) => {
         const node = column === "Amount" ? amountRow(1200, lang) : createDetails([{ label: copyOf(lang).total, value: 1250, style: "total" }]);
         return rtl(node, lang);
       })),
       group("Perforated divider", createPerforatedDivider()),
     );
+    const notes = el("div", "brd-notes");
+    [
+      ["Shown", "The amount is visible. The eye is open."],
+      ["Hidden", "Dots replace every amount, also in the trend and on hold. The eye is crossed."],
+      ["Review", "Before sending. One Confirm button, no reference yet."],
+      ["Success", "The money was sent. The reference joins the rows, with Share and Download PDF."],
+      ["Pending", "The bank has not finished yet. Track transfer is the only button."],
+    ].forEach(([name, text]) => {
+      const note = el("div");
+      note.append(el("b", "", name), el("span", "", text));
+      notes.append(note);
+    });
+    host.append(notes);
   }
 
   function fillArabic() {

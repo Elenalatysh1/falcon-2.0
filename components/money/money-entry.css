@@ -61,7 +61,8 @@
 
 .me-amount-row:has(.me-amount-input:focus-visible) {
   border-radius: var(--radius-8);
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-4);
 }
 
 .me-amount[data-state="empty"] .me-amount-row { color: var(--text-tertiary); }
@@ -167,7 +168,7 @@
   font-size: var(--type-overline-size);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--type-overline-tracking);
-  line-height: var(--type-overline-line);
+  line-height: var(--type-caption-line);
 }
 
 .me-key .hala-icon {
@@ -199,8 +200,8 @@ button.me-key:active:not(:disabled),
 .me-key:disabled .me-key-letters { color: var(--text-disabled); }
 
 .me-key:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--stroke-focus) * -1);
 }
 
 .me-key[data-state="pressed"],
@@ -330,13 +331,13 @@ button.me-key:active:not(:disabled),
 
 .me-check {
   position: absolute;
-  inset-block-end: 0;
-  right: 0;
+  inset-block-end: calc(var(--stroke-focus) * -2);
+  right: calc(var(--stroke-focus) * -2);
   display: none;
   place-items: center;
   inline-size: var(--size-recipient-check);
   block-size: var(--size-recipient-check);
-  box-sizing: border-box;
+  box-sizing: content-box;
   border: var(--stroke-focus) solid var(--background-primary);
   border-radius: var(--radius-pill);
   background: var(--text-selected);
@@ -375,4 +376,4 @@ button.me-key:active:not(:disabled),
   unicode-bidi: plaintext;
 }
 
-.me-strip:lang(ar) .me-strip-account { font-family: var(--font-arabic); }
+.me-strip:lang(ar) .me-strip-account { font-family: var(--font-arabic); text-align: right; }

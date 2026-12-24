@@ -4,7 +4,7 @@
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="logo"]')) return;
-  const { build, el, codeBlock, table, section, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, el, codeBlock, table, section, access, target, arabic, contrast, lightReset, FIGMA_FILE, REPO } = studio;
   const group = (options) => window.createButtonGroup(options);
   const scroll = document.querySelector(".docs-scroll");
 
@@ -197,7 +197,7 @@
   function appHome() {
     const text = el("div", "lo-greeting");
     text.append(el("small", "", "Good morning"), el("b", "", "Khamis Arabia"));
-    return frame("phone", mark("symbol", 28, "", "Hala"), text, push(window.createAvatar({ initials: "KA" })));
+    return frame("phone", mark("symbol", 28, "", "Hala"), text, push(window.createAvatar({ initials: "KA", tone: 4 })));
   }
 
   function signIn() {
@@ -415,7 +415,7 @@
     page: "logo",
     group: ["Foundations", "#space"],
     title: "Logo",
-    updated: "23 Dec 2026",
+    updated: "24 Dec 2026",
     lede: "The Hala wordmark and the H symbol. Use the files as they are.",
     figma: `${FIGMA_FILE}?node-id=163-27`,
     source: `${REPO}/media`,
@@ -658,7 +658,25 @@
       code.append(codeTab);
       const codeApp = section("App icon and launch screen", "The files are in the Specs tab.");
       codeApp.append(appCode);
-      panes.code.append(code, codeApp);
+      const cell = (text) => ({ text, code: true });
+      const size = [cell("height"), cell(".frame(height:)"), cell("Modifier.height()")];
+      const picture = (web) => [cell(web), cell("Image()"), cell("painterResource()")];
+      const header = (name) => [
+        [cell(name), "Type", "Short, Full", "Short", ...picture("hala-symbol.svg, hala-wordmark.svg")],
+        [cell(name), "Tone", "Mono, Brand", "Mono", ...picture("-black or -white, no ending for Brand")],
+      ];
+      const mapping = section("Figma → code properties", "The code has one file for each look, so most Figma choices are a file name. iOS and Android use the same names in their own style, such as HalaWordmark and hala_wordmark.");
+      mapping.append(table(["Figma component", "Figma property", "Values", "Default", "Web (img)", "iOS", "Android"], [
+        ...header("Logo / Web header"),
+        ...header("Logo / Mobile header"),
+        [cell("Logo / App icon"), "Size", "32, 24", "32", ...size],
+        [cell("Logo / App icon"), "Surface", "White, Grey, Black", "White", ...picture("hala-app-icon-white, -grey, -black")],
+        [cell("Logo / App icon"), "Tone", "Mono, Brand", "Mono", ...picture("-mono, no ending for Brand")],
+        [cell("Logo / Email signature"), "Tone", "Mono, Brand", "Mono", ...picture("hala-wordmark-black.svg, hala-wordmark.svg")],
+        [cell("Scheme mark"), "Type", "mada, Visa, Mastercard, Apple Pay, Google Pay", "mada", ...picture("mada.svg, visa.svg, mastercard.svg")],
+        [cell("Scheme mark"), "Surface", "On dark, On light, On color", "On dark", ...picture("-white on dark, for mada and Visa")],
+      ]));
+      panes.code.append(code, codeApp, mapping);
 
       /* ---------- Specs ---------- */
 
@@ -695,7 +713,7 @@
         cell.append(node, el("b", "", name));
         return cell;
       };
-      const RATIOS = { green: "3.6:1 light, 5.0:1 dark", "on-green": "5.7:1", "on-ink": "17.1:1", "on-mint": "5.1:1", print: "17.1:1" };
+      const RATIOS = { green: "3.5:1 light, 5.0:1 dark", "on-green": "5.6:1", "on-ink": "17.1:1", "on-mint": "5.0:1", print: "17.1:1" };
       colourTable.append(table(["Colour", "Figma variables", "Contrast", "For"], COLOURS.map(([key, , , , tokens, use]) => [swatch(key), { text: tokens, code: true }, RATIOS[key], use])));
 
       const files = withId("logo-files", section("Files to export", "SVG wherever the platform takes it."));
@@ -718,16 +736,53 @@
 
       /* ---------- Accessibility ---------- */
 
-      panes.accessibility.append(rows("Names, contrast and direction", "What people hear and see.", [
-        ["Name", "\"Hala\", not \"logo\" or \"Hala logo image\". Say it once on a screen."],
-        ["As a link", "The link has the name \"Hala, home\" and the picture inside it is silent."],
-        ["Size to press", "At least 44 × 44 pt on iOS and 48 × 48 dp on Android, also when the logo is smaller."],
-        ["Contrast", "At least 3:1 with the background. All five colours pass."],
-        ["Arabic", "The logo keeps its drawing and never flips. Only its place changes, from left to right."],
-        ["Payment networks", "Each mark has the name of the network, such as \"mada\"."],
+      const homeLink = (focus) => {
+        const link = el("a", "lo-link");
+        link.href = "#logo";
+        link.inert = true;
+        link.setAttribute("aria-label", "Hala, home");
+        if (focus) link.dataset.state = "focus";
+        link.append(mark("word", 32));
+        return link;
+      };
+      const bar = (label) => {
+        const node = frame("header", mark("word", 24, "", "Hala"), push(window.createButton({ label, size: "sm" })));
+        node.inert = true;
+        return node;
+      };
+      const network = ([name, light]) => {
+        const box = el("span", "lo-network");
+        const image = el("img");
+        image.src = `../media/networks/${light}.svg`;
+        image.alt = name;
+        box.append(image);
+        return [themed("light", well(box)), "Screen readers say", `“${name}, image”`];
+      };
+      const measure = (text, fill, label, theme = "light") => contrast({ text, fill, label, theme, need: 3, sample: mark("word", 24, text) });
+      panes.accessibility.append(access("Names, contrast and direction: what people hear and see.", [
+        ["Name", "The name is “Hala”, not “logo” or “Hala logo image”. Say it once on a screen.",
+          [[mark("word", 40, "", "Hala"), "Wordmark", "“Hala, image”"], [mark("symbol", 40, "", "Hala"), "Symbol", "“Hala, image”"]]],
+        ["As a link", "The link has the name and the picture inside it is silent, so people hear it once.",
+          [[homeLink(), "Link", "“Hala, home, link”"], [mark("word", 32), "Picture inside", 'alt=""']]],
+        ["Size to press", "The area to press keeps its size when the logo is smaller.",
+          [[target(mark("symbol", 28), "ios"), "iOS", "44 × 44 pt"], [target(mark("symbol", 28), "android"), "Android", "48 × 48 dp"]]],
+        ["Focus (web)", "A logo that opens the home page is a link, so Tab reaches it and Enter opens it. The focus ring is always visible.",
+          [[homeLink(true), "Focus ring", "Around the link, 2 px"]]],
+        ["Arabic and RTL", "The logo keeps its drawing and never flips. Only its place changes, from left to right.",
+          [[bar("Open account"), "English", "Logo on the left"], [arabic(bar("افتح حساباً")), "العربية", "Logo on the right"]], { stack: true }],
+        ["Payment networks", "Each mark has the name of its network.", NETWORKS.map(network)],
+        ["Contrast", "The five colours on their own background, measured from the tokens. Green is also measured in Dark, because it stays the same there. A logo needs 3 : 1.", [
+          measure("--brand-500", "--background-primary", "Green, Light"),
+          measure("--brand-500", "--background-primary", "Green, Dark", "dark"),
+          measure("--text-on-action", "--brand-700", "White on green"),
+          measure("--text-on-action", "--text-primary", "White on ink"),
+          measure("--brand-700", "--brand-100", "Green on mint"),
+          measure("--text-primary", "--background-primary", "One colour, print"),
+        ], { wide: true, columns: 6 }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with the real logo and measures every colour. The Code tab has a table from Figma properties to code."],
         ["2026-12-23", "Figma", "The Sidebar and the web header on a phone use the written sizes: 22, 28 and 24. The Logos page says 22 px high for the smallest wordmark."],
         ["2026-12-23", "Code", "Navigation: the wordmark is 22 high in the open sidebar and 24 in a header. The closed sidebar has the symbol, 28 high. The smallest wordmark is 22 high."],
         ["2026-12-23", "Docs", "Green tiles use green/700, as in Figma. Clear space is drawn at its real size, and the payment networks have their official marks."],

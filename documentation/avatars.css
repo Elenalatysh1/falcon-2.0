@@ -26,29 +26,24 @@
 [data-page="avatars"] .av-card .me-strip { padding-inline: var(--space-8); }
 [data-page="avatars"] .av-card p.me-strip-account { font-size: var(--type-caption-size); }
 
+/* One line for each state, under the matrix. */
+[data-page="avatars"] .av-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 4 + var(--space-16)), 1fr));
+  gap: var(--space-16) var(--space-24);
+  padding-top: var(--space-24);
+  border-top: var(--stroke-default) solid var(--border-quiet);
+}
+
+[data-page="avatars"] .av-notes div { display: grid; align-content: start; gap: var(--space-4); }
+[data-page="avatars"] .av-notes b { font-size: var(--docs-type-body-s-size); font-weight: var(--font-weight-semibold); }
+[data-page="avatars"] .av-notes span { color: var(--docs-text-tertiary); font-size: var(--docs-type-body-s-size); line-height: var(--type-body-small-line); }
+
 .av-side {
   display: flex;
   align-items: center;
   gap: var(--space-12);
 }
-
-[data-page="avatars"] .av-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding-bottom: var(--space-16);
-}
-
-[data-page="avatars"] .av-screen-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  padding-top: var(--space-16);
-}
-
-[data-page="avatars"] .av-screen-hero b { font-size: var(--type-title-small-size); }
-[data-page="avatars"] .av-screen-hero span.av-screen-sub { color: var(--text-secondary); font-size: var(--type-caption-size); }
 
 [data-page="avatars"] .bd-dd {
   display: grid;
@@ -65,6 +60,8 @@
 
 [data-page="avatars"] .bd-dd-mark { color: var(--success); font-weight: var(--font-weight-bold); }
 [data-page="avatars"] .bd-dd-mark[data-ok="false"] { color: var(--error); }
+
+/* A strip wider than its card scrolls inside it, also in Arabic. */
 
 @media (max-width: 760px) {
   [data-page="avatars"] .bd-dd { grid-template-columns: minmax(0, 1fr); }

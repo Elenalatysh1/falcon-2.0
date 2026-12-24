@@ -1,6 +1,7 @@
 /**
  * Navigation and app shell. Load vendor/hala-icons.js, components/button/button.js,
- * components/button-groups/button-groups.js, components/tabs/tabs.js and components/lists/lists.js, then this script.
+ * components/button-groups/button-groups.js, components/tabs/tabs.js, components/badges/badges.js and components/lists/lists.js, then this script.
+ * The Glass samples also use components/cards/payment-cards.js and components/inputs/inputs.js.
  *
  * createNavShell({ locale, page })    Web app shell: Sidebar, Web top bar and the page. page is the active item, "dashboard" by default.
  *                                     Desktop shows the 272 sidebar, Tablet the 80 rail.
@@ -9,9 +10,9 @@
  * createNavTopBars()                  Mobile top bar types for iOS and Android.
  * createNavLiquidBars({ locale })     iOS 26 Liquid Glass top bars over content.
  * createNavStates()                   Sidebar item, Tab bar item and large title states.
- * createNavMobileWeb()
- * createNavHeaders()
- * createNavFooters()
+ * createNavMobileWeb({ locale })      The web app at phone size: a drawer, with or without a bottom bar.
+ * createNavHeaders({ locale })
+ * createNavFooters({ locale })
  * createNavPart(kind, options)   One sidebar, tab bar or top bar, for the docs screen.
  *                                Top bar: type, platform, title, back, scrolled, showLarge.
  *
@@ -102,11 +103,105 @@
     { id: "inbox", en: "Inbox", ar: "الوارد", count: "4" },
   ];
 
+  const PENDING = ["Pending", "معلّق", "pending"];
+  const ACTIVE = ["Active", "نشطة", "success"];
+  const ONLINE = ["Online", "متصل", "success"];
+  const SENT = ["Sent", "أُرسلت", "success"];
+
+  /* Sample rows: [title, title in Arabic, second line, second line in Arabic, icon or avatar tone, amount or status]. */
+  const TRANSACTIONS = [
+    ["Al Baik · Olaya", "البيك · العليا", "12:41 · mada •• 3301", "12:41 · مدى \u200e•• 3301", 1, 86.25],
+    ["Almarai Supply Co.", "شركة المراعي للتوريد", "10:05 · TRF-88213", "10:05 · TRF-88213", 1, -8250, PENDING],
+    ["Nour Trading", "نور للتجارة", "09:30 · Transfer", "09:30 · تحويل", 3, -25000, PENDING],
+    ["STC Pay top-up", "شحن STC Pay", "09:12 · Visa •• 3399", "09:12 · فيزا \u200e•• 3399", 2, -300],
+    ["Jarir Bookstore", "مكتبة جرير", "Yesterday · Visa •• 3399", "أمس · فيزا \u200e•• 3399", 2, -1249],
+    ["Careem", "كريم", "Yesterday · mada •• 3301", "أمس · مدى \u200e•• 3301", 5, -38.5],
+    ["Google Ads", "إعلانات جوجل", "17 Oct · Visa •• 3399", "17 أكتوبر · فيزا \u200e•• 3399", 2, -2000],
+    ["Panda", "بنده", "15 Oct · mada •• 3301", "15 أكتوبر · مدى \u200e•• 3301", 3, -214],
+    ["Saudi Electricity", "السعودية للكهرباء", "14 Oct · SADAD", "14 أكتوبر · سداد", 3, -1860.4],
+  ];
+  const ROWS = {
+    dashboard: TRANSACTIONS.slice(0, 5),
+    transactions: TRANSACTIONS,
+    transfers: [
+      TRANSACTIONS[1],
+      ["Nour Trading", "نور للتجارة", "Al Rajhi · SA03 •• 6080", "الراجحي · SA03 •• 6080", 3, -25000, PENDING],
+      ["Savings", "الادخار", "Your account · •• 4410", "حسابك · \u200e•• 4410", "wallet", -10000],
+      ["Khalid Al-Harbi", "خالد الحربي", "Al Rajhi · SA44 •• 5303", "الراجحي · SA44 •• 5303", 5, -1200],
+    ],
+    payroll: [
+      ["October 2026", "أكتوبر 2026", "42 employees", "42 موظفاً", "calendar-2", ["Ready", "جاهزة", "info"]],
+      ["September 2026", "سبتمبر 2026", "42 employees · 25 Sep", "42 موظفاً · 25 سبتمبر", "calendar-2", SENT],
+      ["August 2026", "أغسطس 2026", "41 employees · 25 Aug", "41 موظفاً · 25 أغسطس", "calendar-2", SENT],
+    ],
+    cards: [
+      ["Purchase card", "بطاقة المشتريات", "Operations · •• 3399", "العمليات · \u200e•• 3399", "credit-card", ACTIVE],
+      ["Platinum card", "البطاقة البلاتينية", "Mona Alharbi · •• 0918", "منى الحربي · \u200e•• 0918", "credit-card", ["Not activated", "غير مفعّلة", "neutral"]],
+      ["Marketing card", "بطاقة التسويق", "Virtual · •• 4417", "افتراضية · \u200e•• 4417", "credit-card", ACTIVE],
+      ["Operations card", "بطاقة العمليات", "Physical · •• 2086", "فعلية · \u200e•• 2086", "credit-card", ["Frozen", "مجمّدة", "info"]],
+    ],
+    sadad: [
+      TRANSACTIONS[8],
+      ["National Water Company", "شركة المياه الوطنية", "Due 25 Oct", "تستحق 25 أكتوبر", 2, -412.75, PENDING],
+      ["STC Business", "إس تي سي أعمال", "Due 28 Oct", "تستحق 28 أكتوبر", 2, -690, PENDING],
+    ],
+    pos: [
+      ["Olaya · counter 1", "العليا · الصندوق 1", "Smart POS · T-0411", "الجهاز الذكي · T-0411", "smartphone", ONLINE],
+      ["Olaya · counter 2", "العليا · الصندوق 2", "Smart POS · T-0412", "الجهاز الذكي · T-0412", "smartphone", ["Offline", "غير متصل", "error"]],
+      ["Al Malqa", "الملقا", "Mini · T-0388", "ميني · T-0388", "smartphone", ONLINE],
+      ["Jeddah Corniche", "كورنيش جدة", "Smart POS · T-0420", "الجهاز الذكي · T-0420", "smartphone", ONLINE],
+    ],
+    invoicing: [
+      ["INV-2041", "INV-2041", "Nour Trading · due 30 Oct", "نور للتجارة · تستحق 30 أكتوبر", "file-text", 25000, PENDING],
+      ["INV-2040", "INV-2040", "Gulf Logistics · paid 12 Oct", "الخليج للخدمات اللوجستية · سُددت 12 أكتوبر", "file-text", 18400],
+      ["INV-2039", "INV-2039", "Jarir Bookstore · paid 8 Oct", "مكتبة جرير · سُددت 8 أكتوبر", "file-text", 1249],
+    ],
+    locations: [
+      ["Olaya", "العليا", "Riyadh · 2 terminals", "الرياض · جهازان", "map-pin", ["Open", "مفتوح", "success"]],
+      ["Al Malqa", "الملقا", "Riyadh · 1 terminal", "الرياض · جهاز واحد", "map-pin", ["Open", "مفتوح", "success"]],
+      ["Jeddah Corniche", "كورنيش جدة", "Jeddah · 1 terminal", "جدة · جهاز واحد", "map-pin", ["Closed", "مغلق", "neutral"]],
+    ],
+    team: [
+      ["Mona Alharbi", "منى الحربي", "All accounts", "كل الحسابات", 3, ["Admin", "مسؤول", "info"]],
+      ["Faisal A.", "فيصل أ.", "Approves transfers", "يعتمد التحويلات", 1, ["Approver", "معتمد", "neutral"]],
+      ["Omar Bakr", "عمر بكر", "Marketing card", "بطاقة التسويق", 2, ["Accountant", "محاسب", "neutral"]],
+    ],
+    help: [
+      ["Chat with us", "تحدث معنا", "We reply within minutes", "نرد خلال دقائق", "message-circle"],
+      ["Call us", "اتصل بنا", "Sunday to Thursday, 9:00 to 18:00", "من الأحد إلى الخميس، 9:00 إلى 18:00", "phone"],
+      ["How long do transfers take?", "كم تستغرق التحويلات؟", "Instant between Hala accounts", "فورية بين حسابات هلا", "circle-help"],
+    ],
+    settings: [
+      ["Company profile", "ملف الشركة", "Khamis Arabia Trading", "خميس العربية للتجارة", "building-2"],
+      ["Security", "الأمان", "Password, Face ID and devices", "كلمة المرور وبصمة الوجه والأجهزة", "lock"],
+      ["Notifications", "الإشعارات", "Payments, approvals and cards", "المدفوعات والموافقات والبطاقات", "bell"],
+    ],
+    inbox: [
+      ["Transfer needs approval", "تحويل بانتظار الموافقة", "Almarai Supply Co. · today 10:05", "شركة المراعي للتوريد · اليوم 10:05", "send"],
+      ["Card frozen", "تم تجميد البطاقة", "Operations •• 2086 · today", "العمليات \u200e•• 2086 · اليوم", "snowflake"],
+      ["Payment received", "وصلت دفعة", "POS Olaya · today 10:02", "نقطة بيع العليا · اليوم 10:02", "circle-check"],
+      ["Payroll is ready", "الرواتب جاهزة", "42 employees · today 08:00", "42 موظفاً · اليوم 08:00", "calendar-2"],
+      ["POS terminal offline", "جهاز نقاط البيع غير متصل", "Olaya · counter 2 · yesterday", "العليا · الصندوق 2 · أمس", "smartphone"],
+      ["Bill due soon", "فاتورة تستحق قريباً", "National Water Company · yesterday", "شركة المياه الوطنية · أمس", "receipt"],
+      ["Statement ready", "الكشف جاهز", "September 2026 · 1 Oct", "سبتمبر 2026 · 1 أكتوبر", "file-text"],
+      ["New sign-in", "تسجيل دخول جديد", "iPhone 17 · Riyadh · 1 Oct", "iPhone 17 · الرياض · 1 أكتوبر", "lock"],
+      ["VAT certificate checked", "تم التحقق من شهادة الضريبة", "Your limits stay the same · 28 Sep", "حدودك كما هي · 28 سبتمبر", "circle-check"],
+      ["Platinum card sent", "أُرسلت البطاقة البلاتينية", "•• 0918 · 27 Sep", "\u200e•• 0918 · 27 سبتمبر", "credit-card"],
+    ],
+  };
+  /* The groups under each tab of the phone app: [heading, heading in Arabic, rows]. */
+  const PHONE_ROWS = {
+    home: [["Recent transactions", "أحدث العمليات", TRANSACTIONS], ["Bills", "الفواتير", ROWS.sadad.slice(1)]],
+    cards: [["Company cards", "بطاقات الشركة", ROWS.cards], ["Card payments", "مدفوعات البطاقات", TRANSACTIONS.filter((row) => row[2].includes("••"))]],
+    payments: [["Transfers", "التحويلات", ROWS.transfers], ["SADAD", "سداد", ROWS.sadad], ["Payroll", "الرواتب", ROWS.payroll]],
+    inbox: [["Messages", "الرسائل", ROWS.inbox]],
+  };
+
   const COPY = {
     en: {
       lang: "en", sidebar: "Hala Business", search: "Search or jump to…", company: "Khamis Arabia Trading", role: "Admin",
       initials: "KA", user: "MA", userName: "Mona Alharbi", business: "Business", home: "Home", export: "Export",
-      tabs: ["Overview", "Activity", "Settings"], collapse: "Collapse sidebar", expand: "Expand sidebar",
+      tabs: ["Overview", "Activity", "Settings"], amount: "Amount", account: "Main account •• 7519", details: "Details", status: "Status", openMenu: "Open menu", closeMenu: "Close menu", collapse: "Collapse sidebar", expand: "Expand sidebar",
       notifications: "Notifications", switcher: "Switch account", desktop: "Desktop", tablet: "Tablet",
       breakpoint: "Breakpoint", back: "Back", close: "Close", done: "Done", tabbar: "App", time: "9:41", find: "Search", main: "Main", manage: "Manage",
       markRead: "Mark all read", alerts: [["Transfer needs approval", "Nour Trading · today"], ["Card frozen", "Operations •• 2086"], ["Statement ready", "September 2026"]],
@@ -114,7 +209,7 @@
     ar: {
       lang: "ar", sidebar: "هلا للأعمال", search: "ابحث أو انتقل إلى…", company: "خميس العربية للتجارة", role: "مسؤول",
       initials: "خ", user: "م", userName: "منى الحربي", business: "الأعمال", home: "الرئيسية", export: "تصدير",
-      tabs: ["نظرة عامة", "النشاط", "الإعدادات"], collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي",
+      tabs: ["نظرة عامة", "النشاط", "الإعدادات"], amount: "المبلغ", account: "الحساب الرئيسي \u200e•• 7519", details: "التفاصيل", status: "الحالة", openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة", collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي",
       notifications: "الإشعارات", switcher: "تبديل الحساب", desktop: "سطح المكتب", tablet: "الجهاز اللوحي",
       breakpoint: "نقطة التوقف", back: "رجوع", close: "إغلاق", done: "تم", tabbar: "التطبيق", time: "9:41", find: "بحث", main: "الرئيسية", manage: "الإدارة",
       markRead: "تحديد الكل كمقروء", alerts: [["تحويل بانتظار الموافقة", "نور للتجارة · اليوم"], ["تم تجميد البطاقة", "العمليات \u200e•• 2086"], ["الكشف جاهز", "سبتمبر 2026"]],
@@ -181,6 +276,42 @@
     const glyph = icon(name);
     if (glyph) node.append(glyph);
     return node;
+  }
+
+  /* One sample row, from the Lists component. */
+  function dataRow(row, t, onClick, key) {
+    const ar = t.lang === "ar";
+    const [title, detail] = ar ? [row[1], row[3]] : [row[0], row[2]];
+    const [, , , , lead, end, state] = row;
+    const tag = Array.isArray(end) ? end : state;
+    const status = tag && { label: tag[ar ? 1 : 0], tone: tag[2] };
+    const leading = typeof lead === "number" ? { initials: window.companyInitials(title, t.lang), tone: lead } : { icon: lead };
+    if (typeof end === "number") {
+      return createTransactionRow({ merchant: title, detail, amount: end, flow: end > 0 ? "in" : "out", status, ...leading, onClick, key });
+    }
+    return createListItem({ title, subtitle: detail, leading, status, onClick, key });
+  }
+
+  /* One page of the web app. A main page has no breadcrumbs. A row opens a deeper page, which has them.
+     view: { page, row }. narrow: only the way back to the parent. */
+  function pageParts(view, t, { go, narrow }) {
+    const entry = SIDEBAR.find((item) => item.id === view.page) || SIDEBAR[0];
+    const at = t.lang === "ar" ? 1 : 0;
+    const row = view.row === undefined ? null : ROWS[entry.id][view.row];
+    const card = el("div", "nv-card");
+    if (row) {
+      const tag = Array.isArray(row[5]) ? row[5] : row[6];
+      const facts = [{ label: t.details, value: row[2 + at] }];
+      if (typeof row[5] === "number") facts.push({ label: t.amount, value: row[5], style: "amount", signed: true });
+      if (tag) facts.push({ label: t.status, value: createBadge({ label: tag[at], tone: tag[2], variant: "subtle", size: "sm" }) });
+      card.append(createDetails(facts));
+      card.dataset.kind = "details";
+      const up = () => go(entry.id, undefined, `row-${view.row}`);
+      const crumbs = createBreadcrumbs({ items: [{ label: entry[t.lang], onClick: up }, { label: row[at] }], back: narrow, locale: t.lang });
+      return { entry, title: row[at], note: entry[t.lang], crumbs, card };
+    }
+    card.append(createList({ label: entry[t.lang], items: ROWS[entry.id].map((item, index) => dataRow(item, t, () => go(entry.id, index, "page-title"), `row-${index}`)) }));
+    return { entry, title: entry[t.lang], note: entry[`${t.lang}Note`], card };
   }
 
   function counter(value, kind) {
@@ -275,12 +406,9 @@
     }
     const glyph = icon(entry.id);
     if (glyph) row.append(glyph);
-    if (rail) {
-      row.dataset.tip = label;
-      row.setAttribute("aria-label", entry.count ? `${label}, ${entry.count}` : label);
-    } else {
-      row.append(el("span", "nv-label", label));
-    }
+    if (rail || entry.count) row.setAttribute("aria-label", entry.count ? `${label}, ${entry.count}` : label);
+    if (rail) row.dataset.tip = label;
+    else row.append(el("span", "nv-label", label));
     if (entry.count) row.append(counter(entry.count, rail ? "alert" : undefined));
     return row;
   }
@@ -368,6 +496,7 @@
     const root = el("div", "nv-stack");
     let mode = "desktop";
     let page = SIDEBAR.some((entry) => entry.id === options.page) ? options.page : "dashboard";
+    let opened;
     let restore = "";
     let pending = 0;
 
@@ -387,8 +516,9 @@
     main.append(createNavWebTopBar(options), pageEl);
     stage.append(side, main);
 
-    function go(id, key) {
+    function go(id, row, key) {
       page = id;
+      opened = row;
       restore = key || `side-${id}`;
       paint();
     }
@@ -427,7 +557,7 @@
       const account = button("nv-account-row", "", null, "account");
       account.setAttribute("aria-label", `${t.switcher}: ${t.userName}, ${t.company}, ${t.role}`);
       if (rail) account.dataset.tip = t.userName;
-      const face = avatar(t.user, "md");
+      const face = avatar(t.user);
       face.append(el("i", "nv-online"));
       account.append(face);
       if (!rail) {
@@ -442,29 +572,30 @@
     }
 
     function paintPage() {
-      const entry = SIDEBAR.find((item) => item.id === page) || SIDEBAR[0];
+      const { entry, title, note, crumbs, card } = pageParts({ page, row: opened }, t, { go });
       pageEl.replaceChildren();
-      const crumb = window.createBreadcrumbs({ items: [{ label: t.home }, { label: entry[t.lang] }], locale: t.lang });
       const header = el("div", "nv-page-head");
       const titles = el("div", "nv-page-titles");
-      titles.append(el("h3", "nv-title", entry[t.lang]), el("p", "nv-page-note", entry[`${t.lang}Note`]));
+      const heading = el("h3", "nv-title", title);
+      heading.dataset.key = "page-title";
+      heading.tabIndex = -1;
+      titles.append(heading, el("p", "nv-page-note", note));
       const actions = el("div", "nv-page-actions");
       if (window.createButton) {
         actions.append(createButton({ label: t.export, variant: "secondary", size: "md" }));
-        const action = entry[`${t.lang}Action`];
+        /* On the dashboard the balance has the main action. */
+        const action = !crumbs && entry.id !== "dashboard" && entry[`${t.lang}Action`];
         if (action) actions.append(createButton({ label: action, variant: "primary", size: "md" }));
       }
       header.append(titles, actions);
-      pageEl.append(crumb, header);
-      if (window.createTabs) pageEl.append(createTabs({ label: entry[t.lang], options: t.tabs, value: t.tabs[0] }));
-      const table = el("div", "nv-table");
-      for (let index = 0; index < 4; index += 1) {
-        const row = el("div", "nv-table-row");
-        row.append(el("span", "nv-bone", ""), el("span", "nv-bone", ""), el("span", "nv-bone", ""), el("span", "nv-bone nv-chip", ""), el("span", "nv-bone", ""));
-        row.querySelectorAll(".nv-bone").forEach((bone) => bone.setAttribute("aria-hidden", "true"));
-        table.append(row);
+      if (crumbs) pageEl.append(crumbs);
+      pageEl.append(header);
+      if (!crumbs && window.createTabs) pageEl.append(createTabs({ label: title, options: t.tabs, value: t.tabs[0] }));
+      /* The dashboard opens with the balance of the main account. */
+      if (entry.id === "dashboard" && !crumbs && window.createBalanceHeader) {
+        pageEl.append(createBalanceHeader({ lang: t.lang, account: t.account, balance: 1284530.2, trend: 10.4 }));
       }
-      pageEl.append(table);
+      pageEl.append(card);
     }
 
     let indicatorY = null;
@@ -519,10 +650,11 @@
 
     function paint() {
       const sameMode = stage.dataset.mode === mode;
+      const place = opened === undefined ? page : `${page}/${opened}`;
       if (stage.dataset.mode && !sameMode) cue(stage, "mode");
-      else if (stage.dataset.page && stage.dataset.page !== page) cue(stage, "page");
+      else if (stage.dataset.page && stage.dataset.page !== place) cue(stage, "page");
       stage.dataset.mode = mode;
-      stage.dataset.page = page;
+      stage.dataset.page = place;
       paintModes(modes, mode);
       paintSide();
       placeIndicator(sameMode);
@@ -656,6 +788,17 @@
     return bar;
   }
 
+  function phoneList(groups, t) {
+    const list = el("div", "nv-device-list");
+    groups.forEach(([en, ar, rows]) => {
+      const label = t.lang === "ar" ? ar : en;
+      const card = el("div", "nv-card");
+      card.append(createList({ label, items: [createListHeader({ label, level: 4 }), ...rows.map((row) => dataRow(row, t))] }));
+      list.append(card);
+    });
+    return list;
+  }
+
   function createPhone(options = {}) {
     const t = copy(options.locale);
     const state = {
@@ -699,17 +842,7 @@
     function paintContent() {
       scroller.replaceChildren();
       if (state.type === "large") scroller.append(el("h3", "nv-large", title()));
-      const list = el("div", "nv-device-list");
-      const rows = { home: 9, cards: 8, payments: 9, inbox: 10 }[state.tab];
-      for (let index = 0; index < rows; index += 1) {
-        const row = el("div", "nv-list-row");
-        row.setAttribute("aria-hidden", "true");
-        const copyCol = el("span", "nv-list-copy");
-        copyCol.append(el("span", "nv-bone"), el("span", "nv-bone nv-short"));
-        row.append(el("span", "nv-bone nv-dot-bone"), copyCol, el("span", "nv-bone nv-end-bone"));
-        list.append(row);
-      }
-      scroller.append(list);
+      scroller.append(phoneList(PHONE_ROWS[state.tab], t));
     }
 
     function paintTabs() {
@@ -812,42 +945,54 @@
       ["Large title · scrolled", { type: "large", back: true, scrolled: true }],
       ["Modal", { type: "modal", scrolled: true }],
       ["Glass · scrolled", { type: "standard", back: true, scrolled: true, style: "glass" }],
+      ["Arabic · standard", { type: "standard", back: true, scrolled: true, locale: "ar" }],
+      ["Arabic · large title", { type: "large", back: true, showLarge: true, locale: "ar" }],
+      ["Arabic · modal", { type: "modal", scrolled: true, locale: "ar" }],
     ].forEach(([caption, spec]) => {
       const row = el("div", "nv-topbar-line");
       row.append(el("span", "nv-topbar-caption", caption));
       ["ios", "android"].forEach((platform) => {
         const frame = el("div", "nv-bar-frame");
         frame.dataset.platform = platform;
-        frame.append(mobileBar({ ...spec, platform, title: "Cards" }));
-        row.append(frame);
+        if (spec.locale === "ar") {
+          frame.dir = "rtl";
+          frame.lang = "ar";
+        }
+        frame.append(mobileBar({ ...spec, platform, title: spec.locale === "ar" ? "البطاقات" : "Cards" }));
+        /* Shown on a narrow page, where the bars leave the columns. */
+        row.append(el("span", "nv-topbar-platform", platform === "ios" ? "iOS" : "Android"), frame);
       });
       root.append(row);
     });
     return root;
   }
 
-  function liquidContent(spec) {
+  function liquidContent(spec, t) {
+    const ar = t.lang === "ar";
     const content = el("div", "nv-liquid-content");
     content.setAttribute("aria-hidden", "true");
+    content.inert = true;
     if (spec.kind === "media") {
       content.append(el("div", "nv-liquid-photo"));
     } else if (spec.kind === "sheet") {
       const form = el("div", "nv-liquid-form");
-      ["", "nv-short", ""].forEach((extra) => form.append(el("span", `nv-bone ${extra}`.trim())));
+      form.append(
+        createInput({ label: ar ? "إلى" : "To", value: ar ? "شركة المراعي للتوريد" : "Almarai Supply Co." }),
+        createInput({ label: t.amount, value: "8,250.00", format: "amount" }),
+      );
       content.append(form);
       return content;
     }
     if (spec.type === "large" && !spec.scrolled) content.append(el("h3", "nv-large", spec.title));
-    if (spec.kind !== "media") content.append(el("div", "nv-liquid-hero"));
-    const list = el("div", "nv-device-list");
-    for (let index = 0; index < 3; index += 1) {
-      const row = el("div", "nv-list-row");
-      const copyCol = el("span", "nv-list-copy");
-      copyCol.append(el("span", "nv-bone"), el("span", "nv-bone nv-short"));
-      row.append(el("span", "nv-bone nv-dot-bone"), copyCol, el("span", "nv-bone nv-end-bone"));
-      list.append(row);
+    if (spec.kind !== "media") {
+      const hero = el("div", "nv-liquid-hero");
+      hero.append(createPaymentCard({ product: "purchase", size: "medium", last4: "3399", lang: t.lang }));
+      content.append(hero);
     }
-    content.append(list);
+    // These phones are narrow, so a row shows its day only.
+    const [heading, headingAr, rows] = PHONE_ROWS.cards[1];
+    const day = (text) => text.split(" · ")[0];
+    content.append(phoneList([[heading, headingAr, rows.map(([name, nameAr, sub, subAr, ...rest]) => [name, nameAr, day(sub), day(subAr), ...rest])]], t));
     return content;
   }
 
@@ -857,18 +1002,25 @@
     const root = el("div", "nv-stack");
     const grid = el("div", "nv-liquid-grid");
     const title = t.lang === "ar" ? "البطاقات" : "Cards";
+    const ar = t.lang === "ar";
     const screens = [
-      ["Standard · top", "Back, title and a capsule of actions. No fill: the bar is the content.",
+      [...(ar ? ["عادي · الأعلى", "رجوع وعنوان وكبسولة للإجراءات. الشريط بلا خلفية."]
+        : ["Standard · top", "Back, title and a capsule of actions. No fill: the bar is the content."]),
         { type: "standard", back: true, scrolled: false }],
-      ["Standard · scrolled", "Content passes under the controls. A soft blur at the top edge keeps the title readable.",
+      [...(ar ? ["عادي · بعد التمرير", "يمر المحتوى تحت الأزرار، ويبقى العنوان واضحاً فوق ضباب خفيف."]
+        : ["Standard · scrolled", "Content passes under the controls. A soft blur at the top edge keeps the title readable."]),
         { type: "standard", back: true, scrolled: true }],
-      ["Large title · top", "The title sits in the content. Root screens have no back button.",
+      [...(ar ? ["عنوان كبير · الأعلى", "العنوان داخل المحتوى. لا زر رجوع في الشاشات الرئيسية."]
+        : ["Large title · top", "The title sits in the content. Root screens have no back button."]),
         { type: "large", scrolled: false, actions: 1 }],
-      ["Large title · scrolled", "The large title scrolls away and the inline title appears in the bar.",
+      [...(ar ? ["عنوان كبير · بعد التمرير", "يختفي العنوان الكبير ويظهر العنوان الصغير في الشريط."]
+        : ["Large title · scrolled", "The large title scrolls away and the inline title appears in the bar."]),
         { type: "large", scrolled: true, actions: 1 }],
-      ["Sheet", "Close on the leading side, a tinted check on the trailing side to confirm.",
-        { type: "modal", scrolled: false, kind: "sheet", title: t.lang === "ar" ? "تحويل جديد" : "New transfer" }],
-      ["Over media", "On photos and card art the controls switch to dark glass with white glyphs.",
+      [...(ar ? ["ورقة", "الإغلاق في البداية، وعلامة صح ملوّنة في النهاية للتأكيد."]
+        : ["Sheet", "Close on the leading side, a tinted check on the trailing side to confirm."]),
+        { type: "modal", scrolled: false, kind: "sheet", title: ar ? "تحويل جديد" : "New transfer" }],
+      [...(ar ? ["فوق صورة", "فوق الصور وتصاميم البطاقات تصبح الأزرار زجاجاً داكناً برموز بيضاء."]
+        : ["Over media", "On photos and card art the controls switch to dark glass with white glyphs."]),
         { type: "standard", back: true, scrolled: false, kind: "media", tone: "media", title: "" }],
     ];
     screens.forEach(([caption, note, spec]) => {
@@ -892,10 +1044,10 @@
       const status = statusBar(t);
       if (spec.kind === "sheet") {
         const sheet = el("div", "nv-liquid-sheet");
-        sheet.append(barHost, liquidContent({ ...spec, title }));
-        screen.append(status, liquidContent({ type: "standard", title }), sheet);
+        sheet.append(barHost, liquidContent({ ...spec, title }, t));
+        screen.append(status, liquidContent({ type: "standard", title }, t), sheet);
       } else {
-        screen.append(status, liquidContent({ ...spec, title }), barHost);
+        screen.append(status, liquidContent({ ...spec, title }, t), barHost);
       }
       const label = el("figcaption", "nv-liquid-caption");
       label.append(el("strong", "", caption), el("p", "", note));
@@ -912,16 +1064,24 @@
     const { matrix, lines } = window.halaSpecimens;
     const dashboard = { ...SIDEBAR[0], count: "" };
     const rows = [["Default", "default"], ["Hover", "hover"], ["Active", "active"], ["Focus", "focus"], ["Pressed", "pressed"], ["Disabled", "disabled"]];
-    const side = (rail, state) => {
-      const item = sideItem(dashboard, t, rail, state === "active", null, state);
+    const side = (rail, state, locale) => {
+      const item = sideItem(dashboard, copy(locale), rail, state === "active", null, state);
       const box = el("div", rail ? "nv-rail-sample" : "nv-side-sample");
+      if (locale === "ar") {
+        box.dir = "rtl";
+        box.lang = "ar";
+      }
       box.append(item);
       return box;
     };
-    const tab = (layout, state) => {
+    const tab = (layout, state, locale) => {
       const nav = el("div", "nv-tabbar nv-tabbar-sample");
       nav.dataset.layout = layout;
-      nav.append(tabItem({ ...TABBAR[0] }, t, { on: state === "active", state: state === "pressed" ? "pressed" : "default" }));
+      if (locale === "ar") {
+        nav.dir = "rtl";
+        nav.lang = "ar";
+      }
+      nav.append(tabItem({ ...TABBAR[0] }, copy(locale), { on: state === "active", state: state === "pressed" ? "pressed" : "default" }));
       return nav;
     };
     const large = (scrolled) => {
@@ -931,8 +1091,8 @@
       return frame;
     };
     root.append(
-      matrix(["Sidebar item", "Rail item"], rows, (column, state) => side(column === "Rail item", state)),
-      matrix(["Tab bar, docked", "Tab bar, floating"], [["Default", "default"], ["Active", "active"], ["Pressed", "pressed"]], (column, state) => tab(column === "Tab bar, docked" ? "docked" : "floating", state)),
+      matrix(["Sidebar item", "Rail item", "Sidebar item, Arabic"], rows, (column, state) => side(column === "Rail item", state, column.endsWith("Arabic") ? "ar" : "en")),
+      matrix(["Tab bar, docked", "Tab bar, floating", "Docked, Arabic", "Floating, Arabic"], [["Default", "default"], ["Active", "active"], ["Pressed", "pressed"]], (column, state) => tab(/docked/i.test(column) ? "docked" : "floating", state, column.endsWith("Arabic") ? "ar" : "en")),
       lines([[el("span", "spec-row", "Large title · top"), large(false)], [el("span", "spec-row", "Large title · scrolled"), large(true)]]),
     );
     return root;
@@ -959,21 +1119,28 @@
     });
   }
 
-  function createNavMobileWeb() {
-    const t = copy("en");
+  function createNavMobileWeb(options = {}) {
+    const t = copy(options.locale);
+    const ar = t.lang === "ar";
     const root = el("div", "nv-stack");
     let page = "transfers";
+    let opened;
     const drawers = [false, false];
     let restore = "";
     const phones = el("div", "nv-phones");
-    const variants = [
+    const variants = ar ? [
+      ["أ · القائمة الجانبية فقط", false, "الأبسط. كل شيء في القائمة. تناسب من يستخدم قسماً أو قسمين في كل زيارة."],
+      ["ب · القائمة مع شريط سفلي", true, "أكثر أربعة أقسام استخداماً بضغطة واحدة، وزر القائمة يفتح الباقي. نوصي بها لمن يستخدمها كل يوم."],
+    ] : [
       ["A · drawer only", false, "Simplest. Everything lives in the drawer; good when people use one or two areas per visit."],
       ["B · drawer + bottom bar", true, "Four most used areas one tap away; Menu opens the same drawer for the rest. Recommended for daily users."],
     ];
-    const tabs = [["Home", "dashboard", "home"], ["Activity", "transactions", "transactions"], ["Pay", "transfers", "transfers"], ["Cards", "cards", "cards"], ["Menu", null, "menu"]];
+    /* The bottom bar uses the names of the sidebar. */
+    const tabs = [...["dashboard", "transactions", "transfers", "cards"].map((id) => [SIDEBAR.find((item) => item.id === id)[t.lang], id, id]), [ar ? "القائمة" : "Menu", null, "menu"]];
 
-    function go(next, key) {
+    function go(next, row, key) {
       page = next;
+      opened = row;
       drawers[0] = false;
       drawers[1] = false;
       restore = key || "";
@@ -994,33 +1161,36 @@
     const shown = variants.map(() => false);
 
     function paint() {
-      const entry = SIDEBAR.find((item) => item.id === page) || SIDEBAR[0];
       frames.forEach((phone, index) => {
+        const { entry, title, note, crumbs, card } = pageParts({ page, row: opened }, t, { go, narrow: true });
         const was = shown[index];
         const bottom = variants[index][1];
         const open = drawers[index];
         phone.replaceChildren();
         phone.append(el("span", "nv-url", "business.hala.com"));
         const bar = el("div", "nv-top");
-        const menu = iconButton("menu", "Open menu", () => { drawers[index] = true; restore = `close-${index}`; paint(); }, `open-${index}`);
+        const menu = iconButton("menu", t.openMenu, () => { drawers[index] = true; restore = `close-${index}`; paint(); }, `open-${index}`);
         menu.setAttribute("aria-expanded", open ? "true" : "false");
         const bell = iconButton("notifications", t.notifications);
-        bar.append(menu, el("strong", "", entry.en), bell, avatar(t.user, "sm"));
+        bar.append(menu, logo(true), bell, avatar(t.user, "sm"));
         const body = el("div", "nv-phone-body");
-        body.append(window.createBreadcrumbs({ items: [{ label: t.home, onClick: () => {} }, { label: entry.en }], back: true }));
-        body.append(el("span", "nv-bone"), el("span", "nv-bone nv-short"), el("span", "nv-bone nv-short"), el("span", "nv-bone nv-short"));
+        const heading = el("h3", "nv-title", title);
+        heading.dataset.key = "page-title";
+        heading.tabIndex = -1;
+        if (crumbs) body.append(crumbs, heading, card);
+        else body.append(heading, el("p", "nv-page-note", note), card);
         phone.append(bar, body);
         if (bottom) {
           const nav = el("nav", "nv-tabbar");
           nav.dataset.layout = "docked";
-          nav.setAttribute("aria-label", "Primary");
+          nav.setAttribute("aria-label", t.main);
           const pill = el("div", "nv-tabbar-pill");
           tabs.forEach(([label, dest, glyph]) => {
             const on = Boolean(dest && page === dest);
             const node = button("nv-tabitem", "", () => {
               if (!dest) { drawers[index] = true; restore = `close-${index}`; paint(); return; }
-              go(dest, `tab-${index}-${label}`);
-            }, `tab-${index}-${label}`);
+              go(dest, undefined, `tab-${index}-${dest}`);
+            }, `tab-${index}-${dest}`);
             node.dataset.on = on ? "true" : "false";
             if (on) node.setAttribute("aria-current", "page");
             const wrap = el("span", "nv-tabitem-icon");
@@ -1040,9 +1210,9 @@
         if (open && !was) drawer.dataset.motion = "open";
         drawer.inert = !open;
         drawer.setAttribute("role", "dialog");
-        drawer.setAttribute("aria-label", "Menu");
+        drawer.setAttribute("aria-label", tabs[4][0]);
         const dHead = el("div", "nv-drawer-head");
-        const close = iconButton("close", "Close menu", () => { drawers[index] = false; restore = `open-${index}`; paint(); }, `close-${index}`);
+        const close = iconButton("close", t.closeMenu, () => { drawers[index] = false; restore = `open-${index}`; paint(); }, `close-${index}`);
         dHead.append(logo(true), close);
         const search = el("div", "nv-drawer-search");
         const searchIcon = icon("search", "inline");
@@ -1054,7 +1224,7 @@
           const block = el("div", "nv-group");
           if (title) block.append(el("span", "nv-kicker", title));
           SIDEBAR.filter((item) => item.group === group).forEach((item) => {
-            const row = sideItem({ ...item, key: "" }, t, false, item.id === page, () => go(item.id, `open-${index}`));
+            const row = sideItem({ ...item, key: "" }, t, false, item.id === page, () => go(item.id, undefined, `open-${index}`));
             row.dataset.key = `m-${index}-${item.id}`;
             row.style.setProperty("--nv-order", String(order));
             order += 1;
@@ -1094,41 +1264,43 @@
     return root;
   }
 
-  function createNavHeaders() {
+  function createNavHeaders(options = {}) {
+    const ar = options.locale === "ar";
+    const say = (en, arabic) => (ar ? arabic : en);
     const root = el("div", "nv-stack");
 
     const top = el("div", "nv-panel");
     const topHead = el("header");
     const topCopy = el("div");
-    topCopy.append(el("h3", "", "Web top bar"), el("p", "", "Search (⌘K opens the Command menu) at the start; account switcher, notifications with a dot and the avatar at the end. The page title lives in the page, not the bar."));
+    topCopy.append(el("h3", "", say("Web top bar", "الشريط العلوي للويب")), el("p", "", say("Search (⌘K opens the Command menu) at the start; account switcher, notifications with a dot and the avatar at the end. The page title lives in the page, not the bar.", "البحث في البداية، ثم تبديل الحساب والإشعارات والصورة في النهاية. عنوان الصفحة داخل الصفحة وليس في الشريط.")));
     topHead.append(topCopy);
     const topFrame = el("div", "nv-frame");
-    topFrame.append(createNavWebTopBar());
+    topFrame.append(createNavWebTopBar(options));
     top.append(topHead, topFrame);
 
     let mega = false;
     const market = el("div", "nv-panel");
     const marketHead = el("header");
     const marketCopy = el("div");
-    marketCopy.append(el("h3", "", "Marketing header"), el("p", "", "Logo, 4–5 links, sign in and one call to action. Products open a mega menu."));
+    marketCopy.append(el("h3", "", say("Marketing header", "رأس الموقع التسويقي")), el("p", "", say("Logo, 4–5 links, sign in and one call to action. Products open a mega menu.", "الشعار و4 إلى 5 روابط وتسجيل الدخول وزر رئيسي واحد. المنتجات تفتح قائمة كبيرة.")));
     marketHead.append(marketCopy);
     const frame = el("div", "nv-market");
     const mbar = el("div", "nv-mbar");
     const links = el("nav", "nv-links");
     const products = [
-      ["Business account", "IBAN in minutes", "cards"],
-      ["POS terminals", "Smart, Mini, Tap on Phone", "pos"],
-      ["eCommerce", "Online checkout", "ecommerce"],
-      ["Transfers", "Local and international", "transfers"],
-      ["Payroll", "WPS compliant", "users"],
-      ["Invoicing", "Payment links", "receipt"],
+      [say("Business account", "حساب الأعمال"), say("IBAN in minutes", "آيبان خلال دقائق"), "cards"],
+      [say("POS terminals", "نقاط البيع"), say("Smart, Mini, Tap on Phone", "ذكي وميني والدفع عبر الجوال"), "pos"],
+      [say("eCommerce", "التجارة الإلكترونية"), say("Online checkout", "الدفع عبر الإنترنت"), "ecommerce"],
+      [say("Transfers", "التحويلات"), say("Local and international", "محلية ودولية"), "transfers"],
+      [say("Payroll", "الرواتب"), say("WPS compliant", "متوافقة مع نظام حماية الأجور"), "users"],
+      [say("Invoicing", "الفواتير"), say("Payment links", "روابط الدفع"), "receipt"],
     ];
     const menu = el("div", "nv-mega");
     function paintMega() {
       links.querySelector("[data-key='products']").setAttribute("aria-expanded", mega ? "true" : "false");
       presence(menu, mega);
     }
-    [["Products", true], ["Pricing", false], ["Business", false], ["Help", false]].forEach(([label, dropdown]) => {
+    [[say("Products", "المنتجات"), true], [say("Pricing", "الأسعار"), false], [say("Business", "الأعمال"), false], [say("Help", "المساعدة"), false]].forEach(([label, dropdown]) => {
       const link = button("nv-link", label, (event) => {
         if (!dropdown || event.detail !== 0) return;
         mega = !mega;
@@ -1154,10 +1326,10 @@
       menu.append(prod);
     });
     const feature = el("div", "nv-feature");
-    feature.append(el("em", "", "New"), el("strong", "", "Tap on Phone"), el("span", "", "Accept cards on any Android phone. No terminal needed."));
+    feature.append(el("em", "", say("New", "جديد")), el("strong", "", say("Tap on Phone", "الدفع عبر الجوال")), el("span", "", say("Accept cards on any Android phone. No terminal needed.", "اقبل البطاقات على أي جوال أندرويد من دون جهاز.")));
     menu.append(feature);
     menu.hidden = true;
-    mbar.append(logo(true), links, el("span", "nv-secondary", "Sign in"), el("span", "nv-primary", "Open an account"));
+    mbar.append(logo(true), links, el("span", "nv-secondary", say("Sign in", "تسجيل الدخول")), el("span", "nv-primary", say("Open an account", "افتح حساباً")));
     frame.append(mbar, menu);
     frame.addEventListener("mouseleave", () => { mega = false; paintMega(); });
     frame.addEventListener("keydown", (event) => {
@@ -1167,7 +1339,7 @@
 
     const flow = el("div", "nv-panel");
     const flowCopy = el("div");
-    flowCopy.append(el("h3", "", "Flow header"), el("p", "", "Onboarding, POS order, card request. No navigation; only close, steps and help."));
+    flowCopy.append(el("h3", "", say("Flow header", "رأس المهمة")), el("p", "", say("Onboarding, POS order, card request. No navigation; only close, steps and help.", "فتح الحساب وطلب الجهاز وطلب البطاقة. بلا تنقل، فقط الإغلاق والخطوات والمساعدة.")));
     const flowBar = el("div", "nv-flow");
     const close = el("span", "nv-close");
     const closeIcon = icon("close", "inline");
@@ -1178,27 +1350,31 @@
       if (on) step.dataset.on = "true";
       steps.append(step);
     });
-    flowBar.append(close, el("strong", "", "Order POS"), steps, el("span", "nv-quiet", "Need help?"));
-    flow.append(flowCopy, flowBar, el("p", "nv-note", "Close asks to confirm if anything was entered. Progress shows steps without labels when space is tight."));
+    flowBar.append(close, el("strong", "", say("Order POS", "طلب جهاز")), steps, el("span", "nv-quiet", say("Need help?", "تحتاج مساعدة؟")));
+    flow.append(flowCopy, flowBar, el("p", "nv-note", say("Close asks to confirm if anything was entered. Progress shows steps without labels when space is tight.", "يطلب الإغلاق التأكيد إذا أُدخل أي شيء. تظهر الخطوات بلا أسماء عندما تضيق المساحة.")));
 
     const tabsCard = el("div", "nv-panel");
     const tabsCopy = el("div");
-    tabsCopy.append(el("h3", "", "Section tabs · under the page title"), el("p", "", "For sibling views of one object, like a card's details. These are the Tabs component; see the Tabs page."));
+    tabsCopy.append(el("h3", "", say("Section tabs · under the page title", "تبويبات القسم · تحت عنوان الصفحة")), el("p", "", say("For sibling views of one object, like a card's details. These are the Tabs component; see the Tabs page.", "لعروض مختلفة للشيء نفسه، مثل تفاصيل البطاقة. هذا هو مكوّن التبويبات.")));
     tabsCard.append(tabsCopy);
-    if (window.createTabs) tabsCard.append(createTabs({ label: "Purchase card", options: ["Overview", "Limits", "Settings", "Activity"], value: "Overview" }));
+    if (window.createTabs) {
+      const names = ar ? ["نظرة عامة", "الحدود", "الإعدادات", "النشاط"] : ["Overview", "Limits", "Settings", "Activity"];
+      tabsCard.append(createTabs({ label: say("Purchase card", "بطاقة المشتريات"), options: names, value: names[0] }));
+    }
 
     root.append(top, market, flow, tabsCard);
     return root;
   }
 
-  function createNavFooters() {
+  function createNavFooters(options = {}) {
+    const say = (en, arabic) => (options.locale === "ar" ? arabic : en);
     const root = el("div", "nv-stack");
     const footer = el("footer", "nv-footer");
     const top = el("div", "nv-footer-top");
     const brand = el("div", "nv-brand");
-    brand.append(logo(true), el("p", "", "Business banking, payments and POS for Saudi companies."));
+    brand.append(logo(true), el("p", "", say("Business banking, payments and POS for Saudi companies.", "الخدمات البنكية والمدفوعات ونقاط البيع للشركات السعودية.")));
     const social = el("div", "nv-social");
-    [["LinkedIn", "linkedin"], ["X", "x"], ["Instagram", "instagram"]].forEach(([label, name]) => {
+    [[say("LinkedIn", "لينكد إن"), "linkedin"], [say("X", "إكس"), "x"], [say("Instagram", "إنستغرام"), "instagram"]].forEach(([label, name]) => {
       const item = el("span");
       item.setAttribute("aria-label", label);
       item.setAttribute("role", "img");
@@ -1209,10 +1385,10 @@
     brand.append(social);
     top.append(brand);
     [
-      ["Products", ["Business account", "POS terminals", "Cards", "Payroll"]],
-      ["Company", ["About", "Careers", "Press", "Contact"]],
-      ["Resources", ["Help center", "Pricing", "API docs", "Status"]],
-      ["Legal", ["Terms", "Privacy", "Complaints", "Security"]],
+      say(["Products", ["Business account", "POS terminals", "Cards", "Payroll"]], ["المنتجات", ["حساب الأعمال", "نقاط البيع", "البطاقات", "الرواتب"]]),
+      say(["Company", ["About", "Careers", "Press", "Contact"]], ["الشركة", ["من نحن", "الوظائف", "الأخبار", "تواصل معنا"]]),
+      say(["Resources", ["Help centre", "Pricing", "API docs", "Status"]], ["المصادر", ["مركز المساعدة", "الأسعار", "وثائق API", "حالة الخدمة"]]),
+      say(["Legal", ["Terms", "Privacy", "Complaints", "Security"]], ["قانوني", ["الشروط", "الخصوصية", "الشكاوى", "الأمان"]]),
     ].forEach(([heading, items]) => {
       const col = el("div", "nv-col");
       col.append(el("strong", "", heading));
@@ -1222,30 +1398,30 @@
     /* Sample CR and VAT numbers: use the real ones in a product. */
     const legal = el("div", "nv-legal");
     legal.append(
-      el("span", "", "© 2026 Hala. Licensed by the Saudi Central Bank (SAMA). CR 1010000000 · VAT 300000000000003."),
+      el("span", "", say("© 2026 Hala. Licensed by the Saudi Central Bank (SAMA). CR 1010000000 · VAT 300000000000003.", "© 2026 هلا. مرخّصة من البنك المركزي السعودي. السجل التجاري 1010000000 · الرقم الضريبي 300000000000003.")),
       el("span", "", "English · العربية"),
     );
     footer.append(top, legal);
 
     const slimCard = el("div", "nv-panel");
     const slimCopy = el("div");
-    slimCopy.append(el("h3", "", "App footer"), el("p", "", "Bottom of long app pages. Legal links and status only."));
+    slimCopy.append(el("h3", "", say("App footer", "تذييل التطبيق")), el("p", "", say("Bottom of long app pages. Legal links and status only.", "أسفل صفحات التطبيق الطويلة. روابط قانونية وحالة الخدمة فقط.")));
     const slim = el("div", "nv-slim");
     const status = el("span", "nv-status");
-    status.append(el("i"), document.createTextNode("All systems normal"));
+    status.append(el("i"), document.createTextNode(say("All systems normal", "كل الأنظمة تعمل")));
     const inline = el("div", "nv-links-inline");
-    inline.append(el("span", "", "Terms"), el("span", "", "Privacy"), el("span", "", "© 2026 Hala"));
+    inline.append(el("span", "", say("Terms", "الشروط")), el("span", "", say("Privacy", "الخصوصية")), el("span", "", say("© 2026 Hala", "© 2026 هلا")));
     slim.append(status, inline);
     slimCard.append(slimCopy, slim);
 
     const stickyCard = el("div", "nv-panel");
     const stickyCopy = el("div");
-    stickyCopy.append(el("h3", "", "Sticky action footer"), el("p", "", "Forms and drawers. Appears when there are unsaved changes."));
+    stickyCopy.append(el("h3", "", say("Sticky action footer", "تذييل الإجراءات الثابت")), el("p", "", say("Forms and drawers. Appears when there are unsaved changes.", "للنماذج والأدراج. يظهر عند وجود تغييرات غير محفوظة.")));
     const sticky = el("div", "nv-sticky");
     const dirty = el("span", "nv-dirty");
-    dirty.append(el("i"), document.createTextNode("2 unsaved changes"));
+    dirty.append(el("i"), document.createTextNode(say("2 unsaved changes", "تغييران غير محفوظين")));
     const stickyActions = el("span", "nv-sticky-actions");
-    stickyActions.append(el("span", "nv-secondary", "Discard"), el("span", "nv-primary", "Save changes"));
+    stickyActions.append(el("span", "nv-secondary", say("Discard", "تجاهل")), el("span", "nv-primary", say("Save changes", "حفظ التغييرات")));
     sticky.append(dirty, stickyActions);
     stickyCard.append(stickyCopy, sticky);
     const pair = el("div", "nv-cards-2");

@@ -56,6 +56,19 @@
 
 .sp-card .sp-corner[data-pill="true"] { margin-block: var(--space-28); }
 
+/* Do and don't, and the accessibility cards */
+[data-page="space"] .studio-dodont-sample { padding: var(--space-24) var(--space-16); }
+.sp-dd-dialog.studio-ax-panel { display: grid; justify-items: end; gap: var(--space-16); inline-size: 100%; max-inline-size: var(--size-card-full-width); padding: var(--space-20); border-radius: var(--radius-20); box-sizing: border-box; }
+.sp-dd-dialog > :first-child { inline-size: 100%; }
+.sp-dd-dialog[data-wrong="true"] { border-radius: var(--radius-4); }
+.sp-dd-dialog[data-wrong="true"] .button { border-radius: 14px; }
+.sp-dd-dialog[data-wrong="true"] .input-box { border-radius: var(--radius-24); }
+.studio-ax-pair.sp-ax-room { gap: var(--space-24); }
+.sp-ax-larger { block-size: auto; min-block-size: var(--size-control-mobile); padding-block: var(--space-16); font-size: calc(var(--type-label-medium-size) * 1.6); }
+.sp-ax-cut { overflow: hidden; }
+.sp-ax-screen { inline-size: 100%; padding: var(--space-8); border: var(--stroke-default) solid var(--border-default); border-radius: var(--radius-12); background: var(--background-primary); box-sizing: border-box; }
+.sp-ax-screen[data-width="narrow"] { inline-size: 66%; }
+
 @media (max-width: 800px) {
   .sp-list { display: block; }
 }

@@ -80,7 +80,7 @@
 
 .divider[data-label="chip"] .divider-label {
   height: var(--space-24);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-10);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-pill);
   font-size: var(--type-caption-size);
@@ -135,8 +135,8 @@
 
 .divider[data-tone="dashed"],
 .divider[data-tone="dashed"] .divider-rule {
-  border-style: dashed;
   border-color: var(--control-border);
+  border-image: repeating-linear-gradient(90deg, var(--control-border) 0 var(--space-4), transparent var(--space-4) var(--space-8)) 1 0;
 }
 
 .divider[data-variant="line"][data-weight="hairline"] {
@@ -164,6 +164,7 @@
 .divider[data-visible="false"],
 .divider[data-visible="false"] .divider-rule {
   border-color: transparent;
+  border-image: none;
 }
 
 .divider[data-variant="label"]:lang(ar) .divider-label { font-family: var(--font-arabic); letter-spacing: 0; }

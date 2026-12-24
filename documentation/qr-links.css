@@ -42,12 +42,8 @@
 
 /* Phones from the studio device */
 .qrd-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 7.2)), 1fr)); gap: var(--space-32) var(--space-20); }
-.qrd-phone { display: flex; justify-content: center; min-inline-size: 0; --size-phone: calc(var(--space-56) * 15); }
-[data-page="qr-links"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
+.qrd-phone { display: flex; justify-content: center; min-inline-size: 0; }
 .studio-screen .studio-body.qrd-body { align-items: center; padding-block-start: var(--space-16); }
-
-/* Studio stage */
-.qrd-view { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; inline-size: 100%; }
 
 .qrd-toast { position: fixed; z-index: var(--z-overlay); inset-block-end: var(--space-24); inset-inline: var(--space-16); display: grid; justify-items: center; pointer-events: none; }
 .qrd-toast > * { pointer-events: auto; }
@@ -61,4 +57,17 @@
 /* The card keeps its real 360 layout and scales down whole, like the phones. */
 @media (max-width: 480px) {
   .qrd-stage .qr-card { max-width: none; zoom: 0.8; }
+}
+
+/* Overview and Accessibility cards */
+[data-page="qr-links"] .studio-table-wrap + .studio-rows { margin-block-start: var(--space-24); }
+[data-page="qr-links"] .studio-dodont-sample { padding: var(--space-24); }
+.qrd-poster { display: grid; place-items: center; inline-size: min(100%, calc(var(--space-56) * 5)); padding: var(--space-24); border-radius: var(--radius-16); background: var(--action-primary); }
+.qr-code.qrd-no-tile { background: none; }
+[data-page="qr-links"] .qrd-ax-focus { outline: var(--focus-ring); outline-offset: var(--space-4); }
+[data-page="qr-links"] .studio-ax-slot > .qr-card { text-align: start; }
+[data-page="qr-links"] .studio-ax-arabic { grid-template-columns: minmax(0, 1fr); width: 100%; }
+@media (max-width: 600px) {
+  [data-page="qr-links"] .studio-ax-vis[data-stack="true"] { padding-inline: var(--space-8); }
+  [data-page="qr-links"] .studio-ax-slot .qr-card { zoom: 0.8; }
 }

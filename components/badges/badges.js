@@ -171,7 +171,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "badge-remove";
-        button.setAttribute("aria-label", `Remove ${label}`);
+        button.setAttribute("aria-label", /[\u0600-\u06FF]/.test(label) ? `إزالة ${label}` : `Remove ${label}`);
         const glyph = drawIcon("close");
         if (glyph) button.append(glyph);
         button.addEventListener("click", (event) => {

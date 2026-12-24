@@ -6,7 +6,7 @@
  * createBar({ series, state, values, amount })         one _Bar. series "single" | "pair", state "default" | "current" | "selected" | "muted".
  * createBarChart({ count, series, values, labels, states, selected, average, lang, onSelect })
  *   Not in Figma, off by default: muteOthers (grey the other bars when one is selected), axisAmounts (values on the grid lines, in their own column),
- *   scale (the amount at the top grid line), labelEvery (write every third label, say, counted back from the last one).
+ *   scale (the amount at the top grid line), labelEvery (write every third label, say, counted back from the last one). 12 bars write every third label and 24 every sixth by themselves; 0 writes them all.
  *   A pair bar shows In, Out and Net on hover or tap; flow: false turns it off.
  *   count 6, 7, 12 or 24. values are heights from 0 to 1: { height } for single, { in, out } for pair.
  * createChartCard({ platform, state, lang, title, total, trend, values, labels, scale, stats, period, selected, onSelect, onPeriod })
@@ -90,9 +90,9 @@
     return kebab.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
   }
 
-  /* A figure below zero keeps its minus, such as the net of a month that spent more than it made. */
-  function amount(value, size, kind) {
-    return window.createAmount ? createAmount(value, { size: size || "s", signed: value < 0, kind }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
+  /* A figure below zero keeps its minus. The net always shows its sign. */
+  function amount(value, size, kind, whole, signed = value < 0) {
+    return window.createAmount ? createAmount(value, { size: size || "s", signed, kind, whole }) : el("span", "ch-mono", Number(value).toLocaleString("en-US"));
   }
 
   /* tone says good (up) or bad (down); direction is the arrow, when it differs: less spend is good news. */
@@ -114,7 +114,10 @@
   function labelsFor(count, lang) {
     const ar = lang === "ar";
     if (count === 24) return Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-    if (count === 12 || count === 6) return (ar ? MONTHS_AR : MONTHS).slice(0, count === 6 ? 6 : 12);
+    if (count === 12 || count === 6) {
+      const year = ar ? MONTHS_AR : MONTHS;
+      return count === 6 ? year.slice(0, 6) : [...year.slice(6), ...year.slice(0, 6)];
+    }
     return (ar ? DAYS_AR : DAYS).slice();
   }
 
@@ -170,7 +173,7 @@
       [[ar ? "الوارد" : "In", money.in, "in"], [ar ? "الصادر" : "Out", money.out, "out"], [ar ? "الصافي" : "Net", money.in - money.out, "net"]].forEach(([name, value, tone]) => {
         const row = el("span", "ch-tip-row");
         row.dataset.tone = tone;
-        row.append(el("span", "", name), amount(value, "xs"));
+        row.append(el("span", "", name), amount(value, "xs", undefined, undefined, tone === "net" || value < 0));
         tip.append(row);
       });
       tip.dataset.flow = "true";
@@ -238,13 +241,23 @@
     }
     if (options.average !== false && series === "single") {
       const line = el("span", "ch-avg");
-      line.style.setProperty("--ch-avg", `${Math.round((typeof options.average === "number" ? options.average : mean) * 100)}%`);
+      const level = typeof options.average === "number" ? options.average : mean;
+      line.style.setProperty("--ch-avg", `${Math.round(level * 100)}%`);
       plot.append(line);
+      /* The value of a bar is wider than the bar, so it stands above the bars beside it and above the average line. */
+      const reach = Math.ceil(values.length / 7);
+      bars.forEach((bar, index) => {
+        const near = values.slice(Math.max(0, index - reach), index + reach + 1).map((value) => value.height);
+        bar.style.setProperty("--ch-h", `${Math.round(Math.max(level, ...near) * 100)}%`);
+      });
     }
     const axis = el("div", "ch-axis");
-    if (!options.labelEvery && labels.length > 8) axis.dataset.dense = labels.length > 12 ? "hours" : "months";
+    /* Twelve months name every third one, back from the last. A day names 00, 06, 12 and 18. */
+    const hours = options.labelEvery == null && labels.length === 24;
+    const every = options.labelEvery ?? (hours ? 6 : labels.length === 12 ? 3 : 0);
+    if (!every && labels.length > 8) axis.dataset.dense = labels.length > 12 ? "hours" : "months";
     labels.forEach((label, index) => {
-      const span = el("span", "", options.labelEvery && (labels.length - 1 - index) % options.labelEvery ? "" : label);
+      const span = el("span", "", every && (hours ? index : labels.length - 1 - index) % every ? "" : label);
       span.dataset.current = stateOf(index) === "current" || stateOf(index) === "selected" ? "true" : "false";
       axis.append(span);
     });
@@ -283,7 +296,7 @@
     /* No sales, so nothing to compare. */
     if (!empty) totals.append(delta);
     const show = (value) => {
-      total.replaceChildren(amount(empty ? 0 : value, "l", empty ? "muted" : undefined));
+      total.replaceChildren(amount(empty ? 0 : value, "l", empty ? "muted" : undefined, true));
       delta.style.visibility = view.compare ? "" : "hidden";
     };
     const tools = el("div", "flt-chart-tools");
@@ -355,7 +368,7 @@
 
   function emptyPlot(copy, lang) {
     if (window.createEmptyState) {
-      const empty = window.createEmptyState({ icon: "chart-line", title: copy.empty, body: copy.emptyHint, showAction: false, lang: lang });
+      const empty = window.createEmptyState({ icon: "receipt", title: copy.empty, body: copy.emptyHint, showAction: false, lang: lang });
       empty.classList.add("ch-empty");
       empty.setAttribute("role", "status");
       return empty;
@@ -444,7 +457,7 @@
     }
     const total = el("div", "ch-app-total");
     total.append(el("span", "ch-caption", options.title || copy.appTitle));
-    total.append(amount(empty ? 0 : (options.total == null ? 288410 : options.total), "l", empty ? "muted" : undefined));
+    total.append(amount(empty ? 0 : (options.total == null ? 288410 : options.total), "l", empty ? "muted" : undefined, true));
     if (!empty) {
       const row = el("div", "ch-trend-row");
       row.append(trend(`${options.trend == null ? "6.2" : options.trend}%`, "up"), el("span", "ch-caption", copy.vs));
@@ -655,8 +668,9 @@
       plot.setAttribute("aria-label", options.label || "");
       plot.setAttribute("aria-valuemin", "1");
       plot.setAttribute("aria-valuemax", String(values.length));
-      plot.setAttribute("aria-valuenow", String(values.length));
-      plot.setAttribute("aria-valuetext", options.describe(values.length - 1, values[values.length - 1]));
+      /* The point the crosshair stands on, or the last one. */
+      plot.setAttribute("aria-valuenow", String(current + 1));
+      plot.setAttribute("aria-valuetext", options.describe(current, values[current]));
       const ahead = lang === "ar" ? "ArrowLeft" : "ArrowRight";
       const back = lang === "ar" ? "ArrowRight" : "ArrowLeft";
       plot.addEventListener("focus", () => { if (plot.matches(":focus-visible")) show(current); });
@@ -791,9 +805,9 @@
       const net = totalIn - totalOut;
       sums.replaceChildren();
       [
-        [lang === "ar" ? "وارد" : "Money in", totalIn, "in", ""],
-        [lang === "ar" ? "صادر" : "Money out", totalOut, "out", ""],
-        [lang === "ar" ? "الصافي" : "Net", Math.abs(net), "net", net >= 0 ? "up" : "down"],
+        [lang === "ar" ? "الوارد" : "Money in", totalIn, "in", ""],
+        [lang === "ar" ? "الصادر" : "Money out", totalOut, "out", ""],
+        [lang === "ar" ? "الصافي" : "Net", net, "net", net >= 0 ? "up" : "down"],
       ].forEach(([label, value, swatch, tone]) => {
         const item = el("div", "ch-flow-sum");
         if (tone) item.dataset.tone = tone;
@@ -801,7 +815,7 @@
         const mark = el("span", "ch-swatch");
         mark.dataset.tone = swatch === "in" ? "1" : swatch === "out" ? "out" : "net";
         name.append(mark, document.createTextNode(label));
-        const figure = amount(value, "s");
+        const figure = amount(value, "s", undefined, undefined, swatch === "net");
         if (tone === "down") figure.dataset.kind = "muted";
         item.append(name, figure);
         sums.append(item);
@@ -843,8 +857,8 @@
       tip.style.insetInlineStart = `${((hover + 0.5) / data.months.length) * 100}%`;
       tip.replaceChildren(el("strong", "", `${data.months[hover]} ${hover + data.offset >= 2 ? "2026" : "2025"}`));
       [
-        [lang === "ar" ? "وارد" : "In", data.income[hover] * 1000, "in"],
-        [lang === "ar" ? "صادر" : "Out", data.spend[hover] * 1000, "out"],
+        [lang === "ar" ? "الوارد" : "In", data.income[hover] * 1000, "in"],
+        [lang === "ar" ? "الصادر" : "Out", data.spend[hover] * 1000, "out"],
       ].forEach(([label, value, tone]) => {
         const row = el("div", "ch-flow-tip-row");
         const name = el("span", "", label);
@@ -854,7 +868,7 @@
       });
       const netRow = el("div", "ch-flow-tip-row");
       netRow.dataset.net = "true";
-      netRow.append(el("span", "", lang === "ar" ? "الصافي" : "Net"), amount(netMonth, "xs"));
+      netRow.append(el("span", "", lang === "ar" ? "الصافي" : "Net"), amount(netMonth, "xs", undefined, undefined, true));
       tip.append(netRow);
     }
 
@@ -906,12 +920,12 @@
     const hits = el("div", "ch-line-hits");
     stage.append(svg, payroll, cross, dot, hits);
     const dates = el("div", "ch-line-dates");
-    ["22 Sep", "29 Sep", "6 Oct", "13 Oct", "21 Oct"].forEach((text) => dates.append(el("span", "", text)));
+    ["20 Sep", "27 Sep", "4 Oct", "11 Oct", "19 Oct"].forEach((text) => dates.append(el("span", "", text)));
     plot.append(stage, dates);
     root.append(head, plot);
 
     function dayLabel(index) {
-      return new Date(2026, 8, 22 + index).toLocaleDateString(lang === "ar" ? "ar-SA" : "en-GB", { day: "numeric", month: "short" });
+      return new Date(2026, 8, 20 + index).toLocaleDateString(lang === "ar" ? "ar-SA" : "en-GB", { day: "numeric", month: "short" });
     }
 
     function paint() {
@@ -946,7 +960,7 @@
       delta.replaceChildren(
         el("span", "", change >= 0 ? (lang === "ar" ? "ارتفاع" : "Up") : (lang === "ar" ? "انخفاض" : "Down")),
         amount(Math.abs(change), "xs"),
-        el("span", "", lang === "ar" ? "منذ 22 سبتمبر" : "since 22 Sep"),
+        el("span", "", lang === "ar" ? "منذ 20 سبتمبر" : "since 20 Sep"),
       );
       const active = point != null;
       cross.hidden = !active;
@@ -979,7 +993,7 @@
   function createSparkRows(options = {}) {
     const lang = options.lang === "ar" ? "ar" : "en";
     const rows = options.rows || [
-      { label: "Nour Trading Co", labelAr: "نور للتجارة", values: [12, 18, 15, 22, 25, 21, 25], amount: 25000, change: "+ 19%", tone: "up" },
+      { label: "Nour Trading Co", labelAr: "نور للتجارة", values: [12, 18, 15, 22, 25, 21, 25], amount: 25000, change: "+ 19%", tone: "down" },
       { label: "Google Ads", labelAr: "إعلانات جوجل", values: [4, 3.2, 3.8, 2.6, 2.4, 2.2, 2], amount: 2000, change: "− 9%", tone: "up" },
       { label: "Careem Business", labelAr: "كريم للأعمال", values: [0.8, 1.1, 1.4, 1.2, 1.7, 2.1, 2.4], amount: 2412.75, change: "+ 34%", tone: "down" },
       { label: "Elm Software", labelAr: "علم للبرمجيات", values: [12, 12, 12, 12, 12, 12, 12], amount: 12000, change: "0%", tone: "flat" },
@@ -1007,8 +1021,8 @@
     const parts = (options.parts || [
       { label: "Suppliers", labelAr: "الموردون", value: 268400, tone: 1 },
       { label: "Payroll", labelAr: "الرواتب", value: 182000, tone: 2 },
-      { label: "Advertising", labelAr: "الإعلانات", value: 52000, tone: 4 },
-      { label: "Travel", labelAr: "السفر", value: 28300, tone: 3 },
+      { label: "Advertising", labelAr: "الإعلانات", value: 52000, tone: 3 },
+      { label: "Travel", labelAr: "السفر", value: 28300, tone: 4 },
       { label: "Other", labelAr: "أخرى", value: 17500, tone: 5 },
     ]).slice(0, 5);
     const total = parts.reduce((sum, part) => sum + part.value, 0);

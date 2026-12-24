@@ -4,6 +4,7 @@
 [data-page="pagination"] .pgz-card-width { width: calc(var(--space-56) * 6); max-width: 100%; min-width: 0; }
 [data-page="pagination"] [data-pgz="states"] { display: flex; flex-direction: column; gap: var(--space-32); }
 [data-page="pagination"] .spec-lines > .spec-items { min-width: 0; }
+[data-page="pagination"] .pgz-meaning { margin: 0; color: var(--text-secondary); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
 [data-page="pagination"] .spec-matrix > [dir="rtl"] { justify-content: center; }
 [data-page="pagination"] .pgz-phone {
   display: flex;
@@ -17,6 +18,4 @@
 }
 [data-page="pagination"] .pgz-phone-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); }
 [data-page="pagination"] .studio-box > h4 { display: none; }
-[data-page="pagination"] .pgz-screen { display: flex; flex-direction: column; gap: var(--space-12); }
-[data-page="pagination"] .pgz-card-art { align-self: center; max-inline-size: 100%; }
-[data-page="pagination"] .pgz-screen > .pgz-dots { align-self: center; }
+

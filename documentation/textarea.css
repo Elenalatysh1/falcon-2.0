@@ -59,18 +59,15 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-56) * 5 + var(--space-40))), 1fr));
 }
 
-/* Hero devices. */
-[data-page="textarea"] .ta-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  contain: inline-size;
-}
 
-[data-page="textarea"] .studio-browser-page .ta-screen {
-  padding-block-end: var(--space-16);
-}
+/* The sample fills the screen of the phone, under its bars. */
+[data-page="textarea"] .ta-phones > .ta-stage { align-items: center; padding-inline: 0; }
+[data-page="textarea"] .ta-phones .ta-kicker { text-align: center; }
+[data-page="textarea"] .ta-phones .ta-note { max-width: calc(var(--space-56) * 6); text-align: center; }
+[data-page="textarea"] .studio-body.ta-phone-host { padding: 0; }
+[data-page="textarea"] .ta-phone-host > .ta-phone { flex: 1; height: auto; border-radius: 0; background: none; }
+[data-page="textarea"] .studio-appbar > .ta-chat-bar { flex: 1; padding: 0; border: 0; background: none; }
+[data-page="textarea"] .studio-appbar > .ta-chat-bar strong { flex: none; text-align: start; }
 
 [data-page="textarea"] .ta-dd {
   display: grid;
@@ -99,4 +96,34 @@
   [data-page="textarea"] .ta-dd {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="textarea"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="textarea"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 3.5);
+}
+
+/* Accessibility cards and the drawn Do and Don't: a field takes the width of its place. */
+[data-page="textarea"] .studio-ax-slot > .ta-field,
+[data-page="textarea"] .studio-ax-slot > .ta-composer {
+  width: 100%;
+  max-width: calc(var(--space-56) * 6);
+  text-align: start;
+}
+
+[data-page="textarea"] .studio-ax-arabic:has(> .ta-field) {
+  width: 100%;
+  justify-items: stretch;
+  text-align: start;
+}
+
+[data-page="textarea"] .studio-dodont-sample > .ta-field {
+  width: calc(100% - var(--space-40));
+  margin-block: var(--space-16);
+  text-align: start;
 }

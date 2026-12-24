@@ -27,6 +27,20 @@
     ],
   };
 
+  const OFFER_AR = {
+    product: "hurr-sadu",
+    lang: "ar",
+    name: "حُر للأعمال · السدو",
+    type: "فعلية · مطبوعة مسبقاً",
+    facts: [["التوصيل", "3 أيام عمل"], ["رسوم التوصيل", "مجاناً"]],
+    reference: "042917001824",
+    fees: [
+      { label: "رسوم الإصدار", amount: 100 },
+      { label: "ضريبة القيمة المضافة (15%)", amount: 15 },
+      { label: "عرض الإطلاق", amount: -115, tone: "success" },
+    ],
+  };
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -121,6 +135,7 @@
   const painters = [];
 
   /* A phone from the studio device with the Figma bar (back, title, bell) and the app Tab bar. */
+  /* A step of a request has its own button in place of the tab bar. */
   function phone(platform, title, body, foot) {
     const node = el("div", "pcd-phone-host");
     painters.push(() => {
@@ -143,7 +158,7 @@
   function footer(extra, platform) {
     const wrap = el("div", "pcd-foot");
     if (extra) wrap.append(extra);
-    if (window.createNavPart) wrap.append(window.createNavPart("tabbar", { locale: "en", state: "default", layout: "docked", type: "standard", platform }));
+    else if (window.createNavPart) wrap.append(window.createNavPart("tabbar", { locale: "en", state: "default", layout: "docked", type: "standard", platform }));
     return wrap;
   }
 
@@ -252,6 +267,17 @@
   }
 
   const STATES = [["active", "Active"], ["frozen", "Frozen"], ["inactive", "Not activated"], ["expired", "Expired"], ["locked", "Locked"], ["shipped", "Shipped"], ["cancelled", "Cancelled"], ["replaced", "Replaced"], ["placeholder", "Placeholder"]];
+  const STATE_NOTES = [
+    ["Active", "Ready to use. No veil and no badge."],
+    ["Frozen", "Paused by the holder or an admin. Light veil."],
+    ["Not activated", "Arrived or created, not in use yet. Dark veil. Called Inactive in Figma."],
+    ["Expired", "Past its expiry date. A strong light veil."],
+    ["Locked", "Three wrong PINs. Light veil."],
+    ["Shipped", "The physical card is on the way. Light veil."],
+    ["Cancelled", "Closed for good. Dark veil."],
+    ["Replaced", "Lost or damaged, a new card took its place. A strong light veil."],
+    ["Placeholder", "No card yet. A dashed button the size of a card."],
+  ];
   const TEN = ["purchase", "expense", "corporate", "cash", "platinum", "sdb", "hurr-sadu", "hurr-najdi", "hurr-nafud", "hurr-asiri"];
 
   function grid(cols) {
@@ -268,6 +294,16 @@
     const states = grid();
     STATES.forEach(([state]) => states.append(still(createPaymentCard({ product: "purchase", state }))));
 
+    const mediums = grid();
+    STATES.forEach(([state]) => mediums.append(still(createPaymentCard({ product: "corporate", state, size: "medium" }))));
+
+    const notes = el("div", "pcd-notes");
+    STATE_NOTES.forEach(([name, text]) => {
+      const note = el("div", "pcd-note");
+      note.append(el("strong", "", name), el("span", "", text));
+      notes.append(note);
+    });
+
     const ribbon = grid();
     ribbon.append(still(createPaymentCard({ product: "purchase", size: "medium", ribbon: "Virtual" })));
 
@@ -282,15 +318,27 @@
 
     const cards = WALLET.map(({ product, last4, state }) => ({ product, last4, state }));
     const carousels = grid(2);
-    carousels.append(still(createCardCarousel({ cards })), still(createCardCarousel({ cards, style: "fanned" })));
+    ["en", "ar"].forEach((lang) => ["carousel", "fanned"].forEach((style) => {
+      const box = el("div", "pcd-carousel");
+      box.dir = lang === "ar" ? "rtl" : "ltr";
+      box.lang = lang;
+      box.append(still(createCardCarousel({ cards, style, lang })));
+      carousels.append(box);
+    }));
+
+    const offers = grid(2);
+    offers.append(createCardOfferSummary(OFFER), createCardOfferSummary(OFFER_AR));
 
     host.append(
       group("Card · all 10 products · Medium", products),
       group("Payment card · states · Full", states),
+      group("Payment card · states · Medium", mediums),
+      group("What each state means", notes),
       group("Ribbon · Virtual · Medium", ribbon),
       group("Card mini · S, M, L", minis),
       group("Design option · default, selected · LTR, RTL", options),
-      group("Card carousel · carousel, fanned", carousels),
+      group("Card carousel · carousel, fanned · LTR, RTL", carousels),
+      group("Card offer summary · LTR, RTL", offers),
     );
   }
 
@@ -298,7 +346,7 @@
     const row = el("div", "pcd-anatomy");
     [
       ["1 · Front + Show details", "Show details is a Button, Glass on media, over the card art. Tapping asks for Face ID or PIN first.", { product: "purchase", onShowDetails: () => {} }],
-      ["2 · Side = Details", "Same art, face hidden, details in Card styles on a dark veil. Copy per field. Hides again after 30 s or when the app goes to the background.", { product: "purchase", side: "details" }],
+      ["2 · Side = Details", "Same art, face hidden, details in Card styles on a dark veil. The number, Valid thru and CVV have a copy button each. Hides again after 30 s or when the app goes to the background.", { product: "purchase", side: "details" }],
     ].forEach(([title, text, spec]) => {
       const item = el("figure", "pcd-fig");
       item.append(still(createPaymentCard(spec)), el("strong", "", title), el("p", "", text));
@@ -310,12 +358,10 @@
   function fillArabic() {
     const host = mount("arabic");
     host.append(cardsPage("ar"));
-    const row = grid(3);
-    [["purchase", "active"], ["expense", "frozen"], ["corporate", "inactive"]].forEach(([product, state]) => {
-      row.append(still(createPaymentCard({ product, state, size: "medium", lang: "ar" })));
-    });
+    const row = grid();
+    STATES.forEach(([state]) => row.append(still(createPaymentCard({ product: "purchase", state, size: "medium", lang: "ar" }))));
     row.dir = "rtl";
-    host.append(group("Badges in Arabic · Frozen and Not activated", row));
+    host.append(group("Every state in Arabic", row));
   }
 
   function fillResponsive() {

@@ -1,7 +1,7 @@
 /* Illustrations docs page. The stage card, facts and heads come from typography.css and space.css. */
 
 /* The pictures have a white ground, so they are a white tile in both themes. */
-.il-art { display: block; inline-size: 260px; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: var(--radius-20); }
+.il-art { display: block; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: var(--radius-20); }
 
 .il-screen { box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: var(--space-16); min-inline-size: 0; min-block-size: 440px; padding: var(--space-24) var(--space-16); background: var(--background-primary); color: var(--text-primary); }
 .il-screen > .es-state { inline-size: 100%; padding: 0; background: none; }
@@ -11,10 +11,14 @@
 .il-row { display: grid; grid-template-columns: minmax(0, 200px) repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-8); }
 .il-row > .sp-head { padding-inline-end: var(--space-16); }
 .il-board .il-screen { border: var(--stroke-default) solid var(--border-quiet); border-radius: var(--radius-16); }
-.il-board .il-art { inline-size: 200px; }
 
-.il-slot { display: grid; align-content: center; justify-items: center; gap: var(--space-4); min-block-size: 160px; border: var(--stroke-default) dashed var(--border-button); border-radius: var(--radius-12); background: var(--background-subtle); color: var(--text-secondary); font-size: var(--docs-type-body-s-size); }
-.il-slot b { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.il-cut { display: block; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+
+/* A small empty screen, for the rule cards. */
+.il-small { display: grid; justify-items: center; gap: var(--space-8); padding-block: var(--space-12); }
+.il-small > .es-state { inline-size: 100%; padding: 0; background: none; }
+.il-small[data-large="true"] > .es-state { zoom: 1.25; }
+[data-page="illustrations"] .il-files { margin-block-start: var(--space-24); }
 
 .il-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-16); }
 .il-swatch { display: grid; gap: 2px; font-size: var(--docs-type-body-s-size); }

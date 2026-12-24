@@ -18,8 +18,8 @@
  */
 (function () {
   const COPY = {
-    en: { empty: "No sales in this period.", error: "Couldn't load this figure", action: "Change period", retry: "Try again" },
-    ar: { empty: "لا توجد مبيعات في هذه الفترة.", error: "تعذّر تحميل هذا الرقم", action: "تغيير الفترة", retry: "أعد المحاولة" },
+    en: { empty: "No sales in this period.", error: "Couldn't load this figure", action: "Change period", retry: "Try again", up: "Up", down: "Down", flat: "No change" },
+    ar: { empty: "لا توجد مبيعات في هذه الفترة.", error: "تعذّر تحميل هذا الرقم", action: "تغيير الفترة", retry: "أعد المحاولة", up: "ارتفاع", down: "انخفاض", flat: "بدون تغيير" },
   };
 
   function el(tag, className, text) {
@@ -101,13 +101,16 @@
 
     const value = el("div", "key-stat-value");
     value.append(typeof options.value === "number"
-      ? window.createAmount(options.value, { size, ...(options.amount || {}) })
+      ? window.createAmount(options.value, { size, lang, ...(options.amount || {}) })
       : el("span", "key-stat-text", options.value));
 
     const footer = el("div", "key-stat-footer");
     if (options.trend) {
       const way = options.trendDirection || options.trendTone;
-      footer.append(window.createBadge({ variant: "trend", tone: options.trendTone || "up", icon: way === "down" ? "arrow-down-right" : way === "flat" ? "minus" : "arrow-up-right", label: options.trend }));
+      const badge = window.createBadge({ variant: "trend", tone: options.trendTone || "up", icon: way === "down" ? "arrow-down-right" : way === "flat" ? "minus" : "arrow-up-right", label: options.trend });
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", `${copy[way] || copy.up} ${options.trend}`);
+      footer.append(badge);
     }
     if (caption) footer.append(el("span", "key-stat-caption", caption));
 

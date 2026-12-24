@@ -14,7 +14,7 @@
   align-items: flex-start;
   box-sizing: border-box;
   margin: 0;
-  border: var(--stroke-default) solid transparent;
+  border: 0 solid transparent;
   background: var(--feedback-tint);
   color: var(--feedback-text);
   font-family: var(--font-sans);
@@ -93,7 +93,7 @@
 .feedback-title {
   font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--type-body-regular-line);
+  line-height: var(--type-label-medium-line);
   color: inherit;
 }
 
@@ -102,9 +102,13 @@
   line-height: var(--type-body-small-line);
 }
 
+/* An amount inside the text is as tall as its line. */
+.feedback .list-amount { --amount-line: 1em; }
+
 .feedback-time {
   font-size: var(--type-caption-size);
   font-weight: var(--font-weight-regular);
+  line-height: var(--type-caption-line);
   color: var(--text-label);
   white-space: nowrap;
 }
@@ -120,8 +124,7 @@
 
 .feedback-link {
   align-self: flex-start;
-  margin-top: var(--space-4);
-  padding: 0;
+  padding: var(--space-2) 0;
   color: var(--feedback-fg);
   font-weight: var(--font-weight-medium);
   text-decoration: underline;
@@ -131,7 +134,6 @@
 .feedback-close {
   width: var(--space-28);
   height: var(--space-28);
-  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0 0;
   border-radius: var(--radius-pill);
   color: currentColor;
   display: inline-flex;
@@ -175,6 +177,14 @@
   border-radius: var(--radius-12);
   padding-block: var(--space-12);
   padding-inline: var(--space-16) var(--space-12);
+}
+
+.feedback[data-kind="alert"] .feedback-icon {
+  margin-top: var(--space-2);
+}
+
+.feedback[data-kind="alert"]:is([data-style="outline"], [data-style="filled"]) {
+  border-width: var(--stroke-default);
 }
 
 .feedback[data-kind="alert"][data-style="outline"] {
@@ -223,7 +233,7 @@
   align-items: center;
   min-height: var(--size-md);
   border-radius: var(--radius-8);
-  padding: 0 var(--space-12);
+  padding: var(--space-8) var(--space-12);
   gap: var(--space-8);
 }
 
@@ -241,44 +251,53 @@
 .feedback[data-kind="compact"] .feedback-title {
   font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-regular);
+  line-height: var(--type-body-small-line);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .feedback[data-kind="compact"] .feedback-link {
-  margin-top: 0;
+  align-self: center;
+  margin-inline-start: auto;
   white-space: nowrap;
 }
 
 .feedback[data-kind="banner"] {
+  container: feedback-banner / inline-size;
+  flex-wrap: wrap;
   align-items: center;
   border-radius: var(--radius-12);
   padding-block: var(--space-12);
   padding-inline: var(--space-20) var(--space-12);
   font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-regular-line);
   color: var(--feedback-text);
 }
 
-.feedback[data-kind="banner"] .feedback-copy {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
+/* Title and text run on as one sentence, so the "·" between them never stands alone on a line. */
+.feedback[data-kind="banner"] .feedback-copy { display: block; }
+.feedback[data-kind="banner"] .feedback-title:not(:last-child) { padding-inline-end: var(--space-8); }
+
+/* Narrow: the button goes under the text and the text gets the whole line. */
+@container feedback-banner (max-width: 519px) {
+  .feedback[data-kind="banner"] .feedback-copy { flex-basis: calc(100% - var(--size-icon-default) - var(--space-28) - var(--space-12) * 2); }
+  .feedback[data-kind="banner"] .feedback-pill { order: 1; margin-inline-start: calc(var(--size-icon-default) + var(--space-12)); }
 }
 
-.feedback[data-kind="banner"] .feedback-title {
+.feedback[data-kind="banner"] :is(.feedback-title, .feedback-desc) {
   font-size: inherit;
+  line-height: inherit;
 }
 
 .feedback[data-kind="banner"][data-tone="warning"] {
+  border: var(--stroke-default) solid var(--feedback-border);
   background: var(--feedback-tint);
-  border-color: var(--feedback-border);
 }
 
 .feedback[data-kind="banner"][data-style="inverse"] {
   background: var(--background-inverse);
-  border-color: transparent;
+  border-width: 0;
   color: var(--text-on-inverse);
 }
 
@@ -291,7 +310,7 @@
 }
 
 .feedback-pill {
-  height: var(--size-sm);
+  height: var(--size-field-small);
   padding: 0 var(--pad-row-y);
   border: var(--stroke-default) solid transparent;
   border-radius: var(--radius-pill);
@@ -348,10 +367,10 @@
 .feedback-actions[data-actions="links"] {
   align-items: center;
   font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 
 .feedback-actions[data-actions="links"] .feedback-link {
-  margin-top: 0;
   color: var(--feedback-text);
   font-weight: var(--font-weight-semibold);
 }
@@ -361,6 +380,7 @@
 }
 
 .feedback-sep {
+  font-weight: var(--font-weight-semibold);
   color: var(--text-tertiary);
 }
 
@@ -386,7 +406,7 @@
   background: var(--avatar-tint-2);
   color: var(--avatar-text-2);
   font-size: var(--type-body-small-size);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .feedback-head {
@@ -397,7 +417,7 @@
 }
 
 .feedback[data-kind="toast"] {
-  border-color: var(--border-quiet);
+  border: var(--stroke-default) solid var(--border-quiet);
   border-radius: var(--radius-12);
   /* The edge sits inside the 12 padding, like Figma, so the toast keeps its size. */
   padding: calc(var(--space-12) - var(--stroke-default));
@@ -440,10 +460,6 @@
   line-height: var(--type-body-small-line);
 }
 
-.feedback[data-kind="toast"] .feedback-close {
-  margin: 0;
-}
-
 /* With a second line, the mark and the close button stay centred on the title line. */
 .feedback[data-kind="toast"]:has(.feedback-desc) .feedback-mark {
   margin-top: calc((var(--type-body-small-line) - var(--size-icon-nav)) / 2);
@@ -471,8 +487,8 @@
 .feedback[data-kind="toast"] .feedback-link {
   align-self: center;
   white-space: nowrap;
+  padding: 0;
   text-decoration: none;
-  margin-top: 0;
   color: var(--action-ghost-text);
 }
 
@@ -492,6 +508,7 @@
 
 .feedback[data-kind="snackbar"] .feedback-title {
   font-weight: var(--font-weight-regular);
+  line-height: var(--type-body-regular-line);
 }
 
 .feedback[data-kind="snackbar"] .feedback-icon,
@@ -508,11 +525,11 @@
 }
 
 .feedback-undo {
-  height: var(--size-md);
-  padding: 0 var(--space-12);
+  padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-8);
   font-size: var(--type-label-medium-size);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--type-label-medium-line);
 }
 
 .feedback[data-kind="inbox"],
@@ -556,10 +573,16 @@
   font-family: var(--font-mono);
   font-weight: var(--font-weight-medium);
   font-size: var(--type-label-medium-size);
+  line-height: var(--type-label-medium-line);
 }
 
 .feedback[data-kind="inbox"][data-unread="false"] .feedback-title {
   font-weight: var(--font-weight-regular);
+  line-height: var(--type-body-regular-line);
+}
+
+.feedback:is([data-kind="inbox"], [data-kind="push"]) .feedback-copy {
+  gap: var(--space-2);
 }
 
 .feedback-dot {
@@ -581,11 +604,11 @@
   cursor: default;
 }
 
-.feedback[data-kind="push"] .feedback-avatar {
-  border-radius: var(--radius-12);
-  background: var(--gradient-card);
-  color: var(--text-on-action);
-  font-weight: var(--font-weight-bold);
+.feedback-app {
+  display: block;
+  flex: none;
+  width: var(--size-avatar-s);
+  height: var(--size-avatar-s);
 }
 
 /* A message fades in and rises 16 px; it leaves with a fade only. */

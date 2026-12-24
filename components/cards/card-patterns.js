@@ -30,6 +30,7 @@
       cvv: "CVV",
       add: "Add card",
       preview: "Add a card",
+      yours: "Your new card",
       short: (left) => `${left} digits to go`,
       wrong: "Check the number for a mistyped digit",
       unknown: "Use a mada, Visa or Mastercard card",
@@ -53,6 +54,7 @@
       cvv: "رمز الأمان",
       add: "إضافة البطاقة",
       preview: "أضف بطاقة",
+      yours: "بطاقتك الجديدة",
       short: (left) => `الأرقام المتبقية: ${left}`,
       wrong: "تأكد من الرقم، قد يكون فيه خطأ",
       unknown: "استخدم بطاقة مدى أو Visa أو Mastercard",
@@ -287,6 +289,7 @@
       const card = network
         ? window.createPaymentCard({
           ...PREVIEW[network],
+          name: copy.yours,
           size: "medium",
           label: "",
           last4,

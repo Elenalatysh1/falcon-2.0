@@ -61,12 +61,12 @@
 }
 
 .pay-label {
-  inset-block-end: calc(var(--card-unit) * 21);
-  inset-inline-end: calc(var(--card-unit) * 21);
+  inset-block-end: calc(var(--card-unit) * 22);
+  inset-inline-end: calc(var(--card-unit) * 20);
   color: var(--pay-text);
   font-size: calc(var(--card-unit) * 13);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: calc(16 / 13);
 }
 
 .pay-number {
@@ -90,19 +90,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(var(--card-unit) * 5);
+  gap: calc(var(--card-unit) * 6);
 }
 
 .pay-tier {
   color: var(--pay-mark);
-  font-size: calc(var(--card-unit) * 12);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: calc(var(--card-unit) * 0.2);
-  line-height: 1;
+  font-size: calc(var(--card-unit) * 13);
+  font-weight: var(--font-weight-semibold);
+  line-height: calc(16 / 13);
 }
 
 .pay-card[data-surface="dark"] { --pay-mark: var(--card-on-dark); }
-.pay-card[data-surface="light"] { --pay-mark: var(--pay-text); }
+.pay-card[data-surface="light"] { --pay-mark: var(--card-visa-blue); }
 
 .pay-scheme .network-mark {
   display: block;
@@ -141,17 +140,21 @@
   display: inline-block;
 }
 
+/* The ribbon and the badge keep their size on Medium, so their words stay readable. */
+.pay-card { --pay-chip-unit: var(--card-unit); }
+.pay-card[data-size="medium"] { --pay-chip-unit: calc(100cqi / 264); }
+
 .pay-ribbon {
   inset-block-start: calc(var(--card-unit) * 119);
   inset-inline-start: 0;
-  padding: calc(var(--card-unit) * 3) calc(var(--card-unit) * 8) calc(var(--card-unit) * 3) calc(var(--card-unit) * 10);
-  border-start-end-radius: calc(var(--card-unit) * 4);
-  border-end-end-radius: calc(var(--card-unit) * 4);
+  padding: calc(var(--pay-chip-unit) * 3) calc(var(--pay-chip-unit) * 8) calc(var(--pay-chip-unit) * 3) calc(var(--pay-chip-unit) * 10);
+  border-start-end-radius: var(--radius-pill);
+  border-end-end-radius: var(--radius-pill);
   background: var(--card-on-dark);
   color: var(--card-on-light);
-  font-size: calc(var(--card-unit) * 11);
+  font-size: calc(var(--pay-chip-unit) * 11);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: calc(16 / 11);
 }
 
 .pay-tint {
@@ -175,23 +178,22 @@
   left: 50%;
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--card-unit) * 6);
-  padding-block: calc(var(--card-unit) * 6);
-  padding-inline: calc(var(--card-unit) * 10) calc(var(--card-unit) * 12);
+  gap: calc(var(--pay-chip-unit) * 6);
+  padding-block: calc(var(--pay-chip-unit) * 6);
+  padding-inline: calc(var(--pay-chip-unit) * 10) calc(var(--pay-chip-unit) * 12);
   border-radius: var(--radius-pill);
   background: var(--card-on-dark);
-  box-shadow: var(--shadow-1);
   color: var(--card-on-light);
-  font-size: calc(var(--card-unit) * 14);
+  font-size: calc(var(--pay-chip-unit) * 14);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: calc(20 / 14);
   white-space: nowrap;
   transform: translate(-50%, -50%);
 }
 
 .pay-badge .hala-icon {
-  inline-size: calc(var(--card-unit) * 16);
-  block-size: calc(var(--card-unit) * 16);
+  inline-size: calc(var(--pay-chip-unit) * 16);
+  block-size: calc(var(--pay-chip-unit) * 16);
 }
 
 .pay-badge:lang(ar),
@@ -215,7 +217,8 @@
 }
 
 .pay-card[data-state="placeholder"]:focus-visible .pay-face {
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
 }
 
 .pay-empty {
@@ -229,6 +232,7 @@
   color: var(--text-secondary);
   font-size: var(--type-body-small-size);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--type-body-small-line);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
@@ -263,22 +267,29 @@
 /* Card carousel */
 .pay-carousel {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-16);
   inline-size: 100%;
+}
+
+/* The stage keeps the space under the card for its shadow. */
+.pay-carousel[data-style="carousel"] {
+  gap: 0;
 }
 
 .pay-carousel[data-style="carousel"] .pay-stage {
   display: grid;
-  grid-auto-columns: min(calc(100% - var(--card-peek) * 2 - var(--space-12) * 2), var(--card-width-full));
+  --pay-side: max(calc(var(--card-peek) + var(--space-12)), calc((100% - var(--card-width-full)) / 2));
+  grid-auto-columns: min(100%, var(--card-width-full));
   grid-auto-flow: column;
   gap: var(--space-12);
-  padding-block: var(--space-8) var(--space-16);
-  padding-inline: max(var(--card-peek), calc((100% - var(--card-width-full)) / 2));
+  padding-block: var(--space-8) var(--space-40);
+  margin-block-end: calc(var(--space-24) * -1);
+  padding-inline: var(--pay-side);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  scroll-padding-inline: max(var(--card-peek), calc((100% - var(--card-width-full)) / 2));
+  scroll-padding-inline: var(--pay-side);
 }
 
 .pay-carousel[data-style="carousel"] .pay-stage:focus-visible {
@@ -293,6 +304,11 @@
 
 .pay-carousel[data-style="carousel"] .pay-slide {
   scroll-snap-align: center;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.pay-carousel[data-style="carousel"] .pay-slide:not([data-front="true"]) {
+  opacity: var(--opacity-60);
 }
 
 .pay-carousel[data-style="carousel"] .pay-card {
@@ -312,6 +328,7 @@
   z-index: calc(10 - var(--pay-depth));
   transform: translateY(calc(var(--card-fan-step) * var(--pay-depth) * -1)) scale(calc(1 - var(--card-fan-scale) * var(--pay-depth)));
   transform-origin: 50% 0;
+  opacity: calc(1 - 0.15 * var(--pay-depth));
   transition: transform var(--motion-indicator) var(--ease-spring), opacity var(--motion-fast) var(--ease-standard);
 }
 
@@ -366,7 +383,8 @@
 }
 
 .pay-dot:focus-visible::before {
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
 }
 
 /* Design option */
@@ -378,12 +396,13 @@
 .pay-option {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-14);
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--size-control-fixed);
   margin: 0;
-  padding: var(--space-12);
+  padding: var(--space-8);
+  padding-inline-end: var(--space-12);
   border: var(--stroke-default) solid var(--border-default);
   border-radius: var(--radius-16);
   background: var(--background-primary);
@@ -406,8 +425,8 @@ button.pay-option:active {
 }
 
 button.pay-option:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
 }
 
 .pay-option[data-state="selected"] {
@@ -415,30 +434,26 @@ button.pay-option:focus-visible {
   background: var(--background-subtle);
 }
 
-.pay-option .pay-mini {
-  inline-size: calc(var(--card-mini-m) * 0.82);
-}
-
 .pay-option-copy,
 .pay-offer-name {
   display: grid;
   flex: 1;
-  gap: var(--space-4);
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
 .pay-option-title,
 .pay-offer-title {
-  font-size: var(--type-body-regular-size);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  line-height: var(--type-label-medium-line);
 }
 
 .pay-option-sub,
 .pay-offer-sub {
   color: var(--text-secondary);
   font-size: var(--type-caption-size);
-  line-height: 1.3;
+  line-height: var(--type-caption-line);
 }
 
 .pay-option:lang(ar),
@@ -450,7 +465,7 @@ button.pay-option:focus-visible {
 /* Card offer summary */
 .pay-offer {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-14);
   box-sizing: border-box;
   inline-size: 100%;
   padding: var(--space-20);
@@ -466,25 +481,32 @@ button.pay-option:focus-visible {
   gap: var(--space-12);
 }
 
-.pay-offer-head .pay-mini {
-  inline-size: calc(var(--card-mini-m) * 0.82);
-}
-
 .pay-offer-rule {
   inline-size: 100%;
   margin: 0;
   border: 0;
-  border-block-start: var(--stroke-default) solid var(--border-quiet);
+  border-block-start: var(--stroke-default) solid var(--border-default);
 }
 
 .pay-offer-facts,
 .pay-offer-fees {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-14);
   margin: 0;
 }
 
-.pay-offer-fact,
+/* Two facts share a row, the value under its name. The reference number has a row of its own. */
+.pay-offer-facts {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-56) * 2), 1fr));
+  column-gap: var(--space-16);
+}
+
+.pay-offer-fact {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
 .pay-offer-line {
   display: flex;
   align-items: baseline;
@@ -492,26 +514,32 @@ button.pay-option:focus-visible {
   gap: var(--space-12);
 }
 
-.pay-offer-fact dt,
+.pay-offer-fact dt {
+  color: var(--text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
 .pay-offer-line dt {
   color: var(--text-secondary);
-  font-size: var(--type-body-small-size);
+  font-size: var(--type-body-regular-size);
+  line-height: var(--type-body-regular-line);
 }
 
 .pay-offer-fact dd,
 .pay-offer-line dd {
   margin: 0;
-  font-size: var(--type-body-small-size);
-  font-weight: var(--font-weight-medium);
-  text-align: end;
 }
 
-.pay-offer-mono {
+.pay-offer-fact dd {
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  line-height: var(--type-label-medium-line);
+}
+
+.pay-offer-fact .pay-offer-mono {
   font-family: var(--font-mono);
-}
-
-.pay-offer:lang(ar) .pay-offer-mono {
-  font-family: var(--font-arabic);
+  font-weight: var(--font-weight-regular);
 }
 
 .pay-offer-line[data-tone="success"] dt,
@@ -521,21 +549,19 @@ button.pay-option:focus-visible {
 
 .pay-offer-total dt {
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.pay-offer-total .list-amount {
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  line-height: var(--type-label-medium-line);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-carousel[data-style="fanned"] .pay-slide,
+  .pay-carousel[data-style] .pay-slide,
   .pay-dot::before {
     transition: none;
   }
 }
 
-:root[data-reduce-motion="true"] .pay-carousel[data-style="fanned"] .pay-slide,
+:root[data-reduce-motion="true"] .pay-carousel[data-style] .pay-slide,
 :root[data-reduce-motion="true"] .pay-dot::before {
   transition: none;
 }
@@ -544,11 +570,19 @@ button.pay-option:focus-visible {
 /* Show contactless: the tap icon on the right, in the card text colour. */
 .pay-contactless {
   position: absolute;
-  inset-block-start: calc(var(--card-unit) * 92);
+  inset-block-start: calc(var(--card-unit) * 94);
   inset-inline-end: calc(var(--card-unit) * 21);
   display: inline-flex;
   color: var(--pay-text);
 }
+
+/* On Hurr cards it sits higher, under the product line. */
+.pay-card[data-product^="hurr"] .pay-contactless {
+  inset-block-start: calc(var(--card-unit) * 76);
+  inset-inline-end: calc(var(--card-unit) * 20);
+}
+
+.pay-card[data-product="hurr-asiri"] .pay-contactless { inset-inline-end: calc(var(--card-unit) * 78); }
 
 .pay-contactless .hala-icon {
   inline-size: calc(var(--card-unit) * 24);
@@ -558,8 +592,8 @@ button.pay-option:focus-visible {
 /* Show details sits over the art; Side=Details covers the face with a dark veil. */
 .pay-show {
   position: absolute;
-  inset-block-start: calc(var(--card-unit) * 69);
-  inset-inline-end: calc(var(--card-unit) * 16);
+  inset-block-start: calc(var(--card-unit) * 88);
+  inset-inline-end: calc(var(--card-unit) * 20);
 }
 
 .pay-details {
@@ -583,15 +617,14 @@ button.pay-option:focus-visible {
 }
 
 .pay-field-label {
-  font-size: calc(var(--card-unit) * 10);
+  font-size: calc(var(--card-unit) * 10.2);
   font-weight: var(--font-weight-semibold);
   line-height: 1.3;
 }
 
 .pay-field-value {
-  font-family: var(--font-mono);
   font-size: calc(var(--card-unit) * 15);
-  letter-spacing: calc(var(--card-unit) * 0.5);
+  letter-spacing: calc(var(--card-unit) * 1.5);
   line-height: 1.2;
 }
 
@@ -615,7 +648,7 @@ button.pay-option:focus-visible {
 
 .pay-holder {
   inset-block-start: calc(var(--card-unit) * 114);
-  font-size: calc(var(--card-unit) * 10);
+  font-size: calc(var(--card-unit) * 10.2);
   font-weight: var(--font-weight-semibold);
   line-height: 1.3;
 }

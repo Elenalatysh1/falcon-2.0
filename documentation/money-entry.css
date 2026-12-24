@@ -40,6 +40,12 @@
   background: var(--background-primary);
 }
 
+/* A small phone needs the width for the whole amount. */
+@media (max-width: 480px) {
+  .med-web,
+  .med-card { padding: var(--space-16); }
+}
+
 .med-bar {
   display: flex;
   flex-wrap: wrap;
@@ -52,6 +58,7 @@
 
 .med-note,
 .med-hint { color: var(--text-secondary); font-size: var(--type-caption-size); }
+.med-meaning { margin: 0; }
 .med-actions { display: flex; gap: var(--space-8); }
 
 .med-combo {
@@ -98,13 +105,52 @@
 [data-page="money-entry"] .med-app { display: flex; flex-direction: column; padding-block-start: var(--space-16); }
 [data-page="money-entry"] .med-app > .med-screen { padding-inline: var(--space-16); }
 
-/* Studio stage */
-[data-page="money-entry"] .med-view { width: 100%; }
-[data-page="money-entry"] .med-key-stage { display: flex; justify-content: center; }
-[data-page="money-entry"] .med-key-stage .me-key { inline-size: calc(var(--space-56) * 2); }
-
 /* Responsive switcher and the studio phone */
 [data-page="money-entry"] .med-switcher { align-self: flex-start; margin-block-end: var(--space-8); }
 [data-page="money-entry"] [data-me="responsive"] { display: flex; flex-direction: column; }
 [data-page="money-entry"] .studio-stage { --size-phone: calc(var(--space-56) * 15); }
 [data-page="money-entry"] .spec-matrix:has(> .med-pad) { overflow-x: auto; }
+
+/* The property table keeps all its columns in view, and scrolls on a phone. */
+[data-page="money-entry"] [data-pane="code"] .studio-table {
+  min-width: calc(var(--space-56) * 16);
+}
+
+
+[data-page="money-entry"] .studio-dodont-sample {
+  min-height: calc(var(--space-56) * 2.5);
+}
+
+/* Accessibility cards and the drawn Do and Don't: a part takes the width of its place. */
+[data-page="money-entry"] .studio-ax-slot > .me-amount {
+  width: 100%;
+}
+
+[data-page="money-entry"] .studio-ax-arabic:has(> :is(.me-amount, .me-keypad)) {
+  width: 100%;
+  justify-items: stretch;
+}
+
+[data-page="money-entry"] .studio-ax-arabic > .studio-ax-panel { min-width: 0; }
+[data-page="money-entry"] .studio-ax-arabic > .me-keypad { border-radius: var(--radius-12); }
+
+[data-page="money-entry"] .med-one-key { width: calc(var(--space-56) * 1.75); }
+[data-page="money-entry"] .med-one-key > .me-key { width: 100%; }
+
+[data-page="money-entry"] .med-focused > .me-key {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+[data-page="money-entry"] .studio-dodont-sample > .med-pay {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+}
+
+/* On a phone the strip uses the whole panel, so every person fits. */
+@media (max-width: 599px) {
+  [data-page="money-entry"] .studio-ax-panel { padding-inline: 0; }
+  [data-page="money-entry"] .studio-ax-panel :is(.me-strip-label, .me-strip-account) { padding-inline: var(--space-12); }
+  [data-page="money-entry"] .studio-ax-panel :is(.me-strip-list, .me-strip-group) { gap: var(--space-10); }
+}
