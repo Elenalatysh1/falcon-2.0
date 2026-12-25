@@ -113,8 +113,6 @@ body.docs {
 .docs-mark {
   width: var(--space-32);
   height: var(--space-32);
-  border-radius: var(--radius-8);
-  background: var(--gradient-primary);
   flex: none;
 }
 
