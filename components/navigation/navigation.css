@@ -374,6 +374,7 @@
   cursor: pointer;
 }
 .nv-icon-btn:hover { background: var(--background-hover); }
+.nv-icon-btn:active { background: var(--background-pressed); }
 .nv-icon-btn[data-open="true"] { background: var(--action-soft); color: var(--brand-action); --icon-secondary: currentColor; }
 .nv-dot {
   position: absolute;

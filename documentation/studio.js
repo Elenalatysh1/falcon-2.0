@@ -406,7 +406,7 @@
 
     /* Hero: the component leads. Left: name, lede, Figma properties. Right: the live device. */
     const crumb = el("p", "studio-crumb");
-    const [crumbName, crumbHref] = config.group || ["Components", "#components"];
+    const [crumbName, crumbHref] = config.group || ["Components", "#button"];
     const crumbLink = el("a", "", crumbName);
     crumbLink.href = crumbHref;
     crumb.append(crumbLink, document.createTextNode(`\u00a0/ ${config.title}`));
@@ -472,6 +472,8 @@
         if (syncing) return;
         const hash = `#${config.page}/${config.page}-tab-${value}`;
         if (location.hash !== hash) history.replaceState(null, "", hash);
+        /* Picked from the row that stays on top: the new tab opens at its start. */
+        if (panes[value].getBoundingClientRect().top < tabs.getBoundingClientRect().bottom) panes[value].scrollIntoView({ block: "start", behavior: "instant" });
       },
     });
     const tabsWrap = el("div", "wrap studio-tabs");
@@ -5708,7 +5710,7 @@
   build({
     page: "navigation",
     title: "Navigation",
-    updated: "24 Dec 2026",
+    updated: "26 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4260-31044`,
     source: `${REPO}/components/navigation`,
     fill(panes, api) {
@@ -5931,7 +5933,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Docs", "Every page of the shell and the phones shows real rows. On the web a row opens its own page, with breadcrumbs. The app bars, the web app on a phone, the headers and the footers also show in Arabic."],
+      [["2026-12-26", "Code", "The round buttons of the top bars have the Pressed colour of Figma."],
+        ["2026-12-24", "Docs", "Every page of the shell and the phones shows real rows. On the web a row opens its own page, with breadcrumbs. The app bars, the web app on a phone, the headers and the footers also show in Arabic."],
         ["2026-12-24", "Docs", "The bars and the sidebar now show in whole screens. The top bar has Large title too, as in Figma."],
        ["2026-12-24", "Code", "With Android chosen at the top of the page, the iOS top bars keep their centred title."],
         ["2026-12-24", "Docs", "The accessibility rules are cards with real bars and items, there is one drawn Do and Don't, and the code table shows defaults and the names for iOS and Android. Usage adds Arabic top bars and items, and what each state means."],

@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="../components/key-stat/key-stat.css?v=nm-1223b">
   <link rel="stylesheet" href="../components/confirm/confirm.css?v=fin-1225">
   <link rel="stylesheet" href="../components/empty-states/empty-states.css?v=fin-1225">
-  <link rel="stylesheet" href="../components/navigation/navigation.css?v=fin-1225">
+  <link rel="stylesheet" href="../components/navigation/navigation.css?v=mob-1226">
   <link rel="stylesheet" href="../components/tabs/tabs.css?v=fin-1225">
   <link rel="stylesheet" href="../components/lists/lists.css?v=fin-1225">
   <link rel="stylesheet" href="../components/pagination/pagination.css?v=fin-1225">
@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="typography.css?v=fin-1225">
   <link rel="stylesheet" href="space.css?v=fin-1225">
   <link rel="stylesheet" href="shadows.css?v=fin-1225">
-  <link rel="stylesheet" href="icons.css?v=dl-1225">
+  <link rel="stylesheet" href="icons.css?v=mob-1226">
   <link rel="stylesheet" href="downloads.css?v=dl-1225">
   <link rel="stylesheet" href="logo.css?v=fin-1225">
   <link rel="stylesheet" href="motion.css?v=fin-1225">
@@ -102,21 +102,21 @@
   <link rel="stylesheet" href="at-work.css?v=fin-1225">
   <link rel="stylesheet" href="getting-started.css?v=fin-1225">
   <link rel="stylesheet" href="studio.css?v=fin-1225">
-  <link rel="stylesheet" href="shell.css?v=shell-1225">
+  <link rel="stylesheet" href="shell.css?v=mob-1226">
 </head>
 <body class="docs">
   <header class="docs-top">
-    <button class="docs-menu" type="button" data-menu aria-expanded="false" aria-controls="docs-side">Menu</button>
+    <button class="docs-menu nv-icon-btn" type="button" data-menu aria-label="Open menu" title="Open menu" aria-expanded="false" aria-controls="docs-side"></button>
     <a class="docs-brand" href="#introduction">
       <img class="docs-mark" src="../media/docs-logo/dna-32.png" srcset="../media/docs-logo/dna-64.png 2x, ../media/docs-logo/dna-96.png 3x" width="32" height="32" alt="">
       <span>HALA DNA</span>
     </a>
     <nav class="docs-sections" aria-label="Sections">
-      <a href="#introduction" data-section="get-started">Get started</a>
-      <a href="#colors" data-section="foundations">Foundations</a>
-      <a href="#button" data-section="components">Components</a>
-      <a href="#card" data-section="patterns">Patterns</a>
-      <a href="#figma-vs-code" data-section="resources">Resources</a>
+      <a class="nv-link" href="#introduction" data-section="get-started">Get started</a>
+      <a class="nv-link" href="#colors" data-section="foundations">Foundations</a>
+      <a class="nv-link" href="#button" data-section="components">Components</a>
+      <a class="nv-link" href="#card" data-section="patterns">Patterns</a>
+      <a class="nv-link" href="#figma-vs-code" data-section="resources">Resources</a>
     </nav>
     <div class="docs-top-search" data-search-slot></div>
     <div class="docs-modes" data-modes></div>
@@ -134,105 +134,90 @@
       } catch (error) {}
     </script>
     <aside class="docs-side" id="docs-side">
-      <button class="docs-side-btn" type="button" data-side-toggle></button>
+      <button class="docs-side-btn nv-icon-btn" type="button" data-side-toggle></button>
       <nav class="docs-nav" aria-label="Documentation">
-      <div class="docs-group" data-section="get-started">
-        <button class="docs-group-btn" type="button" aria-expanded="true">
-          <span>Getting Started</span>
-          <span class="docs-chevron" aria-hidden="true"></span>
-        </button>
+      <div class="docs-group nv-group" data-section="get-started" role="group" aria-labelledby="docs-group-get-started">
+        <span class="docs-group-name nv-kicker" id="docs-group-get-started">Get started</span>
         <div class="docs-group-list">
-        <a class="docs-link" href="#introduction">Introduction</a>
-        <a class="docs-link" href="#how-to-use">How to use</a>
-        <a class="docs-link" href="#downloads" data-words="skills assets files zip svg png json figma library template">Downloads</a>
+        <a class="docs-link nv-item" href="#introduction">Introduction</a>
+        <a class="docs-link nv-item" href="#how-to-use">How to use</a>
+        <a class="docs-link nv-item" href="#downloads" data-words="skills assets files zip svg png json figma library template">Downloads</a>
         </div>
       </div>
-      <div class="docs-group" data-section="foundations">
-        <button class="docs-group-btn" type="button" aria-expanded="true">
-          <span>Foundation</span>
-          <span class="docs-chevron" aria-hidden="true"></span>
-        </button>
+      <div class="docs-group nv-group" data-section="foundations" role="group" aria-labelledby="docs-group-foundations">
+        <span class="docs-group-name nv-kicker" id="docs-group-foundations">Foundations</span>
         <div class="docs-group-list">
-        <a class="docs-link" href="#colors">Colors</a>
-        <a class="docs-link" href="#color-roles">Color roles</a>
-        <a class="docs-link" href="#typography">Typography</a>
-        <a class="docs-link" href="#space">Space, radius, size &amp; stroke</a>
-        <a class="docs-link" href="#shadows">Shadows</a>
-        <a class="docs-link" href="#icons">Icons</a>
-        <a class="docs-link" href="#logo">Logo</a>
-        <a class="docs-link" href="#motion">Motion</a>
-        <a class="docs-link" href="#illustrations">Illustrations</a>
+        <a class="docs-link nv-item" href="#colors">Colors</a>
+        <a class="docs-link nv-item" href="#color-roles">Color roles</a>
+        <a class="docs-link nv-item" href="#typography">Typography</a>
+        <a class="docs-link nv-item" href="#space">Space, radius, size &amp; stroke</a>
+        <a class="docs-link nv-item" href="#shadows">Shadows</a>
+        <a class="docs-link nv-item" href="#icons">Icons</a>
+        <a class="docs-link nv-item" href="#logo">Logo</a>
+        <a class="docs-link nv-item" href="#motion">Motion</a>
+        <a class="docs-link nv-item" href="#illustrations">Illustrations</a>
         </div>
       </div>
-      <div class="docs-group" data-section="components">
-        <button class="docs-group-btn" type="button" aria-expanded="true">
-          <span>All Components</span>
-          <span class="docs-chevron" aria-hidden="true"></span>
-        </button>
+      <div class="docs-group nv-group" data-section="components" role="group" aria-labelledby="docs-group-components">
+        <span class="docs-group-name nv-kicker" id="docs-group-components">Components</span>
         <div class="docs-group-list">
-          <a class="docs-link" href="#accordions">Accordions</a>
-          <a class="docs-link" href="#amounts">Amounts</a>
-          <a class="docs-link" href="#avatars">Avatars</a>
-          <a class="docs-link" href="#badges">Badges</a>
-          <a class="docs-link" href="#balance-receipts">Balance &amp; receipts</a>
-          <a class="docs-link" href="#breadcrumbs">Breadcrumbs</a>
-          <a class="docs-link" href="#button">Button</a>
-          <a class="docs-link" href="#button-groups">Button groups</a>
-          <a class="docs-link" href="#charts">Charts</a>
-          <a class="docs-link" href="#command-menu">Command menu</a>
-          <a class="docs-link" href="#confirm-auth">Confirm &amp; auth</a>
-          <a class="docs-link" href="#data-tables">Data tables</a>
-          <a class="docs-link" href="#date-pickers">Date pickers</a>
-          <a class="docs-link" href="#dividers">Dividers</a>
-          <a class="docs-link" href="#dropdown">Drop down</a>
-          <a class="docs-link" href="#empty-states">Empty states</a>
-          <a class="docs-link" href="#feedback">Feedback</a>
-          <a class="docs-link" href="#file-upload">File upload</a>
-          <a class="docs-link" href="#filters">Filters</a>
-          <a class="docs-link" href="#icon-tiles">Icon tiles</a>
-          <a class="docs-link" href="#inputs">Input fields</a>
-          <a class="docs-link" href="#lists">Lists</a>
-          <a class="docs-link" href="#loading">Loading</a>
-          <a class="docs-link" href="#money-entry">Money entry</a>
-          <a class="docs-link" href="#navigation">Navigation</a>
-          <a class="docs-link" href="#overlays">Overlays</a>
-          <a class="docs-link" href="#pagination">Pagination</a>
-          <a class="docs-link" href="#payment-cards">Payment cards</a>
-          <a class="docs-link" href="#progress">Progress &amp; steppers</a>
-          <a class="docs-link" href="#qr-links">QR &amp; links</a>
-          <a class="docs-link" href="#selection">Selection controls</a>
-          <a class="docs-link" href="#tabs">Tabs</a>
-          <a class="docs-link" href="#textarea">Text area</a>
-          <a class="docs-link" href="#time-picker">Time picker</a>
+          <a class="docs-link nv-item" href="#accordions">Accordions</a>
+          <a class="docs-link nv-item" href="#amounts">Amounts</a>
+          <a class="docs-link nv-item" href="#avatars">Avatars</a>
+          <a class="docs-link nv-item" href="#badges">Badges</a>
+          <a class="docs-link nv-item" href="#balance-receipts">Balance &amp; receipts</a>
+          <a class="docs-link nv-item" href="#breadcrumbs">Breadcrumbs</a>
+          <a class="docs-link nv-item" href="#button">Button</a>
+          <a class="docs-link nv-item" href="#button-groups">Button groups</a>
+          <a class="docs-link nv-item" href="#charts">Charts</a>
+          <a class="docs-link nv-item" href="#command-menu">Command menu</a>
+          <a class="docs-link nv-item" href="#confirm-auth">Confirm &amp; auth</a>
+          <a class="docs-link nv-item" href="#data-tables">Data tables</a>
+          <a class="docs-link nv-item" href="#date-pickers">Date pickers</a>
+          <a class="docs-link nv-item" href="#dividers">Dividers</a>
+          <a class="docs-link nv-item" href="#dropdown">Drop down</a>
+          <a class="docs-link nv-item" href="#empty-states">Empty states</a>
+          <a class="docs-link nv-item" href="#feedback">Feedback</a>
+          <a class="docs-link nv-item" href="#file-upload">File upload</a>
+          <a class="docs-link nv-item" href="#filters">Filters</a>
+          <a class="docs-link nv-item" href="#icon-tiles">Icon tiles</a>
+          <a class="docs-link nv-item" href="#inputs">Input fields</a>
+          <a class="docs-link nv-item" href="#lists">Lists</a>
+          <a class="docs-link nv-item" href="#loading">Loading</a>
+          <a class="docs-link nv-item" href="#money-entry">Money entry</a>
+          <a class="docs-link nv-item" href="#navigation">Navigation</a>
+          <a class="docs-link nv-item" href="#overlays">Overlays</a>
+          <a class="docs-link nv-item" href="#pagination">Pagination</a>
+          <a class="docs-link nv-item" href="#payment-cards">Payment cards</a>
+          <a class="docs-link nv-item" href="#progress">Progress &amp; steppers</a>
+          <a class="docs-link nv-item" href="#qr-links">QR &amp; links</a>
+          <a class="docs-link nv-item" href="#selection">Selection controls</a>
+          <a class="docs-link nv-item" href="#tabs">Tabs</a>
+          <a class="docs-link nv-item" href="#textarea">Text area</a>
+          <a class="docs-link nv-item" href="#time-picker">Time picker</a>
         </div>
       </div>
-      <div class="docs-group" data-section="patterns">
-        <button class="docs-group-btn" type="button" aria-expanded="true">
-          <span>Patterns</span>
-          <span class="docs-chevron" aria-hidden="true"></span>
-        </button>
+      <div class="docs-group nv-group" data-section="patterns" role="group" aria-labelledby="docs-group-patterns">
+        <span class="docs-group-name nv-kicker" id="docs-group-patterns">Patterns</span>
         <div class="docs-group-list">
-          <a class="docs-link" href="#card">Bank card</a>
-          <a class="docs-link" href="#banking">Banking</a>
-          <a class="docs-link" href="#dash">Data and dashboards</a>
-          <a class="docs-link" href="#fintech">Fintech core</a>
-          <a class="docs-link" href="#page-backgrounds">Page backgrounds</a>
-          <a class="docs-link" href="#summary-confirm">Summary and confirmation</a>
-          <a class="docs-link" href="#workflows">Workflows</a>
+          <a class="docs-link nv-item" href="#card">Bank card</a>
+          <a class="docs-link nv-item" href="#banking">Banking</a>
+          <a class="docs-link nv-item" href="#dash">Data and dashboards</a>
+          <a class="docs-link nv-item" href="#fintech">Fintech core</a>
+          <a class="docs-link nv-item" href="#page-backgrounds">Page backgrounds</a>
+          <a class="docs-link nv-item" href="#summary-confirm">Summary and confirmation</a>
+          <a class="docs-link nv-item" href="#workflows">Workflows</a>
         </div>
       </div>
-      <div class="docs-group" data-section="resources">
-        <button class="docs-group-btn" type="button" aria-expanded="true">
-          <span>Resources</span>
-          <span class="docs-chevron" aria-hidden="true"></span>
-        </button>
+      <div class="docs-group nv-group" data-section="resources" role="group" aria-labelledby="docs-group-resources">
+        <span class="docs-group-name nv-kicker" id="docs-group-resources">Resources</span>
         <div class="docs-group-list">
-          <a class="docs-link" href="#figma-vs-code">Figma vs Code</a>
+          <a class="docs-link nv-item" href="#figma-vs-code">Figma vs Code</a>
         </div>
       </div>
       </nav>
     </aside>
-    <div class="docs-scrim" data-side-scrim></div>
+    <div class="docs-scrim nv-scrim" data-side-scrim></div>
     <div class="docs-stage">
       <div class="docs-scroll">
         <article class="doc-page studio-page" data-page="introduction" hidden>
@@ -2350,7 +2335,7 @@
   <script src="tabs.js?v=fin-1225"></script>
   <script src="lists.js?v=fin-1225"></script>
   <script src="card.js?v=fin-1225"></script>
-  <script src="studio.js?v=row-1226"></script>
+  <script src="studio.js?v=mob-1226"></script>
   <script src="renames.js?v=g5-1224"></script>
   <script src="colors.js?v=fin-1225"></script>
   <script src="typography.js?v=fin-1225"></script>
@@ -2358,7 +2343,7 @@
   <script src="shadows.js?v=fin-1225"></script>
   <script src="downloads-data.js?v=tone-1225"></script>
   <script src="files.js?v=dl-1225"></script>
-  <script src="icons.js?v=tone-1225"></script>
+  <script src="icons.js?v=mob-1226"></script>
   <script src="downloads.js?v=dl-1225"></script>
   <script src="logo.js?v=dl-1225"></script>
   <script src="motion.js?v=fin-1225"></script>
@@ -2375,6 +2360,6 @@
   <script src="introduction.js?v=row-1226"></script>
   <script src="how-to-use.js?v=fin-1225"></script>
   <script src="figma-vs-code.js?v=fin-1225"></script>
-  <script src="docs.js?v=dl-1225"></script>
+  <script src="docs.js?v=mob-1226"></script>
 </body>
 </html>

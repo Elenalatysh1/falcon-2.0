@@ -396,8 +396,8 @@
       const files = window.halaFiles;
       const { total } = window.halaDownloads.icons;
       const number = (count) => count.toLocaleString("en-US");
-      const VIEWS = { all: [], code: LIBRARY };
-      const pick = { view: "all", group: "all", chosen: "", full: false };
+      let groups = [];
+      const pick = { group: "all", chosen: "", full: false };
       const drawings = new Map();
 
       /* Name in Figma → its names in code. An icon with no everyday name has the name of its drawing. */
@@ -482,16 +482,22 @@
         dock.hidden = false;
       }
 
-      /* In All icons the chosen drawing is marked. In Used in code two names can share a drawing, so the name is marked. */
+      const names = el("div", "ic-groups");
+
+      /* In the set the chosen drawing is marked. In the Code tab two names can share a drawing, so the name is marked. */
       const isChosen = ({ dataset }) => (dataset.name ? dataset.name === state.icon : dataset.figma === pick.chosen);
-      const mark = () => results.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(isChosen(button))));
+      const mark = () => [results, names].forEach((part) => part.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(isChosen(button)))));
 
       function choosePart(figma, name) {
         pick.chosen = figma;
         if (name) state.icon = name;
         else {
           const known = (inCode.get(figma) || []).filter((item) => everyday.has(item));
-          if (known.length && !known.includes(state.icon)) state.icon = known[0];
+          /* Two names can share a drawing: the one in the search wins. */
+          const query = plain(state.query);
+          const searched = query && known.find((item) => [item, labelOf(item)].some((text) => plain(text).includes(query)));
+          if (searched) state.icon = searched;
+          else if (known.length && !known.includes(state.icon)) state.icon = known[0];
         }
         show();
         mark();
@@ -528,7 +534,6 @@
       }), { root: scroll, rootMargin: "800px" });
 
       const searchText = (title, item) => {
-        if (pick.view === "code") return [title, ...item, iconSet.figmaName(item[1])];
         const figma = `icon / ${title} / ${item[0]}`;
         return [title, item[0], ...(inCode.get(figma) || []), ...(inCode.get(figma) || []).map(labelIn)];
       };
@@ -536,7 +541,6 @@
       const plain = (text) => text.toLowerCase().replace(/[-\s]+/g, " ").trim();
 
       function library() {
-        const groups = VIEWS[pick.view];
         near.disconnect();
         results.replaceChildren();
         more.replaceChildren();
@@ -547,21 +551,20 @@
           .map(([title, items]) => [title, items.filter((item) => !query || searchText(title, item).some((text) => plain(text).includes(query)))])
           .filter(([, items]) => items.length);
         const shown = found.reduce((sum, [, items]) => sum + items.length, 0);
-        count.textContent = `${number(shown)} ${pick.view === "code" ? "names" : shown === 1 ? "icon" : "icons"}`;
+        count.textContent = `${number(shown)} ${shown === 1 ? "icon" : "icons"}`;
         note.textContent = shown ? "" : `No icon matches "${state.query}". Ask design to add it to the library.`;
 
         /* The page opens with the first rows, so the rest of the page stays close. */
-        const short = pick.view === "all" && !pick.full && pick.group === "all" && !query;
+        const short = !pick.full && pick.group === "all" && !query;
         (short ? found.slice(0, 1) : found).forEach(([title, items]) => {
           const block = el("div", "ic-group");
           const head = el("h3", "", title);
           head.append(el("span", "ic-number", number(items.length)));
-          const grid = el("div", pick.view === "code" ? "ic-grid" : "ic-tiles");
+          const grid = el("div", "ic-tiles");
           block.append(head, grid);
           results.append(block);
           const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-          if (pick.view === "code") grid.append(...items.map(named));
-          else if (short) grid.append(...items.slice(0, columns * 8).map((item) => unnamed(title, item)));
+          if (short) grid.append(...items.slice(0, columns * 8).map((item) => unnamed(title, item)));
           else {
             /* The height it will have, so the scroll bar does not jump. */
             grid.style.minBlockSize = `${Math.ceil(items.length / columns) * 104 - 8}px`;
@@ -590,11 +593,15 @@
       function set(change) {
         Object.assign(state, change);
         show();
-        if ("size" in change || "mode" in change) library();
+        if ("size" in change || "mode" in change) {
+          library();
+          drawNames();
+        }
         if ("icon" in change) mark();
       }
 
-      const search = window.createInput({ type: "search", label: "Find an icon", placeholder: `Search ${number(total)} icons`, leadingIcon: "search" });
+      const search = window.createInput({ type: "search", placeholder: `Search ${number(total)} icons`, leadingIcon: "search" });
+      search.querySelector("input").setAttribute("aria-label", "Find an icon");
       search.querySelector("input").addEventListener("input", (event) => {
         state.query = event.target.value;
         library();
@@ -607,16 +614,24 @@
         pick.group = "all";
         filter.replaceChildren(window.createSelect({
           kind: "select", label: "Group", value: "all",
-          options: [{ value: "all", label: "All groups" }, ...VIEWS[pick.view].map(([name]) => ({ value: name, label: name }))],
+          options: [{ value: "all", label: "All groups" }, ...groups.map(([name]) => ({ value: name, label: name }))],
           onChange: (value) => { pick.group = value; library(); },
         }));
       }
-      const views = segment("Icons", [["all", "All icons"], ["code", "Used in code"]], "all", (value) => {
-        pick.view = value;
-        drawFilter();
-        library();
-      });
-      tools.append(field, filter, views, count);
+      tools.append(field, filter, count);
+
+      function drawNames() {
+        names.replaceChildren(...LIBRARY.map(([title, items]) => {
+          const block = el("div", "ic-group");
+          const head = el("h3", "", title);
+          head.append(el("span", "ic-number", number(items.length)));
+          const grid = el("div", "ic-grid");
+          grid.append(...items.map(named));
+          block.append(head, grid);
+          return block;
+        }));
+      }
+      drawNames();
 
       const libraryBlock = withId("set", section("All icons", "Every icon of the Hala DNA library, in the same groups as Figma. Press one to copy it or download it. Size and colour follow the choice above."));
       libraryBlock.append(tools, note, results, more, dock);
@@ -626,11 +641,11 @@
       function load() {
         more.replaceChildren();
         note.textContent = "Loading the icons…";
-        files.icons().then((groups) => {
-          groups.forEach(([from, items]) => items.forEach((icon) => drawings.set(`icon / ${from} / ${icon[0]}`, [from, icon, files.free(icon)])));
-          VIEWS.all = groups;
+        files.icons().then((loaded) => {
+          loaded.forEach(([from, items]) => items.forEach((icon) => drawings.set(`icon / ${from} / ${icon[0]}`, [from, icon, files.free(icon)])));
+          groups = loaded;
           note.textContent = "";
-          if (pick.view === "all") drawFilter();
+          drawFilter();
           library();
           if (pick.chosen) showDock();
         }).catch(() => {
@@ -785,7 +800,7 @@
 
       /* ---------- Code ---------- */
 
-      const code = section("Code", "The icon chosen above.");
+      const code = section("Code", "The name chosen below.");
       code.append(codeTab);
       const codeMoving = section("Animated icon", "Contactless, while the reader waits for a card.");
       codeMoving.append(animatedCode);
@@ -797,7 +812,16 @@
         ["Icon colour, a mode", "Ten modes, see Colours in Specs", "Default", css('tone: "default" | "secondary", or color'), css(".foregroundStyle()"), css("tint")],
         ["Animated, on the sets that move", "Off, On", "Off", css("animated: true | false"), css(".symbolEffect(isActive:)"), css("AnimatedImageVector")],
       ]));
-      panes.code.append(code, codeMoving, mapping);
+      const inCodeNames = withId("names", section("Names in code", "The everyday names. Press one to go to its code."));
+      inCodeNames.append(names);
+      const codeTitle = code.querySelector("h2");
+      codeTitle.tabIndex = -1;
+      names.addEventListener("click", (event) => {
+        if (!event.target.closest("button")) return;
+        code.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        codeTitle.focus({ preventScroll: true });
+      });
+      panes.code.append(code, inCodeNames, codeMoving, mapping);
 
       /* ---------- Specs ---------- */
 
@@ -896,6 +920,7 @@
 
       panes.changelog.append(changelog([
         ["2026-12-25", "Figma", "75 icons, such as Gear, House, Bug and Snowflake, are now as dark as the rest of their set. The code and the downloads have the same change."],
+        ["2026-12-25", "Docs", "The names in code are now in the Code tab. Press one to go to its code."],
         ["2026-12-25", "Docs", "The page shows every icon of the library, not only the names in the code. Press one to copy its name or its SVG, or to download it."],
         ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with real icons and measures every icon colour in both themes. The Code tab has a table from Figma properties to code."],
         ["2026-12-24", "Figma", "Two new icon colours: Info and Warning. There are ten now."],

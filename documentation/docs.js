@@ -8,7 +8,7 @@ function linkName(link) {
 }
 
 function catalogGroups() {
-  return [...document.querySelectorAll(".docs-group")].filter((group) => /^(All Components|Patterns)$/.test(group.querySelector(".docs-group-btn span")?.textContent.trim()));
+  return [...document.querySelectorAll(".docs-group")].filter((group) => ["components", "patterns"].includes(group.dataset.section));
 }
 
 catalogGroups().forEach((group) => {
@@ -151,7 +151,10 @@ const docsApp = document.querySelector(".docs-app");
 const stage = document.querySelector(".docs-stage");
 const sideButton = document.querySelector("[data-side-toggle]");
 const menuButton = document.querySelector("[data-menu]");
+const scrim = document.querySelector("[data-side-scrim]");
 const drawerSize = window.matchMedia("(max-width: 1055px)");
+const phoneSize = window.matchMedia("(max-width: 767px)");
+const modesInDrawer = window.matchMedia("(max-width: 639px)");
 
 function shellIcon(name) {
   const iconSet = window.halaIcons;
@@ -165,7 +168,7 @@ function shellIcon(name) {
 
 function labelSide() {
   const closed = docsApp.dataset.side === "closed";
-  const label = drawerSize.matches ? "Close menu" : closed ? "Expand sidebar" : "Collapse sidebar";
+  const label = closed ? "Expand sidebar" : "Collapse sidebar";
   sideButton.setAttribute("aria-label", label);
   sideButton.title = label;
 }
@@ -176,44 +179,90 @@ function setSide(closed) {
   else delete docsApp.dataset.side;
   saved.set(sideKey, closed ? "closed" : "open");
   labelSide();
-  if (!closed) document.querySelector(".docs-link[aria-current='page']")?.scrollIntoView({ block: "nearest" });
+  if (!closed) showCurrent("nearest");
+}
+
+function showCurrent(block) {
+  const current = document.querySelector(".docs-link[aria-current='page']");
+  current?.scrollIntoView({ block });
+  if (current && block === "center") showWholeRow(current);
+}
+
+/* The list starts with a whole row under the name that stays on top, never with a cut one. */
+function showWholeRow(current) {
+  const list = document.querySelector(".docs-nav");
+  const { top, bottom } = list.getBoundingClientRect();
+  const name = [...list.querySelectorAll(".docs-group-name")].find((item) => {
+    const box = item.getBoundingClientRect();
+    return getComputedStyle(item).position === "sticky" && box.top <= top && box.bottom > top;
+  });
+  if (!name) return;
+  const line = name.getBoundingClientRect().bottom;
+  const cut = [...list.querySelectorAll(".docs-link")].map((item) => item.getBoundingClientRect()).find((box) => box.top < line && box.bottom > line);
+  if (cut && current.getBoundingClientRect().bottom + line - cut.top <= bottom) list.scrollTop -= line - cut.top;
 }
 
 function setDrawer(open, focus) {
   if (side.classList.contains("is-open") === open) return;
   docsApp.dataset.motion = "drawer";
   side.classList.toggle("is-open", open);
+  scrim.dataset.open = String(open);
   menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  menuButton.title = open ? "Close menu" : "Open menu";
+  menuButton.setAttribute("aria-label", menuButton.title);
+  menuButton.replaceChildren(shellIcon(open ? "X" : "Menu") || "");
   stage.inert = open;
-  if (open) sideButton.focus();
-  else if (focus) menuButton.focus();
+  if (open) showCurrent("center");
+  if (focus) menuButton.focus();
 }
 
-sideButton.append(shellIcon("PanelLeft") || "");
-sideButton.addEventListener("click", () => {
-  if (drawerSize.matches) setDrawer(false, true);
-  else setSide(docsApp.dataset.side !== "closed");
+/* On a phone held upright the platform and the theme sit under the list of pages. On its side the header has room for them. */
+function placeModes() {
+  if (modesInDrawer.matches) side.append(docsModes);
+  else document.querySelector(".docs-top").append(docsModes);
+  Object.values(modeGroups).forEach((group) => { group.dataset.block = String(modesInDrawer.matches); });
+}
+placeModes();
+modesInDrawer.addEventListener("change", () => {
+  placeModes();
+  // The header has just changed its height, and an open search hangs under it.
+  if (menu.dataset.open === "true") placePop();
+  if (side.classList.contains("is-open")) showCurrent("center");
 });
-menuButton.addEventListener("click", () => setDrawer(!side.classList.contains("is-open"), true));
-document.querySelector("[data-side-scrim]").addEventListener("click", () => setDrawer(false, true));
+menuButton.append(shellIcon("Menu") || "");
+
+sideButton.append(shellIcon("PanelLeft") || "");
+sideButton.addEventListener("click", () => setSide(docsApp.dataset.side !== "closed"));
+menuButton.addEventListener("click", (event) => {
+  const open = !side.classList.contains("is-open");
+  setDrawer(open, true);
+  // Opened from the keyboard, the focus goes on to the open page in the list.
+  if (open && event.detail === 0) document.querySelector(".docs-link[aria-current='page']")?.focus({ preventScroll: true });
+});
+scrim.addEventListener("click", () => setDrawer(false, true));
 // The page that is already open changes no address, so the drawer closes on the click itself.
 side.addEventListener("click", (event) => {
   if (event.target.closest(".docs-link")) setDrawer(false, true);
 });
+document.querySelector(".docs-brand").addEventListener("click", () => setDrawer(false));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !event.defaultPrevented) setDrawer(false, true);
 });
 drawerSize.addEventListener("change", () => {
   // Each size moves only after its own button is pressed, so a resize never slides the side.
+  const open = side.classList.contains("is-open");
   setDrawer(false);
-  labelSide();
+  applySection(currentPage);
+  showCurrent("nearest");
+  if (open && menu.dataset.open !== "true") sideButton.focus();
 });
 labelSide();
 
 function applySection(pageId) {
   const section = sectionOf(pageId);
   groupsBySection.forEach((group) => {
-    group.hidden = group.dataset.section !== section;
+    /* The drawer has every section; beside the page, the tabs in the header choose one. */
+    group.hidden = !drawerSize.matches && group.dataset.section !== section;
   });
   sectionTabs.forEach((tab) => {
     if (tab.dataset.section === section) tab.setAttribute("aria-current", "page");
@@ -235,23 +284,15 @@ function show() {
   links.forEach((link) => {
     const value = link.getAttribute("href");
     const on = matched ? value === href : value === `#${route.page}`;
+    link.dataset.on = String(on);
     if (on) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
   const current = document.querySelector(".docs-link[aria-current='page']");
-  if (current && !current.hidden) {
-    const group = current.closest(".docs-group");
-    const toggle = group?.querySelector(".docs-group-btn");
-    const list = group?.querySelector(".docs-group-list");
-    if (toggle && list) {
-      toggle.setAttribute("aria-expanded", "true");
-      list.hidden = false;
-    }
-    current.scrollIntoView({ block: "nearest" });
-  }
+  current?.scrollIntoView({ block: "nearest" });
   query = "";
   input.value = "";
-  active = 0;
+  active = firstRow();
   closeFinder();
   placeFinder(page);
   buildPageNav(page, route.page, route.section);
@@ -277,18 +318,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
-}
-
-function searchIcon() {
-  const iconSet = window.halaIcons;
-  const node = iconSet && iconSet.icons && iconSet.icons.Search;
-  if (!node) return null;
-  const svg = iconSet.createElement(node);
-  svg.classList.add("hala-icon");
-  svg.dataset.icon = "search";
-  svg.style.strokeWidth = "var(--stroke-1-7)";
-  svg.setAttribute("aria-hidden", "true");
-  return svg;
 }
 
 function initials(title) {
@@ -358,11 +387,20 @@ function tokenTile(item) {
   return tile;
 }
 
-function copyToken(item) {
+let copiedSub;
+function copyToken(item, row) {
   const text = `var(${item.title})`;
-  const done = () => { statusNode.textContent = `Copied ${text}`; };
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
-  else done();
+  const say = (message) => {
+    statusNode.textContent = message;
+    if (!phoneSize.matches || !row) return;
+    /* A phone has no footer, so the row says it, one row at a time. */
+    if (copiedSub) copiedSub.node.textContent = copiedSub.text;
+    const node = row.querySelector(".command-menu-sub");
+    copiedSub = { node, text: node.textContent };
+    node.textContent = message;
+  };
+  const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("no clipboard"));
+  copied.then(() => say(`Copied ${text}`), () => say("The browser did not allow the copy"));
 }
 
 const finder = el("div", "docs-find");
@@ -372,44 +410,56 @@ finder.append(pageNav);
 let sectionWatcher;
 
 const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-const trigger = el("button", "docs-search");
-trigger.type = "button";
+const searchHint = "Search pages and tokens";
+const trigger = window.createSearchEntry({ placeholder: "Search" });
 trigger.setAttribute("aria-haspopup", "dialog");
 trigger.setAttribute("aria-expanded", "false");
 trigger.setAttribute("aria-controls", "docs-search-pop");
-trigger.setAttribute("aria-label", "Search pages and tokens");
-const triggerIcon = searchIcon();
-if (triggerIcon) trigger.append(triggerIcon);
-trigger.append(el("span", "docs-search-label", "Search"), el("span", "command-menu-kbd", mac ? "⌘K" : "Ctrl K"));
+trigger.setAttribute("aria-label", searchHint);
+trigger.querySelector(".command-menu-kbd").textContent = mac ? "⌘K" : "Ctrl K";
+/* The Search entry of the web top bar; on a phone, an Icon button. */
+const triggerParts = [...trigger.childNodes];
+function dressTrigger() {
+  trigger.className = `docs-search ${phoneSize.matches ? "nv-icon-btn" : "search-entry"}`;
+  trigger.replaceChildren(...(phoneSize.matches ? [shellIcon("SearchNormal") || ""] : triggerParts));
+  trigger.title = phoneSize.matches ? trigger.getAttribute("aria-label") : "";
+}
+dressTrigger();
+phoneSize.addEventListener("change", dressTrigger);
 document.querySelector("[data-search-slot]").append(trigger);
 
 const pop = el("div", "docs-search-pop");
 pop.id = "docs-search-pop";
 pop.hidden = true;
 pop.setAttribute("role", "dialog");
-pop.setAttribute("aria-label", "Search pages and tokens");
+pop.setAttribute("aria-label", searchHint);
 const menu = el("div", "command-menu");
 menu.dataset.variant = "web";
 menu.dataset.open = "false";
 menu.setAttribute("role", "search");
 const listId = "docs-find-list";
 const field = el("div", "command-menu-field");
-const icon = searchIcon();
+const icon = shellIcon("SearchNormal");
 if (icon) field.append(icon);
 const input = el("input", "command-menu-input");
 input.type = "text";
-input.placeholder = "Search pages, components and tokens";
+input.placeholder = searchHint;
 input.setAttribute("role", "combobox");
 input.setAttribute("aria-autocomplete", "list");
 input.setAttribute("aria-expanded", "false");
 input.setAttribute("aria-controls", listId);
-input.setAttribute("aria-label", "Search pages, components and tokens");
+input.setAttribute("aria-label", searchHint);
 input.autocomplete = "off";
 input.spellcheck = false;
 const clear = el("button", "command-menu-kbd", "ESC");
 clear.type = "button";
 clear.setAttribute("aria-label", "Clear search");
 field.append(input, clear);
+const bar = el("div", "command-menu-bar");
+const cancel = window.createButton({ label: "Cancel", variant: "ghost", size: "sm" });
+cancel.classList.add("command-menu-cancel");
+cancel.addEventListener("click", () => closeFinder(true));
+bar.append(field, cancel);
 const results = el("div", "command-menu-results");
 results.id = listId;
 results.setAttribute("role", "listbox");
@@ -423,14 +473,16 @@ const foot = el("div", "command-menu-foot");
 const statusNode = el("span", "command-menu-status");
 statusNode.setAttribute("role", "status");
 foot.append(statusNode);
-menu.append(field, results, foot);
+menu.append(bar, results, foot);
 pop.append(menu);
 document.body.append(pop);
 if (shellParts[0].dataset.theme) pop.dataset.theme = shellParts[0].dataset.theme;
 shellParts.push(pop);
 
 let query = "";
-let active = 0;
+/* As in the Command menu, only the web marks a row before an arrow key is pressed. */
+const firstRow = () => (phoneSize.matches ? -1 : 0);
+let active = firstRow();
 let shown = finderItems;
 
 function afterAnimation(node, done) {
@@ -465,10 +517,26 @@ function presence(node, open) {
   });
 }
 
+/* On a phone the search covers the whole page, so nothing behind it can be reached. */
+function coverPage(covered) {
+  shellParts.forEach((part) => { if (part !== pop) part.inert = covered; });
+  if (covered) pop.setAttribute("aria-modal", "true");
+  else pop.removeAttribute("aria-modal");
+}
+
 function placePop() {
   const box = trigger.getBoundingClientRect();
   const visible = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
   const narrow = window.matchMedia("(max-width: 1055px)").matches;
+  const phone = phoneSize.matches;
+  menu.dataset.variant = phone ? "mobile" : "web";
+  input.placeholder = phone ? "Search" : searchHint;
+  input.enterKeyHint = phone ? "search" : "";
+  coverPage(phone);
+  if (phone) {
+    pop.dataset.placement = "full";
+    return;
+  }
   if (!visible || narrow) {
     pop.dataset.placement = "sheet";
     pop.style.removeProperty("--docs-search-top");
@@ -492,6 +560,7 @@ function openFinder() {
   input.setAttribute("aria-expanded", "true");
   presence(pop, true);
   paintFinder();
+  results.scrollTop = 0;
   input.focus();
 }
 
@@ -503,8 +572,9 @@ function closeFinder(restore) {
   input.removeAttribute("aria-activedescendant");
   query = "";
   input.value = "";
-  active = 0;
+  active = firstRow();
   presence(pop, false);
+  coverPage(false);
   if (restore && wasOpen) trigger.focus();
 }
 
@@ -589,6 +659,11 @@ function buildPageNav(page, pageId, current) {
   headings.forEach((heading) => sectionWatcher.observe(heading));
 }
 
+/* On a phone a long value ends in …, so what a tap does comes first. */
+function tokenLine(item) {
+  return phoneSize.matches ? `Tap to copy · ${item.value}` : `${item.value} · Enter copies var()`;
+}
+
 function titleNode(title) {
   const node = el("span", "command-menu-title");
   const q = query.trim();
@@ -614,7 +689,7 @@ function paintFinder() {
     const alias = tokenAliases[bare] || bare;
     shown = shown.concat(tokenItems.filter((item) => item.title.slice(2).includes(alias) || item.value.toLowerCase() === q).slice(0, tokenLimit));
   }
-  if (active >= shown.length) active = 0;
+  if (active >= shown.length) active = firstRow();
   results.replaceChildren();
   if (!shown.length) {
     const empty = el("div", "command-menu-empty");
@@ -642,18 +717,20 @@ function paintFinder() {
     row.setAttribute("aria-selected", index === active ? "true" : "false");
     const tile = item.kind === "token" ? tokenTile(item) : el("span", "command-menu-tile", initials(item.title));
     const copy = el("span", "command-menu-copy");
-    copy.append(titleNode(item.title), el("span", "command-menu-sub", item.kind === "token" ? `${item.value} · Enter copies var()` : item.kind));
+    copy.append(titleNode(item.title), el("span", "command-menu-sub", item.kind === "token" ? tokenLine(item) : item.kind));
     row.append(tile, copy);
     row.addEventListener("mouseenter", () => {
+      if (phoneSize.matches) return;
       active = index;
       markActive(false);
     });
-    row.addEventListener("click", () => openItem(item));
+    row.addEventListener("click", () => openItem(item, row));
     results.lastElementChild.append(row);
   });
   statusNode.textContent = shown.length === 1 ? "1 result" : `${shown.length} results`;
   const current = results.querySelector('[aria-selected="true"]');
   if (current) input.setAttribute("aria-activedescendant", current.id);
+  else input.removeAttribute("aria-activedescendant");
 }
 
 function revealRow(row) {
@@ -673,9 +750,9 @@ function markActive(reveal) {
   });
 }
 
-function openItem(item) {
+function openItem(item, row) {
   if (item.kind === "token") {
-    copyToken(item);
+    copyToken(item, row);
     return;
   }
   closeFinder();
@@ -685,37 +762,38 @@ function openItem(item) {
 
 input.addEventListener("input", () => {
   query = input.value;
-  active = 0;
+  active = firstRow();
   paintFinder();
+  results.scrollTop = 0;
 });
 input.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     if (!shown.length) return;
     event.preventDefault();
-    active = event.key === "ArrowDown" ? (active + 1) % shown.length : (active - 1 + shown.length) % shown.length;
+    active = event.key === "ArrowDown" ? (active + 1) % shown.length : (Math.max(active, 0) - 1 + shown.length) % shown.length;
     markActive(true);
   } else if (event.key === "Enter") {
     if (!shown.length) return;
     event.preventDefault();
-    openItem(shown[active]);
-  } else if (event.key === "Escape") {
-    event.preventDefault();
-    if (query) {
-      query = "";
-      input.value = "";
-      active = 0;
-      paintFinder();
-    } else closeFinder(true);
+    const at = Math.max(active, 0);
+    openItem(shown[at], results.querySelectorAll(".command-menu-row")[at]);
   }
 });
-clear.addEventListener("click", () => {
+function clearOrClose() {
   if (query) {
     query = "";
     input.value = "";
-    active = 0;
+    active = firstRow();
     paintFinder();
+    results.scrollTop = 0;
     input.focus();
   } else closeFinder(true);
+}
+clear.addEventListener("click", clearOrClose);
+pop.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  clearOrClose();
 });
 trigger.addEventListener("click", () => {
   if (menu.dataset.open === "true") closeFinder(true);
@@ -731,19 +809,22 @@ document.addEventListener("pointerdown", (event) => {
   if (pop.contains(event.target) || trigger.contains(event.target)) return;
   closeFinder();
 });
+/* Tab out of the panel closes it, so it never stays open over the page. */
+document.addEventListener("focusin", (event) => {
+  if (menu.dataset.open !== "true" || pop.contains(event.target) || trigger.contains(event.target)) return;
+  closeFinder();
+});
 window.addEventListener("resize", () => {
   if (menu.dataset.open === "true") placePop();
 });
+phoneSize.addEventListener("change", () => {
+  active = firstRow();
+  if (menu.dataset.open !== "true") return;
+  placePop();
+  paintFinder();
+});
 pageNav.addEventListener("click", (event) => {
   if (event.target.closest("a")) closeFinder();
-});
-
-document.querySelectorAll(".docs-group-btn").forEach((button) => {
-  button.addEventListener("click", () => {
-    const open = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", open ? "true" : "false");
-    button.nextElementSibling.hidden = !open;
-  });
 });
 
 window.addEventListener("hashchange", show);

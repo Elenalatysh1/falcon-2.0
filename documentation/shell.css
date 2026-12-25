@@ -30,26 +30,15 @@ body.docs {
 }
 
 .docs-sections a {
-  display: flex;
-  align-items: center;
-  min-height: var(--size-sm);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  font-size: var(--docs-type-body-s-size);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.docs-sections a:hover {
-  background: var(--background-hover);
-  color: var(--text-primary);
-}
-
+/* The open section has the fill and the weight of the open Sidebar item. The green is on its label, because it has no icon. */
 .docs-sections a[aria-current="page"] {
   background: var(--background-selected);
   color: var(--text-selected);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .docs-brand:focus-visible {
@@ -57,18 +46,21 @@ body.docs {
   outline-offset: var(--space-4);
 }
 
-/* Inside: these sit in boxes that scroll, and a ring outside would be cut. */
-.docs-sections a:focus-visible,
-.docs-link:focus-visible,
-.docs-group-btn:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--stroke-focus) * -1);
-}
-
 .docs-top-search {
   flex: 1;
   min-width: 0;
   max-width: var(--size-command);
+}
+
+/* 44 to press around the 40 of the Search entry. */
+.docs-search.search-entry {
+  position: relative;
+}
+
+.docs-search.search-entry::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--space-40) - var(--target-web)) / 2 - var(--stroke-default)) 0;
 }
 
 .docs-modes {
@@ -113,24 +105,17 @@ body.docs {
   background: var(--background-primary);
 }
 
-/* The Sidebar's round button. It stays in place while the list scrolls. */
+/* The Sidebar's round button: an Icon button of 36. It stays in place while the list scrolls. */
 .docs-side-btn {
   position: absolute;
   z-index: 2;
   top: calc(var(--space-24) + (var(--size-control) - var(--size-icon-tile-default)) / 2);
   inset-inline-end: var(--space-16);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: var(--size-icon-tile-default);
   height: var(--size-icon-tile-default);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
   background: var(--background-primary);
   color: var(--text-secondary);
   --icon-secondary: currentColor;
-  cursor: pointer;
 }
 
 /* 44 to tap around the 36 circle. */
@@ -140,17 +125,9 @@ body.docs {
   inset: calc((var(--size-icon-tile-default) - var(--target-web)) / 2);
 }
 
-.docs-side-btn:hover {
-  background: var(--background-hover);
-}
-
 .docs-side-btn .hala-icon {
   width: var(--size-icon-inline);
   height: var(--size-icon-inline);
-}
-
-.docs-side-btn:focus-visible {
-  outline: var(--focus-ring);
 }
 
 .docs-scrim {
@@ -190,93 +167,32 @@ body.docs {
 }
 
 /* The name of the list stays on one line with the round button while the list scrolls. */
-.docs-group-btn {
+.docs-group .docs-group-name {
   position: sticky;
   z-index: 1;
   top: 0;
-  width: 100%;
-  min-height: var(--size-control);
   display: flex;
   align-items: center;
-  gap: var(--space-12);
-  padding: 0 var(--space-12);
-  border: 0;
-  border-radius: var(--radius-8);
+  min-height: var(--target-web);
+  padding-block: 0;
   background: var(--background-primary);
-  color: var(--text-secondary);
-  font-size: var(--docs-type-body-s-size);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  text-align: left;
-}
-
-.docs-group-btn:hover {
-  color: var(--text-primary);
-}
-
-.docs-chevron {
-  width: var(--space-8);
-  height: var(--space-8);
-  border-right: var(--stroke-default) solid currentColor;
-  border-bottom: var(--stroke-default) solid currentColor;
-  transform: rotate(45deg);
-  margin-top: calc(var(--space-4) * -1);
-}
-
-.docs-group-btn[aria-expanded="false"] .docs-chevron {
-  transform: rotate(-45deg);
-  margin-top: var(--space-4);
 }
 
 .docs-group-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-top: var(--space-8);
-}
-
-.docs-group-list[hidden] {
-  display: none;
-}
-
-.docs-sub {
-  margin: var(--space-12) 0 0;
-  padding: 0 var(--space-12);
-  font-size: var(--docs-type-caption-size);
-  color: var(--text-label);
 }
 
 .docs-link {
-  scroll-margin-top: calc(var(--size-control) + var(--space-8));
-  display: flex;
-  align-items: center;
-  min-height: var(--size-sm);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-8);
-  color: var(--text-secondary);
-  font-size: var(--docs-type-body-s-size);
+  flex: none;
+  box-sizing: border-box;
+  scroll-margin-top: calc(var(--target-web) + var(--space-8));
   text-decoration: none;
 }
 
-.docs-link[hidden],
 .docs-group[hidden] {
   display: none;
-}
-
-.docs-link:hover {
-  background: var(--background-hover);
-  color: var(--text-primary);
-}
-
-.docs-link[aria-current="page"] {
-  background: var(--background-selected);
-  color: var(--text-selected);
-  font-weight: var(--font-weight-medium);
-}
-
-.docs-menu:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--space-4);
 }
 
 /* Its own layer: nothing in a page rises above the side's round button or the drawer. */
@@ -319,54 +235,6 @@ body.docs {
   display: none;
 }
 
-.docs-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  width: 100%;
-  min-height: var(--target-web);
-  margin: 0;
-  padding: 0 var(--pad-input-x);
-  border: var(--stroke-default) solid var(--border-quiet);
-  border-radius: var(--radius-pill);
-  background: var(--background-canvas);
-  color: var(--text-tertiary);
-  font-size: var(--docs-type-body-s-size);
-  line-height: var(--type-body-small-line);
-  text-align: start;
-  cursor: pointer;
-  transition: transform var(--motion-instant), background-color var(--motion-instant), color var(--motion-instant);
-}
-
-.docs-search:hover {
-  background: var(--background-hover);
-  color: var(--text-secondary);
-}
-
-.docs-search:active {
-  transform: scale(var(--motion-press-scale));
-}
-
-.docs-search:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--space-4);
-}
-
-.docs-search .hala-icon {
-  width: var(--size-icon-inline);
-  height: var(--size-icon-inline);
-  flex: none;
-}
-
-.docs-search-label {
-  flex: 1;
-  min-width: 0;
-}
-
-.docs-search .command-menu-kbd {
-  flex: none;
-}
-
 .docs-search-pop {
   position: fixed;
   z-index: var(--z-overlay);
@@ -405,6 +273,30 @@ body.docs {
 
 .docs-search-pop[data-placement="sheet"] .command-menu {
   max-height: min(var(--size-command-stage), calc(100vh - var(--space-32)));
+}
+
+/* A phone: the search has the whole screen, with Cancel beside the field. */
+.docs-search-pop[data-placement="full"] {
+  inset: 0;
+  width: auto;
+  background: var(--background-primary);
+  transform-origin: top center;
+}
+
+.docs-search-pop[data-placement="full"] .command-menu {
+  max-height: none;
+}
+
+/* As in the Command menu, a phone has Cancel instead of the footer and its keys. The number of results is still read out. */
+.docs-search-pop .command-menu[data-variant="mobile"] .command-menu-foot {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.docs-search-pop .command-menu[data-variant="mobile"] :is(.command-menu-kbd, .command-menu-hint),
+.docs-search-pop .command-menu[data-variant="web"] .command-menu-cancel {
+  display: none;
 }
 
 .docs-search-pop[hidden] {
@@ -472,7 +364,7 @@ body.docs {
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1190px) {
   .docs-top {
     flex-wrap: wrap;
     row-gap: 0;
@@ -484,14 +376,16 @@ body.docs {
     width: 100%;
     margin-inline-start: 0;
     padding-block: var(--space-8);
-    overflow-x: auto;
   }
 }
 
+/* A tablet held upright and a phone: one row. The sections go to the drawer with the pages. */
 @media (max-width: 1055px) {
   .docs-top {
+    flex-wrap: nowrap;
     gap: var(--space-12);
-    padding-inline: var(--space-16);
+    padding-block: 0;
+    padding-inline: var(--space-8) var(--space-16);
   }
 
   .docs-top-search {
@@ -499,10 +393,14 @@ body.docs {
   }
 
   .docs-sections {
-    order: 4;
-    width: 100%;
-    overflow-x: auto;
-    padding-block: var(--space-8);
+    display: none;
+  }
+
+  .docs-modes {
+    order: 0;
+    width: auto;
+    margin-inline-start: auto;
+    padding-block: 0;
   }
 
   .docs-app {
@@ -515,6 +413,9 @@ body.docs {
     position: absolute;
     z-index: 2;
     inset: 0 auto 0 0;
+    /* The drawer of the Sidebar on phones: 86% wide, 320 at most. */
+    width: min(86%, calc(var(--space-40) * 8));
+    padding-block: var(--space-16);
     transform: translateX(-100%);
   }
 
@@ -542,38 +443,93 @@ body.docs {
 
   .docs-scrim {
     display: block;
-    position: absolute;
     z-index: 1;
-    inset: 0;
-    background: var(--overlay-scrim-drawer);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-drawer-exit) var(--ease-standard), visibility 0s linear var(--motion-drawer-exit);
   }
 
-  .docs-side.is-open + .docs-scrim {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity var(--motion-drawer) var(--ease-standard);
+  /* The Menu button opens and closes the drawer. */
+  .docs-side-btn {
+    display: none;
+  }
+
+  .docs-nav {
+    gap: var(--space-4);
+    width: auto;
+  }
+
+  .docs-group .docs-group-name {
+    display: block;
+    min-height: 0;
+    padding-block: var(--space-16) var(--icon-gap-inline);
   }
 
   .docs-menu {
-    display: flex;
-    align-items: center;
-    flex: none;
-    height: var(--size-sm);
-    padding: 0 var(--space-12);
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--background-canvas);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--docs-type-body-s-size);
-    cursor: pointer;
+    display: inline-flex;
+    margin-inline-end: calc(var(--space-8) * -1);
+  }
+}
+
+/* A short window, such as a phone on its side: the whole drawer scrolls. */
+@media (max-width: 1055px) and (max-height: 479px) {
+  .docs-side {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
-  .docs-menu:hover {
-    background: var(--background-hover);
+  .docs-nav {
+    flex: none;
+    overflow: visible;
+  }
+
+  .docs-group .docs-group-name {
+    position: static;
+  }
+}
+
+/* A phone: search is an icon that opens on the whole screen, the platform and the theme sit under the pages when it is upright. */
+@media (max-width: 767px) {
+  .docs-top {
+    padding-inline: var(--space-8);
+  }
+
+  .docs-top-search {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* A finger needs 44 px, the button is 36. */
+  .docs-search-pop .command-menu-cancel {
+    position: relative;
+  }
+
+  .docs-search-pop .command-menu-cancel::before {
+    content: "";
+    position: absolute;
+    inset: calc((100% - var(--target-web)) / 2) 0;
+  }
+
+  .docs-side .docs-modes {
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: var(--space-12) 0 0;
+    border-top: var(--stroke-default) solid var(--border-quiet);
+  }
+
+  .docs-side {
+    gap: var(--space-12);
+  }
+
+  .doc-page {
+    padding-top: var(--space-24);
+  }
+}
+
+/* A phone on its side: the text of the field stays over 16 px, because Safari zooms in on a smaller one. */
+@media (min-width: 600px) and (max-width: 767px) {
+  .docs-search-pop .command-menu[data-variant="mobile"] .command-menu-input {
+    font-size: var(--type-body-large-size);
+    line-height: var(--type-body-large-line);
   }
 }
 
