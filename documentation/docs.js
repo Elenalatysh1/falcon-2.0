@@ -78,12 +78,26 @@ let currentPage = "";
 const docsModes = document.querySelector("[data-modes]");
 const modeGroups = {};
 
+const shellParts = [...document.querySelectorAll(".docs-top, .docs-app")];
+const browserColor = document.querySelector('meta[name="theme-color"]');
+
+// What the browser shows round the page: its own bars, and the space behind a page pulled past its end.
+function paintBrowser() {
+  const color = getComputedStyle(shellParts[0]).backgroundColor;
+  document.body.style.backgroundColor = color;
+  if (browserColor) browserColor.content = color;
+}
+
 function applyModes(pageId) {
   currentPage = pageId;
   // Rebuilt pages carry .studio-page and follow the Light and Dark switch in every section.
   const themed = themedPages.has(pageId) || Boolean(document.querySelector(`.doc-page.studio-page[data-page="${CSS.escape(pageId)}"]`));
-  if (themed) scroll.dataset.theme = theme;
-  else delete scroll.dataset.theme;
+  // The header, the side and the search follow the page.
+  [scroll, ...shellParts].forEach((part) => {
+    if (themed) part.dataset.theme = theme;
+    else delete part.dataset.theme;
+  });
+  paintBrowser();
   if (docsPlatform === "web") delete scroll.dataset.platform;
   else scroll.dataset.platform = docsPlatform;
   if (themed && docsLang === "ar") {
@@ -130,16 +144,14 @@ function sectionOf(pageId) {
   return link ? link.closest(".docs-group").dataset.section : "get-started";
 }
 
-/* The side opens and closes like the Sidebar component. From 1056 it closes to a rail of the five sections;
-   below that it is a drawer that the Menu button opens. */
+/* The side opens and closes with the Sidebar's round button. From 1056 only that button stays when it is closed;
+   below that the side is a drawer that the Menu button opens. */
 const sideKey = "hala-dna-docs-side";
 const docsApp = document.querySelector(".docs-app");
 const stage = document.querySelector(".docs-stage");
 const sideButton = document.querySelector("[data-side-toggle]");
 const menuButton = document.querySelector("[data-menu]");
-const rail = document.querySelector("[data-rail]");
 const drawerSize = window.matchMedia("(max-width: 1055px)");
-const sectionIcons = { "get-started": "Home", foundations: "SlidersHorizontal", components: "LayoutDashboard", patterns: "LayoutHeaderCells", resources: "Documents" };
 
 function shellIcon(name) {
   const iconSet = window.halaIcons;
@@ -151,38 +163,18 @@ function shellIcon(name) {
   return svg;
 }
 
-const railItems = sectionTabs.map((tab) => {
-  const item = document.createElement("a");
-  item.className = "docs-rail-item";
-  item.href = tab.getAttribute("href");
-  item.dataset.section = tab.dataset.section;
-  item.dataset.tip = tab.textContent.trim();
-  item.setAttribute("aria-label", item.dataset.tip);
-  const glyph = shellIcon(sectionIcons[tab.dataset.section]);
-  if (glyph) item.append(glyph);
-  rail.append(item);
-  return item;
-});
-
 function labelSide() {
-  const closed = !drawerSize.matches && docsApp.dataset.side === "rail";
+  const closed = docsApp.dataset.side === "closed";
   const label = drawerSize.matches ? "Close menu" : closed ? "Expand sidebar" : "Collapse sidebar";
   sideButton.setAttribute("aria-label", label);
-  // Closed, the tooltip of the rail names it.
-  if (closed) {
-    sideButton.dataset.tip = label;
-    sideButton.removeAttribute("title");
-  } else {
-    delete sideButton.dataset.tip;
-    sideButton.title = label;
-  }
+  sideButton.title = label;
 }
 
-function setRail(closed) {
-  docsApp.dataset.motion = "rail";
-  if (closed) docsApp.dataset.side = "rail";
+function setSide(closed) {
+  docsApp.dataset.motion = "side";
+  if (closed) docsApp.dataset.side = "closed";
   else delete docsApp.dataset.side;
-  saved.set(sideKey, closed ? "rail" : "open");
+  saved.set(sideKey, closed ? "closed" : "open");
   labelSide();
   if (!closed) document.querySelector(".docs-link[aria-current='page']")?.scrollIntoView({ block: "nearest" });
 }
@@ -200,7 +192,7 @@ function setDrawer(open, focus) {
 sideButton.append(shellIcon("PanelLeft") || "");
 sideButton.addEventListener("click", () => {
   if (drawerSize.matches) setDrawer(false, true);
-  else setRail(docsApp.dataset.side !== "rail");
+  else setSide(docsApp.dataset.side !== "closed");
 });
 menuButton.addEventListener("click", () => setDrawer(!side.classList.contains("is-open"), true));
 document.querySelector("[data-side-scrim]").addEventListener("click", () => setDrawer(false, true));
@@ -226,10 +218,6 @@ function applySection(pageId) {
   sectionTabs.forEach((tab) => {
     if (tab.dataset.section === section) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
-  });
-  railItems.forEach((item) => {
-    if (item.dataset.section === section) item.setAttribute("aria-current", "true");
-    else item.removeAttribute("aria-current");
   });
 }
 
@@ -339,16 +327,21 @@ function readTokens() {
       });
     });
   });
-  const root = getComputedStyle(document.documentElement);
   return [...names].map((name) => ({
     group: "TOKENS",
     kind: "token",
     title: name,
-    value: root.getPropertyValue(name).trim(),
+    value: "",
   }));
 }
 
 const tokenItems = readTokens();
+
+// Read before the rows are drawn: a color has another value in Dark.
+function readValues() {
+  const look = getComputedStyle(pop);
+  tokenItems.forEach((item) => { item.value = look.getPropertyValue(item.title).trim(); });
+}
 const tokenLimit = 30;
 const tokenAliases = { green: "brand", hala: "brand", padding: "space", gap: "space", corner: "radius", font: "type" };
 
@@ -431,6 +424,8 @@ foot.append(statusNode);
 menu.append(field, results, foot);
 pop.append(menu);
 document.body.append(pop);
+if (shellParts[0].dataset.theme) pop.dataset.theme = shellParts[0].dataset.theme;
+shellParts.push(pop);
 
 let query = "";
 let active = 0;
@@ -612,6 +607,7 @@ function paintFinder() {
   const q = query.trim().toLowerCase();
   shown = finderItems.filter((item) => !q || item.title.toLowerCase().includes(q));
   if (q) {
+    readValues();
     const bare = q.replace(/^-+/, "");
     const alias = tokenAliases[bare] || bare;
     shown = shown.concat(tokenItems.filter((item) => item.title.slice(2).includes(alias) || item.value.toLowerCase() === q).slice(0, tokenLimit));

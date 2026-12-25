@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
   <base href="/documentation/">
   <title>Introduction · HALA DNA</title>
   <link rel="icon" type="image/png" sizes="16x16" href="../media/docs-logo/dna-16.png">
@@ -100,7 +101,7 @@
   <link rel="stylesheet" href="at-work.css?v=fin-1225">
   <link rel="stylesheet" href="getting-started.css?v=fin-1225">
   <link rel="stylesheet" href="studio.css?v=fin-1225">
-  <link rel="stylesheet" href="shell.css?v=side-1225">
+  <link rel="stylesheet" href="shell.css?v=shell-1225">
 </head>
 <body class="docs">
   <header class="docs-top">
@@ -121,12 +122,18 @@
   </header>
   <div class="docs-app">
     <script>
-      /* Before the first paint, so a side the reader closed does not open and close again on load. */
-      try { if (localStorage.getItem("hala-dna-docs-side") === "rail") document.currentScript.parentElement.dataset.side = "rail"; } catch (error) {}
+      /* Before the first paint: a side the reader closed does not open and close again, and a dark site does not flash white. */
+      try {
+        const app = document.currentScript.parentElement;
+        if (localStorage.getItem("hala-dna-docs-side") === "closed") app.dataset.side = "closed";
+        if (localStorage.getItem("hala-dna-docs-theme") === "dark") {
+          [app, app.previousElementSibling].forEach((part) => { part.dataset.theme = "dark"; });
+          document.querySelector('meta[name="theme-color"]').content = getComputedStyle(app).backgroundColor;
+        }
+      } catch (error) {}
     </script>
     <aside class="docs-side" id="docs-side">
       <button class="docs-side-btn" type="button" data-side-toggle></button>
-      <nav class="docs-rail" aria-label="Sections, closed sidebar" data-rail></nav>
       <nav class="docs-nav" aria-label="Documentation">
       <div class="docs-group" data-section="get-started">
         <button class="docs-group-btn" type="button" aria-expanded="true">
@@ -2356,6 +2363,6 @@
   <script src="introduction.js?v=fin-1225"></script>
   <script src="how-to-use.js?v=fin-1225"></script>
   <script src="figma-vs-code.js?v=fin-1225"></script>
-  <script src="docs.js?v=side-1225"></script>
+  <script src="docs.js?v=shell-1225"></script>
 </body>
 </html>
