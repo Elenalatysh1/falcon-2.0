@@ -42,6 +42,9 @@
     ["black", "Black", "#262626", "#404040", "#40B39A", "#FFFFFF"],
   ];
 
+  /* The Downloads page makes its logo files from the same versions. */
+  window.halaLogo = { COLOURS, SURFACES };
+
   /* ---------- Drawing ---------- */
 
   function mark(kind, height, colour, label = "") {
@@ -415,7 +418,7 @@
     page: "logo",
     group: ["Foundations", "#space"],
     title: "Logo",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     lede: "The Hala wordmark and the H symbol. Use the files as they are.",
     figma: `${FIGMA_FILE}?node-id=163-27`,
     source: `${REPO}/media`,
@@ -716,7 +719,10 @@
       const RATIOS = { green: "3.5:1 light, 5.0:1 dark", "on-green": "5.6:1", "on-ink": "17.1:1", "on-mint": "5.0:1", print: "17.1:1" };
       colourTable.append(table(["Colour", "Figma variables", "Contrast", "For"], COLOURS.map(([key, , , , tokens, use]) => [swatch(key), { text: tokens, code: true }, RATIOS[key], use])));
 
-      const files = withId("logo-files", section("Files to export", "SVG wherever the platform takes it."));
+      const files = withId("logo-files", section("Files to export", "SVG wherever the platform takes it. "));
+      const ready = el("a", "", "The wordmark, the symbol and the app icon are ready on the Downloads page.");
+      ready.href = "#downloads";
+      files.querySelector(".studio-sub").append(ready);
       files.append(table(["File", "Size", "Format", "Notes"], [
         ["hala-wordmark.svg", "Vector", "SVG", "Green. Other colours end in -dark-green, -white or -black"],
         ["hala-symbol.svg", "Vector", "SVG", "Green. Other colours end in -dark-green, -white or -black"],
@@ -782,6 +788,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-25", "Docs", "The logo files are ready to download, as SVG and PNG, on the Downloads page."],
         ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with the real logo and measures every colour. The Code tab has a table from Figma properties to code."],
         ["2026-12-23", "Figma", "The Sidebar and the web header on a phone use the written sizes: 22, 28 and 24. The Logos page says 22 px high for the smallest wordmark."],
         ["2026-12-23", "Code", "Navigation: the wordmark is 22 high in the open sidebar and 24 in a header. The closed sidebar has the symbol, 28 high. The smallest wordmark is 22 high."],

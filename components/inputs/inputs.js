@@ -20,7 +20,8 @@
  * The OTP words follow lang: "ar".
  *
  * createSelect({ kind, label, value, options, placeholder, limit, emptyTitle, emptyHint, emptyLabel, countLabel,
- *   helper, error, disabled, open, inline, clearLabel })
+ *   helper, error, disabled, open, inline, clearLabel, onChange })
+ *   onChange(value): kind "select" only, called when a person picks an option.
  *   combobox options: { value, label, code, initials, mark } — mark is a bank id or "contact" for a person.
  * createUpload({ state, title, browse, hint, file, progress, meta })
  *
@@ -1001,10 +1002,14 @@
             open = false;
           }
           paint();
+          if (kind === "select" && options.onChange) options.onChange(item.value);
         });
         optionList.append(option);
       });
       if (footer) menu.append(footer);
+      /* A menu with a set height scrolls: the active option stays in view. */
+      const marked = open && menu.scrollHeight > menu.clientHeight ? optionList.querySelector('[data-active="true"]') : null;
+      if (marked) menu.scrollTop = marked.offsetTop - (menu.clientHeight - marked.offsetHeight) / 2;
     }
 
     function move(step) {
@@ -1051,6 +1056,7 @@
               value = item.label;
               open = false;
               paint();
+              if (options.onChange) options.onChange(item.value);
             }
           }
         } else if (event.key === "Escape") {

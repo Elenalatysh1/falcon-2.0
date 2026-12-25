@@ -1,5 +1,5 @@
 /* Icons docs page. Load after studio.js.
-   LIBRARY lists the names in icons/api.js. MOTIONS lists the animated icons that the code has.
+   Every icon comes from icons/library.json. LIBRARY lists the everyday names in icons/api.js. MOTIONS lists the animated icons that the code has.
    Values are read from styles/foundations.css, so the page always shows what the code uses. */
 (function () {
   const studio = window.halaStudio;
@@ -20,7 +20,6 @@
     ["Business and content", [["Company", "company"], ["Shop", "shop"], ["Delivery", "delivery"], ["Product", "product"], ["Tag", "tag"], ["Calendar", "calendar"], ["Camera", "camera"], ["Image", "image"], ["Attachment", "attachment"], ["Email", "email"], ["Phone", "phone"], ["Chat", "chat"], ["Language", "language"], ["Support", "support"], ["24h support", "support-24"], ["Gift", "gift"], ["Sparkles", "sparkles"]]],
     ["Arrows", [["Back", "back"], ["Forward", "forward"], ["Expand", "expand"], ["Collapse", "collapse"], ["Next", "next"], ["Previous", "previous"], ["Sort", "sort"], ["Sidebar", "sidebar"]]],
   ];
-  const COUNT = LIBRARY.reduce((sum, [, items]) => sum + items.length, 0);
 
   /* key, name, icon, tile, use */
   const SIZES = [
@@ -342,7 +341,7 @@
     page: "icons",
     group: ["Foundations", "#space"],
     title: "Icons",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     lede: "One set for web, iOS and Android: rounded lines, one weight, two tones.",
     figma: `${FIGMA_FILE}?node-id=142-28`,
     source: `${REPO}/icons/api.js`,
@@ -392,66 +391,210 @@
         codeTab.refresh();
       }
 
-      /* ---------- The set ---------- */
+      /* ---------- The set: every icon of the library, from icons/library.json ---------- */
 
-      const results = el("div", "ic-groups");
-      const empty = el("p", "ic-note");
-      empty.setAttribute("role", "status");
-      const copied = el("span", "ic-copied");
-      copied.setAttribute("role", "status");
-      let copiedTimer = 0;
+      const files = window.halaFiles;
+      const { total } = window.halaDownloads.icons;
+      const number = (count) => count.toLocaleString("en-US");
+      const VIEWS = { all: [], code: LIBRARY };
+      const pick = { view: "all", group: "all", chosen: "", full: false };
+      const drawings = new Map();
 
-      function showCopied(name) {
-        copied.textContent = `Copied "${name}"`;
-        clearTimeout(copiedTimer);
-        copiedTimer = setTimeout(() => { copied.textContent = ""; }, 1500);
+      /* Name in Figma → its names in code. An icon with no everyday name has the name of its drawing. */
+      const inCode = new Map();
+      const addName = (figma, name) => inCode.set(figma, [...(inCode.get(figma) || []), name]);
+      LIBRARY.forEach(([, items]) => items.forEach(([, name]) => addName(iconSet.figmaName(name), name)));
+      iconSet.names().forEach((name) => { if (!inCode.has(iconSet.figmaName(name))) addName(iconSet.figmaName(name), name); });
+      const everyday = new Set(LIBRARY.flatMap(([, items]) => items.map(([, name]) => name)));
+
+      function drawFile(paths, size, mode) {
+        const svg = iconSet.createElement({ set: "hala", name: "", paths });
+        paths.forEach(([, , , opacity], at) => { if (opacity) svg.children[at].setAttribute("fill-opacity", opacity); });
+        svg.classList.add("hala-icon");
+        svg.dataset.size = size;
+        svg.setAttribute("aria-hidden", "true");
+        paint(svg, mode);
+        return svg;
       }
 
-      function library() {
-        const query = state.query.trim().toLowerCase();
-        const [, , , , , surface] = modeOf(state.mode);
-        let shown = 0;
-        results.replaceChildren();
-        LIBRARY.forEach(([title, items]) => {
-          const found = items.filter(([label, name]) => !query || [label, title, name, halaName(name)].join(" ").toLowerCase().includes(query));
-          if (!found.length) return;
-          shown += found.length;
-          const block = el("div", "ic-group");
-          const grid = el("div", "ic-grid");
-          found.forEach(([label, name]) => {
-            const button = el("button", "ic-cell");
-            button.type = "button";
-            button.dataset.name = name;
-            button.title = iconSet.figmaName(name);
-            button.setAttribute("aria-pressed", String(name === state.icon));
-            const well = el("span", "ic-well");
-            if (surface) well.style.background = `var(${surface})`;
-            well.append(draw(name, { size: state.size, mode: state.mode }));
-            const text = el("span", "ic-cell-text");
-            text.append(el("b", "", label), el("small", "", name));
-            button.append(well, text);
-            button.addEventListener("click", () => {
-              state.icon = name;
-              results.querySelectorAll(".ic-cell").forEach((cell) => cell.setAttribute("aria-pressed", String(cell.dataset.name === name)));
-              show();
-              navigator.clipboard?.writeText(name).then(() => showCopied(name), () => {});
-            });
-            grid.append(button);
-          });
-          block.append(el("h3", "", `${title}, ${found.length}`), grid);
-          results.append(block);
+      const results = el("div", "ic-groups");
+      const note = el("p", "ic-note");
+      const count = el("p", "ic-count");
+      count.setAttribute("role", "status");
+      const more = el("div", "ic-more");
+      const dock = el("div", "ic-dock");
+      dock.setAttribute("role", "group");
+      dock.setAttribute("aria-label", "The chosen icon");
+      dock.hidden = true;
+
+      function showDock() {
+        const [from, [name, , id, paths], free] = drawings.get(pick.chosen);
+        const codeNames = inCode.get(pick.chosen);
+        const well = el("span", "ic-dock-well");
+        well.append(drawFile(paths, "feature", "default"));
+        const text = el("span", "ic-dock-text");
+        /* The line under the name also says what was copied, so the buttons never move. */
+        const about = codeNames ? `${from}. In code: ${codeNames.join(", ")}` : from;
+        const said = el("small", "", about);
+        said.setAttribute("role", "status");
+        text.append(el("b", "", name), said);
+        let timer = 0;
+        const say = (message) => {
+          said.textContent = message;
+          clearTimeout(timer);
+          timer = setTimeout(() => { said.textContent = about; }, 2000);
+        };
+        const button = (label, icon, variant, press) => {
+          const node = window.createButton({ label, variant, size: "sm", icon });
+          node.addEventListener("click", press);
+          return node;
+        };
+        const copy = (value, message) => (navigator.clipboard ? navigator.clipboard.writeText(value) : Promise.reject(new Error("no clipboard"))).then(() => say(message), () => say("The browser did not allow the copy"));
+        const copyName = codeNames?.includes(state.icon) ? state.icon : codeNames?.[0] || name;
+        const actions = el("div", "ic-dock-actions");
+        if (!free) actions.append(el("span", "ic-dock-note", "This file comes from Figma only"));
+        actions.append(button("Copy name", "copy", "secondary", () => copy(copyName, `Copied "${copyName}"`)));
+        if (free) {
+          actions.append(
+            button("Copy SVG", "copy", "secondary", () => copy(files.iconSvg(paths, true), "Copied the SVG")),
+            button("Download SVG", "download", "primary", () => files.save(`${name}.svg`, files.iconSvg(paths), "image/svg+xml")),
+          );
+        } else {
+          const link = el("a", "ic-dock-link");
+          link.href = `${FIGMA_FILE}?node-id=${id.replace(":", "-")}`;
+          link.target = "_blank";
+          link.rel = "noopener";
+          const open = window.createButton({ label: "Open in Figma", variant: "primary", size: "sm", icon: "open-link" });
+          open.tabIndex = -1;
+          link.append(open);
+          actions.append(link);
+        }
+        const close = window.createButton({ label: "Close", ariaLabel: "Close", variant: "ghost", size: "sm", icon: "close", iconOnly: true });
+        close.addEventListener("click", () => {
+          const from = results.querySelector('[aria-pressed="true"]');
+          pick.chosen = "";
+          dock.hidden = true;
+          mark();
+          from?.focus({ preventScroll: true });
         });
-        empty.textContent = shown ? "" : `No icon matches "${state.query}". Look on the Icons page in Figma, then ask design to add it to the code.`;
+        close.classList.add("ic-dock-close");
+        dock.replaceChildren(well, text, actions, close);
+        dock.hidden = false;
+      }
+
+      /* In All icons the chosen drawing is marked. In Used in code two names can share a drawing, so the name is marked. */
+      const isChosen = ({ dataset }) => (dataset.name ? dataset.name === state.icon : dataset.figma === pick.chosen);
+      const mark = () => results.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(isChosen(button))));
+
+      function choosePart(figma, name) {
+        pick.chosen = figma;
+        if (name) state.icon = name;
+        else {
+          const known = (inCode.get(figma) || []).filter((item) => everyday.has(item));
+          if (known.length && !known.includes(state.icon)) state.icon = known[0];
+        }
+        show();
+        mark();
+        if (drawings.has(figma)) showDock();
+      }
+
+      function iconButton(figma, name, glyph, ...text) {
+        const button = el("button", name ? "ic-cell" : "ic-tile");
+        button.type = "button";
+        button.title = figma;
+        button.dataset.figma = figma;
+        if (name) button.dataset.name = name;
+        const well = el("span", "ic-well");
+        const surface = modeOf(state.mode)[5];
+        if (surface) well.style.background = `var(${surface})`;
+        well.append(glyph);
+        button.append(well, ...text);
+        button.setAttribute("aria-pressed", String(isChosen(button)));
+        button.addEventListener("click", () => choosePart(figma, name));
+        return button;
+      }
+      const unnamed = (from, [name, , , paths]) => iconButton(`icon / ${from} / ${name}`, "", drawFile(paths, state.size, state.mode), el("span", "ic-tile-name", name));
+      function named([label, name]) {
+        const text = el("span", "ic-cell-text");
+        text.append(el("b", "", label), el("small", "", name));
+        return iconButton(iconSet.figmaName(name), name, draw(name, { size: state.size, mode: state.mode }), text);
+      }
+
+      /* A group far down the page is drawn when it comes near. */
+      const near = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        near.unobserve(entry.target);
+        entry.target.fill();
+      }), { root: scroll, rootMargin: "800px" });
+
+      const searchText = (title, item) => {
+        if (pick.view === "code") return [title, ...item, iconSet.figmaName(item[1])];
+        const figma = `icon / ${title} / ${item[0]}`;
+        return [title, item[0], ...(inCode.get(figma) || []), ...(inCode.get(figma) || []).map(labelIn)];
+      };
+      const labelIn = (name) => (everyday.has(name) ? labelOf(name) : "");
+      const plain = (text) => text.toLowerCase().replace(/[-\s]+/g, " ").trim();
+
+      function library() {
+        const groups = VIEWS[pick.view];
+        near.disconnect();
+        results.replaceChildren();
+        more.replaceChildren();
+        if (!groups.length) return;
+        const query = plain(state.query);
+        const found = groups
+          .filter(([title]) => pick.group === "all" || pick.group === title)
+          .map(([title, items]) => [title, items.filter((item) => !query || searchText(title, item).some((text) => plain(text).includes(query)))])
+          .filter(([, items]) => items.length);
+        const shown = found.reduce((sum, [, items]) => sum + items.length, 0);
+        count.textContent = `${number(shown)} ${pick.view === "code" ? "names" : shown === 1 ? "icon" : "icons"}`;
+        note.textContent = shown ? "" : `No icon matches "${state.query}". Ask design to add it to the library.`;
+
+        /* The page opens with the first rows, so the rest of the page stays close. */
+        const short = pick.view === "all" && !pick.full && pick.group === "all" && !query;
+        (short ? found.slice(0, 1) : found).forEach(([title, items]) => {
+          const block = el("div", "ic-group");
+          const head = el("h3", "", title);
+          head.append(el("span", "ic-number", number(items.length)));
+          const grid = el("div", pick.view === "code" ? "ic-grid" : "ic-tiles");
+          block.append(head, grid);
+          results.append(block);
+          const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+          if (pick.view === "code") grid.append(...items.map(named));
+          else if (short) grid.append(...items.slice(0, columns * 8).map((item) => unnamed(title, item)));
+          else {
+            /* The height it will have, so the scroll bar does not jump. */
+            grid.style.minBlockSize = `${Math.ceil(items.length / columns) * 104 - 8}px`;
+            grid.fill = () => {
+              if (grid.children.length) return;
+              grid.style.minBlockSize = "";
+              grid.append(...items.map((item) => unnamed(title, item)));
+            };
+            near.observe(grid);
+          }
+        });
+        if (short) {
+          const all = window.createButton({ label: `Show all ${number(total)} icons`, variant: "secondary", size: "md" });
+          all.addEventListener("click", () => {
+            const last = results.querySelectorAll(".ic-tile").length;
+            pick.full = true;
+            library();
+            /* The focus goes to the first icon that was not there before. */
+            results.querySelector(".ic-tiles")?.fill?.();
+            results.querySelectorAll(".ic-tile")[last]?.focus({ preventScroll: true });
+          });
+          more.append(all);
+        }
       }
 
       function set(change) {
         Object.assign(state, change);
         show();
         if ("size" in change || "mode" in change) library();
-        if ("icon" in change) results.querySelectorAll(".ic-cell").forEach((cell) => cell.setAttribute("aria-pressed", String(cell.dataset.name === state.icon)));
+        if ("icon" in change) mark();
       }
 
-      const search = window.createInput({ type: "search", label: "Find an icon", placeholder: "Search by name", leadingIcon: "search" });
+      const search = window.createInput({ type: "search", label: "Find an icon", placeholder: `Search ${number(total)} icons`, leadingIcon: "search" });
       search.querySelector("input").addEventListener("input", (event) => {
         state.query = event.target.value;
         library();
@@ -459,10 +602,50 @@
       const tools = el("div", "ic-tools");
       const field = el("div", "ic-search");
       field.append(search);
-      tools.append(field, copied);
+      const filter = el("div", "ic-filter");
+      function drawFilter() {
+        pick.group = "all";
+        filter.replaceChildren(window.createSelect({
+          kind: "select", label: "Group", value: "all",
+          options: [{ value: "all", label: "All groups" }, ...VIEWS[pick.view].map(([name]) => ({ value: name, label: name }))],
+          onChange: (value) => { pick.group = value; library(); },
+        }));
+      }
+      const views = segment("Icons", [["all", "All icons"], ["code", "Used in code"]], "all", (value) => {
+        pick.view = value;
+        drawFilter();
+        library();
+      });
+      tools.append(field, filter, views, count);
 
-      const libraryBlock = withId("set", section(`The set, ${COUNT} names`, "Press an icon to copy its name. Size and colour follow the choice above."));
-      libraryBlock.append(tools, empty, results);
+      const libraryBlock = withId("set", section("All icons", "Every icon of the Hala DNA library, in the same groups as Figma. Press one to copy it or download it. Size and colour follow the choice above."));
+      libraryBlock.append(tools, note, results, more, dock);
+      drawFilter();
+
+      /* The file is large, so it loads when the page opens and not with the site. */
+      function load() {
+        more.replaceChildren();
+        note.textContent = "Loading the icons…";
+        files.icons().then((groups) => {
+          groups.forEach(([from, items]) => items.forEach((icon) => drawings.set(`icon / ${from} / ${icon[0]}`, [from, icon, files.free(icon)])));
+          VIEWS.all = groups;
+          note.textContent = "";
+          if (pick.view === "all") drawFilter();
+          library();
+          if (pick.chosen) showDock();
+        }).catch(() => {
+          note.textContent = "The icons did not load. Check your connection and try again.";
+          const again = window.createButton({ label: "Try again", variant: "secondary", size: "sm", icon: "refresh" });
+          again.addEventListener("click", load);
+          more.replaceChildren(again);
+        });
+      }
+      const opened = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        opened.disconnect();
+        load();
+      });
+      opened.observe(document.querySelector('[data-page="icons"]'));
 
       /* ---------- Overview ---------- */
 
@@ -589,9 +772,14 @@
           ["Never", "To decorate, or on more than one icon at a time."],
         ]),
         rows("A new icon", "Every icon comes from the Icons page in Figma.", [
-          ["Look first", "Search the Icons page in Figma. It has many more icons than the code."],
+          ["Look first", "Search the set in the Overview tab. It has every icon of the library."],
           ["Ask design", "If nothing fits, design draws it on the same grid with the same line."],
           ["Bring it to the code", "Export it into icons/source, add its name in icons/build.mjs and run npm run build:icons. The build stops when a drawing differs from Figma."],
+        ]),
+        rows("A file of an icon", "Press an icon in the set, or take them all from the Downloads page.", [
+          ["Download SVG", "A file with the two colours of Light, the same as an export from Figma. For iOS, Android and design tools."],
+          ["Copy SVG", "Code for a web page. It takes the colour of the text around it."],
+          ["From Figma only", "Some icons are from Iconsax. Their licence lets us use them in Hala products, but not offer the files here."],
         ]),
       );
 
@@ -707,6 +895,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-25", "Docs", "The page shows every icon of the library, not only the names in the code. Press one to copy its name or its SVG, or to download it."],
         ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with real icons and measures every icon colour in both themes. The Code tab has a table from Figma properties to code."],
         ["2026-12-24", "Figma", "Two new icon colours: Info and Warning. There are ten now."],
         ["2026-12-24", "Code", "Bar chart, Email, Forward and Share are now the Figma drawings."],
@@ -725,7 +914,6 @@
         show();
       });
       show();
-      library();
     },
   });
 })();

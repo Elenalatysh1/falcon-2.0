@@ -53,6 +53,14 @@ setAnimated(wifi, isWaiting); // stopping finishes the current loop
 2. Export its paths and checksum into `icons/source/` (a new `batch-N.json` and a line in `sums.json`).
 3. Map the HALA DNA name in `catalog` in `icons/build.mjs`, then run `npm run build:icons`. The build fails if a path does not match Figma.
 
+## Every icon of the library
+
+`icons/library.json` holds all the icons of the Figma page, by group, with the Figma name, the source and the node id. The docs show it on the Icons page and make the download files from it. It is data for the docs: a product still draws icons with `icon()`.
+
+- Each icon has a source: `gravity` (Gravity UI, MIT), `lucide` (ISC) or `iconsax`. The licences are in `icons/LICENSES.txt`.
+- Never offer the file of an `iconsax` icon for download. Its licence allows use inside a Hala product only. `halaFiles.free(icon)` in `documentation/files.js` answers this.
+- When an icon, an illustration, the logo or a token changes, run `npm run build:downloads -- "What changed."`. It gives the changed files a new version and adds the line to What's new on the Downloads page. Without a sentence it only checks.
+
 ## React
 
 When a component is React, wrap `icon()` once in a `HalaIcon` component with `name`, `size`, and `tone` props. Do not add `lucide-react` for Hala icons.

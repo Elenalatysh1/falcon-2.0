@@ -311,6 +311,8 @@ const finderItems = groupsBySection.flatMap((group) => {
     kind,
     title: linkName(link),
     href: link.getAttribute("href"),
+    /* Other words people type for this page. */
+    words: link.dataset.words || "",
   }));
 });
 
@@ -605,7 +607,7 @@ function titleNode(title) {
 
 function paintFinder() {
   const q = query.trim().toLowerCase();
-  shown = finderItems.filter((item) => !q || item.title.toLowerCase().includes(q));
+  shown = finderItems.filter((item) => !q || item.title.toLowerCase().includes(q) || (q.length > 2 && item.words.includes(q)));
   if (q) {
     readValues();
     const bare = q.replace(/^-+/, "");

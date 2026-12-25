@@ -2511,7 +2511,7 @@
   build({
     page: "dropdown",
     title: "Drop down",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=777-37303`,
     source: `${REPO}/components/inputs`,
     fill(panes, api) {
@@ -2659,7 +2659,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Code", "A disabled Multi fades its tags too, and the tags mirror in Arabic. The code follows every choice."],
+      [["2026-12-25", "Code", "A select tells the page what was picked, with onChange. In a long menu that scrolls, the option in focus stays in view."],
+        ["2026-12-24", "Code", "A disabled Multi fades its tags too, and the tags mirror in Arabic. The code follows every choice."],
         ["2026-12-24", "Docs", "The contact list shows four different contacts."],
        ["2026-12-24", "Docs", "Every kind now sits in its place in a whole screen: Send money, Add beneficiary and Sales. On the phone the menu opens in a bottom sheet."],
        ["2026-12-24", "Docs", "The Accessibility tab shows the real field and menu for every rule. Do and Don't are drawn, Usage says what each state means and shows Arabic states, the code table has the defaults and the iOS and Android names, and Specs says what matches Figma."],

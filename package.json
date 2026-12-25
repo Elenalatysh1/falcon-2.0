@@ -5,7 +5,8 @@
   "type": "module",
   "description": "HALA DNA design system",
   "scripts": {
-    "build:icons": "node icons/build.mjs"
+    "build:icons": "node icons/build.mjs",
+    "build:downloads": "node scripts/downloads.mjs"
   },
   "devDependencies": {
     "lucide": "0.453.0"
