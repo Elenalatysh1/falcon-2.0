@@ -63,12 +63,12 @@
   const row = (lang, state, extra) => createFileRow({ lang, state, ...extra });
   const ROWS = {
     en: {
-      uploading: { name: "Contract-signed-final-v3.pdf", meta: "2.1 MB · 3 s left", progress: 64 },
+      uploading: { name: "Contract-signed-final-v3.pdf", meta: "2.1 MB · 3 s left", progress: 60 },
       uploaded: { name: "Invoice-2041-Olaya.pdf", meta: "1.2 MB · Uploaded" },
       failed: { name: "Delivery-note-scan.jpg", type: "jpg", meta: "Too large · 14.2 MB. Max 10 MB." },
     },
     ar: {
-      uploading: { name: "Contract-signed-final-v3.pdf", meta: "2.1 ميجابايت · بقي 3 ث", progress: 64 },
+      uploading: { name: "Contract-signed-final-v3.pdf", meta: "2.1 ميجابايت · بقي 3 ث", progress: 60 },
       uploaded: { name: "Invoice-2041-Olaya.pdf", meta: "1.2 ميجابايت · تم الرفع" },
       failed: { name: "Delivery-note-scan.jpg", type: "jpg", meta: "كبير جداً · 14.2 ميجابايت. الحد 10 ميجابايت." },
     },
@@ -133,13 +133,13 @@
     const form = el("div", "upl-stack");
     form.append(
       createDropzone({ size: "compact", ...COMPACT[0][1] }),
-      row("en", "uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left", progress: 64 }),
+      row("en", "uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left", progress: 60 }),
       row("en", "uploaded", { name: "CR-2346041544.pdf", meta: "2.1 MB · Uploaded" }),
     );
     const logos = el("div", "upl-stack");
     logos.append(
       createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.ar }),
-      row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 64, preview: true }),
+      row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 60, preview: true }),
       row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: true }),
       row("ar", "failed", { type: "png", name: "noor-logo-large.png", meta: "كبير جداً · الحد 10 ميجابايت." }),
     );
@@ -294,7 +294,7 @@
       const list = el("div", "upl-stack");
       list.append(
         createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.en }),
-        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 64, preview: true }),
+        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 60, preview: true }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: true }),
         createFileRow({ type: "png", name: "noor-logo-large.png", meta: "Too large · Max 10 MB.", state: "failed" }),
       );

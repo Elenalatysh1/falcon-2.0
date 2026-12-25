@@ -8097,7 +8097,7 @@
     web: {
       dropzone: () => `createDropzone({ state: "${now()}", ${CODE.dropzone[now()]}${now() === "disabled" ? "" : "onFiles: (files) => upload(files) "}});`,
       compact: () => `createDropzone({ size: "compact", ${CODE.compact[now()]} });`,
-      row: () => `createFileRow({ name: "CR-2346041544.pdf", meta: "${CODE.row[now()]}", state: "${now()}"${now() === "uploading" ? ", progress: 64" : ""} });`,
+      row: () => `createFileRow({ name: "CR-2346041544.pdf", meta: "${CODE.row[now()]}", state: "${now()}"${now() === "uploading" ? ", progress: 60" : ""} });`,
       slot: () => `createDocumentSlot({ title: "Owner ID / Iqama", detail: "${CODE.slot[now()]}", status: "${now()}"${now() === "uploading" ? ", progress: 64" : ""} });`,
       stat: () => `createImportStat({ tone: "${now()}", count: ${CODE.stat[now()][0]}, label: "${CODE.stat[now()][1]}" });`,
     }[state.part](),
@@ -8142,7 +8142,7 @@
   build({
     page: "file-upload",
     title: "File upload",
-    updated: "25 Dec 2026",
+    updated: "26 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4147-14`,
     source: `${REPO}/components/upload`,
     fill(panes, api) {
@@ -8224,7 +8224,8 @@
         ["Dropzone", "Size", "Full, Compact", "Full", code("size: full | compact"), code("size:"), code("size =")],
         ["Dropzone", "State", "Default, Drag over, Error, Disabled", "Default", code("state: default | drag | error | disabled"), code("state:"), code("state =")],
         ["File row", "File name", "Text", "Contract-signed-final-v3.pdf", code("createFileRow({ name })"), code("name:"), code("name =")],
-        ["File row", "Progress", "Text", "64%", code("progress: 64"), code("progress:"), code("progress =")],
+        ["File row", "Progress", "Text, English and Arabic", "60%", code("progress: 60"), code("progress:"), code("progress =")],
+        ["File row", "Bar → Value", "0 to 100, in tens", "60", "The same progress", "The same progress", "The same progress"],
         ["File row", "Meta", "Text, English and Arabic", "2.1 MB · 3 s left", code("meta"), text.ios, text.android],
         ["File row", "Show image preview", "On, Off", "Off", code("preview: true"), code("showPreview:"), code("showPreview =")],
         ["File row", "State", "Uploading, Uploaded, Failed", "Uploading", code("state: uploading | uploaded | failed"), code("state:"), code("state =")],
@@ -8272,7 +8273,7 @@
         ["Focus (web)", "Tab reaches Browse files, or the whole Compact dropzone. Enter or Space opens the file chooser.",
           [[focused, "Focus ring", "2 px, always visible"]], { stack: true }],
         ["Progress", "The bar has the role progressbar, the name of the file and its value. The check mark is read as Uploaded.",
-          [[rowNode("uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left" }), "Screen readers say", "“VAT-certificate.pdf, 64%”"],
+          [[rowNode("uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left" }), "Screen readers say", "“VAT-certificate.pdf, 60%”"],
             [rowNode("uploaded", { name: "VAT-certificate.pdf", meta: "0.8 MB · Uploaded" }), "Check mark", "“Uploaded”"]], { stack: true }],
         ["Errors", "A failed file stays in the list with the reason and Try again. The words say what went wrong, so red is never the only sign.",
           [[rowNode("failed", { name: "Delivery-note.jpg", type: "jpg", meta: "Too large. Max 10 MB." }), "Failed file", "Reason and Try again"],
@@ -8295,7 +8296,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-25", "Code", "The icon tile of a dropzone can be seen on its grey or green fill: it is white, and near black in Dark. While a file moves over the dropzone, the look stays steady. Same tile in Figma."],
+      [["2026-12-26", "Figma", "The bar in an uploading File row is our Progress bar, so it shows the right percentage at any width. In Figma, pick the Value under Bar and type the same number in Progress. In code, progress sets both. The samples show 60%."],
+        ["2026-12-25", "Code", "The icon tile of a dropzone can be seen on its grey or green fill: it is white, and near black in Dark. While a file moves over the dropzone, the look stays steady. Same tile in Figma."],
         ["2026-12-25", "Code", "Arabic hints start with an Arabic word, so they read from right to left. Same change in Figma."],
         ["2026-12-25", "Figma", "The reason on a failed file wraps, so it never runs under Try again, and the Arabic hint stays inside its dropzone. The code already did both."],
         ["2026-12-25", "Code", "In a dropzone with an error the warning triangle and its tile are red, in both sizes, like a rejected document. Same change in Figma."],

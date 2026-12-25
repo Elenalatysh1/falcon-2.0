@@ -1628,7 +1628,7 @@
     const all = full && value === "disabled";
     const now = full ? value : "default";
     const drop = window.createDropzone({ lang, state: now, ...(app && now === "default" ? t.app.full : t.full[now]) });
-    const first = row("cr", full ? {} : { state: value, meta: t.row[value], progress: 64 });
+    const first = row("cr", full ? {} : { state: value, meta: t.row[value], progress: 60 });
     const rows = [first, row("vat"), ...(all ? [row("address"), row("bank"), row("owner")] : [])];
     aim(full ? drop : first);
     return step([files(drop, ...(all ? [] : [el("p", "scr-note", t.added(full || value === "uploaded" ? 2 : 1))]), ...rows)], all);

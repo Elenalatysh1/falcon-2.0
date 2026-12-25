@@ -146,7 +146,7 @@
   }
 
   function createFileRow(options = {}) {
-    const { state = "uploaded", lang = "en", progress = 64 } = options;
+    const { state = "uploaded", lang = "en", progress = 60 } = options;
     const t = COPY[lang];
     const row = direction(el("div", "upl-row"), lang);
     row.dataset.state = state;
