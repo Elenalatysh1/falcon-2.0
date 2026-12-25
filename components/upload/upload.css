@@ -46,6 +46,9 @@
 .upl-drop[data-size="compact"] .upl-copy { align-items: flex-start; }
 .upl-drop[data-size="compact"] .upl-tile { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); }
 .upl-drop[data-size="compact"] .upl-title { font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
+/* The dropzone has a grey or green fill, so its tile is the page colour. */
+.upl-drop[data-size="full"][data-state="default"] .upl-tile,
+.upl-drop[data-state="drag"] .upl-tile { background: var(--background-primary); }
 .upl-drop[role="button"] { cursor: pointer; }
 .upl-drop[role="button"]:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-4); }
 

@@ -1576,13 +1576,13 @@
     ar: {
       app: { full: { title: "أضف صوراً أو ملفات", browse: "اختر الملفات" }, compact: { title: "أضف السجل التجاري" } },
       full: { drag: { title: "أفلت الملف لرفعه" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG أو PNG." }, disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." } },
-      compact: { default: { title: "أفلت السجل التجاري أو تصفّح", hint: "PDF أو JPG · حتى 10 ميجابايت" }, drag: { title: "أفلت السجل التجاري لرفعه", hint: "PDF أو JPG · حتى 10 ميجابايت" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." }, disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." } },
+      compact: { default: { title: "أفلت السجل التجاري أو تصفّح", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." }, disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." } },
       names: { cr: "السجل التجاري", vat: "شهادة ضريبة القيمة المضافة", address: "العنوان الوطني", bank: "خطاب البنك (الآيبان)", owner: "هوية المالك / الإقامة" },
       uploaded: (size) => `${size} ميجابايت · تم الرفع`, added: (n) => `تمت إضافة ${n} من 5 ملفات`, sent: (n) => `تم إرسال ${n} من 5`,
       row: { uploading: "2.1 ميجابايت · بقي 3 ث", uploaded: "2.1 ميجابايت · تم الرفع", failed: "كبير جداً · 14.2 ميجابايت. الحد 10 ميجابايت." },
       approved: (file, size) => `قُبل 12 أكتوبر · ${size} ميجابايت · ${file}`, review: (file, size) => `عادةً خلال يوم عمل · ${size} ميجابايت · ${file}`,
       short: { approved: "قُبل 12 أكتوبر", review: "عادةً خلال يوم عمل" },
-      owner: { required: "PDF أو JPG أو PNG · حتى 10 ميجابايت", uploading: "64% · owner-id.jpg", rejected: "الصورة غير واضحة. ارفع صورة جديدة." },
+      owner: { required: "حتى 10 ميجابايت · PDF أو JPG أو PNG", uploading: "64% · owner-id.jpg", rejected: "الصورة غير واضحة. ارفع صورة جديدة." },
     },
   };
   const FILES = { cr: ["CR-2346041544.pdf", "2.1"], vat: ["VAT-310245.pdf", "0.8"], address: ["national-address.pdf", "0.6"], bank: ["bank-letter.pdf", "0.4"], owner: ["owner-id.jpg", "1.4"] };

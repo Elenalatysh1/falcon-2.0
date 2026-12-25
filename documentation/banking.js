@@ -72,7 +72,7 @@
       payroll: "رواتب أكتوبر", funded: ["التمويل غير مكتمل", "التمويل مكتمل"], of: "من", fundNote: [["أضف ", " قبل 24 أكتوبر، 11:59 م."], "تُصرف 42 راتباً في 25 أكتوبر."], addMoney: "إضافة",
       approvals: "بانتظار موافقتك", beneficiary: "المستفيد", status: "الحالة", amount: "المبلغ", picked: (n) => `المحدد: ${n}`, export: "تصدير", approve: (n) => `موافقة (${n})`, reject: "رفض", results: { yes: "تمت الموافقة", no: "مرفوض", wait: "معلّق" }, said: { yes: (n) => `تمت الموافقة على ${n}، وتُرسل الآن.`, no: (n) => `تم رفض ${n}، ووصل إشعار إلى أصحاب الطلبات.` }, waiting: (n) => `عدد الدفعات: ${n}`, doneAll: "لا يوجد ما ينتظرك",
       payments: [["نور للتجارة", "INV-2041", 25000], ["الخليج للخدمات اللوجستية", "INV-2052", 18400], ["مكتبة جرير", "PO-7781", 1249], ["الصافي للتموين", "INV-118", 4650.5], ["علم للبرمجيات", "SUB-OCT", 12000], ["عمر بكر", "مطالبة مصروفات", 2349.75]],
-      drop: ["ارفع ملف رواتب أكتوبر", "CSV أو XLSX، حتى 2,000 صف", "جرّب payroll_oct.csv"], checking: "نتحقق من الآيبان والمبالغ والموظفين المكررين", checked: "تم فحص 42 صفاً",
+      drop: ["ارفع ملف رواتب أكتوبر", "ملف CSV أو XLSX، حتى 2,000 صف", "جرّب payroll_oct.csv"], checking: "نتحقق من الآيبان والمبالغ والموظفين المكررين", checked: "تم فحص 42 صفاً",
       stats: ["جاهز للدفع", "يحتاج تصحيحاً", "تم تخطيه"], issues: [[12, "خالد الحربي", "الآيبان 23 خانة، والمطلوب 24.", 6500], [27, "ريم العتيبي", "المبلغ فارغ. أضف الراتب.", 7200], [41, "فهد الدوسري", "رقم الموظف مكرر مع الصف 18. احذف أحدهما.", 5800]],
       readyTotal: "إجمالي الجاهز", errors: "تنزيل الأخطاء", go: (n) => `متابعة (${n})`, again: "رفع ملف آخر", sent: (n) => `الرواتب الجاهزة للموافقة: ${n}`, draft: (n) => (n ? `الصفوف المحفوظة كمسودة لتصحيحها لاحقاً: ${n}.` : "كل الصفوف مشمولة."), csv: "الصف,الاسم,المشكلة",
       transfer: "مبلغ التحويل", kinds: [["local", "محلي"], ["intl", "دولي"]], kind: "نوع التحويل", fee: ["رسوم التحويل", "رسوم سويفت"], vat: "ضريبة القيمة المضافة (15%) على الرسوم", debit: "المبلغ المخصوم", feeNotes: { local: "يصل خلال ثوانٍ في أي وقت.", intl: "قد يخصم البنك الآخر رسومه. يظهر سعر الصرف في الخطوة التالية.", over: "الحد الأعلى للتحويل الفوري الواحد SAR 20,000.00. قلّل المبلغ للمتابعة." },
@@ -766,7 +766,7 @@
     page: "banking",
     group: ["Patterns", "#card"],
     title: "Banking",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     lede: "Seven jobs of a business bank, from choosing who to pay to showing a private number.",
     figma: `${FIGMA_FILE}?node-id=435-383`,
     source: `${REPO}/documentation/banking.js`,
@@ -975,6 +975,11 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const entries = el("div", "studio-log");
+      const hint = el("div");
+      const changed = el("time", "", "2026-12-25");
+      changed.dateTime = "2026-12-25";
+      hint.append(changed, el("b", "", "Docs"), el("span", "", "The Arabic hint of the payroll file starts with an Arabic word, so it reads from right to left."));
+      entries.append(hint);
       const newest = el("div");
       const date = el("time", "", "2026-12-24");
       date.dateTime = "2026-12-24";

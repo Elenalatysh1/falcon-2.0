@@ -31,7 +31,7 @@
     },
     ar: {
       title: "اسحب الملفات هنا",
-      hint: "PDF أو JPG أو PNG · حتى 10 ميجابايت للملف · 5 ملفات كحد أقصى",
+      hint: "ملفات PDF أو JPG أو PNG · حتى 10 ميجابايت للملف · 5 ملفات كحد أقصى",
       browse: "تصفّح الملفات",
       cancel: "إلغاء",
       retry: "أعد المحاولة",
@@ -127,7 +127,8 @@
         event.preventDefault();
         node.dataset.state = "drag";
       });
-      node.addEventListener("dragleave", () => { node.dataset.state = "default"; });
+      /* Moving over the icon or the words is not leaving. */
+      node.addEventListener("dragleave", (event) => { if (!node.contains(event.relatedTarget)) node.dataset.state = "default"; });
       node.addEventListener("drop", (event) => {
         event.preventDefault();
         node.dataset.state = "default";

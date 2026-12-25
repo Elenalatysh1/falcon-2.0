@@ -8246,8 +8246,9 @@
         ["Dropzone, full", "Padding 32 / 24, gap 12, radius 16, tile 40 with radius 12. Title and hint 2 apart", code("--space-32, --space-24, --radius-16, --size-icon-tile-nav"), same],
         ["Dropzone, compact", "Padding 12, gap 12, radius 8, tile 36. For one document inside a form", code("--space-12, --radius-8, --size-icon-tile-default"), same],
         ["Dropzone, border", "Dashed 1.5 in input/border-quiet, on background/subtle. Compact is on input/bg-readonly", code("--border-width-step, --input-border-quiet, --background-subtle, --input-bg-readonly"), same],
+        ["Dropzone, icon tile", "Full: background/primary in Default. Compact: status/success/tint in Default. While dragging, both are background/primary. Disabled is tile/neutral", code("--background-primary, --status-success-tint, --tile-neutral"), same],
         ["Dropzone, button", "Browse files, Secondary S, only in Default", code('createButton({ variant: "secondary", size: "sm" })'), same],
-        ["Drag over", "Border action/primary, fill status/success/tint", code("--action-primary, --status-success-tint"), same],
+        ["Drag over", "Border action/primary, fill status/success/tint, icon tile background/primary", code("--action-primary, --status-success-tint, --background-primary"), same],
         ["Error", "Border status/error/border, fill input/bg-error, words and icon status/error/text, icon tile status/error/tint", code("--status-error-border, --input-bg-error, --status-error-text, --status-error-tint"), same],
         ["File row", "Padding 12 / 14, gap 12, radius 12, file type 32 with radius 8, track 4, actions 28", code("--space-12, --space-14, --radius-12, --size-avatar-s, --space-4"), same],
         ["Document slot", "Padding 12 / 16, gap 12, radius 12, status tile 36, 66 high (74 while uploading), one action at the end", code("--space-12, --space-16, --radius-12, --size-icon-tile-default"), same],
@@ -8294,9 +8295,12 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-25", "Code", "In a dropzone with an error the warning triangle and its tile are red, in both sizes, like a rejected document. Same change in Figma."],
-       ["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
-       ["2026-12-24", "Docs", "One rule for every logo, one size for each sample file, and the camera screen is dark in both themes."],
+      [["2026-12-25", "Code", "The icon tile of a dropzone can be seen on its grey or green fill: it is white, and near black in Dark. While a file moves over the dropzone, the look stays steady. Same tile in Figma."],
+        ["2026-12-25", "Code", "Arabic hints start with an Arabic word, so they read from right to left. Same change in Figma."],
+        ["2026-12-25", "Figma", "The reason on a failed file wraps, so it never runs under Try again, and the Arabic hint stays inside its dropzone. The code already did both."],
+        ["2026-12-25", "Code", "In a dropzone with an error the warning triangle and its tile are red, in both sizes, like a rejected document. Same change in Figma."],
+        ["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
+        ["2026-12-24", "Docs", "One rule for every logo, one size for each sample file, and the camera screen is dark in both themes."],
         ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
         ["2026-12-24", "Docs", "Accessibility is now a set of cards with real parts, and there is a drawn do and don't. When to use, the Figma defaults, iOS and Android names, and a check of each size against Figma are new."],
         ["2026-12-24", "Code", "Titles are SemiBold, the title and hint sit closer, and the uploading slot is 74 high, like Figma. A disabled dropzone fades its icon too, and a disabled Compact one has a grey tile."],

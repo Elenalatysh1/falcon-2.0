@@ -45,8 +45,8 @@
     disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." },
   };
   const AR_COMPACT = {
-    default: { title: "أفلت السجل التجاري أو تصفّح", hint: "PDF أو JPG · حتى 10 ميجابايت" },
-    drag: { title: "أفلت السجل التجاري لرفعه", hint: "PDF أو JPG · حتى 10 ميجابايت" },
+    default: { title: "أفلت السجل التجاري أو تصفّح", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
+    drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
     error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." },
     disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
   };
@@ -57,8 +57,8 @@
     ["Disabled", { state: "disabled", title: "CR already added", hint: "Remove it to upload another." }],
   ];
 
-  /* One rule for every logo. */
-  const LOGO = { en: "JPG or PNG · at least 512 × 512 · up to 10 MB", ar: "JPG أو PNG · مقاس 512 × 512 على الأقل · حتى 10 ميجابايت" };
+  /* One rule for every logo. The size keeps its three parts on one line. */
+  const LOGO = { en: "JPG or PNG · at least 512\u00a0×\u00a0512 · up to 10 MB", ar: "ملف JPG أو PNG · مقاس 512\u00a0×\u00a0512 على الأقل · حتى 10 ميجابايت" };
 
   const row = (lang, state, extra) => createFileRow({ lang, state, ...extra });
   const ROWS = {
@@ -164,7 +164,7 @@
       { status: "review", title: "شهادة ضريبة القيمة المضافة", detail: "عادةً خلال يوم عمل · 0.8 ميجابايت · VAT-310245.pdf" },
       { status: "rejected", title: "العنوان الوطني", detail: "العنوان مقصوص. ارفع الصفحة كاملة." },
       { status: "uploading", title: "خطاب البنك (الآيبان)", detail: "64% · bank-letter.pdf", progress: 64 },
-      { status: "required", title: "هوية المالك / الإقامة", detail: "PDF أو JPG أو PNG · حتى 10 ميجابايت" },
+      { status: "required", title: "هوية المالك / الإقامة", detail: "حتى 10 ميجابايت · PDF أو JPG أو PNG" },
     ],
   };
 
