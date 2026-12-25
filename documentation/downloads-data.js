@@ -2,11 +2,11 @@
 window.halaDownloads = {
   "icons": {
     "title": "Icons",
-    "version": 1,
+    "version": 2,
     "date": "2026-12-25",
     "count": 595,
     "total": 1037,
-    "sum": "243ec5fd6f571ff7"
+    "sum": "116df680ee0610e8"
   },
   "illustrations": {
     "title": "Illustrations",
@@ -102,6 +102,11 @@ window.halaDownloads = {
     "sum": "e94aa97bbb30b505"
   },
   "news": [
+    [
+      "2026-12-25",
+      "Icons, version 2",
+      "75 icons, such as Gear, House and Bug, are as dark as the rest."
+    ],
     [
       "2026-12-25",
       "All files",

@@ -895,7 +895,7 @@
       ]));
 
       panes.changelog.append(changelog([
-        ["2026-12-25", "Code", "The warning triangle uses the second icon tone, as in Figma. You see it only where an icon has two tones, such as a dropzone with an error."],
+        ["2026-12-25", "Figma", "75 icons, such as Gear, House, Bug and Snowflake, are now as dark as the rest of their set. The code and the downloads have the same change."],
         ["2026-12-25", "Docs", "The page shows every icon of the library, not only the names in the code. Press one to copy its name or its SVG, or to download it."],
         ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with real icons and measures every icon colour in both themes. The Code tab has a table from Figma properties to code."],
         ["2026-12-24", "Figma", "Two new icon colours: Info and Warning. There are ten now."],

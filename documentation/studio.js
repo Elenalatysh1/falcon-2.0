@@ -696,7 +696,7 @@
   build({
     page: "button",
     title: "Button",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=179-32`,
     source: `${REPO}/components/button`,
     fill(panes, api) {
@@ -886,7 +886,8 @@
       /* Changelog */
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
+      [["2026-12-25", "Code", "The Freeze icon is as dark as the icons beside it. Same change in Figma."],
+       ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
         ["2026-12-24", "Code", "Selected amount and filter chips use background/selected and text/selected, so the words read better. Same change in Figma."],
         ["2026-12-23", "Code", "The loading ring has the Figma size: 14 in L and M, 11.2 in S and XS. On Secondary, Quiet and Glass its pale part uses the lighter second tone of the icon."],
         ["2026-12-23", "Code", "Dark icons have a lighter second tone, and the loading ring has the Figma line and shape."],
@@ -6507,7 +6508,7 @@
   build({
     page: "overlays",
     title: "Overlays",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4182-17`,
     source: `${REPO}/components/overlays`,
     fill(panes, api) {
@@ -6750,7 +6751,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Docs", "The phones show their bottom bar over a sheet and a full-screen modal. The layer keeps its corners when it is highlighted."],
+      [["2026-12-25", "Code", "The Freeze icon in the row menu is as dark as the icons beside it. Same change in Figma."],
+       ["2026-12-24", "Docs", "The phones show their bottom bar over a sheet and a full-screen modal. The layer keeps its corners when it is highlighted."],
        ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
         ["2026-12-24", "Code", "An action sheet takes your own title and line, and the Pay from sheet takes your own accounts."],
         ["2026-12-24", "Docs", "Accessibility is now shown with the real layers: touch, focus, screen readers, closing, the page behind, menus, tooltips, contrast and Arabic. Where each one goes, a drawn Do and Don't, every Figma property with its default and its iOS and Android name, specs checked against Figma, and every type in Arabic."],
@@ -8292,7 +8294,7 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-25", "Code", "The warning triangle in a dropzone with an error uses the second icon tone, as in Figma."],
+      [["2026-12-25", "Code", "The warning triangle in a dropzone with an error is as dark as the other dropzone icons. Same change in Figma."],
        ["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
        ["2026-12-24", "Docs", "One rule for every logo, one size for each sample file, and the camera screen is dark in both themes."],
         ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
