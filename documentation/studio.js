@@ -8140,7 +8140,7 @@
   build({
     page: "file-upload",
     title: "File upload",
-    updated: "24 Dec 2026",
+    updated: "25 Dec 2026",
     figma: `${FIGMA_FILE}?node-id=4147-14`,
     source: `${REPO}/components/upload`,
     fill(panes, api) {
@@ -8292,7 +8292,8 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
+      [["2026-12-25", "Code", "The warning triangle in a dropzone with an error uses the second icon tone, as in Figma."],
+       ["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
        ["2026-12-24", "Docs", "One rule for every logo, one size for each sample file, and the camera screen is dark in both themes."],
         ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
         ["2026-12-24", "Docs", "Accessibility is now a set of cards with real parts, and there is a drawn do and don't. When to use, the Figma defaults, iOS and Android names, and a check of each size against Figma are new."],
