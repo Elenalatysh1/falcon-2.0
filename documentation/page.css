@@ -7,6 +7,13 @@
   box-sizing: border-box;
 }
 
+/* Safari on iPad enlarges text on its own and ignores zoom, so words in a scaled-down screen kept their full size
+   and ran into each other. Every sample must draw at its real size, so this is off. 100% does not fix it. */
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
 body {
   padding: var(--space-48) 0 0;
 }
