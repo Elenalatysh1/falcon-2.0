@@ -89,7 +89,7 @@
     node.dataset.size = size;
     node.dataset.state = state;
     const tile = el("span", "upl-tile");
-    tile.dataset.tone = size === "compact" && state !== "disabled" ? "brand" : "neutral";
+    tile.dataset.tone = state === "error" ? "error" : size === "compact" && state !== "disabled" ? "brand" : "neutral";
     const mark = glyph(state === "error" ? "TriangleAlert" : "Upload");
     if (mark) tile.append(mark);
     const copy = el("div", "upl-copy");

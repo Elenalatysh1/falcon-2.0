@@ -8248,7 +8248,7 @@
         ["Dropzone, border", "Dashed 1.5 in input/border-quiet, on background/subtle. Compact is on input/bg-readonly", code("--border-width-step, --input-border-quiet, --background-subtle, --input-bg-readonly"), same],
         ["Dropzone, button", "Browse files, Secondary S, only in Default", code('createButton({ variant: "secondary", size: "sm" })'), same],
         ["Drag over", "Border action/primary, fill status/success/tint", code("--action-primary, --status-success-tint"), same],
-        ["Error", "Border status/error/border, fill input/bg-error, words status/error/text", code("--status-error-border, --input-bg-error, --status-error-text"), same],
+        ["Error", "Border status/error/border, fill input/bg-error, words and icon status/error/text, icon tile status/error/tint", code("--status-error-border, --input-bg-error, --status-error-text, --status-error-tint"), same],
         ["File row", "Padding 12 / 14, gap 12, radius 12, file type 32 with radius 8, track 4, actions 28", code("--space-12, --space-14, --radius-12, --size-avatar-s, --space-4"), same],
         ["Document slot", "Padding 12 / 16, gap 12, radius 12, status tile 36, 66 high (74 while uploading), one action at the end", code("--space-12, --space-16, --radius-12, --size-icon-tile-default"), same],
         ["Titles", "Label/Medium 15 SemiBold in Dropzone and Document slot. Compact is Label/Small 14 Medium", code("--type-label-medium-weight, --font-weight-medium"), same],
@@ -8294,7 +8294,7 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-25", "Code", "The warning triangle in a dropzone with an error is as dark as the other dropzone icons. Same change in Figma."],
+      [["2026-12-25", "Code", "In a dropzone with an error the warning triangle and its tile are red, in both sizes, like a rejected document. Same change in Figma."],
        ["2026-12-24", "Docs", "The import check has one rule: the good rows go on, and the others are saved as a draft."],
        ["2026-12-24", "Docs", "One rule for every logo, one size for each sample file, and the camera screen is dark in both themes."],
         ["2026-12-24", "Docs", "The component shows inside a real screen with real data. The phone has one fixed size."],
