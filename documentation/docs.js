@@ -56,6 +56,12 @@ function resolve(hash) {
   return { page: "introduction", section: "" };
 }
 
+/* A browser that blocks storage still shows the pages; it only forgets the choices. */
+const saved = {
+  get(key) { try { return localStorage.getItem(key); } catch (error) { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch (error) { /* not kept */ } },
+};
+
 const themeKey = "hala-dna-docs-theme";
 const platformKey = "hala-dna-docs-platform";
 const langKey = "hala-dna-docs-lang";
@@ -64,8 +70,8 @@ const themedPages = new Set(
     .filter((group) => /^(components|patterns)$/.test(group.dataset.section))
     .flatMap((group) => [...group.querySelectorAll(".docs-link")].map((link) => link.getAttribute("href").slice(1).split("/")[0]))
 );
-let theme = localStorage.getItem(themeKey) === "dark" ? "dark" : "light";
-let docsPlatform = ["ios", "android"].includes(localStorage.getItem(platformKey)) ? localStorage.getItem(platformKey) : "web";
+let theme = saved.get(themeKey) === "dark" ? "dark" : "light";
+let docsPlatform = ["ios", "android"].includes(saved.get(platformKey)) ? saved.get(platformKey) : "web";
 // The Arabic switch arrives with the component studio preview; until then pages stay in English.
 const docsLang = "en";
 let currentPage = "";
@@ -107,12 +113,12 @@ function addMode(key, label, options, value, onChange) {
 
 addMode("platform", "Platform", [{ label: "Web", value: "web" }, { label: "iOS", value: "ios" }, { label: "Android", value: "android" }], docsPlatform, (value) => {
   docsPlatform = value;
-  localStorage.setItem(platformKey, value);
+  saved.set(platformKey, value);
   applyModes(currentPage);
 });
 addMode("theme", "Theme", [{ label: "Light", value: "light" }, { label: "Dark", value: "dark" }], theme, (value) => {
   theme = value;
-  localStorage.setItem(themeKey, value);
+  saved.set(themeKey, value);
   applyModes(currentPage);
 });
 
@@ -124,6 +130,94 @@ function sectionOf(pageId) {
   return link ? link.closest(".docs-group").dataset.section : "get-started";
 }
 
+/* The side opens and closes like the Sidebar component. From 1056 it closes to a rail of the five sections;
+   below that it is a drawer that the Menu button opens. */
+const sideKey = "hala-dna-docs-side";
+const docsApp = document.querySelector(".docs-app");
+const stage = document.querySelector(".docs-stage");
+const sideButton = document.querySelector("[data-side-toggle]");
+const menuButton = document.querySelector("[data-menu]");
+const rail = document.querySelector("[data-rail]");
+const drawerSize = window.matchMedia("(max-width: 1055px)");
+const sectionIcons = { "get-started": "Home", foundations: "SlidersHorizontal", components: "LayoutDashboard", patterns: "LayoutHeaderCells", resources: "Documents" };
+
+function shellIcon(name) {
+  const iconSet = window.halaIcons;
+  const node = iconSet && iconSet.icons && iconSet.icons[name];
+  if (!node) return null;
+  const svg = iconSet.createElement(node);
+  svg.classList.add("hala-icon");
+  svg.setAttribute("aria-hidden", "true");
+  return svg;
+}
+
+const railItems = sectionTabs.map((tab) => {
+  const item = document.createElement("a");
+  item.className = "docs-rail-item";
+  item.href = tab.getAttribute("href");
+  item.dataset.section = tab.dataset.section;
+  item.dataset.tip = tab.textContent.trim();
+  item.setAttribute("aria-label", item.dataset.tip);
+  const glyph = shellIcon(sectionIcons[tab.dataset.section]);
+  if (glyph) item.append(glyph);
+  rail.append(item);
+  return item;
+});
+
+function labelSide() {
+  const closed = !drawerSize.matches && docsApp.dataset.side === "rail";
+  const label = drawerSize.matches ? "Close menu" : closed ? "Expand sidebar" : "Collapse sidebar";
+  sideButton.setAttribute("aria-label", label);
+  // Closed, the tooltip of the rail names it.
+  if (closed) {
+    sideButton.dataset.tip = label;
+    sideButton.removeAttribute("title");
+  } else {
+    delete sideButton.dataset.tip;
+    sideButton.title = label;
+  }
+}
+
+function setRail(closed) {
+  docsApp.dataset.motion = "rail";
+  if (closed) docsApp.dataset.side = "rail";
+  else delete docsApp.dataset.side;
+  saved.set(sideKey, closed ? "rail" : "open");
+  labelSide();
+  if (!closed) document.querySelector(".docs-link[aria-current='page']")?.scrollIntoView({ block: "nearest" });
+}
+
+function setDrawer(open, focus) {
+  if (side.classList.contains("is-open") === open) return;
+  docsApp.dataset.motion = "drawer";
+  side.classList.toggle("is-open", open);
+  menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  stage.inert = open;
+  if (open) sideButton.focus();
+  else if (focus) menuButton.focus();
+}
+
+sideButton.append(shellIcon("PanelLeft") || "");
+sideButton.addEventListener("click", () => {
+  if (drawerSize.matches) setDrawer(false, true);
+  else setRail(docsApp.dataset.side !== "rail");
+});
+menuButton.addEventListener("click", () => setDrawer(!side.classList.contains("is-open"), true));
+document.querySelector("[data-side-scrim]").addEventListener("click", () => setDrawer(false, true));
+// The page that is already open changes no address, so the drawer closes on the click itself.
+side.addEventListener("click", (event) => {
+  if (event.target.closest(".docs-link")) setDrawer(false, true);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !event.defaultPrevented) setDrawer(false, true);
+});
+drawerSize.addEventListener("change", () => {
+  // Each size moves only after its own button is pressed, so a resize never slides the side.
+  setDrawer(false);
+  labelSide();
+});
+labelSide();
+
 function applySection(pageId) {
   const section = sectionOf(pageId);
   groupsBySection.forEach((group) => {
@@ -132,6 +226,10 @@ function applySection(pageId) {
   sectionTabs.forEach((tab) => {
     if (tab.dataset.section === section) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
+  });
+  railItems.forEach((item) => {
+    if (item.dataset.section === section) item.setAttribute("aria-current", "true");
+    else item.removeAttribute("aria-current");
   });
 }
 
@@ -170,7 +268,7 @@ function show() {
   placeFinder(page);
   buildPageNav(page, route.page, route.section);
   document.title = `${pageTitle(route)} · HALA DNA`;
-  side.classList.remove("is-open");
+  setDrawer(false);
   if (route.section) {
     const target = document.getElementById(route.section);
     if (target) {
@@ -648,10 +746,6 @@ document.querySelectorAll(".docs-group-btn").forEach((button) => {
     button.setAttribute("aria-expanded", open ? "true" : "false");
     button.nextElementSibling.hidden = !open;
   });
-});
-
-document.querySelector("[data-menu]").addEventListener("click", () => {
-  side.classList.toggle("is-open");
 });
 
 window.addEventListener("hashchange", show);

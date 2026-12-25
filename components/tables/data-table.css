@@ -227,7 +227,7 @@ button.dt-th[data-sort="desc"],
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--icon-primary);
+  color: var(--text-primary);
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-standard), transform var(--motion-instant) var(--ease-standard);
 }

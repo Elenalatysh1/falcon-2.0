@@ -83,18 +83,99 @@ body.docs {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
+/* Opens and closes like the Sidebar component: 272 open, an 80 rail closed. */
 .docs-side {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
+  box-sizing: border-box;
+  width: var(--layout-sidebar);
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   padding: var(--space-24) var(--space-16) var(--space-32);
-  border-right: var(--stroke-default) solid var(--border-quiet);
+  border-inline-end: var(--stroke-default) solid var(--border-quiet);
   background: var(--background-primary);
+}
+
+/* The Sidebar's round button. It stays in place while the list scrolls. */
+.docs-side-btn {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--space-24) + (var(--size-control) - var(--size-icon-tile-default)) / 2);
+  inset-inline-end: var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile-default);
+  height: var(--size-icon-tile-default);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--background-primary);
+  color: var(--text-secondary);
+  --icon-secondary: currentColor;
+  cursor: pointer;
+}
+
+/* 44 to tap around the 36 circle. */
+.docs-side-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--size-icon-tile-default) - var(--target-web)) / 2);
+}
+
+.docs-side-btn:hover {
+  background: var(--background-hover);
+}
+
+.docs-side-btn .hala-icon {
+  width: var(--size-icon-inline);
+  height: var(--size-icon-inline);
+}
+
+.docs-side-btn:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.docs-rail,
+.docs-scrim {
+  display: none;
+}
+
+.docs-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-rail-item);
+  height: var(--space-48);
+  border-radius: var(--radius-12);
+  color: var(--text-secondary);
+  --icon-secondary: currentColor;
+}
+
+.docs-rail-item:hover {
+  background: var(--background-hover);
+}
+
+.docs-rail-item[aria-current="true"] {
+  background: var(--background-selected);
+  color: var(--text-selected);
+}
+
+.docs-rail-item:active {
+  background: var(--surface-nav-pressed);
+  color: var(--text-nav-active);
+}
+
+.docs-rail-item:focus-visible {
+  outline: var(--stroke-focus) solid var(--text-primary);
+  outline-offset: calc(var(--stroke-focus) * -1);
 }
 
 .docs-brand {
@@ -123,19 +204,25 @@ body.docs {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* Keeps its open width while the side grows, so no line wraps on the way. */
+  box-sizing: border-box;
+  width: calc(var(--layout-sidebar) - var(--space-16) * 2 - var(--stroke-default));
 }
 
+/* The name of the list stays on one line with the round button while the list scrolls. */
 .docs-group-btn {
+  position: sticky;
+  z-index: 1;
+  top: 0;
   width: 100%;
   min-height: var(--size-control);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  padding: 0 var(--space-8);
+  gap: var(--space-12);
+  padding: 0 var(--space-12);
   border: 0;
   border-radius: var(--radius-8);
-  background: transparent;
+  background: var(--background-primary);
   color: var(--text-secondary);
   font-size: var(--docs-type-body-s-size);
   font-weight: var(--font-weight-semibold);
@@ -176,6 +263,7 @@ body.docs {
 }
 
 .docs-link {
+  scroll-margin-top: calc(var(--size-control) + var(--space-8));
   display: flex;
   align-items: center;
   min-height: var(--size-sm);
@@ -209,7 +297,9 @@ body.docs {
   outline-offset: var(--space-4);
 }
 
+/* Its own layer: nothing in a page rises above the side's tooltips or the drawer. */
 .docs-stage {
+  isolation: isolate;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -416,15 +506,18 @@ body.docs {
   .docs-app {
     grid-template-columns: minmax(0, 1fr);
     position: relative;
+    overflow: hidden;
   }
 
   .docs-side {
     position: absolute;
     z-index: 2;
     inset: 0 auto 0 0;
-    width: var(--layout-sidebar);
     transform: translateX(-100%);
-    box-shadow: var(--shadow-2);
+  }
+
+  .docs-app[data-motion="drawer"] .docs-side {
+    transition: transform var(--motion-drawer-exit) var(--ease-standard), visibility 0s linear var(--motion-drawer-exit);
   }
 
   [dir="rtl"] .docs-side {
@@ -438,6 +531,28 @@ body.docs {
 
   .docs-side.is-open {
     transform: none;
+    box-shadow: var(--shadow-2);
+  }
+
+  .docs-app[data-motion="drawer"] .docs-side.is-open {
+    transition: transform var(--motion-drawer) var(--ease-standard);
+  }
+
+  .docs-scrim {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: var(--overlay-scrim-drawer);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--motion-drawer-exit) var(--ease-standard), visibility 0s linear var(--motion-drawer-exit);
+  }
+
+  .docs-side.is-open + .docs-scrim {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--motion-drawer) var(--ease-standard);
   }
 
   .docs-menu {
@@ -453,6 +568,107 @@ body.docs {
     font: inherit;
     font-size: var(--docs-type-body-s-size);
     cursor: pointer;
+  }
+}
+
+/* Desktop: the closed side is a rail of the five sections, with tooltips. */
+@media (min-width: 1056px) {
+  .docs-app[data-motion="rail"] .docs-side {
+    transition: width var(--motion-standard) var(--ease-standard);
+  }
+
+  .docs-app[data-motion="rail"] .docs-side-btn {
+    transition: inset-inline-end var(--motion-standard) var(--ease-standard);
+  }
+
+  .docs-app[data-motion="rail"]:not([data-side="rail"]) .docs-nav {
+    animation: motion-fade-in var(--motion-standard) var(--ease-standard) var(--motion-instant) both;
+  }
+
+  .docs-app[data-side="rail"] .docs-side {
+    width: var(--layout-sidebar-rail);
+    padding-inline: 0;
+    align-items: center;
+    overflow: visible;
+  }
+
+  /* Above the page only while a tooltip can show, so a modal still covers the rail. */
+  .docs-app[data-side="rail"] .docs-side:is(:hover, :focus-within) {
+    z-index: 1;
+  }
+
+  .docs-app[data-side="rail"] .docs-nav {
+    display: none;
+  }
+
+  .docs-app[data-side="rail"] .docs-side-btn {
+    inset-inline-end: calc((var(--layout-sidebar-rail) - var(--stroke-default) - var(--size-icon-tile-default)) / 2);
+  }
+
+  .docs-app[data-side="rail"] .docs-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: calc(var(--size-control) + var(--space-20));
+  }
+
+  .docs-app[data-side="rail"] [data-tip]:focus-visible::after {
+    content: attr(data-tip);
+  }
+
+  .docs-app[data-side="rail"] [data-tip]::after {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    inset-inline-start: calc(100% + var(--space-8));
+    translate: 0 -50%;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-8);
+    background: var(--background-inverse);
+    color: var(--text-on-inverse);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: left center;
+    animation: motion-pop-in var(--motion-popover) var(--ease-standard);
+  }
+
+  [dir="rtl"] .docs-app[data-side="rail"] [data-tip]::after {
+    transform-origin: right center;
+  }
+}
+
+/* A finger leaves no hover behind: tooltips follow the pointer only where there is one. */
+@media (min-width: 1056px) and (hover: hover) {
+  .docs-app[data-side="rail"] [data-tip]:hover::after {
+    content: attr(data-tip);
+  }
+}
+
+/* Reduced motion, as in the Sidebar and its drawer: the width does not slide, the drawer only fades. */
+@media (prefers-reduced-motion: reduce) {
+  .docs-app[data-motion] :is(.docs-side, .docs-side-btn) {
+    transition: none;
+  }
+}
+
+@media (max-width: 1055px) and (prefers-reduced-motion: reduce) {
+  .docs-side {
+    opacity: 0;
+  }
+
+  .docs-side.is-open {
+    opacity: 1;
+  }
+
+  .docs-app[data-motion="drawer"] .docs-side {
+    transition: opacity var(--motion-drawer-exit) var(--ease-standard), transform 0s linear var(--motion-drawer-exit), visibility 0s linear var(--motion-drawer-exit);
+  }
+
+  .docs-app[data-motion="drawer"] .docs-side.is-open {
+    transition: opacity var(--motion-drawer) var(--ease-standard);
   }
 }
 
