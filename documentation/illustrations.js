@@ -577,7 +577,7 @@
         };
         const actions = el("div", "ic-dock-actions");
         actions.append(
-          button("See it in a screen", "show", "secondary", () => {
+          button("In a screen", "show", "secondary", () => {
             if (state.show === "alone") { state.show = "screen"; props(); }
             draw(true);
             api.stage.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
