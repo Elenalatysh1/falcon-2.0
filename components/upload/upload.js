@@ -1,23 +1,24 @@
 /**
  * File upload. Load vendor/hala-icons.js, button.js, badges.js and lists.js first.
  *
- * createDropzone({ size, state, title, hint, browse, lang, onFiles })
+ * createDropzone({ size, state, title, hint, dragTitle, browse, lang, onFiles })
  * createFileType(type)
  * createFileRow({ name, type, meta, state, progress, preview, lang, onCancel, onRetry, onRemove })
- * createDocumentSlot({ title, detail, status, progress, lang, onAction })
+ * createDocumentSlot({ title, detail, status, layout, progress, lang, onAction })
  * createImportStat({ tone, count, label })
  * createImportIssue({ row, name, reason, lang, onFix, onSkip })
  *
  * Figma names: Dropzone (Size Full | Compact, State Default | Drag over | Error | Disabled),
  * File row (State Uploading | Uploaded | Failed, Show image preview), Document slot
- * (Status Required | Uploading | In review | Approved | Rejected), Import stat (Tone Ready |
- * Fix | Skipped), Import issue, File type (PDF | JPG | PNG | CSV).
+ * (Status Required | Uploading | In review | Approved | Rejected, Layout Inline | Stacked),
+ * Import stat (Tone Ready | Fix | Skipped), Import issue, File type (PDF | JPG | PNG | CSV).
  */
 (function () {
   const COPY = {
     en: {
       title: "Drag files here",
       hint: "PDF, JPG or PNG · up to 10 MB each · max 5 files",
+      drop: "Drop to upload",
       browse: "Browse files",
       cancel: "Cancel",
       retry: "Try again",
@@ -32,6 +33,7 @@
     ar: {
       title: "اسحب الملفات هنا",
       hint: "ملفات PDF أو JPG أو PNG · حتى 10 ميجابايت للملف · 5 ملفات كحد أقصى",
+      drop: "أفلت الملف لرفعه",
       browse: "تصفّح الملفات",
       cancel: "إلغاء",
       retry: "أعد المحاولة",
@@ -69,7 +71,7 @@
     return node;
   }
 
-  /* File names, sizes and percentages stay Latin and read left to right. */
+  /* File names and numbers stay Latin and read left to right. */
   function latin(text, className) {
     const node = el("bdi", className, text);
     node.dir = "ltr";
@@ -87,18 +89,36 @@
     const t = COPY[lang];
     const node = direction(el("div", "upl-drop"), lang);
     node.dataset.size = size;
-    node.dataset.state = state;
     const tile = el("span", "upl-tile");
-    tile.dataset.tone = state === "error" ? "error" : size === "compact" && state !== "disabled" ? "brand" : "neutral";
-    const mark = glyph(state === "error" ? "TriangleAlert" : "Upload");
-    if (mark) tile.append(mark);
+    const title = el("strong", "upl-title");
     const copy = el("div", "upl-copy");
-    copy.append(el("strong", "upl-title", options.title || t.title), el("span", "upl-hint", options.hint || t.hint));
+    copy.append(title, el("span", "upl-hint", options.hint || t.hint));
     node.append(tile, copy);
 
-    const browse = options.browse === undefined ? (size === "full" && state === "default" ? t.browse : "") : options.browse;
-    if (state === "disabled") return node;
+    const words = options.title || t.title;
+    function show(now, text) {
+      node.dataset.state = now;
+      tile.dataset.tone = now === "error" ? "error" : size === "compact" && now !== "disabled" ? "brand" : "neutral";
+      const mark = glyph(now === "error" ? "TriangleAlert" : "Upload");
+      tile.replaceChildren(...(mark ? [mark] : []));
+      title.textContent = text;
+    }
+    show(state, words);
 
+    const holdsFiles = (event) => [...(event.dataTransfer?.types || [])].includes("Files");
+    if (state === "disabled") {
+      /* Without this the browser opens the file and the page is lost. */
+      const refuse = (event) => {
+        if (!holdsFiles(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "none";
+      };
+      node.addEventListener("dragover", refuse);
+      node.addEventListener("drop", refuse);
+      return node;
+    }
+
+    const browse = options.browse === undefined ? (size === "full" && state === "default" ? t.browse : "") : options.browse;
     const input = el("input");
     input.type = "file";
     input.multiple = true;
@@ -121,20 +141,33 @@
       });
     }
 
-    /* A real drag shows the Drag over state, then puts the state back. */
-    if (state === "default") {
-      node.addEventListener("dragover", (event) => {
-        event.preventDefault();
-        node.dataset.state = "drag";
-      });
-      /* Moving over the icon or the words is not leaving. */
-      node.addEventListener("dragleave", (event) => { if (!node.contains(event.relatedTarget)) node.dataset.state = "default"; });
-      node.addEventListener("drop", (event) => {
-        event.preventDefault();
-        node.dataset.state = "default";
-        if (onFiles) onFiles([...event.dataTransfer.files]);
-      });
-    }
+    /* A real drag shows the Drag over state and its words, then puts the state and the words back.
+       After an error too, so the right file can be dropped at once. */
+    let leaving;
+    const back = () => {
+      clearTimeout(leaving);
+      show(state, words);
+    };
+    node.addEventListener("dragover", (event) => {
+      if (!holdsFiles(event)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      clearTimeout(leaving);
+      if (node.dataset.state !== "drag") show("drag", options.dragTitle || t.drop);
+    });
+    /* Moving over the icon or the words is not leaving. A browser that does not say where the
+       file went gets a moment: dragover comes again while the file is still here. */
+    node.addEventListener("dragleave", (event) => {
+      clearTimeout(leaving);
+      if (!event.relatedTarget) leaving = setTimeout(back, 100);
+      else if (!node.contains(event.relatedTarget)) back();
+    });
+    node.addEventListener("drop", (event) => {
+      if (!holdsFiles(event)) return;
+      event.preventDefault();
+      back();
+      if (onFiles) onFiles([...event.dataTransfer.files]);
+    });
     return node;
   }
 
@@ -208,12 +241,23 @@
     rejected: { tone: "error", icon: "TriangleAlert", badge: "declined", action: { variant: "ink" } },
   };
 
+  /* A file name moves to the next line whole, and a size keeps its unit. */
+  function details(text) {
+    const node = el("span", "upl-hint");
+    text.replace(/(\d) (?=[KMG]B|ميجابايت|كيلوبايت)/g, "$1\u00a0").split(/([^\s·]+\.(?:pdf|jpe?g|png|csv))/i)
+      .forEach((part, index) => { if (part) node.append(index % 2 ? latin(part, "upl-whole") : part); });
+    return node;
+  }
+
+  /* Inline: the badge follows the title, the button is at the end. Stacked, for phones: the badge
+     is in the top corner and the button is under it. Inline becomes Stacked in a narrow space. */
   function createDocumentSlot(options = {}) {
-    const { status = "required", lang = "en", progress = 64 } = options;
+    const { status = "required", layout = "inline", lang = "en", progress = 60 } = options;
     const t = COPY[lang];
     const spec = SLOT[status];
     const slot = direction(el("div", "upl-slot"), lang);
     slot.dataset.status = status;
+    slot.dataset.layout = layout;
 
     const tile = el("span", "upl-tile");
     tile.dataset.tone = spec.tone;
@@ -222,10 +266,7 @@
     if (mark) tile.append(mark);
 
     const copy = el("div", "upl-copy");
-    const head = el("div", "upl-slot-head");
-    head.append(el("strong", "upl-title", options.title || ""));
-    if (window.createBadge) head.append(window.createBadge({ label: t.slot[status], tone: spec.badge, variant: "subtle", size: "sm", icon: true }));
-    copy.append(head, el("span", "upl-hint", options.detail || ""));
+    copy.append(el("strong", "upl-title", options.title || ""), details(options.detail || ""));
     if (status === "uploading") {
       const track = el("span", "upl-track");
       track.setAttribute("role", "progressbar");
@@ -238,8 +279,11 @@
       track.append(bar);
       copy.append(track);
     }
-    slot.append(tile, copy);
-    if (spec.action) slot.append(button({ label: t.action[status], variant: spec.action.variant, size: "sm" }, options.onAction));
+    const body = el("div", "upl-slot-body");
+    body.append(tile, copy);
+    if (window.createBadge) body.append(window.createBadge({ label: t.slot[status], tone: spec.badge, variant: "subtle", size: "sm", icon: true }));
+    if (spec.action) body.append(button({ label: t.action[status], variant: spec.action.variant, size: "sm" }, options.onAction));
+    slot.append(body);
     return slot;
   }
 

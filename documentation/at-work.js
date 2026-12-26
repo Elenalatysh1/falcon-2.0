@@ -1565,30 +1565,28 @@
     en: {
       app: { full: { title: "Add photos or files", browse: "Choose files" }, compact: { title: "Add your CR document" } },
       full: { drag: { title: "Drop to upload" }, error: { title: "This is a .docx file", hint: "Upload a PDF, JPG or PNG." }, disabled: { title: "5 of 5 files added", hint: "Remove one to add another." } },
-      compact: { default: { title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }, drag: { title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }, error: { title: "This is a .docx file", hint: "Upload a PDF or JPG." }, disabled: { title: "CR already added", hint: "Remove it to upload another." } },
+      compact: { default: { title: "Drop CR document or browse", dragTitle: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }, drag: { title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }, error: { title: "This is a .docx file", hint: "Upload a PDF or JPG." }, disabled: { title: "CR already added", hint: "Remove it to upload another." } },
       names: { cr: "Commercial registration (CR)", vat: "VAT certificate", address: "National address", bank: "Bank letter (IBAN)", owner: "Owner ID / Iqama" },
       uploaded: (size) => `${size} MB · Uploaded`, added: (n) => `${n} of 5 files added`, sent: (n) => `${n} of 5 submitted`,
       row: { uploading: "2.1 MB · 3 s left", uploaded: "2.1 MB · Uploaded", failed: "Too large · 14.2 MB. Max 10 MB." },
-      approved: (file, size) => `${file} · ${size} MB · approved 12 Oct`, review: (file, size) => `${file} · ${size} MB · Usually within 1 business day`,
-      short: { approved: "Approved 12 Oct", review: "Usually within 1 business day" },
-      owner: { required: "PDF, JPG or PNG · up to 10 MB", uploading: "owner-id.jpg · 64%", rejected: "The photo is not clear. Upload a new one." },
+      approved: (file, size) => `${file} · ${size}\u00a0MB\u00a0·\u00a0approved\u00a012\u00a0Oct`, review: (file, size) => `${file} · ${size} MB · Usually within 1 business day`,
+      owner: { required: "PDF, JPG or PNG · up to 10 MB", uploading: "owner-id.jpg · 60%", rejected: "The photo is not clear. Upload a new one." },
     },
     ar: {
       app: { full: { title: "أضف صوراً أو ملفات", browse: "اختر الملفات" }, compact: { title: "أضف السجل التجاري" } },
       full: { drag: { title: "أفلت الملف لرفعه" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG أو PNG." }, disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." } },
-      compact: { default: { title: "أفلت السجل التجاري أو تصفّح", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." }, disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." } },
+      compact: { default: { title: "أفلت السجل التجاري أو تصفّح", dragTitle: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" }, error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." }, disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." } },
       names: { cr: "السجل التجاري", vat: "شهادة ضريبة القيمة المضافة", address: "العنوان الوطني", bank: "خطاب البنك (الآيبان)", owner: "هوية المالك / الإقامة" },
       uploaded: (size) => `${size} ميجابايت · تم الرفع`, added: (n) => `تمت إضافة ${n} من 5 ملفات`, sent: (n) => `تم إرسال ${n} من 5`,
       row: { uploading: "2.1 ميجابايت · بقي 3 ث", uploaded: "2.1 ميجابايت · تم الرفع", failed: "كبير جداً · 14.2 ميجابايت. الحد 10 ميجابايت." },
       approved: (file, size) => `قُبل 12 أكتوبر · ${size} ميجابايت · ${file}`, review: (file, size) => `عادةً خلال يوم عمل · ${size} ميجابايت · ${file}`,
-      short: { approved: "قُبل 12 أكتوبر", review: "عادةً خلال يوم عمل" },
-      owner: { required: "حتى 10 ميجابايت · PDF أو JPG أو PNG", uploading: "64% · owner-id.jpg", rejected: "الصورة غير واضحة. ارفع صورة جديدة." },
+      owner: { required: "حتى 10 ميجابايت · PDF أو JPG أو PNG", uploading: "60% · owner-id.jpg", rejected: "الصورة غير واضحة. ارفع صورة جديدة." },
     },
   };
   const FILES = { cr: ["CR-2346041544.pdf", "2.1"], vat: ["VAT-310245.pdf", "0.8"], address: ["national-address.pdf", "0.6"], bank: ["bank-letter.pdf", "0.4"], owner: ["owner-id.jpg", "1.4"] };
 
   /* Company documents, the last step before the account opens. Dropzone and File row: all the files in one place.
-     Compact: a field for each document. Document slot: the fixed list with the status of each one.
+     Compact: a field for each document. Document slot: the fixed list with the status of each one, Stacked on phones.
      The next step is on when every document is there. Import check: the payroll file, after it is checked. */
   function fileUpload(state) {
     const { part, platform, lang } = state;
@@ -1617,7 +1615,7 @@
       return step([field("cr", drop, ...(added ? [row("cr")] : [])), field("vat", row("vat")), ...["address", "bank", "owner"].map((id) => field(id, row(id)))], added);
     }
     if (part === "slot") {
-      const slot = (id, status, detail) => window.createDocumentSlot({ lang, status, title: t.names[id], detail: detail || (app ? t.short[status] : t[status](...FILES[id])), progress: 64 });
+      const slot = (id, status, detail) => window.createDocumentSlot({ lang, status, title: t.names[id], layout: app ? "stacked" : state.layout, detail: detail || t[status](...FILES[id]), progress: 60 });
       const sent = ["review", "approved"].includes(value);
       return step([files(
         el("p", "scr-note", t.sent(sent ? 5 : 4)),

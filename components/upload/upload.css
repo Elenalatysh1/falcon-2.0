@@ -1,7 +1,7 @@
 /* File upload. Measures follow the Figma File upload page; values come from styles/foundations.css. */
 
 .upl-copy { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.upl-title { font-size: var(--type-label-medium-size); line-height: var(--type-compact-line); font-weight: var(--type-label-medium-weight); color: var(--text-primary); }
+.upl-title { font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line); font-weight: var(--type-label-medium-weight); color: var(--text-primary); }
 .upl-hint { text-wrap: balance; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
 /* Tiles: the dropzone icon, and the status icon on a document slot. */
@@ -35,6 +35,7 @@
   text-align: center;
 }
 .upl-drop .upl-copy { align-items: center; gap: var(--space-2); }
+.upl-drop[data-size="full"] .upl-tile .hala-icon { width: var(--size-icon-nav); height: var(--size-icon-nav); }
 .upl-drop[data-size="compact"] {
   flex-direction: row;
   align-items: center;
@@ -53,6 +54,8 @@
 .upl-drop[role="button"]:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-4); }
 
 .upl-drop[data-state="drag"] { border-color: var(--action-primary); background: var(--status-success-tint); }
+/* Browse files keeps its room while a file is held, so the box does not jump. */
+.upl-drop[data-state="drag"] > .button { visibility: hidden; }
 .upl-drop[data-state="error"] { border-color: var(--status-error-border); background: var(--input-bg-error); }
 .upl-drop[data-state="error"] .upl-title,
 .upl-drop[data-state="error"] .upl-hint { color: var(--status-error-text); }
@@ -78,18 +81,14 @@
 .upl-type[data-type="png"] { background: var(--status-info-tint); color: var(--status-info-text); }
 .upl-type[data-type="csv"] { background: var(--status-success-tint); color: var(--status-success-text); }
 
-/* File row. When the name has no room left, the actions go under it. */
 .upl-row,
 .upl-slot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-12);
   border: var(--stroke-default) solid var(--input-border-muted);
   border-radius: var(--radius-12);
   background: var(--background-primary);
 }
-.upl-row { padding: var(--space-12) var(--space-14); }
+/* File row. When the name has no room left, the actions go under it. */
+.upl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-14); }
 .upl-row[data-state="failed"],
 .upl-slot[data-status="rejected"] { border-color: var(--status-error-border); background: var(--input-bg-error); }
 
@@ -131,14 +130,33 @@
 }
 .upl-done .hala-icon { width: var(--type-overline-size); height: var(--type-overline-size); }
 
-/* Document slot */
-.upl-slot { padding: var(--space-12) var(--space-16); }
-.upl-slot .upl-copy { flex: 1 1 calc(var(--space-56) * 2 + var(--space-28)); }
-.upl-slot > .button,
 .upl-row > .upl-tail { margin-inline-start: auto; }
-.upl-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+
+/* Document slot, Stacked: the badge is in the top corner, on the line of the title, and the button is under it. */
+.upl-slot { container: upl-slot / inline-size; padding: var(--space-12) var(--space-16); }
+.upl-slot-body { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr) auto; align-items: start; }
+.upl-slot-body > .upl-tile { grid-area: 1 / 1 / span 3; margin-inline-end: var(--space-12); }
+.upl-slot-body > .upl-copy { grid-area: 1 / 2 / span 3; }
+.upl-slot-body > .badge { grid-area: 1 / 3; justify-self: end; margin-inline-start: var(--space-12); }
+.upl-slot-body > .button { grid-area: 2 / 3; justify-self: end; margin-block-start: var(--space-8); margin-inline-start: var(--space-12); }
+/* The Arabic title line is 4 taller than the badge. */
+.upl-slot[dir="rtl"] .badge { margin-block-start: var(--space-2); }
+.upl-slot .upl-hint { text-wrap: wrap; }
+.upl-slot :is(.upl-title, .upl-hint) { overflow-wrap: break-word; }
+.upl-whole { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
 .upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); }
+
+/* Inline: the badge follows the title and the button is at the end. It needs a slot of 460 or more. */
+@container upl-slot (min-width: 426px) {
+  .upl-slot[data-layout="inline"] > .upl-slot-body { grid-template: auto auto auto / auto minmax(0, max-content) auto minmax(0, 1fr) auto; align-items: center; }
+  .upl-slot[data-layout="inline"] .upl-copy { display: contents; }
+  .upl-slot[data-layout="inline"] .upl-title { grid-area: 1 / 2; }
+  .upl-slot[data-layout="inline"] .badge { grid-area: 1 / 3; margin-block-start: 0; margin-inline-start: var(--space-8); }
+  .upl-slot[data-layout="inline"] :is(.upl-hint, .upl-track) { grid-column: 2 / span 3; margin-block-start: var(--space-4); }
+  .upl-slot[data-layout="inline"] .upl-track { inline-size: 100%; }
+  .upl-slot[data-layout="inline"] .button { grid-area: 1 / 5 / span 3; margin-block-start: 0; }
+}
 
 /* Import check */
 .upl-stat {

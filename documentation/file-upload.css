@@ -16,6 +16,7 @@
 [data-page="file-upload"] .upl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-56) * 7)), 1fr)); gap: var(--space-16); max-width: calc(var(--space-56) * 18); }
 [data-page="file-upload"] .upl-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
 [data-page="file-upload"] .upl-pair > .upl-stack { flex: 0 1 calc(var(--space-56) * 9 - var(--space-24)); }
+[data-page="file-upload"] .upl-pair > .upl-stack[data-layout="stacked"] { flex-basis: calc(var(--space-56) * 6 + var(--space-20) + var(--space-2)); }
 [data-page="file-upload"] .upl-types { display: flex; gap: var(--space-8); }
 
 [data-page="file-upload"] .upl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, calc(var(--space-56) * 3 - var(--space-8)))); gap: var(--space-12); }
@@ -63,7 +64,9 @@
 .upl-corner:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; border-inline-end: 0; border-block-start: 0; border-end-start-radius: var(--radius-12); }
 .upl-corner:nth-child(4) { inset-block-end: 0; inset-inline-end: 0; border-inline-start: 0; border-block-start: 0; border-end-end-radius: var(--radius-12); }
 .upl-scan-body > .badge { align-self: center; }
-.upl-scan-controls { display: flex; align-items: center; justify-content: space-between; font-size: var(--type-compact-size); }
+/* The round button is in the middle, whatever the words beside it. */
+.upl-scan-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; font-size: var(--type-compact-size); }
+.upl-scan-controls > :last-child { text-align: end; }
 .upl-shutter { width: var(--space-56); height: var(--space-56); border-radius: var(--radius-pill); background: var(--text-primary); box-shadow: 0 0 0 var(--stroke-focus) var(--background-canvas), 0 0 0 calc(var(--stroke-focus) * 2) var(--text-primary); }
 
 @media (max-width: 699px) {

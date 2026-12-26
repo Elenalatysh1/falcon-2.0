@@ -45,20 +45,23 @@
     disabled: { title: "تمت إضافة 5 من 5 ملفات", hint: "احذف ملفاً لإضافة آخر." },
   };
   const AR_COMPACT = {
-    default: { title: "أفلت السجل التجاري أو تصفّح", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
+    default: { title: "أفلت السجل التجاري أو تصفّح", dragTitle: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
     drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
     error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." },
     disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
   };
   const COMPACT = [
-    ["Default", { state: "default", title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB" }],
+    ["Default", { state: "default", title: "Drop CR document or browse", dragTitle: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }],
     ["Drag over", { state: "drag", title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }],
     ["Error", { state: "error", title: "This is a .docx file", hint: "Upload a PDF or JPG." }],
     ["Disabled", { state: "disabled", title: "CR already added", hint: "Remove it to upload another." }],
   ];
 
-  /* One rule for every logo. The size keeps its three parts on one line. */
-  const LOGO = { en: "JPG or PNG · at least 512\u00a0×\u00a0512 · up to 10 MB", ar: "ملف JPG أو PNG · مقاس 512\u00a0×\u00a0512 على الأقل · حتى 10 ميجابايت" };
+  /* The company logo is cropped, so it needs a square. The store logo is used as it is. */
+  const LOGO = {
+    company: "Square PNG or SVG · at least 512\u00a0×\u00a0512",
+    store: { en: "JPG or PNG · up to 10 MB", ar: "ملف JPG أو PNG · حتى 10 ميجابايت" },
+  };
 
   const row = (lang, state, extra) => createFileRow({ lang, state, ...extra });
   const ROWS = {
@@ -133,12 +136,12 @@
     const form = el("div", "upl-stack");
     form.append(
       createDropzone({ size: "compact", ...COMPACT[0][1] }),
-      row("en", "uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left", progress: 60 }),
+      row("en", "uploading", { name: "CR-2346041544.pdf", meta: "2.1 MB · 2 s left", progress: 60 }),
       row("en", "uploaded", { name: "CR-2346041544.pdf", meta: "2.1 MB · Uploaded" }),
     );
     const logos = el("div", "upl-stack");
     logos.append(
-      createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.ar }),
+      createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.store.ar }),
       row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 60, preview: true }),
       row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: true }),
       row("ar", "failed", { type: "png", name: "noor-logo-large.png", meta: "كبير جداً · الحد 10 ميجابايت." }),
@@ -153,30 +156,36 @@
 
   const SLOTS = {
     en: [
-      { status: "approved", title: "Commercial registration (CR)", detail: "CR-2346041544.pdf · 2.1 MB · approved 12 Oct" },
+      { status: "approved", title: "Commercial registration (CR)", detail: "CR-2346041544.pdf · 2.1\u00a0MB\u00a0·\u00a0approved\u00a012\u00a0Oct" },
       { status: "review", title: "VAT certificate", detail: "VAT-310245.pdf · 0.8 MB · Usually within 1 business day" },
       { status: "rejected", title: "National address", detail: "The address is cut off. Upload the full page." },
-      { status: "uploading", title: "Bank letter (IBAN)", detail: "bank-letter.pdf · 64%", progress: 64 },
+      { status: "uploading", title: "Bank letter (IBAN)", detail: "bank-letter.pdf · 60%", progress: 60 },
       { status: "required", title: "Owner ID / Iqama", detail: "PDF, JPG or PNG · up to 10 MB" },
     ],
     ar: [
       { status: "approved", title: "السجل التجاري", detail: "قُبل 12 أكتوبر · 2.1 ميجابايت · CR-2346041544.pdf" },
       { status: "review", title: "شهادة ضريبة القيمة المضافة", detail: "عادةً خلال يوم عمل · 0.8 ميجابايت · VAT-310245.pdf" },
       { status: "rejected", title: "العنوان الوطني", detail: "العنوان مقصوص. ارفع الصفحة كاملة." },
-      { status: "uploading", title: "خطاب البنك (الآيبان)", detail: "64% · bank-letter.pdf", progress: 64 },
+      { status: "uploading", title: "خطاب البنك (الآيبان)", detail: "60% · bank-letter.pdf", progress: 60 },
       { status: "required", title: "هوية المالك / الإقامة", detail: "حتى 10 ميجابايت · PDF أو JPG أو PNG" },
     ],
   };
 
   function fillSlots() {
-    const build = (lang) => {
+    const build = (lang, layout) => {
       const list = el("div", "upl-stack");
-      SLOTS[lang].forEach((spec) => list.append(createDocumentSlot({ lang, ...spec })));
+      if (layout) list.dataset.layout = layout;
+      SLOTS[lang].forEach((spec) => list.append(createDocumentSlot({ lang, layout, ...spec })));
       return still(list);
     };
     mount("slots").append(
       group("Company documents", el("p", "upl-note", "2 of 5 submitted · 3 need action"), build("en")),
       group("Company documents · Arabic", build("ar")),
+      group("Stacked, for phones", pair(build("en", "stacked"), build("ar", "stacked"))),
+      meanings("Which layout to use", [
+        ["Inline", "For web. The badge follows the title and the button is at the end. In a slot under 460 wide it changes to Stacked by itself."],
+        ["Stacked", "For phones. The badge is in the top corner, on the line of the title, and the button is under it. The title and the details wrap beside them."],
+      ]),
       meanings("What each status means", [
         ["Required", "Nothing uploaded yet. The action is Upload."],
         ["Uploading", "The file is on its way. The action is Cancel."],
@@ -274,7 +283,7 @@
         platform: "ios", title: "Company profile", sheet: true,
         node: sheetNode(
           el("h4", "upl-sheet-title", "Company logo"), preview, zoomRow(), shape,
-          el("p", "upl-note", LOGO.en),
+          el("p", "upl-note", LOGO.company),
           window.createButton({ label: "Save logo", variant: "primary", size: "lg", block: true }),
         ),
       };
@@ -293,7 +302,7 @@
     logos() {
       const list = el("div", "upl-stack");
       list.append(
-        createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.en }),
+        createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.store.en }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 60, preview: true }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: true }),
         createFileRow({ type: "png", name: "noor-logo-large.png", meta: "Too large · Max 10 MB.", state: "failed" }),

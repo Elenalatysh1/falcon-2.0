@@ -8070,6 +8070,7 @@
   const state = {
     part: "dropzone",
     value: { dropzone: "default", compact: "default", row: "uploading", slot: "required", stat: "fix" },
+    layout: "inline",
     lang: "en",
     platform: scroll?.dataset.platform || "web",
     theme: scroll?.dataset.theme || "light",
@@ -8087,11 +8088,11 @@
   const CODE = {
     dropzone: { default: "", drag: 'title: "Drop to upload", ', error: 'title: "This is a .docx file", hint: "Upload a PDF, JPG or PNG.", ', disabled: 'title: "5 of 5 files added", hint: "Remove one to add another." ' },
     compact: {
-      default: 'title: "Drop CR document or browse", hint: "PDF, JPG · up to 10 MB"', drag: 'state: "drag", title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB"',
+      default: 'title: "Drop CR document or browse", dragTitle: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB"', drag: 'state: "drag", title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB"',
       error: 'state: "error", title: "This is a .docx file", hint: "Upload a PDF or JPG."', disabled: 'state: "disabled", title: "CR already added", hint: "Remove it to upload another."',
     },
     row: { uploading: "2.1 MB · 3 s left", uploaded: "2.1 MB · Uploaded", failed: "Too large · 14.2 MB. Max 10 MB." },
-    slot: { required: "PDF, JPG or PNG · up to 10 MB", uploading: "owner-id.jpg · 64%", review: "owner-id.jpg · 1.4 MB · Usually within 1 business day", approved: "owner-id.jpg · 1.4 MB · approved 12 Oct", rejected: "The photo is not clear. Upload a new one." },
+    slot: { required: "PDF, JPG or PNG · up to 10 MB", uploading: "owner-id.jpg · 60%", review: "owner-id.jpg · 1.4 MB · Usually within 1 business day", approved: "owner-id.jpg · 1.4 MB · approved 12 Oct", rejected: "The photo is not clear. Upload a new one." },
     stat: { ready: [42, "Ready to pay"], fix: [3, "To fix"], skipped: [3, "Skipped"] },
   };
   const now = () => state.value[state.part];
@@ -8101,7 +8102,7 @@
       dropzone: () => `createDropzone({ state: "${now()}", ${CODE.dropzone[now()]}${now() === "disabled" ? "" : "onFiles: (files) => upload(files) "}});`,
       compact: () => `createDropzone({ size: "compact", ${CODE.compact[now()]} });`,
       row: () => `createFileRow({ name: "CR-2346041544.pdf", meta: "${CODE.row[now()]}", state: "${now()}"${now() === "uploading" ? ", progress: 60" : ""} });`,
-      slot: () => `createDocumentSlot({ title: "Owner ID / Iqama", detail: "${CODE.slot[now()]}", status: "${now()}"${now() === "uploading" ? ", progress: 64" : ""} });`,
+      slot: () => `createDocumentSlot({ title: "Owner ID / Iqama", detail: "${CODE.slot[now()]}", status: "${now()}"${state.layout === "stacked" ? ', layout: "stacked"' : ""}${now() === "uploading" ? ", progress: 60" : ""} });`,
       stat: () => `createImportStat({ tone: "${now()}", count: ${CODE.stat[now()][0]}, label: "${CODE.stat[now()][1]}" });`,
     }[state.part](),
     ios: [
@@ -8166,6 +8167,8 @@
         api.props.replaceChildren(
           choose("Part", PARTS, state.part, (value) => { state.part = value; props(); draw(true); }),
           choose("State", STATES[state.part].filter(([id]) => !app || id !== "drag"), now(), (value) => { state.value[state.part] = value; draw(true); }),
+          /* A phone is always Stacked. */
+          ...(state.part === "slot" && !app ? [choose("Layout", [["inline", "Inline"], ["stacked", "Stacked"]], state.layout, (value) => { state.layout = value; draw(true); })] : []),
         );
       }
 
@@ -8184,7 +8187,7 @@
       const when = section("When to use");
       when.append(lineList([
         ["Dropzone", "Several files at once on web, such as receipts and invoices. Compact is for one document inside a form."],
-        ["Document slot", "A fixed list of documents, such as company checks (KYB). One slot for each document, so a missing one is easy to see."],
+        ["Document slot", "A fixed list of documents, such as company checks (KYB). One slot for each document, so a missing one is easy to see. Inline on web, Stacked on phones."],
         ["Import check", "A spreadsheet, such as a payroll file. It shows what is ready, what to fix and what was skipped, before anything is paid."],
         ["Where it goes", "Web: the dropzone on the page, or compact in a form. Mobile: a tap on upload opens a sheet with the camera first, then photos, then files."],
         ["Anatomy", "Dropzone: icon tile, title, a hint with the limits, and Browse files. File row: file type, name, progress, details and actions. Document slot: status tile, title, status badge, details and one action."],
@@ -8229,11 +8232,13 @@
         ["File row", "File name", "Text", "Contract-signed-final-v3.pdf", code("createFileRow({ name })"), code("name:"), code("name =")],
         ["File row", "Progress", "Text, English and Arabic", "60%", code("progress: 60"), code("progress:"), code("progress =")],
         ["File row", "Bar → Value", "0 to 100, in tens", "60", "The same progress", "The same progress", "The same progress"],
-        ["File row", "Meta", "Text, English and Arabic", "2.1 MB · 3 s left", code("meta"), text.ios, text.android],
+        ["File row", "Meta", "Text, English and Arabic", "2.1 MB", code("meta"), text.ios, text.android],
         ["File row", "Show image preview", "On, Off", "Off", code("preview: true"), code("showPreview:"), code("showPreview =")],
         ["File row", "State", "Uploading, Uploaded, Failed", "Uploading", code("state: uploading | uploaded | failed"), code("state:"), code("state =")],
         ["Document slot", "Title, Detail", "Text, English and Arabic", "Owner ID / Iqama, PDF, JPG or PNG · up to 10 MB", code("createDocumentSlot({ title, detail })"), text.ios, text.android],
         ["Document slot", "Status", "Required, Uploading, In review, Approved, Rejected", "Required", code("status: required | uploading | review | approved | rejected"), code("status:"), code("status =")],
+        ["Document slot", "Layout", "Inline, Stacked", "Inline", code("layout: inline | stacked"), code("layout:"), code("layout =")],
+        ["Document slot", "Bar → Value", "0 to 100, in tens", "60", code("progress: 60"), code("progress:"), code("progress =")],
         ["Import stat", "Count", "Text", "39", code("createImportStat({ count })"), code("count:"), code("count =")],
         ["Import stat", "Label", "Text, English and Arabic", "Ready to pay", code("label"), text.ios, text.android],
         ["Import stat", "Tone", "Ready, Fix, Skipped", "Ready", code("tone: ready | fix | skipped"), code("tone:"), code("tone =")],
@@ -8247,7 +8252,7 @@
       const same = { text: "✓", className: "studio-ok" };
       const specs = section("Specs", "Figma values next to the code values. Figma is the source of truth.");
       specs.append(table(["Spec", "Figma (HALA DNA)", "Code", "Match"], [
-        ["Dropzone, full", "Padding 32 / 24, gap 12, radius 16, tile 40 with radius 12. Title and hint 2 apart", code("--space-32, --space-24, --radius-16, --size-icon-tile-nav"), same],
+        ["Dropzone, full", "Padding 32 / 24, gap 12, radius 16, tile 40 with radius 12 and icon 22. Title and hint 2 apart", code("--space-32, --space-24, --radius-16, --size-icon-tile-nav, --size-icon-nav"), same],
         ["Dropzone, compact", "Padding 12, gap 12, radius 8, tile 36. For one document inside a form", code("--space-12, --radius-8, --size-icon-tile-default"), same],
         ["Dropzone, border", "Dashed 1.5 in input/border-quiet, on background/subtle. Compact is on input/bg-readonly", code("--border-width-step, --input-border-quiet, --background-subtle, --input-bg-readonly"), same],
         ["Dropzone, icon tile", "Full: background/primary in Default. Compact: status/success/tint in Default. While dragging, both are background/primary. Disabled is tile/neutral", code("--background-primary, --status-success-tint, --tile-neutral"), same],
@@ -8255,8 +8260,10 @@
         ["Drag over", "Border action/primary, fill status/success/tint, icon tile background/primary", code("--action-primary, --status-success-tint, --background-primary"), same],
         ["Error", "Border status/error/border, fill input/bg-error, words and icon status/error/text, icon tile status/error/tint", code("--status-error-border, --input-bg-error, --status-error-text, --status-error-tint"), same],
         ["File row", "Padding 12 / 14, gap 12, radius 12, file type 32 with radius 8, track 4, actions 28", code("--space-12, --space-14, --radius-12, --size-avatar-s, --space-4"), same],
-        ["Document slot", "Padding 12 / 16, gap 12, radius 12, status tile 36, 66 high (74 while uploading), one action at the end", code("--space-12, --space-16, --radius-12, --size-icon-tile-default"), same],
-        ["Titles", "Label/Medium 15 SemiBold in Dropzone and Document slot. Compact is Label/Small 14 Medium", code("--type-label-medium-weight, --font-weight-medium"), same],
+        ["Document slot, Inline", "Padding 12 / 16, gap 12, radius 12, status tile 36, 66 high (74 while uploading), one action at the end", code("--space-12, --space-16, --radius-12, --size-icon-tile-default"), same],
+        ["Document slot, Stacked", "Same padding and tile. The badge is in the top corner, the button is 8 under it, and the title and the details wrap beside them. For phones, and by itself under 460 wide", code("--space-8, --space-12"), same],
+        ["Document slot, bar", "Progress bar S, 4 high, 300 wide at most", code("--space-4, --input-border-muted, --action-primary"), same],
+        ["Titles", "Label/Medium 15 SemiBold in Dropzone and Document slot. Compact is Label/Small 14 Medium. The Arabic line is 24 high", code("--type-label-medium-weight, --type-label-medium-line, --font-weight-medium"), same],
         ["Import stat", "Padding 12 / 14, radius 12, count in Hala Mono 28 / 32", code("--space-12, --space-14, --radius-12, --type-number-drawer-size"), same],
         ["Import issue", "Padding 10 / 14, gap 12, radius 8, row number in Hala Mono, Fix and Skip at the end", code("--space-10, --space-14, --radius-8"), same],
         ["File type", "PDF status/error, JPG and PNG status/info, CSV status/success: tint and text", code("--status-error-tint, --status-info-tint, --status-success-tint"), same],
@@ -8271,7 +8278,7 @@
       const pairs = [["Hint", "--text-tertiary", "--background-subtle", "10 MB"], ["Error", "--status-error-text", "--input-bg-error", "Too large"],
         ["PDF", "--status-error-text", "--status-error-tint", "PDF"], ["JPG and PNG", "--status-info-text", "--status-info-tint", "JPG"], ["CSV", "--status-success-text", "--status-success-tint", "CSV"]];
       panes.accessibility.append(access("What an upload must do for everyone.", [
-        ["Choosing files", "Browse files opens the file chooser, and so does the whole Compact dropzone. Dragging a file over either one shows Drag over.",
+        ["Choosing files", "Browse files opens the file chooser, and so does the whole Compact dropzone. Dragging a file over either one shows Drag over. After an error the next file can be dropped at once.",
           [[drop(), "Compact", "The whole area is one button"], [drop({ state: "drag", title: "Drop CR document to upload" }), "While dragging", "The words change too"]], { stack: true }],
         ["Focus (web)", "Tab reaches Browse files, or the whole Compact dropzone. Enter or Space opens the file chooser.",
           [[focused, "Focus ring", "2 px, always visible"]], { stack: true }],
@@ -8288,7 +8295,7 @@
         ["Document status", "Each slot says its status in words, with an icon in the badge. The colour only helps.",
           [[window.createDocumentSlot({ status: "review", title: "VAT certificate", detail: "Usually within 1 business day" }), "In review", "Badge with icon and words"],
             [window.createDocumentSlot({ status: "rejected", title: "National address", detail: "The address is cut off." }), "Rejected", "Reason and Upload again"]], { stack: true }],
-        ["Arabic and RTL", "Rows mirror: file type on the right, actions on the left, and progress fills right to left. File names, sizes and percentages stay Latin.",
+        ["Arabic and RTL", "Rows mirror: file type on the right, actions on the left, and progress fills right to left. File names and numbers stay in Latin.",
           [[rowNode("uploading", { name: "VAT-certificate.pdf", meta: "0.8 MB · 2 s left" }), "English", "Fills left to right"],
             [arabic(rowNode("uploading", { lang: "ar", name: "VAT-certificate.pdf", meta: "0.8 ميجابايت · بقي 2 ث" })), "العربية", "Fills right to left"]], { stack: true }],
         ["Contrast", "The small words on their own fills, measured from the tokens. Words need 4.5 : 1.",
@@ -8299,7 +8306,14 @@
 
       const log = section("Changelog", "What changed in the Figma library and in the code, newest first.");
       const logList = el("div", "studio-log");
-      [["2026-12-26", "Figma", "The bar in an uploading File row is our Progress bar, so it shows the right percentage at any width. In Figma, pick the Value under Bar and type the same number in Progress. In code, progress sets both. The samples show 60%."],
+      [["2026-12-26", "Figma", "Document slot has a second layout, Stacked, for phones: the badge is in the top corner and the button is under it, so long words wrap and nothing is covered. The bar while uploading is our Progress bar."],
+        ["2026-12-26", "Code", "createDocumentSlot takes layout: inline or stacked. Inline changes to Stacked by itself under 460 wide. The title and the details wrap, and a file name is never cut in two."],
+        ["2026-12-26", "Code", "A dropzone with an error takes the next file you drop, and a disabled one ignores it. Before, the browser opened the file and the form was lost."],
+        ["2026-12-26", "Code", "While a real file is held over a dropzone, the title says to drop it. dragTitle sets your own words. The box keeps its size."],
+        ["2026-12-26", "Code", "Arabic titles have a 24 line and the icon in a full dropzone is 22, like Figma."],
+        ["2026-12-26", "Figma", "The default line under a file name is only the size, so a finished file never says that time is left. Type the time left or the reason yourself."],
+        ["2026-12-26", "Docs", "The Company logo and the Store logo have their own hints again, like Figma. The form shows one document, and the round button of the camera screen is in the middle."],
+        ["2026-12-26", "Figma", "The bar in an uploading File row is our Progress bar, so it shows the right percentage at any width. In Figma, pick the Value under Bar and type the same number in Progress. In code, progress sets both. The samples show 60%."],
         ["2026-12-25", "Code", "The icon tile of a dropzone can be seen on its grey or green fill: it is white, and near black in Dark. While a file moves over the dropzone, the look stays steady. Same tile in Figma."],
         ["2026-12-25", "Code", "Arabic hints start with an Arabic word, so they read from right to left. Same change in Figma."],
         ["2026-12-25", "Figma", "The reason on a failed file wraps, so it never runs under Try again, and the Arabic hint stays inside its dropzone. The code already did both."],
