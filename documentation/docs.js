@@ -188,7 +188,7 @@ function showCurrent(block) {
   if (current && block === "center") showWholeRow(current);
 }
 
-/* The list starts with a whole row under the name that stays on top, never with a cut one. */
+/* The list starts with a whole row under the name that stays on top: never a cut row, never a name with nothing under it. */
 function showWholeRow(current) {
   const list = document.querySelector(".docs-nav");
   const { top, bottom } = list.getBoundingClientRect();
@@ -197,8 +197,9 @@ function showWholeRow(current) {
     return getComputedStyle(item).position === "sticky" && box.top <= top && box.bottom > top;
   });
   if (!name) return;
-  const line = name.getBoundingClientRect().bottom;
-  const cut = [...list.querySelectorAll(".docs-link")].map((item) => item.getBoundingClientRect()).find((box) => box.top < line && box.bottom > line);
+  const line = top + name.offsetHeight;
+  const rows = [...name.closest(".docs-group").querySelectorAll(".docs-link")].map((item) => item.getBoundingClientRect());
+  const cut = rows.find((box) => box.top < line && box.bottom > line) ?? (rows.at(-1).bottom <= line ? rows.at(-1) : undefined);
   if (cut && current.getBoundingClientRect().bottom + line - cut.top <= bottom) list.scrollTop -= line - cut.top;
 }
 
