@@ -117,10 +117,19 @@ window.halaDownloads = {
   },
   "animations": {
     "title": "Animations",
-    "version": 1,
+    "version": 2,
     "date": "2026-12-26",
-    "count": 2,
+    "count": 3,
     "files": [
+      "activate-card/README.md",
+      "activate-card/android/activate-30fps.webp",
+      "activate-card/android/activate.ogg",
+      "activate-card/android/activate.webp",
+      "activate-card/ios/activate.mov",
+      "activate-card/sound/activate.wav",
+      "activate-card/still/card-active.png",
+      "activate-card/still/card-inactive.png",
+      "activate-card/web/activate.webm",
       "freeze-card/README.md",
       "freeze-card/android/freeze.ogg",
       "freeze-card/android/freeze.webp",
@@ -135,7 +144,7 @@ window.halaDownloads = {
       "freeze-card/web/freeze.webm",
       "freeze-card/web/unfreeze.webm"
     ],
-    "sum": "da4f5111dfe57517"
+    "sum": "f37baa41613bc96a"
   },
   "logo": {
     "title": "Logo",
@@ -150,6 +159,11 @@ window.halaDownloads = {
     "sum": "e94aa97bbb30b505"
   },
   "news": [
+    [
+      "2026-12-26",
+      "Animations, version 2",
+      "Activate the Cash card: a light runs through the metal, 1.5 seconds, with sound and no background."
+    ],
     [
       "2026-12-26",
       "Illustrations, version 2",

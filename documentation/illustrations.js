@@ -193,32 +193,65 @@
   /* ---------- Animated ---------- */
 
   /* The card moves only after a tap, plays once and stops on a still picture. Safari takes the .mov, the others take the .webm. */
+  const CLIPS = "../media/animations";
+  /* One entry for each card animation. A step is one state of the sheet: go = the next step, clip = what plays on the way to it, at = the moment the words change. */
   const MOVES = {
-    dir: "../media/animations/freeze-card",
-    en: {
-      title: "Cash card",
-      active: ["Freeze this card?", "New payments stop right away. You can unfreeze it at any time.", "Freeze card"],
-      frozen: ["Card frozen", "New payments are declined. You can unfreeze it at any time.", "Unfreeze card"],
-      back: ["Card unfrozen", "You can pay with it again, online, in shops and with your phone.", "Freeze card"],
+    activate: {
+      dir: "activate-card", first: "ready",
+      steps: {
+        ready: { still: "inactive", go: "done", clip: "activate", at: 900, variant: "primary" },
+        done: { still: "active", go: "ready", variant: "primary" },
+      },
+      en: {
+        title: "Cash card",
+        ready: ["Your new card is here", "Activate it to start paying.", "Activate card"],
+        done: ["Your card is active", "Pay with it online, in shops and with your phone.", "Done"],
+        page: ["Your card has arrived. Activate it to start using it.", "Activate card"],
+      },
+      ar: {
+        title: "بطاقة النقد",
+        ready: ["وصلت بطاقتك الجديدة", "فعّلها لتبدأ الدفع بها.", "تفعيل البطاقة"],
+        done: ["بطاقتك مفعّلة", "ادفع بها في المتاجر وعبر الإنترنت وبجوالك.", "تم"],
+        page: ["وصلت بطاقتك. فعّلها لتبدأ استخدامها.", "تفعيل البطاقة"],
+      },
+      label: ["Activate card", "Tap the button on the phone. A light leaves the chip, runs through the metal and turns the card green."],
+      facts: [["When", "The user activates a new card"], ["Length", "1.5 s"]],
     },
-    ar: {
-      title: "بطاقة النقد",
-      active: ["تجميد هذه البطاقة؟", "تتوقف الدفعات الجديدة فوراً. يمكنك إلغاء التجميد في أي وقت.", "تجميد البطاقة"],
-      frozen: ["البطاقة مجمّدة", "تُرفض الدفعات الجديدة. يمكنك إلغاء التجميد في أي وقت.", "إلغاء التجميد"],
-      back: ["تم إلغاء التجميد", "يمكنك الدفع بها من جديد، في المتاجر وعبر الإنترنت وبجوالك.", "تجميد البطاقة"],
+    freeze: {
+      dir: "freeze-card", first: "active",
+      steps: {
+        active: { still: "active", go: "frozen", clip: "freeze", at: 2000, variant: "destructive" },
+        frozen: { still: "frozen", go: "back", clip: "unfreeze", at: 520, variant: "primary" },
+        back: { still: "active", go: "frozen", clip: "freeze", at: 2000, variant: "destructive" },
+      },
+      en: {
+        title: "Cash card",
+        active: ["Freeze this card?", "New payments stop right away. You can unfreeze it at any time.", "Freeze card"],
+        frozen: ["Card frozen", "New payments are declined. You can unfreeze it at any time.", "Unfreeze card"],
+        back: ["Card unfrozen", "You can pay with it again, online, in shops and with your phone.", "Freeze card"],
+      },
+      ar: {
+        title: "بطاقة النقد",
+        active: ["تجميد هذه البطاقة؟", "تتوقف الدفعات الجديدة فوراً. يمكنك إلغاء التجميد في أي وقت.", "تجميد البطاقة"],
+        frozen: ["البطاقة مجمّدة", "تُرفض الدفعات الجديدة. يمكنك إلغاء التجميد في أي وقت.", "إلغاء التجميد"],
+        back: ["تم إلغاء التجميد", "يمكنك الدفع بها من جديد، في المتاجر وعبر الإنترنت وبجوالك.", "تجميد البطاقة"],
+      },
+      label: ["Freeze card", "Tap the button on the phone. Frost grows over the card when it is frozen, and breaks off when it is not."],
+      facts: [["When", "The user freezes or unfreezes a card"], ["Length", "Freeze 2.6 s, unfreeze 1.9 s"]],
     },
   };
+  const stillFile = (move, name) => `${CLIPS}/${move.dir}/still/card-${name}.png`;
 
-  function stillCard(name, size = 120) {
+  function stillCard(move, name, size = 120) {
     const image = el("img", "il-cut");
-    image.src = `${MOVES.dir}/still/card-${name}.png`;
+    image.src = stillFile(move, name);
     image.width = image.height = size;
     image.loading = "lazy";
     image.alt = "";
     return image;
   }
 
-  function clip(name) {
+  function clip(move, name) {
     const video = el("video", "il-clip");
     video.width = video.height = 160;
     video.playsInline = true;
@@ -227,32 +260,36 @@
     video.tabIndex = -1;
     [["ios", "mov", 'video/quicktime; codecs="hvc1"'], ["web", "webm", "video/webm"]].forEach(([folder, type, mime]) => {
       const source = el("source");
-      source.src = `${MOVES.dir}/${folder}/${name}.${type}`;
+      source.src = `${CLIPS}/${move.dir}/${folder}/${name}.${type}`;
       source.type = mime;
       video.append(source);
     });
     return video;
   }
 
-  /* The still picture and the two clips share one place. The next one shows only when it has a frame to draw, so nothing blinks. */
-  function moving() {
+  /* The still pictures and the clips share one place. The next one shows only when it has a frame to draw, so nothing blinks. */
+  function moving(move) {
     const node = el("div", "il-move");
+    const steps = Object.values(move.steps);
     const still = {};
-    ["active", "frozen"].forEach((name) => {
-      still[name] = el("img");
-      still[name].src = `${MOVES.dir}/still/card-${name}.png`;
-      still[name].width = still[name].height = 160;
-      still[name].alt = "";
+    const clips = {};
+    steps.forEach(({ still: name, clip: file }) => {
+      if (!still[name]) {
+        still[name] = el("img");
+        still[name].src = stillFile(move, name);
+        still[name].width = still[name].height = 160;
+        still[name].alt = "";
+      }
+      if (file) clips[file] ??= clip(move, file);
     });
-    const clips = { frozen: clip("freeze"), active: clip("unfreeze") };
     const show = (part) => [...node.children].forEach((child) => { child.dataset.on = String(child === part); });
-    node.append(still.active, still.frozen, clips.frozen, clips.active);
-    show(still.active);
+    node.append(...Object.values(still), ...Object.values(clips));
+    show(still[move.steps[move.first].still]);
     return {
       node,
-      async play(to) {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show(still[to]);
-        const video = clips[to];
+      async play(file, to) {
+        const video = clips[file];
+        if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(still[to]);
         video.currentTime = 0;
         try {
           const ended = new Promise((done) => { video.addEventListener("ended", done, { once: true }); });
@@ -266,47 +303,59 @@
     };
   }
 
-  /* The real place of the pair: the sheet that asks before a card is frozen. The words change at the moment the ice locks or breaks. */
-  function freezeScreen(lang, theme, platform) {
-    const t = MOVES[lang];
-    const face = (state) => window.createPaymentCard({ product: "cash", last4: "3301", lang, ...(state === "frozen" ? { state } : {}) });
-    const screen = window.halaScreens.examples.card({ lang, theme, platform, title: t.title, face: () => face() });
-    const art = moving();
+  /* The real place of the picture: the sheet on the page of the card. The words change at the moment the light lands, or the ice locks or breaks. */
+  function moveScreen(move, lang, theme, platform) {
+    const t = move[lang];
+    const face = (state) => window.createPaymentCard({ product: "cash", last4: "3301", lang, ...(state === "active" ? {} : { state }) });
+    /* Before it is active, the page has the card, one line and one button, like Not activated on the Payment cards page. */
+    const page = (state) => {
+      const node = window.halaScreens.examples.card({ lang, theme, platform, title: t.title, face: () => face(state) });
+      if (state !== "inactive") return node;
+      const [box, ...others] = node.querySelectorAll(".scr-card");
+      others.forEach((other) => other.remove());
+      box.replaceChildren(box.querySelector(".pay-card"), el("p", "scr-note", t.page[0]), window.createButton({ label: t.page[1], variant: "primary", size: "lg" }));
+      return node;
+    };
+    const screen = page(move.steps[move.first].still);
+    const art = moving(move);
     const words = el("div", "il-move-words");
     words.setAttribute("role", "status");
-    let now = "active";
-    const write = (step) => {
-      const [title, body] = t[step];
+    const write = (name) => {
+      const [title, body] = t[name];
       words.replaceChildren(window.createEmptyState({ size: "page", showIcon: false, title, body, showAction: false, lang }));
     };
-    const button = (step) => {
-      const node = window.createButton({ label: t[step][2], variant: step === "frozen" ? "primary" : "destructive", size: "lg" });
+    const button = (name) => {
+      const step = move.steps[name];
+      const node = window.createButton({ label: t[name][2], variant: step.variant, size: "lg" });
       node.addEventListener("click", async () => {
-        const to = now === "active" ? "frozen" : "active";
-        const next = to === "frozen" ? "frozen" : "back";
-        now = to;
+        const to = move.steps[step.go].still;
         node.disabled = true;
-        const change = () => { write(next); screen.querySelector(".scr-content .pay-card")?.replaceWith(face(to)); };
-        const timer = setTimeout(change, to === "frozen" ? 2000 : 520);
-        await art.play(to);
+        const change = () => {
+          write(step.go);
+          if (t.page) screen.querySelector(".scr-content")?.replaceWith(page(to).querySelector(".scr-content"));
+          else screen.querySelector(".scr-content .pay-card")?.replaceWith(face(to));
+        };
+        const timer = step.clip ? setTimeout(change, step.at) : 0;
+        await art.play(step.clip, to);
         clearTimeout(timer);
         change();
-        const other = button(next);
+        const other = button(step.go);
         node.replaceWith(other);
         other.focus({ preventScroll: true });
       });
       return node;
     };
-    write("active");
-    const sheet = window.createOverlay({ kind: "sheet", contained: true, open: true, fixed: true, lang, title: "", content: [art.node, words], actions: [button("active")] });
+    write(move.first);
+    const sheet = window.createOverlay({ kind: "sheet", contained: true, open: true, fixed: true, lang, title: "", content: [art.node, words], actions: [button(move.first)] });
     sheet.classList.add("il-move-sheet");
     screen.querySelector(".studio-screen").append(sheet);
     return screen;
   }
 
-  /* The same files as on the Downloads page, only this pair. */
-  function download() {
-    const files = window.halaDownloads.animations.files.filter((name) => name.startsWith("freeze-card/"));
+  /* The same files as on the Downloads page, only this animation. */
+  function download(move) {
+    const files = window.halaDownloads.animations.files.filter((name) => name.startsWith(`${move.dir}/`));
+    const zip = `hala-${move.dir}.zip`;
     const node = el("div", "il-get");
     const button = window.createButton({ label: "Download files", icon: "download", variant: "secondary", size: "sm" });
     const line = el("small", "", "Web, iOS and Android, with the sound and a guide.");
@@ -317,8 +366,8 @@
       button.setAttribute("aria-busy", "true");
       line.textContent = "Preparing the file…";
       try {
-        window.halaFiles.save("hala-freeze-card.zip", await window.halaFiles.animationsZip(files), "application/zip");
-        line.textContent = "Ready: hala-freeze-card.zip";
+        window.halaFiles.save(zip, await window.halaFiles.animationsZip(files), "application/zip");
+        line.textContent = `Ready: ${zip}`;
       } catch {
         line.textContent = "The file could not be made. Check your connection and try again.";
       }
@@ -374,32 +423,35 @@
 
   function animated(at) {
     const block = withId("illustrations-animated", section("Animated", "A picture that moves when the user does something. It plays once after the tap, then stays still."));
-    const row = el("div", "il-play");
-    const side = el("div", "il-play-side");
-    const view = { lang: "en", theme: at.theme };
-    const host = el("div", "il-play-phone");
-    const tools = el("div", "studio-stage-tools");
-    const draw = () => {
-      tools.replaceChildren(
-        segment("Language", [["en", "English"], ["ar", "العربية"]], view.lang, (value) => { view.lang = value; draw(); }),
-        segment("Theme", [["light", "Light"], ["dark", "Dark"]], view.theme, (value) => { view.theme = value; draw(); }),
-      );
-      host.replaceChildren(freezeScreen(view.lang, view.theme, at.platform === "android" ? "android" : "ios"));
-    };
-    const facts = el("dl", "ty-facts sp-facts");
-    [["When", "The user freezes or unfreezes a card"], ["Length", "Freeze 2.6 s, unfreeze 1.9 s"], ["Size", "160, with no background"], ["Sound", "Soft and short. It follows the silent switch"], ["Reduce Motion", "The still picture changes, nothing moves"]].forEach(([term, value]) => {
-      const fact = el("div");
-      fact.append(el("dt", "", term), el("dd", "", value));
-      facts.append(fact);
-    });
-    side.append(head("Freeze card", "Tap the button on the phone. Frost grows over the card when it is frozen, and breaks off when it is not."), tools, facts, download());
-    row.append(side, host);
     const list = el("div", "il-plays");
-    list.append(row);
+    const rows = Object.values(MOVES).map((move) => {
+      const row = el("div", "il-play");
+      const side = el("div", "il-play-side");
+      const view = { lang: "en", theme: at.theme };
+      const host = el("div", "il-play-phone");
+      const tools = el("div", "studio-stage-tools");
+      const draw = () => {
+        tools.replaceChildren(
+          segment("Language", [["en", "English"], ["ar", "العربية"]], view.lang, (value) => { view.lang = value; draw(); }),
+          segment("Theme", [["light", "Light"], ["dark", "Dark"]], view.theme, (value) => { view.theme = value; draw(); }),
+        );
+        host.replaceChildren(moveScreen(move, view.lang, view.theme, at.platform === "android" ? "android" : "ios"));
+      };
+      const facts = el("dl", "ty-facts sp-facts");
+      [...move.facts, ["Size", "160, with no background"], ["Sound", "Soft and short. It follows the silent switch"], ["Reduce Motion", "The still picture changes, nothing moves"]].forEach(([term, value]) => {
+        const fact = el("div");
+        fact.append(el("dt", "", term), el("dd", "", value));
+        facts.append(fact);
+      });
+      side.append(head(...move.label), tools, facts, download(move));
+      row.append(side, host);
+      list.append(row);
+      draw();
+      /* The switches of the site win, as in the example at the top of the page. */
+      return () => { view.theme = at.theme; draw(); };
+    });
     block.append(list);
-    draw();
-    /* The switches of the site win, as in the example at the top of the page. */
-    return { block, redraw() { view.theme = at.theme; draw(); } };
+    return { block, redraw() { rows.forEach((redraw) => redraw()); } };
   }
 
   /* ---------- Page ---------- */
@@ -689,10 +741,10 @@
         rows("When the picture moves", "An Animated illustration answers something the user did.", [
           ["Start", "After the tap that did it. Never when the screen opens."],
           ["Once", "It plays one time and stops on a still picture. It never repeats by itself."],
-          ["Size", "160, also in a sheet. The frost is too fine for a smaller picture."],
-          ["The words", "They change when the ice locks or breaks: 2 s into the freeze, 0.5 s into the unfreeze."],
+          ["Size", "160, also in a sheet. The light and the frost are too fine for a smaller picture."],
+          ["The words", "They change when the light lands or the ice locks or breaks: 0.9 s into the activation, 2 s into the freeze, 0.5 s into the unfreeze."],
           ["Sound", "It follows the silent switch and does not stop the user's music."],
-          ["If the request fails", "Wait for the answer before you play it, so the picture never shows a card that is not frozen."],
+          ["If the request fails", "Wait for the answer before you play it, so the picture never shows a card that is not active or not frozen."],
         ]),
       );
 
@@ -710,13 +762,14 @@
         ["Angle", "Angled, Front", "Angled", code("name.png, name-front.png"), code("Name, NameFront"), code("name, name_front")],
       ]));
       const playTab = codeBlock(() => PLAY, PLAY_NOTES, state.platform);
-      const playing = withId("illustrations-animated-code", section("Animated, code", "Freeze card. Play it after the tap, once."));
+      const playing = withId("illustrations-animated-code", section("Animated, code", "Freeze card. Play it after the tap, once. The others work the same way with their own files."));
       playing.append(playTab, table(["File", "Web", "iOS", "Android"], [
+        ["Activate card", code("web/activate.webm, ios/activate.mov"), code("ios/activate.mov"), code("android/activate.webp + .ogg")],
         ["Freeze card", code("web/freeze.webm, ios/freeze.mov"), code("ios/freeze.mov"), code("android/freeze.webp + .ogg")],
         ["Unfreeze card", code("web/unfreeze.webm, ios/unfreeze.mov"), code("ios/unfreeze.mov"), code("android/unfreeze.webp + .ogg")],
-        ["Still pictures", code("still/card-active.png, still/card-frozen.png"), "The same two", "The same two"],
+        ["Still pictures", code("still/card-inactive.png, still/card-active.png, still/card-frozen.png"), "The same three", "The same three"],
       ]), el("p", "studio-sub il-files", "The Animated illustration set in Figma:"), table(["Figma property", "Values", "Default", "In code"], [
-        ["Name", "Freeze card, Unfreeze card", "Freeze card", "The file"],
+        ["Name", "Freeze card, Unfreeze card, Activate card", "Freeze card", "The file"],
         ["Theme", "Light, Dark", "Light", "Nothing to set. The files have no background, so one file fits both"],
       ]));
       panes.code.append(codeSection, files, mapping, playing);
@@ -759,17 +812,18 @@
         ["Large text", "When the text grows, the picture can shrink or go away. The button must stay on the screen.",
           [[panel(small(activity, { showAction: true })), "Default text", "Picture at 120"], [panel(large), "Larger text", "Picture at 64, same button"]], { stack: true }],
         ["Reduce Motion", "When it is on, the still picture changes and nothing plays. The words change the same way.",
-          [[stillCard("active"), "Before", "Card active"], [stillCard("frozen"), "After", "“Card frozen”"]]],
+          [[stillCard(MOVES.freeze, "active"), "Before", "Card active"], [stillCard(MOVES.freeze, "frozen"), "After", "“Card frozen”"]]],
         ["Not by colour alone", "The light in the picture follows the message. The title always says it in words, so never show success or an error with the picture only.",
           ["payment-accepted", "payment-pending", "payment-declined"].map((id) => [cutout(id, 120), LIGHTS[byId(id).light].split(",")[0], `“${byId(id).en[0]}”`])],
         ["Arabic and RTL", "The picture does not mirror. The text and the button do.",
           [[panel(small(activity, { showAction: true })), "English", "Same picture"], [arabic(panel(small(activity, { lang: "ar", showAction: true }))), "العربية", "Same picture"]], { stack: true }],
         ["Sound off", "The sound is an extra too. With the phone on silent, the picture and the words still say that the card is frozen.",
-          [[panel(window.createEmptyState({ size: "page", showIcon: false, title: MOVES.en.frozen[0], body: MOVES.en.frozen[1], showAction: false })), "On silent", "Nothing is lost"]]],
+          [[panel(window.createEmptyState({ size: "page", showIcon: false, title: MOVES.freeze.en.frozen[0], body: MOVES.freeze.en.frozen[1], showAction: false })), "On silent", "Nothing is lost"]]],
         ["Contrast", "The words carry the message, so they are measured on the page in both themes. Words need 4.5 : 1.", words, { wide: true, columns: 4 }],
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-26", "Code", "A new Animated illustration: activate the Cash card, 1.5 seconds, with sound and no background, in media/animations/activate-card."],
         ["2026-12-26", "Docs", "The page shows the whole set: 52 pictures in the five groups of Figma, each one in a real screen, a card and a message, and ready to download."],
         ["2026-12-26", "Code", "13 more pictures in media/illustrations-library, each one from both angles. The three paper and glass pictures and the folder media/illustrations are gone."],
         ["2026-12-26", "Code", "The first Animated illustrations: freeze and unfreeze the Cash card, with sound and no background, in media/animations."],
