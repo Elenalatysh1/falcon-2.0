@@ -181,7 +181,7 @@
       return still(list);
     };
     mount("slots").append(
-      group("Company documents", el("p", "upl-note", "2 of 5 submitted · 3 need action"), build("en")),
+      group("Company documents", el("p", "upl-note", "2 of 5 submitted · 2 need action"), build("en")),
       group("Company documents · Arabic", build("ar")),
       group("Stacked, for phones", pair(build("en", "stacked"), build("ar", "stacked"))),
       meanings("Which layout to use", [

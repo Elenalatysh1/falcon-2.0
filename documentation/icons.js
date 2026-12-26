@@ -919,6 +919,7 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-26", "Code", "Image in the code is now the Image icon of Figma. Before, it was drawn as Gallery."],
         ["2026-12-25", "Figma", "75 icons, such as Gear, House, Bug and Snowflake, are now as dark as the rest of their set. The code and the downloads have the same change."],
         ["2026-12-25", "Docs", "The names in code are now in the Code tab. Press one to go to its code."],
         ["2026-12-25", "Docs", "The page shows every icon of the library, not only the names in the code. Press one to copy its name or its SVG, or to download it."],

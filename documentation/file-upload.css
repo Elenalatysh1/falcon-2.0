@@ -56,7 +56,7 @@
 
 .upl-sheet:has(> .upl-crop) > :is(.upl-sheet-title, .upl-note) { text-align: center; }
 .upl-crop { display: grid; place-items: center; align-self: center; width: calc(var(--space-56) * 2 + var(--space-28)); height: calc(var(--space-56) * 2 + var(--space-28)); border-radius: var(--radius-16); background: var(--tile-neutral); }
-.upl-logo { display: grid; place-items: center; width: calc(var(--space-56) + var(--space-40)); height: calc(var(--space-56) + var(--space-40)); border-radius: var(--radius-20); background: var(--action-primary); color: var(--text-on-action); font-size: var(--type-display-size); font-weight: var(--font-weight-bold); }
+.upl-logo { display: grid; place-items: center; width: calc(var(--space-56) + var(--space-40)); height: calc(var(--space-56) + var(--space-40)); border-radius: var(--radius-20); background: var(--brand-600); color: var(--text-on-action); font-size: var(--type-display-size); font-weight: var(--font-weight-bold); }
 .upl-zoom { display: flex; align-items: center; gap: var(--space-8); font-weight: var(--font-weight-semibold); color: var(--text-tertiary); }
 .upl-zoom-track { position: relative; flex: 1 1 auto; height: var(--space-4); border-radius: var(--radius-pill); background: var(--input-border-muted); }
 .upl-zoom-bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: 60%; border-radius: inherit; background: var(--action-primary); }

@@ -8313,6 +8313,8 @@
         ["2026-12-26", "Code", "Arabic titles have a 24 line and the icon in a full dropzone is 22, like Figma."],
         ["2026-12-26", "Code", "File row follows Figma more closely: the check mark and Remove are 12 apart, Arabic names are 15 on a 24 line, an image that failed shows the grey image tile, and a size never leaves its unit."],
         ["2026-12-26", "Code", "File row shows the picture somebody picked: preview takes its address. Before, it could only show the image icon."],
+        ["2026-12-26", "Figma", "The box behind the logo can be seen in the logo sheet, and the zoom bar has its Dark colour. Download the template is our Link. The Arabic board also shows a document that is uploading."],
+        ["2026-12-26", "Docs", "The company logo keeps its green in Dark, because a logo does not change with the theme. The image icon is the one of Figma. Two documents need action in the sample, not three. Same number in Figma."],
         ["2026-12-26", "Docs", "The samples follow the Figma boards: the same files and sizes, Need fixing on the import check, the amounts in the strong text colour, and the logo sheet and the camera screen drawn as in Figma."],
         ["2026-12-26", "Figma", "The default line under a file name is only the size, so a finished file never says that time is left. Type the time left or the reason yourself."],
         ["2026-12-26", "Docs", "The Company logo and the Store logo have their own hints again, like Figma. The form shows one document, and the round button of the camera screen is in the middle."],
