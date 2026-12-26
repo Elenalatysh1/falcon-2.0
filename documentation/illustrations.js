@@ -194,6 +194,8 @@
 
   /* The card moves only after a tap, plays once and stops on a still picture. Safari takes the .mov, the others take the .webm. */
   const CLIPS = "../media/animations";
+  /* The longest time from the tap to the last picture. After it the still picture shows, so a slow connection never leaves the card halfway. */
+  const WAIT = 6000;
   /* One entry for each card animation. A step is one state of the sheet: go = the next step, clip = what plays on the way to it, at = the moment the words change. */
   const MOVES = {
     activate: {
@@ -285,19 +287,40 @@
     const show = (part) => [...node.children].forEach((child) => { child.dataset.on = String(child === part); });
     node.append(...Object.values(still), ...Object.values(clips));
     show(still[move.steps[move.first].still]);
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* The clips load when the phone comes into view, so the first tap finds them ready. */
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      if (!calm()) Object.values(clips).forEach((video) => { video.preload = "auto"; });
+    });
+    near.observe(node);
     return {
       node,
-      async play(file, to) {
+      /* land runs when the clip itself reaches the moment at, not some time after the tap: on a slow connection the clip starts late. */
+      async play(file, to, at, land) {
         const video = clips[file];
-        if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(still[to]);
-        video.currentTime = 0;
-        try {
+        if (!video || calm()) return show(still[to]);
+        let on = true;
+        const follow = () => {
+          if (!on) return;
+          if (video.currentTime * 1000 >= at) land();
+          else requestAnimationFrame(follow);
+        };
+        const run = async () => {
           const ended = new Promise((done) => { video.addEventListener("ended", done, { once: true }); });
           await video.play();
           await new Promise((done) => { video.requestVideoFrameCallback ? video.requestVideoFrameCallback(done) : requestAnimationFrame(done); });
+          if (!on) return;
           show(video);
+          follow();
           await ended;
-        } catch { /* The browser did not play it: the still picture says the same. */ }
+        };
+        video.currentTime = 0;
+        try {
+          await Promise.race([run(), new Promise((_, late) => { setTimeout(late, WAIT); })]);
+        } catch { video.pause(); /* It did not play, or it took too long: the still picture says the same. */ }
+        on = false;
         return show(still[to]);
       },
     };
@@ -330,14 +353,15 @@
       node.addEventListener("click", async () => {
         const to = move.steps[step.go].still;
         node.disabled = true;
+        let changed = false;
         const change = () => {
+          if (changed) return;
+          changed = true;
           write(step.go);
           if (t.page) screen.querySelector(".scr-content")?.replaceWith(page(to).querySelector(".scr-content"));
           else screen.querySelector(".scr-content .pay-card")?.replaceWith(face(to));
         };
-        const timer = step.clip ? setTimeout(change, step.at) : 0;
-        await art.play(step.clip, to);
-        clearTimeout(timer);
+        await art.play(step.clip, to, step.at, change);
         change();
         const other = button(step.go);
         node.replaceWith(other);
