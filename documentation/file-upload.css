@@ -4,6 +4,7 @@
 [data-page="file-upload"] [data-upl] > .upl-group:first-child { margin-top: 0; }
 [data-page="file-upload"] .upl-sub { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 [data-page="file-upload"] .upl-note { margin: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
+[data-page="file-upload"] .upl-template { font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
 [data-page="file-upload"] .upl-count-note { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
 /* Components keep the width Figma gives them. */
@@ -19,9 +20,11 @@
 [data-page="file-upload"] .upl-pair > .upl-stack[data-layout="stacked"] { flex-basis: calc(var(--space-56) * 6 + var(--space-20) + var(--space-2)); }
 [data-page="file-upload"] .upl-types { display: flex; gap: var(--space-8); }
 
-[data-page="file-upload"] .upl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, calc(var(--space-56) * 3 - var(--space-8)))); gap: var(--space-12); }
+[data-page="file-upload"] .upl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
 [data-page="file-upload"] .upl-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
 [data-page="file-upload"] .upl-sum { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--type-compact-size); color: var(--text-secondary); }
+/* The words are quiet, the amount is not. */
+:is(.upl-sum, .upl-merchant) .list-amount { color: var(--text-primary); }
 
 [data-page="file-upload"] .upl-phone-host { display: flex; justify-content: center; flex: 1 1 calc(var(--space-56) * 8); }
 
@@ -47,25 +50,26 @@
 .upl-sheet-title { margin: 0; font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line); font-weight: var(--type-title-medium-weight); }
 .upl-merchant { display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-compact-size); color: var(--text-tertiary); }
 
-.upl-crop { display: grid; place-items: center; align-self: center; width: calc(var(--space-56) * 2 + var(--space-24)); height: calc(var(--space-56) * 2 + var(--space-24)); border-radius: var(--radius-16); background: var(--tile-neutral); }
-.upl-logo { display: grid; place-items: center; width: calc(var(--space-56) + var(--space-40)); height: calc(var(--space-56) + var(--space-40)); border-radius: var(--radius-20); background: var(--action-primary); color: var(--text-on-action); font-size: var(--type-number-drawer-size); font-weight: var(--font-weight-bold); }
+.upl-sheet > .upl-crop ~ .upl-note { text-align: center; }
+.upl-crop { display: grid; place-items: center; align-self: center; width: calc(var(--space-56) * 2 + var(--space-28)); height: calc(var(--space-56) * 2 + var(--space-28)); border-radius: var(--radius-16); background: var(--tile-neutral); }
+.upl-logo { display: grid; place-items: center; width: calc(var(--space-56) + var(--space-40)); height: calc(var(--space-56) + var(--space-40)); border-radius: var(--radius-20); background: var(--action-primary); color: var(--text-on-action); font-size: var(--type-display-size); font-weight: var(--font-weight-bold); }
 .upl-zoom { display: flex; align-items: center; gap: var(--space-8); color: var(--text-tertiary); }
 .upl-zoom-track { position: relative; flex: 1 1 auto; height: var(--space-4); border-radius: var(--radius-pill); background: var(--input-border-muted); }
 .upl-zoom-bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: 60%; border-radius: inherit; background: var(--action-primary); }
-.upl-zoom-knob { position: absolute; inset-block-start: 50%; inset-inline-start: 60%; width: var(--space-16); height: var(--space-16); border-radius: var(--radius-pill); background: var(--control-knob); box-shadow: var(--shadow-1); transform: translateY(-50%); }
+.upl-zoom-knob { position: absolute; inset-block-start: 50%; inset-inline-start: 60%; width: var(--space-16); height: var(--space-16); border: var(--stroke-focus) solid var(--action-primary); border-radius: var(--radius-pill); background: var(--control-knob); transform: translateY(-50%); }
 .upl-sheet .button-group { align-self: center; }
 
 .upl-scan-body { display: flex; flex: 1; flex-direction: column; gap: var(--space-16); padding: var(--space-16); }
 .upl-scan-bar { display: flex; justify-content: flex-end; font-size: var(--type-caption-size); }
 .upl-scan { position: relative; flex: 1 1 auto; min-height: calc(var(--space-56) * 3 + var(--space-32)); border-radius: var(--radius-12); background: var(--background-sunken); }
-.upl-corner { position: absolute; width: var(--space-24); height: var(--space-24); border: var(--stroke-focus) solid var(--action-primary); }
+.upl-corner { position: absolute; width: var(--space-24); height: var(--space-24); border: var(--space-3) solid var(--action-primary); }
 .upl-corner:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; border-inline-end: 0; border-block-end: 0; border-start-start-radius: var(--radius-12); }
 .upl-corner:nth-child(2) { inset-block-start: 0; inset-inline-end: 0; border-inline-start: 0; border-block-end: 0; border-start-end-radius: var(--radius-12); }
 .upl-corner:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; border-inline-end: 0; border-block-start: 0; border-end-start-radius: var(--radius-12); }
 .upl-corner:nth-child(4) { inset-block-end: 0; inset-inline-end: 0; border-inline-start: 0; border-block-start: 0; border-end-end-radius: var(--radius-12); }
 .upl-scan-body > .badge { align-self: center; }
 /* The round button is in the middle, whatever the words beside it. */
-.upl-scan-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; font-size: var(--type-compact-size); }
+.upl-scan-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
 .upl-scan-controls > :last-child { text-align: end; }
 .upl-shutter { width: var(--space-56); height: var(--space-56); border-radius: var(--radius-pill); background: var(--text-primary); box-shadow: 0 0 0 var(--stroke-focus) var(--background-canvas), 0 0 0 calc(var(--stroke-focus) * 2) var(--text-primary); }
 

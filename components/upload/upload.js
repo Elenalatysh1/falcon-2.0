@@ -78,6 +78,9 @@
     return node;
   }
 
+  /* A size keeps its unit, and a dot never starts a line. */
+  const tied = (text) => text.replace(/(\d) (?=[KMG]B|ميجابايت|كيلوبايت)/g, "$1\u00a0").replace(/ ·/g, "\u00a0·");
+
   function button(options, handler) {
     const node = window.createButton(options);
     if (handler) node.addEventListener("click", handler);
@@ -92,7 +95,7 @@
     const tile = el("span", "upl-tile");
     const title = el("strong", "upl-title");
     const copy = el("div", "upl-copy");
-    copy.append(title, el("span", "upl-hint", options.hint || t.hint));
+    copy.append(title, el("span", "upl-hint", tied(options.hint || t.hint)));
     node.append(tile, copy);
 
     const words = options.title || t.title;
@@ -146,6 +149,7 @@
     let leaving;
     const back = () => {
       clearTimeout(leaving);
+      node.style.minBlockSize = "";
       show(state, words);
     };
     node.addEventListener("dragover", (event) => {
@@ -153,7 +157,10 @@
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
       clearTimeout(leaving);
-      if (node.dataset.state !== "drag") show("drag", options.dragTitle || t.drop);
+      if (node.dataset.state === "drag") return;
+      /* The box never gets smaller under the file, or it would jump in and out of the drag. */
+      node.style.minBlockSize = `${node.offsetHeight}px`;
+      show("drag", options.dragTitle || t.drop);
     });
     /* Moving over the icon or the words is not leaving. A browser that does not say where the
        file went gets a moment: dragover comes again while the file is still here. */
@@ -186,8 +193,8 @@
 
     const lead = el("span", "upl-lead");
     lead.append(createFileType(options.type || "pdf"));
-    /* The picked image fills this well; the glyph stands in until there is one. */
-    if (options.preview && state !== "failed") {
+    /* The picked image fills this well. The icon stands in until there is one, and when the upload failed. */
+    if (options.preview) {
       const well = el("span", "upl-preview");
       const picture = glyph("Image");
       if (picture) well.append(picture);
@@ -211,7 +218,7 @@
       track.append(bar);
       copy.append(track);
     }
-    copy.append(el("span", "upl-meta", options.meta || ""));
+    copy.append(el("span", "upl-meta", tied(options.meta || "")));
     row.append(lead, copy);
 
     const tail = el("div", "upl-tail");
@@ -241,16 +248,26 @@
     rejected: { tone: "error", icon: "TriangleAlert", badge: "declined", action: { variant: "ink" } },
   };
 
-  /* A file name moves to the next line whole, and a size keeps its unit. */
+  /* The parts have a dot between them. A file name, spaces included, moves to the next line whole when it fits there. */
   function details(text) {
     const node = el("span", "upl-hint");
-    text.replace(/(\d) (?=[KMG]B|ميجابايت|كيلوبايت)/g, "$1\u00a0").split(/([^\s·]+\.(?:pdf|jpe?g|png|csv))/i)
-      .forEach((part, index) => { if (part) node.append(index % 2 ? latin(part, "upl-whole") : part); });
+    text.split(/[ \u00a0]· /).forEach((part, index, parts) => {
+      const dot = index < parts.length - 1 ? "\u00a0·" : "";
+      if (index) node.append(" ");
+      if (/\.[a-z]\w{2,3}$/i.test(part)) {
+        const name = el("bdi", "", part);
+        name.dir = "auto";
+        const whole = el("span", "upl-whole");
+        whole.append(name, dot);
+        node.append(whole);
+      } else node.append(tied(part) + dot);
+    });
     return node;
   }
 
   /* Inline: the badge follows the title, the button is at the end. Stacked, for phones: the badge
-     is in the top corner and the button is under it. Inline becomes Stacked in a narrow space. */
+     is in the top corner and the button is under it. Inline becomes Stacked in a narrow space.
+     The slot is a group with the title and the status as its name, so the status is heard first. */
   function createDocumentSlot(options = {}) {
     const { status = "required", layout = "inline", lang = "en", progress = 60 } = options;
     const t = COPY[lang];
@@ -258,6 +275,8 @@
     const slot = direction(el("div", "upl-slot"), lang);
     slot.dataset.status = status;
     slot.dataset.layout = layout;
+    slot.setAttribute("role", "group");
+    slot.setAttribute("aria-label", [options.title, t.slot[status]].filter(Boolean).join(lang === "ar" ? "، " : ", "));
 
     const tile = el("span", "upl-tile");
     tile.dataset.tone = spec.tone;

@@ -47,13 +47,13 @@
   const AR_COMPACT = {
     default: { title: "أفلت السجل التجاري أو تصفّح", dragTitle: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
     drag: { title: "أفلت السجل التجاري لرفعه", hint: "ملف PDF أو JPG · حتى 10 ميجابايت" },
-    error: { title: "هذا ملف DOCX", hint: "ارفع ملف PDF أو JPG." },
+    error: { title: "هذا ملف DOCX", dragTitle: "أفلت السجل التجاري لرفعه", hint: "ارفع ملف PDF أو JPG." },
     disabled: { title: "تمت إضافة السجل التجاري", hint: "احذفه لرفع ملف آخر." },
   };
   const COMPACT = [
     ["Default", { state: "default", title: "Drop CR document or browse", dragTitle: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }],
     ["Drag over", { state: "drag", title: "Drop CR document to upload", hint: "PDF, JPG · up to 10 MB" }],
-    ["Error", { state: "error", title: "This is a .docx file", hint: "Upload a PDF or JPG." }],
+    ["Error", { state: "error", title: "This is a .docx file", dragTitle: "Drop CR document to upload", hint: "Upload a PDF or JPG." }],
     ["Disabled", { state: "disabled", title: "CR already added", hint: "Remove it to upload another." }],
   ];
 
@@ -102,8 +102,8 @@
         list.append(
           createDropzone({ lang }),
           row(lang, "uploaded", ROWS.en.uploaded),
-          row(lang, "uploaded", { name: "Contract-signed-final-v3.pdf", meta: "2.1 MB · Uploaded" }),
-          row(lang, "failed", ROWS.en.failed),
+          row(lang, "uploaded", { name: "Delivery-note-scan.jpg", type: "jpg", meta: "3.4 MB · Uploaded" }),
+          row(lang, "failed", { name: "Contract-signed-final-v3.pdf", meta: "Too large · 14.2 MB. Max 10 MB." }),
           el("span", "upl-count-note", "2 of 3 uploaded"),
         );
       }
@@ -144,7 +144,7 @@
       createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.store.ar }),
       row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 60, preview: true }),
       row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: true }),
-      row("ar", "failed", { type: "png", name: "noor-logo-large.png", meta: "كبير جداً · الحد 10 ميجابايت." }),
+      row("ar", "failed", { type: "png", name: "noor-logo.png", meta: "كبير جداً · الحد 10 ميجابايت.", preview: true }),
     );
     mount("compact").append(
       group("Compact dropzone", lines(COMPACT.map(([name, spec]) => [name, still(createDropzone({ size: "compact", ...spec }))]))),
@@ -156,8 +156,8 @@
 
   const SLOTS = {
     en: [
-      { status: "approved", title: "Commercial registration (CR)", detail: "CR-2346041544.pdf · 2.1\u00a0MB\u00a0·\u00a0approved\u00a012\u00a0Oct" },
-      { status: "review", title: "VAT certificate", detail: "VAT-310245.pdf · 0.8 MB · Usually within 1 business day" },
+      { status: "approved", title: "Commercial registration (CR)", detail: "CR-2346041544.pdf · 2.1 MB ·\u00a0approved 12\u00a0Oct" },
+      { status: "review", title: "VAT certificate", detail: "VAT-310245.pdf · 0.8 MB · Usually within 1\u00a0business day" },
       { status: "rejected", title: "National address", detail: "The address is cut off. Upload the full page." },
       { status: "uploading", title: "Bank letter (IBAN)", detail: "bank-letter.pdf · 60%", progress: 60 },
       { status: "required", title: "Owner ID / Iqama", detail: "PDF, JPG or PNG · up to 10 MB" },
@@ -219,7 +219,7 @@
     upload.append(
       createFileRow({ type: "csv", name: "payroll-october-2026.csv", meta: "48 KB · 42 rows", state: "uploaded" }),
     );
-    const template = el("p", "upl-note");
+    const template = el("p", "upl-note upl-template");
     template.append("Not sure about columns? ", window.createLink ? window.createLink({ label: "Download the template" }) : "Download the template");
     upload.append(template, el("p", "upl-note", "CSV or XLSX · up to 1,000 rows. Columns: name, national ID, IBAN, amount."));
 
@@ -295,7 +295,7 @@
       bar.append(el("span", "", "Flash: Auto"));
       const controls = el("div", "upl-scan-controls");
       controls.append(el("span", "", "Upload file"), el("span", "upl-shutter"), el("span", "", "Auto capture"));
-      const hold = window.createBadge ? window.createBadge({ variant: "frosted", label: "Hold still · capturing", size: "md" }) : el("span", "", "Hold still · capturing");
+      const hold = window.createBadge ? window.createBadge({ variant: "frosted", label: "Hold still · capturing", size: "md", icon: "dot" }) : el("span", "", "Hold still · capturing");
       /* A camera screen is dark in both themes, bars included. */
       return { platform: "android", title: "Owner ID · front", dark: true, node: stack("upl-scan-body", bar, frame, hold, controls) };
     },
@@ -305,7 +305,7 @@
         createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.store.en }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 60, preview: true }),
         createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: true }),
-        createFileRow({ type: "png", name: "noor-logo-large.png", meta: "Too large · Max 10 MB.", state: "failed" }),
+        createFileRow({ type: "png", name: "noor-logo.png", meta: "Too large · Max 10 MB.", state: "failed", preview: true }),
       );
       return { platform: "android", title: "Store logo", node: list };
     },

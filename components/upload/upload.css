@@ -47,6 +47,9 @@
 .upl-drop[data-size="compact"] .upl-copy { align-items: flex-start; }
 .upl-drop[data-size="compact"] .upl-tile { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); }
 .upl-drop[data-size="compact"] .upl-title { font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
+.upl-drop[data-size="compact"] .upl-hint { text-wrap: wrap; }
+/* The icon changes while a file is held, so it never takes the drag itself. */
+.upl-drop > .upl-tile { pointer-events: none; }
 /* The dropzone has a grey or green fill, so its tile is the page colour. */
 .upl-drop[data-size="full"][data-state="default"] .upl-tile,
 .upl-drop[data-state="drag"] .upl-tile { background: var(--background-primary); }
@@ -54,8 +57,8 @@
 .upl-drop[role="button"]:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-4); }
 
 .upl-drop[data-state="drag"] { border-color: var(--action-primary); background: var(--status-success-tint); }
-/* Browse files keeps its room while a file is held, so the box does not jump. */
-.upl-drop[data-state="drag"] > .button { visibility: hidden; }
+/* Browse files keeps its room and the focus while a file is held. */
+.upl-drop[data-state="drag"] > .button { opacity: 0; pointer-events: none; }
 .upl-drop[data-state="error"] { border-color: var(--status-error-border); background: var(--input-bg-error); }
 .upl-drop[data-state="error"] .upl-title,
 .upl-drop[data-state="error"] .upl-hint { color: var(--status-error-text); }
@@ -101,16 +104,17 @@
   width: var(--size-avatar-s);
   height: var(--size-avatar-s);
   border-radius: var(--radius-8);
-  background: var(--tile-neutral);
-  box-shadow: inset 0 0 0 var(--stroke-default) var(--input-border-muted);
-  color: var(--text-secondary);
+  background: var(--avatar-tint-5);
+  color: var(--avatar-text-5);
 }
+.upl-preview .hala-icon { width: var(--space-16); height: var(--space-16); }
 
-.upl-row .upl-copy { flex: 1 1 calc(var(--space-56) * 2); gap: var(--space-4); }
+.upl-row .upl-copy { flex: 1 1 calc(var(--space-56) + var(--space-28)); gap: var(--space-4); }
 .upl-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .upl-file { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-compact-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 /* The name reads left to right, and starts next to the file type in Arabic too. */
 .upl-row[dir="rtl"] .upl-file { text-align: right; }
+:is(.upl-row, .upl-issue)[dir="rtl"] :is(.upl-file, .upl-who) { line-height: var(--type-label-medium-line); }
 .upl-percent { flex: none; font-family: var(--font-mono); font-size: var(--type-number-medium-size); line-height: var(--type-number-medium-line); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
 .upl-meta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 .upl-row[data-state="failed"] .upl-meta { color: var(--status-error-text); }
@@ -130,10 +134,16 @@
 }
 .upl-done .hala-icon { width: var(--type-overline-size); height: var(--type-overline-size); }
 
-.upl-row > .upl-tail { margin-inline-start: auto; }
+.upl-row > .upl-tail { gap: var(--space-12); margin-inline-start: auto; }
 
 /* Document slot, Stacked: the badge is in the top corner, on the line of the title, and the button is under it. */
-.upl-slot { container: upl-slot / inline-size; padding: var(--space-12) var(--space-16); }
+/* A container has no width of its own, so it gets the one from Figma for a parent that asks. */
+.upl-slot {
+  container: upl-slot / inline-size;
+  contain-intrinsic-inline-size: calc(var(--space-56) * 6 - var(--space-12));
+  min-inline-size: 0;
+  padding: var(--space-12) var(--space-16);
+}
 .upl-slot-body { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr) auto; align-items: start; }
 .upl-slot-body > .upl-tile { grid-area: 1 / 1 / span 3; margin-inline-end: var(--space-12); }
 .upl-slot-body > .upl-copy { grid-area: 1 / 2 / span 3; }
@@ -146,6 +156,14 @@
 .upl-whole { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
 .upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); }
+
+/* Under 296 wide the words get a line of their own, and so does the button. The badge stays in the corner. */
+@container upl-slot (max-width: 261px) {
+  .upl-slot-body { grid-template: auto auto auto / auto minmax(0, 1fr) auto; }
+  .upl-slot-body > .upl-tile { grid-area: 1 / 1; }
+  .upl-slot-body > .upl-copy { grid-area: 2 / 1 / auto / -1; margin-block-start: var(--space-8); }
+  .upl-slot-body > .button { grid-area: 3 / 1 / auto / -1; margin-block-start: var(--space-12); }
+}
 
 /* Inline: the badge follows the title and the button is at the end. It needs a slot of 460 or more. */
 @container upl-slot (min-width: 426px) {
