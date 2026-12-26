@@ -65,7 +65,7 @@
 .gs-spring { display: flex; inline-size: 160px; padding: var(--space-4); border-radius: var(--radius-pill); background: var(--background-primary); box-shadow: inset 0 0 0 var(--stroke-default) var(--border-quiet); }
 .gs-spring > i { inline-size: var(--space-32); block-size: var(--space-32); border-radius: var(--radius-pill); background: var(--action-primary); transition: transform var(--motion-drawer) var(--ease-spring); }
 .gs-tile:hover .gs-spring > i { transform: translateX(120px); }
-.gs-picture { block-size: 120px; inline-size: 120px; border-radius: var(--radius-16); }
+.gs-picture { block-size: 120px; inline-size: 120px; }
 .gs-two { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
 
 .gs-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-16); }

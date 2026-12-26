@@ -1,57 +1,28 @@
-/* Illustrations docs page. Load after studio.js.
-   The three pictures are exports from the Illustration playground page in Figma, at three times 260.
-   The Cut-outs are exports of the Illustration set, at three times 240. */
+/* Illustrations docs page. Load after studio.js, screens.js, files.js and illustrations-data.js.
+   The names, the groups and the lines come from illustrations-data.js, the Cut-outs from media/illustrations-library.
+   A new picture: its two PNGs, a line in illustrations-data.js, then npm run build:downloads. */
 (function () {
   const studio = window.halaStudio;
   if (!studio || !document.querySelector('[data-page="illustrations"]')) return;
-  const { build, el, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
+  const { build, atWork, el, codeBlock, table, section, access, arabic, panel, contrast, doDont, lightReset, FIGMA_FILE, REPO } = studio;
+  const { groups, all } = window.halaIllustrations;
   const group = (options) => window.createButtonGroup(options);
+  const screens = window.halaScreens;
   const scroll = document.querySelector(".docs-scroll");
   const code = (text) => ({ text, code: true });
 
   /* ---------- Data ---------- */
 
-  const ART = [
-    {
-      id: "payment-gateway", name: "Payment gateway", asset: "PaymentGateway", alt: "A browser window with a payment card and a shield",
-      hero: "Browser window", small: "Payment card, shield",
-      en: ["Take payments online", "Add Hala checkout to your website.", "Set up checkout"],
-      ar: ["استقبل المدفوعات على موقعك", "أضف صفحة دفع هلا إلى موقعك.", "إعداد الدفع"],
-    },
-    {
-      id: "online-invoicing", name: "Online invoicing", asset: "OnlineInvoicing", alt: "An invoice in an envelope with a paper plane",
-      hero: "Invoice", small: "Envelope, paper plane",
-      en: ["Send your first invoice", "Your customer pays from the link.", "Create invoice"],
-      ar: ["أرسل أول فاتورة", "يدفع عميلك من الرابط.", "إنشاء فاتورة"],
-    },
-    {
-      id: "ecommerce", name: "Ecommerce", asset: "Ecommerce", alt: "A storefront with a shopping bag and a box",
-      hero: "Storefront", small: "Shopping bag, box",
-      en: ["Open your online store", "Add your products and start selling.", "Create store"],
-      ar: ["افتح متجرك الإلكتروني", "أضف منتجاتك وابدأ البيع.", "إنشاء متجر"],
-    },
-  ];
-  const byId = (id) => ART.find((item) => item.id === id);
-  const fileOf = (item) => `media/illustrations/${item.id}.png`;
-  const androidOf = (item) => `illustration_${item.id.replace(/-/g, "_")}`;
-  const SCENES = [
-    {
-      id: "no-transactions", name: "No transactions", text: "Nothing has happened yet.",
-      en: ["No transactions yet", "Payments and transfers show up here as they happen.", "Send money"],
-      ar: ["لا توجد عمليات بعد", "ستظهر هنا المدفوعات والتحويلات.", "إرسال أموال"],
-    },
-    {
-      id: "no-results", name: "No results", text: "A search or a filter found nothing.",
-      en: ["No results", "Try another word or clear the filters.", "Clear filters"],
-      ar: ["لا توجد نتائج", "جرّب كلمة أخرى أو امسح الفلاتر.", "مسح الفلاتر"],
-    },
-    {
-      id: "no-internet", name: "No internet", text: "The phone is offline.",
-      en: ["No internet", "Check your connection and try again.", "Try again"],
-      ar: ["لا يوجد اتصال بالإنترنت", "تحقق من الاتصال وحاول مرة أخرى.", "أعد المحاولة"],
-    },
-  ];
-  const STATUS = [["payment-accepted", "Payment accepted", "Green light"], ["payment-pending", "Payment pending", "Amber light"], ["payment-declined", "Payment declined", "Red light"]];
+  const FILES = new Set(window.halaDownloads.illustrations.files);
+  const byId = (id) => all.find((item) => item.id === id);
+  /* Six pictures look the same from both sides, so they have one file. */
+  const hasFront = (item) => FILES.has(`${item.id}-front`);
+  const nameOf = (item, angle) => (angle === "front" && hasFront(item) ? `${item.id}-front` : item.id);
+  const iosOf = (file) => `Illustration/${file.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("")}`;
+  const androidOf = (file) => `illustration_${file.replace(/-/g, "_")}`;
+  const LIGHTS = { green: "Green, done or ready", red: "Red, a problem or nothing here", amber: "Amber, a wait or a planned stop" };
+  /* The place of a picture, and its size there. */
+  const PLACES = { screen: ["In a screen", 160], card: ["In a card", 120], message: ["Beside a message", 64], alone: ["Alone", 240] };
 
   /* ---------- Small helpers ---------- */
 
@@ -112,20 +83,10 @@
     return node;
   };
 
-  function art(item, size = 160, alt = "") {
-    const image = el("img", "il-art");
-    image.src = `../${fileOf(item)}`;
-    image.width = size;
-    image.height = size;
-    image.loading = "lazy";
-    image.alt = alt;
-    return image;
-  }
-
   /* A Cut-out has no ground of its own, so the page shows behind it. */
-  function cutout(id, size = 240, alt = "") {
+  function cutout(file, size = 160, alt = "") {
     const image = el("img", "il-cut");
-    image.src = `../media/illustrations/${id}.png`;
+    image.src = `../media/illustrations-library/${file}.png`;
     image.width = size;
     image.height = size;
     image.loading = "lazy";
@@ -133,24 +94,93 @@
     return image;
   }
 
-  /* The picture above the title, the text and the one button of an Empty state. */
-  function screen(item, lang, theme, picture = art(item)) {
+  /* The title, the text and the button that go with a picture. */
+  function words(item, lang, options = {}) {
     const [title, body, action] = item[lang];
-    const node = themed(theme, "il-screen");
-    node.lang = lang;
-    node.dir = lang === "ar" ? "rtl" : "ltr";
+    return window.createEmptyState({ size: "page", showIcon: false, title, body, action, showAction: Boolean(action), lang, ...options });
+  }
+
+  /* The rest of the page under a card, the same words as on the Help page. */
+  const HELP = {
+    en: ["Still need help?", [["message-circle", "Chat with us", "We reply within minutes"], ["phone", "Call us", "Sunday to Thursday, 9:00 to 18:00"]]],
+    ar: ["ما زلت تحتاج مساعدة؟", [["message-circle", "تحدث معنا", "نرد خلال دقائق"], ["phone", "اتصل بنا", "من الأحد إلى الخميس، 9:00 إلى 18:00"]]],
+  };
+  function helpCard(lang) {
+    const [title, ways] = HELP[lang];
+    const card = el("section", "scr-card");
+    card.append(el("h3", "scr-section", title), window.createList({ items: ways.map(([icon, name, subtitle]) => window.createListItem({ title: name, subtitle, leading: { icon }, onClick: () => {} })) }));
+    return card;
+  }
+
+  /* The chosen picture at work: a full screen, a card or a short message, on a whole page of the app or the web. */
+  function atPlace(state) {
+    const { lang, theme, platform, show } = state;
+    const item = byId(state.art);
+    const image = cutout(nameOf(item, state.angle), PLACES[show][1]);
+    image.loading = "eager";
+    const node = el("section", show === "screen" ? "il-full" : `scr-card il-${show}`);
+    if (show === "message") {
+      const text = el("div", "il-message-words");
+      text.append(el("b", "", item[lang][0]), el("p", "scr-note", item[lang][1]));
+      node.append(image, text);
+    } else {
+      node.dataset.middle = "";
+      node.append(image, words(item, lang));
+    }
+    const body = show === "screen" ? [node] : [node, helpCard(lang)];
+    const title = item.place[lang];
+    const view = { lang, theme, platform, background: show === "screen" ? "primary" : "canvas" };
+    const at = { platform, find: ".il-cut", key: `${platform}/${show}/${item.id}`, address: "business.hala.com" };
+    if (platform !== "web") return { ...at, screen: screens.phone({ ...view, bar: { type: "standard", title }, body }) };
+    const home = lang === "ar" ? "الرئيسية" : "Home";
+    const screen = screens.web({ ...view, active: item.page || "dashboard", body: [...(item.page === "login" ? [] : [screens.pageHeader({ lang, crumbs: [home, title], title })]), ...body] });
+    /* A page that is not in the menu, such as Customers. */
+    if (!item.page) {
+      const current = screen.querySelector(".nv-side [aria-current]");
+      current.dataset.on = "false";
+      current.removeAttribute("aria-current");
+    }
+    /* Before the login there is no menu and no top bar. */
+    if (item.page === "login") screen.querySelectorAll(".nv-side, .nv-webbar").forEach((part) => part.remove());
+    return { ...at, screen };
+  }
+  screens.atWork.illustrations = atPlace;
+
+  /* A small empty screen for the cards: the picture, the words and the button. No size leaves the picture out. */
+  function small(item, { lang = "en", size = 120, showAction = false } = {}) {
+    const node = el("div", "il-small");
     node.inert = true;
-    node.append(picture, window.createEmptyState({ size: "page", showIcon: false, title, body, action, lang }));
+    if (size) node.append(cutout(item.id, size));
+    node.append(words(item, lang, { showAction }));
     return node;
   }
 
-  /* A small empty screen for the cards: the picture, the words and the button. No size leaves the picture out. */
-  function small(item, { lang = "en", size = 120, showAction = false, picture } = {}) {
-    const [title, body, action] = item[lang];
-    const node = el("div", "il-small");
+  /* Pictures in a row, each one with a short label. */
+  function figures(items) {
+    const list = el("div", "il-figures");
+    items.forEach(([file, label]) => {
+      const figure = el("figure", "il-figure");
+      figure.append(cutout(file, 160), el("figcaption", "", label));
+      list.append(figure);
+    });
+    return list;
+  }
+
+  /* A Scene beside its words, as one section of a web page. */
+  function wide(scene, lang, theme, [title, body, action]) {
+    const node = themed(theme, "il-wide");
+    node.lang = lang;
+    node.dir = lang === "ar" ? "rtl" : "ltr";
     node.inert = true;
-    if (size) node.append(picture || cutout(item.id, size));
-    node.append(window.createEmptyState({ size: "page", showIcon: false, title, body, action, showAction, lang }));
+    const text = el("div", "il-wide-words");
+    text.append(el("h4", "", title), el("p", "", body), window.createButton({ label: action, variant: "primary", size: "md" }));
+    const image = el("img");
+    image.src = `../media/illustrations-scenes/${scene}.jpg`;
+    image.width = 1280;
+    image.height = 960;
+    image.loading = "lazy";
+    image.alt = "";
+    node.append(text, image);
     return node;
   }
 
@@ -375,22 +405,23 @@
   /* ---------- Page ---------- */
 
   const state = {
-    art: ART[0].id, view: "screen", lang: "en",
+    art: all[0].id, angle: "angled", show: "screen", lang: "en",
     platform: ["ios", "android", "web"].includes(scroll?.dataset.platform) ? scroll.dataset.platform : "web",
     theme: scroll?.dataset.theme === "dark" ? "dark" : "light",
   };
 
   const snippets = () => {
     const item = byId(state.art);
+    const file = nameOf(item, state.angle);
+    const size = PLACES[state.show][1];
     return {
-      web: [`<img src="${fileOf(item)}" width="160" height="160" alt="">`, "<!-- alt is empty: the title below says the same thing. -->"].join("\n"),
+      web: [`<img src="media/illustrations-library/${file}.png" width="${size}" height="${size}" alt="">`, "<!-- alt is empty: the title below says the same thing. -->"].join("\n"),
       ios: [
         "VStack(spacing: 16) {",
-        `    Image(decorative: "Illustration/${item.asset}")`,
+        `    Image(decorative: "${iosOf(file)}")`,
         "        .resizable()",
         "        .scaledToFit()",
-        "        .frame(width: 160, height: 160)",
-        "        .clipShape(.rect(cornerRadius: 20))",
+        `        .frame(width: ${size}, height: ${size})`,
         `    Text("${item.en[0]}")`,
         "        .font(.title2.bold())",
         "}",
@@ -401,9 +432,9 @@
         "    verticalArrangement = Arrangement.spacedBy(16.dp),",
         ") {",
         "    Image(",
-        `        painter = painterResource(R.drawable.${androidOf(item)}),`,
+        `        painter = painterResource(R.drawable.${androidOf(file)}),`,
         "        contentDescription = null, // decorative",
-        "        modifier = Modifier.size(160.dp).clip(RoundedCornerShape(20.dp)),",
+        `        modifier = Modifier.size(${size}.dp),`,
         "    )",
         `    Text("${item.en[0]}", style = MaterialTheme.typography.titleLarge)`,
         "}",
@@ -411,7 +442,7 @@
     };
   };
   const codeNotes = {
-    web: "The file is 780 px wide, so it stays sharp on every screen.",
+    web: "The file is 720 px wide, so it stays sharp on every screen.",
     ios: "Put the PNG in the 3x slot, in a folder of the asset catalog named Illustration with Provides Namespace on.",
     android: "Keep the PNG in res/drawable-nodpi, so Android does not scale it by density.",
   };
@@ -421,29 +452,40 @@
     group: ["Foundations", "#space"],
     title: "Illustrations",
     updated: "26 Dec 2026",
-    lede: "Small scenes that explain a screen at a glance, without visual noise.",
+    lede: "Real objects from the shop, with one light that tells the result: green is done or ready, red is a problem or nothing here, amber is a wait.",
     figma: `${FIGMA_FILE}?node-id=142-30`,
-    source: `${REPO}/media/illustrations`,
+    source: `${REPO}/media/illustrations-library`,
     fill(panes, api) {
       lightReset();
       const codeTab = codeBlock(snippets, codeNotes, state.platform);
+      const sample = byId("no-transactions");
 
-      function draw() {
-        const item = byId(state.art);
-        const set = (key) => (value) => { state[key] = value; draw(); };
+      const inPlace = atWork("illustrations", state, api, () => codeTab.refresh());
+
+      function props() {
         api.props.replaceChildren();
-        choose(api.props, "Picture", ART.map(({ id, name }) => [id, name]), state.art, set("art"));
-        choose(api.props, "Show", [["screen", "In a screen"], ["alone", "Alone"]], state.view, set("view"));
+        const row = el("div", "studio-prop il-pick");
+        row.append(el("span", "", "Picture"), window.createSelect({
+          kind: "select", label: "Name", value: state.art,
+          options: all.map(({ id, name }) => ({ value: id, label: name })),
+          onChange: (value) => choosePicture(value),
+        }));
+        api.props.append(row);
+        choose(api.props, "Angle", [["angled", "Angled"], ["front", "Front"]], state.angle, (value) => { state.angle = value; props(); draw(true); library(); });
+        choose(api.props, "Place", Object.entries(PLACES).map(([key, [label]]) => [key, label]), state.show, (value) => { state.show = value; draw(true); });
+      }
 
+      function draw(mark = false) {
+        if (state.show !== "alone") return inPlace(mark);
+        const item = byId(state.art);
+        const file = nameOf(item, state.angle);
         const bar = el("div", "studio-stage-bar");
         const tools = el("div", "studio-stage-tools");
-        if (state.view === "screen") tools.append(segment("Language", [["en", "English"], ["ar", "العربية"]], state.lang, set("lang")));
-        tools.append(segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, set("theme")));
+        tools.append(segment("Theme", [["light", "Light"], ["dark", "Dark"]], state.theme, (value) => { state.theme = value; draw(); }));
         bar.append(el("span", "studio-stage-name", item.name), tools);
-
         const stage = themed(state.theme, "ty-stage il-stage");
         const facts = el("dl", "ty-facts sp-facts");
-        [["Main object", item.hero], ["Small objects", item.small], ["Size", "160 on a screen, always square"], ["File", code(`${item.id}.png`)]].forEach(([term, value]) => {
+        [["Light", LIGHTS[item.light]], ["Group", item.group], ["Angle", hasFront(item) ? { angled: "Angled", front: "Front" }[state.angle] : "The same from both sides"], ["File", code(`${file}.png`)]].forEach(([term, value]) => {
           const fact = el("div");
           const dd = el("dd");
           if (value.code) dd.append(el("code", "", value.text));
@@ -451,37 +493,162 @@
           fact.append(el("dt", "", term), dd);
           facts.append(fact);
         });
-        const well = state.view === "screen" ? screen(item, state.lang, state.theme) : el("div", "il-screen");
-        if (state.view === "alone") well.append(art(item, 240, item.alt));
+        const well = el("div", "il-screen");
+        well.append(cutout(file, PLACES.alone[1], item.en[0]));
         stage.append(well, facts);
         api.stage.replaceChildren(bar, stage);
-        codeTab.refresh();
+        api.stage.closest(".studio-top").dataset.window = "false";
+        return codeTab.refresh();
       }
 
-      /* Overview */
-      const library = withId("illustrations-style", section("Frosted glass and layered paper", "Paper gives the shape, mint glass gives the detail. One large object leads."));
-      const board = el("div", "il-board");
-      ART.forEach((item) => {
-        const row = el("div", "il-row");
-        row.append(head(item.name, `${item.hero} first. Smaller: ${item.small.toLowerCase()}.`), screen(item, "en", "light"), screen(item, "ar", "light"));
+      /* ---------- All pictures ---------- */
+
+      const pick = { group: "all", query: "", open: false };
+      const results = el("div", "ic-groups");
+      const note = el("p", "ic-note");
+      note.setAttribute("role", "status");
+      const count = el("p", "ic-count");
+      const dock = el("div", "ic-dock");
+      dock.setAttribute("role", "group");
+      dock.setAttribute("aria-label", "The chosen picture");
+      dock.hidden = true;
+
+      const mark = () => results.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(pick.open && button.dataset.id === state.art)));
+
+      function choosePicture(id) {
+        state.art = id;
+        props();
+        draw();
+        mark();
+        if (pick.open) showDock();
+      }
+
+      function library() {
+        const query = pick.query.toLowerCase().trim();
+        const found = groups
+          .filter(({ title }) => pick.group === "all" || pick.group === title)
+          .map(({ title, text, items }) => ({ title, text, items: items.filter((item) => !query || [title, item.name, item.line].some((part) => part.toLowerCase().includes(query))) }))
+          .filter(({ items }) => items.length);
+        const shown = found.reduce((sum, { items }) => sum + items.length, 0);
+        count.textContent = `${shown} ${shown === 1 ? "picture" : "pictures"}`;
+        note.textContent = shown ? "" : `No picture matches "${pick.query}". Ask the design system team when one is missing.`;
+        results.replaceChildren(...found.map(({ title, text, items }) => {
+          const block = el("div", "ic-group");
+          const name = el("h3", "", title);
+          name.append(el("span", "ic-number", String(items.length)));
+          const grid = el("div", "il-grid");
+          grid.append(...items.map((item) => {
+            const button = el("button", "il-item");
+            button.type = "button";
+            button.dataset.id = item.id;
+            const words = el("span", "il-item-words");
+            words.append(el("b", "", item.name), el("small", "", item.line));
+            button.append(cutout(nameOf(item, state.angle), 160), words);
+            button.addEventListener("click", () => { pick.open = true; choosePicture(item.id); });
+            return button;
+          }));
+          block.append(name, el("p", "il-group-note", text), grid);
+          return block;
+        }));
+        mark();
+        if (pick.open) showDock();
+      }
+
+      function showDock() {
+        const item = byId(state.art);
+        const file = nameOf(item, state.angle);
+        const well = el("span", "ic-dock-well");
+        well.append(cutout(file, 48));
+        const text = el("span", "ic-dock-text");
+        const about = `${file}.png`;
+        const said = el("small", "", about);
+        said.setAttribute("role", "status");
+        text.append(el("b", "", item.name), said);
+        let timer = 0;
+        const say = (message) => {
+          said.textContent = message;
+          clearTimeout(timer);
+          timer = setTimeout(() => { said.textContent = about; }, 2000);
+        };
+        const button = (label, icon, variant, press) => {
+          const node = window.createButton({ label, variant, size: "sm", icon });
+          node.addEventListener("click", press);
+          return node;
+        };
+        const actions = el("div", "ic-dock-actions");
+        actions.append(
+          button("See it in a screen", "show", "secondary", () => {
+            if (state.show === "alone") { state.show = "screen"; props(); }
+            draw(true);
+            api.stage.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          }),
+          button("Download PNG", "download", "primary", async () => {
+            try {
+              const answer = await fetch(`../media/illustrations-library/${file}.png`);
+              if (!answer.ok) throw new Error(answer.status);
+              window.halaFiles.save(`${file}.png`, await answer.blob(), "image/png");
+              say("Downloaded");
+            } catch {
+              say("The file did not load. Check your connection and try again.");
+            }
+          }),
+        );
+        const close = window.createButton({ label: "Close", ariaLabel: "Close", variant: "ghost", size: "sm", icon: "close", iconOnly: true });
+        close.addEventListener("click", () => {
+          const from = results.querySelector('[aria-pressed="true"]');
+          pick.open = false;
+          dock.hidden = true;
+          mark();
+          from?.focus({ preventScroll: true });
+        });
+        dock.replaceChildren(well, text, actions, close);
+        dock.hidden = false;
+      }
+
+      const search = window.createInput({ type: "search", placeholder: `Search ${all.length} pictures`, leadingIcon: "search" });
+      search.querySelector("input").setAttribute("aria-label", "Find a picture");
+      search.querySelector("input").addEventListener("input", (event) => { pick.query = event.target.value; library(); });
+      const field = el("div", "ic-search");
+      field.append(search);
+      const filter = el("div", "ic-filter");
+      filter.append(window.createSelect({
+        kind: "select", label: "Group", value: "all",
+        options: [{ value: "all", label: "All groups" }, ...groups.map(({ title }) => ({ value: title, label: title }))],
+        onChange: (value) => { pick.group = value; library(); },
+      }));
+      const tools = el("div", "ic-tools");
+      tools.append(field, filter, count);
+      const set = withId("illustrations-set", section("All pictures", "The same groups as in Figma. Press one to see it in a screen or to download it. The angle follows the choice at the top."));
+      set.append(tools, note, results, dock);
+
+      /* ---------- Overview ---------- */
+
+      const family = withId("illustrations-style", section("One family", "Satin titanium and dark glass, with nothing extra around the object."));
+      const board = el("div", "ic-board");
+      [
+        ["The light tells the result", "Green is done or ready to go. Red is a problem or nothing here. Amber is a wait or a planned stop.", [["payment-accepted", "Green, accepted"], ["payment-pending", "Amber, still waiting"], ["payment-declined", "Red, declined"]]],
+        ["Two angles", "Angled shows the side, Front faces you. Both are right everywhere. Six objects look the same in both.", [["store-is-live", "Angled"], ["store-is-live-front", "Front"]]],
+        ["The Hala mark and the card", "The real mark, engraved in 3D. The card is always the Hala Cash card, light green with the mada mark.", [["bank-payout", "The mark in the metal"], ["activate-your-card", "The Hala Cash card"]]],
+      ].forEach(([title, text, items]) => {
+        const row = el("div", "ic-row");
+        row.append(head(title, text), figures(items));
         board.append(row);
       });
-      library.append(board);
+      family.append(board);
 
-      const scenes = withId("illustrations-samples", section("Cut-outs for empty screens", "They have no background, so the same file sits on the light and the dark page. Each one goes above an Empty state with its icon off."));
-      const list = el("div", "il-board");
-      SCENES.forEach((item) => {
-        const row = el("div", "il-row");
-        row.append(head(item.name, item.text), screen(item, "en", "light", cutout(item.id, 160)), screen(item, "ar", "dark", cutout(item.id, 160)));
-        list.append(row);
-      });
-      scenes.append(list);
+      const scenes = withId("illustrations-samples", section("Scenes, for wide pictures", "The same object on a dark stone counter, 4 : 3. On the web it fills one whole side of a section. On a phone it goes edge to edge at the top."));
+      const pair = el("div", "il-wides");
+      pair.append(
+        wide("bank-payout", "en", "light", ["Your sales, straight to your bank", "Follow every payout from your Hala terminal to your bank account.", "Open an account"]),
+        wide("scan-qr-device", "ar", "dark", ["استقبل مدفوعاتك بالرمز", "يمسح العميل رمز جهاز هلا ويدفع.", "افتح حساباً"]),
+      );
+      scenes.append(pair, el("p", "studio-sub il-files", "The Scenes are in Figma only: choose Type, Scene, and export the one you need at 4x."));
 
       const dodont = withId("illustrations-rules", section("Do and don't", "For every picture on a screen."));
       dodont.append(
         doDont(
-          ["Pick the picture that shows the message, and say it in the title too.", small(SCENES[0])],
-          ["Leave the picture alone to explain.", cutout(SCENES[0].id, 120)],
+          ["Pick the picture that shows the message, and say it in the title too.", small(sample)],
+          ["Leave the picture alone to explain.", cutout(sample.id, 120)],
         ),
         rules([
           [true, "Match the light to the message: green for good, red for a problem, amber for a wait."],
@@ -499,7 +666,7 @@
         ]),
       );
       const move = animated(state);
-      panes.overview.append(library, scenes, move.block, dodont);
+      panes.overview.append(set, family, scenes, move.block, dodont);
 
       /* Usage */
       panes.usage.replaceChildren(
@@ -511,7 +678,8 @@
         rows("How to place it", "", [
           ["Order", "Picture, title, one or two lines of text, one button."],
           ["One on a screen", "Two pictures compete for the same look."],
-          ["On dark", "A Cut-out needs nothing behind it. The three pictures on white stay a white tile with a corner of 20."],
+          ["On dark", "The picture has no background, so the same file sits on the light and the dark page. Put nothing behind it."],
+          ["Angle", "Angled or Front, the choice is yours. Both are right everywhere."],
           ["Size", "160 on any screen, app and web. 120 in a card, a sheet or a banner. 64 beside a short message. 240 only in a large empty area, never on a phone."],
           ["Clear space", "At least 40 around a picture of 160, 32 around 120, 24 around 64 and 48 around 240."],
           ["Arabic", "The picture does not mirror. The text and the button do."],
@@ -531,16 +699,15 @@
       /* Code */
       const codeSection = section("Code", "The picture chosen above.");
       codeSection.append(codeTab);
-      const files = withId("illustrations-platforms", section("Files", "The same picture, named the way each platform expects. The PNGs are in media/illustrations."));
-      files.append(table(["Web", "iOS", "Android"], ART.map((item) => [code(`${item.id}.png`), code(`Illustration/${item.asset}`), code(androidOf(item))])));
-      files.append(el("p", "studio-sub il-files", "The six Cut-outs that are in the code today:"), table(["Figma name", "Web", "iOS", "Android"], [...SCENES.map(({ id, name }) => [id, name]), ...STATUS].map(([id, name]) => [
-        name, code(`${id}.png`), code(`Illustration/${name.replace(/ (.)/g, (all, letter) => letter.toUpperCase())}`), code(`illustration_${id.replace(/-/g, "_")}`),
+      const files = withId("illustrations-platforms", section("Files", "Every picture, named the way each platform expects. The PNGs are in media/illustrations-library. Add -front for the front: no-transactions-front.png, NoTransactionsFront, illustration_no_transactions_front."));
+      files.append(table(["Figma name", "Web", "iOS", "Android"], all.map((item) => [
+        hasFront(item) ? item.name : `${item.name} (one file for both angles)`, code(`${item.id}.png`), code(iosOf(item.id)), code(androidOf(item.id)),
       ])));
       const mapping = section("Figma → code properties", "The Illustration set in Figma, and the code that picks the same picture.");
       mapping.append(table(["Figma property", "Values", "Default", "Web (img)", "iOS", "Android"], [
-        ["Name", "39 pictures", "No transactions", code("src"), code("Image(decorative:)"), code("painterResource()")],
-        ["Type", "Cut-out, Scene", "Cut-out", "Part of the file. All six are Cut-outs", "Part of the file", "Part of the file"],
-        ["Angle", "Angled, Front", "Angled", "Part of the file. All six are Angled", "Part of the file", "Part of the file"],
+        ["Name", `${all.length} pictures`, "No transactions", code("src"), code("Image(decorative:)"), code("painterResource()")],
+        ["Type", "Cut-out, Scene", "Cut-out", "The files are Cut-outs. A Scene comes from Figma", "The same", "The same"],
+        ["Angle", "Angled, Front", "Angled", code("name.png, name-front.png"), code("Name, NameFront"), code("name, name_front")],
       ]));
       const playTab = codeBlock(() => PLAY, PLAY_NOTES, state.platform);
       const playing = withId("illustrations-animated-code", section("Animated, code", "Freeze card. Play it after the tap, once."));
@@ -555,40 +722,29 @@
       panes.code.append(codeSection, files, mapping, playing);
 
       /* Specs */
-      const recipe = section("Recipe", "What every picture in this style shares.");
+      const recipe = section("Recipe", "What every picture shares.");
       recipe.append(table(["Part", "Value"], [
-        ["Canvas", "Square, on white"],
-        ["Margin", "15% on every side"],
-        ["Main object", "About 55% of the width"],
-        ["All objects together", "Up to 72% of the width"],
-        ["Material", "About 65% paper, 35% glass"],
-        ["Green", "30 to 35% of what you see"],
-        ["View", "Almost from the front, 8° from above"],
-        ["Light", "Soft, from the upper left. Short shadows to the lower right"],
-        ["Never", "People, text, numbers, currency signs, logos, neon, chrome"],
+        ["Object", "One real object from the shop, a phone or the Hala terminal. A second object only when the message needs it"],
+        ["Material", "Satin titanium and dark glass"],
+        ["Light", "One light in the object: green, red or amber. It follows the message"],
+        ["Hala mark", "The real mark, engraved in 3D"],
+        ["Card", "The Hala Cash card, light green with the mada mark"],
+        ["Coin", "A true circle with the riyal in its centre"],
+        ["Scene", "The same object on one dark stone counter"],
+        ["Never", "People, sentences to read, other brands"],
       ]));
-      const palette = section("Colours in the artwork", "Fixed inside the picture. They do not follow the theme.");
-      const swatches = el("div", "il-palette");
-      [["Mint", "#72CBB2"], ["Deep green", "#23775E"], ["Ivory", "#FAFAF5"], ["Pale mint", "#E5F5EE"], ["Gold, under 2%", "#F1CF78"]].forEach(([name, value]) => {
-        const swatch = el("div", "il-swatch");
-        const chip = el("i");
-        chip.style.background = value;
-        swatch.append(chip, el("b", "", name), el("code", "", value));
-        swatches.append(swatch);
-      });
-      palette.append(swatches);
       const sizes = section("Files and sizes", "");
       sizes.append(table(["Item", "Value"], [
-        ["Pictures on white, shown at", "160, 120, 64 or 240, like a Cut-out"],
-        ["Pictures on white, file", "PNG, 780 × 780"],
-        ["Corner of the white tile", "20"],
-        ["Cut-out", "240 × 240 in Figma, no background. Shown at 160, 120, 64 or 240. File: PNG, 720 × 720"],
-        ["Scene", "320 × 240, on a dark counter"],
+        ["Cut-out, shown at", "160, 120, 64 or 240"],
+        ["Clear space around it", "40 at 160, 32 at 120, 24 at 64, 48 at 240"],
+        ["Cut-out, file", "PNG with no background, 720 × 720"],
+        ["Cut-out, in Figma", "240 × 240"],
+        ["Scene, in Figma", "320 × 240, on a dark counter. Export it at 4x"],
       ]));
-      panes.specs.append(recipe, palette, sizes);
+      panes.specs.append(recipe, sizes);
 
       /* Accessibility */
-      const activity = SCENES[0];
+      const activity = sample;
       const large = small(activity, { size: 64, showAction: true });
       large.dataset.large = "true";
       const words = ["light", "dark"].flatMap((theme) => [["Title", "--text-primary"], ["Text", "--text-secondary"]].map(([name, text]) =>
@@ -605,7 +761,7 @@
         ["Reduce Motion", "When it is on, the still picture changes and nothing plays. The words change the same way.",
           [[stillCard("active"), "Before", "Card active"], [stillCard("frozen"), "After", "“Card frozen”"]]],
         ["Not by colour alone", "The light in the picture follows the message. The title always says it in words, so never show success or an error with the picture only.",
-          STATUS.map(([id, title, light]) => [cutout(id, 120), light, `“${title}”`])],
+          ["payment-accepted", "payment-pending", "payment-declined"].map((id) => [cutout(id, 120), LIGHTS[byId(id).light].split(",")[0], `“${byId(id).en[0]}”`])],
         ["Arabic and RTL", "The picture does not mirror. The text and the button do.",
           [[panel(small(activity, { showAction: true })), "English", "Same picture"], [arabic(panel(small(activity, { lang: "ar", showAction: true }))), "العربية", "Same picture"]], { stack: true }],
         ["Sound off", "The sound is an extra too. With the phone on silent, the picture and the words still say that the card is frozen.",
@@ -614,13 +770,14 @@
       ]));
 
       panes.changelog.append(changelog([
+        ["2026-12-26", "Docs", "The page shows the whole set: 52 pictures in the five groups of Figma, each one in a real screen, a card and a message, and ready to download."],
+        ["2026-12-26", "Code", "13 more pictures in media/illustrations-library, each one from both angles. The three paper and glass pictures and the folder media/illustrations are gone."],
         ["2026-12-26", "Code", "The first Animated illustrations: freeze and unfreeze the Cash card, with sound and no background, in media/animations."],
         ["2026-12-26", "Docs", "New section Animated: try it on a phone, download the files, and the code for each platform."],
         ["2026-12-24", "Docs", "Every picture shows at 160 on a screen, also in the code."],
-        ["2026-12-24", "Code", "Six Cut-outs from the Illustration set are in media/illustrations: no transactions, no results, no internet, and payment accepted, pending and declined."],
+        ["2026-12-24", "Code", "The first six Cut-outs from the Illustration set are in the code."],
         ["2026-12-24", "Docs", "The Accessibility tab now shows each rule with a real picture. The empty screens show their Cut-outs, the rules follow Figma, and there is a table from Figma properties to code."],
-        ["2026-12-23", "Code", "The three pictures are exported again from Figma at 780 px, so they are sharp on phones."],
-        ["2026-12-23", "Docs", "Page rebuilt: pictures in a real screen, in English and Arabic, with the recipe and code for each platform."],
+        ["2026-12-23", "Docs", "Page rebuilt: a picture in a real screen, in English and Arabic, with the code for each platform."],
       ]));
 
       document.addEventListener("docs:modes", (event) => {
@@ -631,6 +788,8 @@
         draw();
         move.redraw();
       });
+      props();
+      library();
       draw();
     },
   });

@@ -179,7 +179,7 @@
   }
   function picture(name) {
     const image = el("img", "gs-picture");
-    image.src = `../media/illustrations/${name}.png`;
+    image.src = `../media/illustrations-library/${name}.png`;
     image.alt = "";
     image.width = 120;
     image.height = 120;
@@ -196,7 +196,7 @@
     ["icons", "One two-tone set, some of them animated.", () => row(...["transfers", "cards", "wallet", "notifications"].map((name) => glyph(name, "grey")))],
     ["logo", "The wordmark, the symbol and the app icon.", () => el("span", "gs-logo")],
     ["motion", "Springs, durations and Reduce Motion.", spring],
-    ["illustrations", "Pictures for empty and first screens.", () => picture("payment-gateway")],
+    ["illustrations", "Real objects for empty, result and first screens.", () => picture("payment-accepted")],
   ];
 
   function foundations() {

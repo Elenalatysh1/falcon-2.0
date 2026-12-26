@@ -10,12 +10,22 @@ window.halaDownloads = {
   },
   "illustrations": {
     "title": "Illustrations",
-    "version": 1,
-    "date": "2026-12-25",
-    "count": 39,
+    "version": 2,
+    "date": "2026-12-26",
+    "count": 52,
     "files": [
+      "access-granted",
+      "access-granted-front",
+      "activate-your-card",
+      "activate-your-card-front",
+      "back-online",
+      "back-online-front",
       "bank-payout",
       "bank-payout-front",
+      "card-unlocked",
+      "card-unlocked-front",
+      "connect-your-pos",
+      "connect-your-pos-front",
       "empty-cart",
       "empty-cart-front",
       "empty-cart-trolley",
@@ -26,6 +36,10 @@ window.halaDownloads = {
       "fingerprint-front",
       "fingerprint-tile",
       "fingerprint-tile-front",
+      "get-paid-with-a-link",
+      "get-paid-with-a-link-front",
+      "hala-financing",
+      "hala-financing-front",
       "locked-card",
       "locked-card-block",
       "locked-card-block-front",
@@ -62,6 +76,8 @@ window.halaDownloads = {
       "page-not-found",
       "page-not-found-device",
       "page-not-found-device-front",
+      "pay-by-phone",
+      "pay-by-phone-front",
       "payment-accepted",
       "payment-accepted-front",
       "payment-declined",
@@ -69,6 +85,8 @@ window.halaDownloads = {
       "payment-pending",
       "payment-pending-front",
       "pending",
+      "ready-to-tap",
+      "ready-to-tap-front",
       "refund",
       "refund-front",
       "scan-qr",
@@ -84,10 +102,18 @@ window.halaDownloads = {
       "session-expired-device",
       "session-expired-device-front",
       "session-expired-front",
+      "store-is-live",
+      "store-is-live-front",
+      "this-phone-is-ready",
+      "this-phone-is-ready-front",
+      "tips-to-your-team",
+      "tips-to-your-team-front",
+      "today-at-a-glance",
+      "today-at-a-glance-front",
       "transfer-sent",
       "transfer-sent-front"
     ],
-    "sum": "36fe59bd14a74b1e"
+    "sum": "d4039b37dddbcc7a"
   },
   "animations": {
     "title": "Animations",
@@ -124,6 +150,11 @@ window.halaDownloads = {
     "sum": "e94aa97bbb30b505"
   },
   "news": [
+    [
+      "2026-12-26",
+      "Illustrations, version 2",
+      "13 more pictures, each one from both angles: 52 in all."
+    ],
     [
       "2026-12-26",
       "Animations, version 1",

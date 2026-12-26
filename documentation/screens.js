@@ -212,7 +212,9 @@
   }
 
   /* A narrow window moves sideways to the component. */
-  function sideways(target) {
+  function sideways(part) {
+    /* A picture above its words moves with them. */
+    const target = part.closest("[data-middle]") || part;
     const pane = target.closest(".scr-fit");
     if (!pane || pane.scrollWidth <= pane.clientWidth) return;
     const box = target.getBoundingClientRect();
