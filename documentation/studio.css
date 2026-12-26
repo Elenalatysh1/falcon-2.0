@@ -89,8 +89,9 @@
   border-bottom: var(--stroke-default) solid var(--border-quiet);
 }
 
+/* The start of a tab lands right under the row of tabs that stays on top. */
 .studio-pane {
-  scroll-margin-top: var(--space-56);
+  scroll-margin-top: calc(var(--target-web) + var(--stroke-default));
   padding-top: var(--space-32);
 }
 

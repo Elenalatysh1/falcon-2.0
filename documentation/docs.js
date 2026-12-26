@@ -218,8 +218,11 @@ function setDrawer(open, focus) {
 
 /* On a phone held upright the platform and the theme sit under the list of pages. On its side the header has room for them. */
 function placeModes() {
+  // A moved button loses the focus, so it gets it back. In a closed drawer nothing can hold it, and the Menu button does.
+  const focused = docsModes.contains(document.activeElement) ? document.activeElement : null;
   if (modesInDrawer.matches) side.append(docsModes);
   else document.querySelector(".docs-top").append(docsModes);
+  if (focused) (modesInDrawer.matches && !side.classList.contains("is-open") ? menuButton : focused).focus({ preventScroll: true });
   Object.values(modeGroups).forEach((group) => { group.dataset.block = String(modesInDrawer.matches); });
 }
 placeModes();
@@ -791,6 +794,12 @@ function clearOrClose() {
 }
 clear.addEventListener("click", clearOrClose);
 pop.addEventListener("keydown", (event) => {
+  // Tab on the last control closes the panel and goes on from the search field in the header.
+  if (event.key === "Tab" && !event.shiftKey && !phoneSize.matches) {
+    const controls = [...pop.querySelectorAll("input, button")].filter((node) => node.offsetParent);
+    if (event.target === controls[controls.length - 1]) closeFinder(true);
+    return;
+  }
   if (event.key !== "Escape") return;
   event.preventDefault();
   clearOrClose();
@@ -809,7 +818,7 @@ document.addEventListener("pointerdown", (event) => {
   if (pop.contains(event.target) || trigger.contains(event.target)) return;
   closeFinder();
 });
-/* Tab out of the panel closes it, so it never stays open over the page. */
+/* Focus that moves back into the page closes the panel. */
 document.addEventListener("focusin", (event) => {
   if (menu.dataset.open !== "true" || pop.contains(event.target) || trigger.contains(event.target)) return;
   closeFinder();
@@ -822,6 +831,7 @@ phoneSize.addEventListener("change", () => {
   if (menu.dataset.open !== "true") return;
   placePop();
   paintFinder();
+  results.scrollTop = 0;
 });
 pageNav.addEventListener("click", (event) => {
   if (event.target.closest("a")) closeFinder();

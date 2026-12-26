@@ -203,7 +203,9 @@ body.docs {
   height: 100%;
 }
 
+/* relative: a part of a page that is placed on its own stays inside this box, so the window itself never scrolls. */
 .docs-scroll {
+  position: relative;
   overflow: auto;
   height: 100%;
 }
