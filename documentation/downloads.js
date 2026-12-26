@@ -14,7 +14,7 @@
   const version = ({ version: of, date }) => `Version ${of}, ${day(date)}`;
   /* On a card the version stays on one line. */
   const together = (file) => version(file).replace(/ /g, "\u00a0");
-  const { icons, illustrations, logo, tokens, news } = data;
+  const { icons, illustrations, animations, logo, tokens, news } = data;
   const latest = day(news[0][0]);
 
   const glyph = (name) => {
@@ -150,9 +150,12 @@
         card({
           art: ["bank-payout", "refund", "scan-qr"].map(picture),
           title: "Illustrations",
-          text: "The approved set, from an angle and from the front.",
-          facts: `${illustrations.count} illustrations. PNG, no background. ${together(illustrations)}`,
-          downloads: [["Download ZIP", "Download ZIP, Illustrations", `hala-illustrations-v${illustrations.version}.zip`, (progress) => files.illustrationsZip(illustrations.files, progress)]],
+          text: "The approved set with no background, from an angle and from the front. The ones that move come with their sound.",
+          facts: `${illustrations.count} pictures, ${together(illustrations)}. ${animations.count} animations, ${together(animations)}`,
+          downloads: [
+            ["Pictures", "Pictures, download ZIP", `hala-illustrations-v${illustrations.version}.zip`, (progress) => files.illustrationsZip(illustrations.files, progress)],
+            ["Animations", "Animations, download ZIP", `hala-animations-v${animations.version}.zip`, (progress) => files.animationsZip(animations.files, progress)],
+          ],
           more: link("How to use them", "#illustrations", "ghost"),
         }),
         card({

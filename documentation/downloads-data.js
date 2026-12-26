@@ -89,6 +89,28 @@ window.halaDownloads = {
     ],
     "sum": "36fe59bd14a74b1e"
   },
+  "animations": {
+    "title": "Animations",
+    "version": 1,
+    "date": "2026-12-26",
+    "count": 2,
+    "files": [
+      "freeze-card/README.md",
+      "freeze-card/android/freeze.ogg",
+      "freeze-card/android/freeze.webp",
+      "freeze-card/android/unfreeze.ogg",
+      "freeze-card/android/unfreeze.webp",
+      "freeze-card/ios/freeze.mov",
+      "freeze-card/ios/unfreeze.mov",
+      "freeze-card/sound/freeze.wav",
+      "freeze-card/sound/unfreeze.wav",
+      "freeze-card/still/card-active.png",
+      "freeze-card/still/card-frozen.png",
+      "freeze-card/web/freeze.webm",
+      "freeze-card/web/unfreeze.webm"
+    ],
+    "sum": "da4f5111dfe57517"
+  },
   "logo": {
     "title": "Logo",
     "version": 1,
@@ -102,6 +124,11 @@ window.halaDownloads = {
     "sum": "e94aa97bbb30b505"
   },
   "news": [
+    [
+      "2026-12-26",
+      "Animations, version 1",
+      "The first two animations: freeze and unfreeze the Cash card, with sound and no background."
+    ],
     [
       "2026-12-25",
       "Icons, version 2",

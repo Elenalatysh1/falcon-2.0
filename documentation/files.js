@@ -7,6 +7,7 @@
   const LICENSES = "../icons/LICENSES.txt";
   const FOUNDATIONS = "../styles/foundations.css";
   const PICTURES = "../media/illustrations-library";
+  const ANIMATIONS = "../media/animations";
 
   async function read(path, as) {
     const answer = await fetch(encodeURI(path));
@@ -105,22 +106,25 @@
 
   /* ---------- Illustrations ---------- */
 
-  async function illustrationsZip(names, progress) {
-    const files = new Array(names.length);
+  /* entries: [path in the ZIP, address] */
+  async function gather(entries, progress) {
+    const files = new Array(entries.length);
     let next = 0;
     let done = 0;
     const worker = async () => {
-      while (next < names.length) {
+      while (next < entries.length) {
         const at = next;
         next += 1;
-        files[at] = [`hala-illustrations/${names[at]}.png`, new Uint8Array(await read(`${PICTURES}/${names[at]}.png`, "arrayBuffer"))];
+        files[at] = [entries[at][0], new Uint8Array(await read(entries[at][1], "arrayBuffer"))];
         done += 1;
-        progress?.(done, names.length);
+        progress?.(done, entries.length);
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));
     return zip(files);
   }
+  const illustrationsZip = (names, progress) => gather(names.map((name) => [`hala-illustrations/${name}.png`, `${PICTURES}/${name}.png`]), progress);
+  const animationsZip = (names, progress) => gather(names.map((name) => [`hala-animations/${name}`, `${ANIMATIONS}/${name}`]), progress);
 
   /* ---------- Logo ---------- */
 
@@ -285,7 +289,7 @@
 
   global.halaFiles = {
     icons, free, iconSvg, save,
-    iconsZip, illustrationsZip, logoZip,
+    iconsZip, illustrationsZip, animationsZip, logoZip,
     tokensCss, tokensJson,
     foundations: () => read(FOUNDATIONS, "text"),
   };

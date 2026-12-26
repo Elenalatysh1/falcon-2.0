@@ -4,7 +4,7 @@
  *
  *   npm run build:downloads -- "What changed, in one sentence."
  *
- * Run it after a change to icons/library.json, media/illustrations-library, the logo files or the tokens
+ * Run it after a change to icons/library.json, media/illustrations-library, media/animations, the logo files or the tokens
  * in styles/foundations.css. It gives a new version only to the files that changed. Without the sentence it
  * only checks, and fails when something changed.
  */
@@ -31,6 +31,8 @@ const fronts = pictures.filter((name) => name.endsWith("-front"));
 fronts.forEach((name) => {
   if (!names.has(name.replace(/-front$/, ""))) throw new Error(`${name}: the picture from an angle is missing`);
 });
+/* media/animations: one folder for each object, with its README and one folder for each platform. */
+const clips = fs.readdirSync(file("media/animations"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => path.relative(file("media/animations"), path.join(entry.parentPath, entry.name)).split(path.sep).join("/")).sort();
 const logo = ["type=full, color=brand.svg", "type=short, color=brand.svg", "type=app-icon, surface=white.svg"];
 /* The versions of the logo and their colours: COLOURS and SURFACES in documentation/logo.js. */
 const versions = read("documentation/logo.js").toString().match(/const (?:COLOURS|SURFACES) = \[[\s\S]*?\n  \];/g);
@@ -39,6 +41,7 @@ if (versions?.length !== 2) throw new Error("COLOURS and SURFACES are not in doc
 const now = {
   icons: { title: "Icons", count: icons.filter(globalThis.halaFiles.free).length, total: icons.length, sum: sum(read("icons/library.json"), read("icons/LICENSES.txt")) },
   illustrations: { title: "Illustrations", count: pictures.length - fronts.length, files: pictures, sum: sum(...pictures.flatMap((name) => [name, read(`media/illustrations-library/${name}.png`)])) },
+  animations: { title: "Animations", count: clips.filter((name) => name.endsWith(".webm")).length, files: clips, sum: sum(...clips.flatMap((name) => [name, read(`media/animations/${name}`)])) },
   logo: { title: "Logo", sum: sum(...logo.map((name) => read(`media/${name}`)), ...versions) },
   tokens: { title: "Tokens", sum: sum(globalThis.halaFiles.tokensCss(read("styles/foundations.css").toString(), "")) },
 };
