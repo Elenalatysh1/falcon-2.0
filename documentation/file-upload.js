@@ -63,6 +63,8 @@
     store: { en: "JPG or PNG · up to 10 MB", ar: "ملف JPG أو PNG · حتى 10 ميجابايت" },
   };
 
+  /* The picture somebody picked. A failed file shows the image icon instead. */
+  const PICKED = "../media/samples/noor-logo.png";
   const row = (lang, state, extra) => createFileRow({ lang, state, ...extra });
   const ROWS = {
     en: {
@@ -81,13 +83,13 @@
     const ar = el("div", "upl-grid");
     STATES.forEach((state) => ar.append(still(createDropzone({ lang: "ar", state, ...AR_FULL[state] }))));
     const rowsEn = ["uploading", "uploaded", "failed"].map((state) => [state[0].toUpperCase() + state.slice(1), still(row("en", state, ROWS.en[state]))]);
-    rowsEn.push(["With image", still(row("en", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 MB · Uploaded", preview: true }))]);
+    rowsEn.push(["With image", still(row("en", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 MB · Uploaded", preview: PICKED }))]);
     const types = el("div", "upl-types");
     ["pdf", "jpg", "png", "csv"].forEach((type) => types.append(createFileType(type)));
     rowsEn.push(["File type", types]);
     const rowsAr = el("div", "upl-stack");
     ["uploading", "uploaded", "failed"].forEach((state) => rowsAr.append(still(row("ar", state, ROWS.ar[state]))));
-    rowsAr.append(still(row("ar", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 ميجابايت · تم الرفع", preview: true })));
+    rowsAr.append(still(row("ar", "uploaded", { name: "noor-logo.png", type: "png", meta: "1.2 ميجابايت · تم الرفع", preview: PICKED })));
 
     const several = (lang) => {
       const list = el("div", "upl-stack");
@@ -142,9 +144,9 @@
     const logos = el("div", "upl-stack");
     logos.append(
       createDropzone({ size: "compact", lang: "ar", title: "أضف شعار متجرك", hint: LOGO.store.ar }),
-      row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 60, preview: true }),
-      row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: true }),
-      row("ar", "failed", { type: "png", name: "noor-logo.png", meta: "كبير جداً · الحد 10 ميجابايت.", preview: true }),
+      row("ar", "uploading", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · بقي 3 ث", progress: 60, preview: PICKED }),
+      row("ar", "uploaded", { type: "png", name: "noor-logo.png", meta: "1.2 ميجابايت · تم الرفع", preview: PICKED }),
+      row("ar", "failed", { type: "png", name: "noor-logo.png", meta: "كبير جداً · الحد 10 ميجابايت.", preview: PICKED }),
     );
     mount("compact").append(
       group("Compact dropzone", lines(COMPACT.map(([name, spec]) => [name, still(createDropzone({ size: "compact", ...spec }))]))),
@@ -284,28 +286,26 @@
         node: sheetNode(
           el("h4", "upl-sheet-title", "Company logo"), preview, zoomRow(), shape,
           el("p", "upl-note", LOGO.company),
-          window.createButton({ label: "Save logo", variant: "primary", size: "lg", block: true }),
+          window.createButton({ label: "Save logo", variant: "primary", size: "md", block: true }),
         ),
       };
     },
     scan() {
       const frame = el("div", "upl-scan");
       frame.append(el("span", "upl-corner"), el("span", "upl-corner"), el("span", "upl-corner"), el("span", "upl-corner"));
-      const bar = el("div", "upl-scan-bar");
-      bar.append(el("span", "", "Flash: Auto"));
       const controls = el("div", "upl-scan-controls");
       controls.append(el("span", "", "Upload file"), el("span", "upl-shutter"), el("span", "", "Auto capture"));
       const hold = window.createBadge ? window.createBadge({ variant: "frosted", label: "Hold still · capturing", size: "md", icon: "dot" }) : el("span", "", "Hold still · capturing");
       /* A camera screen looks the same in both themes. */
-      return { platform: "android", title: "Owner ID · front", camera: true, node: stack("upl-scan-body", bar, frame, hold, controls) };
+      return { platform: "android", title: "Owner ID · front", camera: true, action: "Flash: Auto", node: stack("upl-scan-body", frame, hold, controls) };
     },
     logos() {
       const list = el("div", "upl-stack");
       list.append(
         createDropzone({ size: "compact", title: "Add your store logo", hint: LOGO.store.en }),
-        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 60, preview: true }),
-        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: true }),
-        createFileRow({ type: "png", name: "noor-logo.png", meta: "Too large · Max 10 MB.", state: "failed", preview: true }),
+        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · 3 s left", state: "uploading", progress: 60, preview: PICKED }),
+        createFileRow({ type: "png", name: "noor-logo.png", meta: "1.2 MB · Uploaded", state: "uploaded", preview: PICKED }),
+        createFileRow({ type: "png", name: "noor-logo.png", meta: "Too large · Max 10 MB.", state: "failed", preview: PICKED }),
       );
       return { platform: "android", title: "Store logo", node: list };
     },
@@ -317,6 +317,7 @@
     const body = frame.querySelector(".studio-body");
     if (spec.sheet) body.classList.add("upl-sheet-body");
     if (spec.camera) body.classList.add("upl-camera-body");
+    if (spec.action) frame.querySelector(".studio-appbar").append(el("span", "upl-appbar-action", spec.action));
     still(frame);
     return frame;
   }

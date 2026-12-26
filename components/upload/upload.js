@@ -4,6 +4,7 @@
  * createDropzone({ size, state, title, hint, dragTitle, browse, lang, onFiles })
  * createFileType(type)
  * createFileRow({ name, type, meta, state, progress, preview, lang, onCancel, onRetry, onRemove })
+ *   preview: the address of the picked image, or true for the image icon
  * createDocumentSlot({ title, detail, status, layout, progress, lang, onAction })
  * createImportStat({ tone, count, label })
  * createImportIssue({ row, name, reason, lang, onFix, onSkip })
@@ -199,7 +200,12 @@
     /* The picked image fills this well. The icon stands in until there is one, and when the upload failed. */
     if (options.preview) {
       const well = el("span", "upl-preview");
-      const picture = glyph("Image");
+      const picked = typeof options.preview === "string" && state !== "failed";
+      const picture = picked ? el("img") : glyph("Image");
+      if (picked) {
+        picture.src = options.preview;
+        picture.alt = "";
+      }
       if (picture) well.append(picture);
       lead.append(well);
     }

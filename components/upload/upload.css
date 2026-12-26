@@ -107,9 +107,11 @@
   height: var(--size-avatar-s);
   border-radius: var(--radius-8);
   background: var(--avatar-tint-5);
-  color: var(--avatar-text-5);
+  color: var(--text-primary);
+  --icon-secondary: var(--text-tertiary);
 }
 .upl-preview .hala-icon { width: var(--space-16); height: var(--space-16); }
+.upl-preview img { width: 100%; height: 100%; object-fit: cover; border: var(--stroke-default) solid var(--border-default); border-radius: inherit; box-sizing: border-box; }
 
 .upl-row .upl-copy { flex: 1 1 calc(var(--space-56) + var(--space-28)); gap: var(--space-4); }
 .upl-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
@@ -158,7 +160,7 @@
 .upl-slot :is(.upl-title, .upl-hint) { overflow-wrap: break-word; }
 .upl-whole { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
 .upl-dot { display: inline-block; inline-size: 0; white-space: pre; }
-.upl-after { word-spacing: 0.55em; }
+.upl-after { word-spacing: var(--space-8); }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
 .upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); }
 
