@@ -368,7 +368,8 @@
     list.append(row);
     block.append(list);
     draw();
-    return { block, redraw: draw };
+    /* The switches of the site win, as in the example at the top of the page. */
+    return { block, redraw() { view.theme = at.theme; draw(); } };
   }
 
   /* ---------- Page ---------- */
