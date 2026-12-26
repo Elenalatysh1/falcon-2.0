@@ -4,7 +4,7 @@
 [data-page="file-upload"] [data-upl] > .upl-group:first-child { margin-top: 0; }
 [data-page="file-upload"] .upl-sub { margin: 0; font-size: var(--type-body-medium-size); font-weight: var(--font-weight-semibold); }
 [data-page="file-upload"] .upl-note { margin: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
-[data-page="file-upload"] .upl-template { font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); }
+[data-page="file-upload"] .upl-template { font-size: var(--type-body-small-size); line-height: var(--type-body-small-line); color: var(--text-secondary); }
 [data-page="file-upload"] .upl-count-note { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 
 /* Components keep the width Figma gives them. */
@@ -22,7 +22,7 @@
 
 [data-page="file-upload"] .upl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
 [data-page="file-upload"] .upl-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
-[data-page="file-upload"] .upl-sum { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--type-compact-size); color: var(--text-secondary); }
+[data-page="file-upload"] .upl-sum { display: inline-flex; align-items: center; gap: var(--space-6); font-size: var(--type-compact-size); color: var(--text-secondary); }
 /* The words are quiet, the amount is not. */
 :is(.upl-sum, .upl-merchant) .list-amount { color: var(--text-primary); }
 
@@ -35,6 +35,10 @@
 .studio-screen .studio-body.upl-camera-body {
   padding: 0;
 }
+/* The camera screen is the inverse colour in both themes, with light words on it, bars included. */
+.studio-screen:has(> .upl-camera-body) { background: var(--background-inverse); color: var(--text-on-inverse); }
+.studio-screen:has(> .upl-camera-body) > * { --text-primary: var(--text-on-inverse); }
+.studio-device .studio-screen:has(> .upl-camera-body) > .studio-appbar .button { --icon-secondary: currentColor; }
 
 .upl-sheet {
   display: flex;
@@ -47,22 +51,22 @@
   color: var(--text-primary);
 }
 .upl-grab { align-self: center; width: var(--space-40); height: var(--size-handle-bar); border-radius: var(--radius-pill); background: var(--border-strong); }
-.upl-sheet-title { margin: 0; font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line); font-weight: var(--type-title-medium-weight); }
-.upl-merchant { display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-compact-size); color: var(--text-tertiary); }
+.upl-sheet-title { margin: 0; font-size: var(--type-title-small-size); line-height: var(--type-title-small-line); font-weight: var(--type-title-small-weight); }
+.upl-merchant { display: flex; align-items: center; gap: var(--space-6); font-size: var(--type-compact-size); color: var(--text-tertiary); }
 
-.upl-sheet > .upl-crop ~ .upl-note { text-align: center; }
+.upl-sheet:has(> .upl-crop) > :is(.upl-sheet-title, .upl-note) { text-align: center; }
 .upl-crop { display: grid; place-items: center; align-self: center; width: calc(var(--space-56) * 2 + var(--space-28)); height: calc(var(--space-56) * 2 + var(--space-28)); border-radius: var(--radius-16); background: var(--tile-neutral); }
 .upl-logo { display: grid; place-items: center; width: calc(var(--space-56) + var(--space-40)); height: calc(var(--space-56) + var(--space-40)); border-radius: var(--radius-20); background: var(--action-primary); color: var(--text-on-action); font-size: var(--type-display-size); font-weight: var(--font-weight-bold); }
-.upl-zoom { display: flex; align-items: center; gap: var(--space-8); color: var(--text-tertiary); }
+.upl-zoom { display: flex; align-items: center; gap: var(--space-8); font-weight: var(--font-weight-semibold); color: var(--text-tertiary); }
 .upl-zoom-track { position: relative; flex: 1 1 auto; height: var(--space-4); border-radius: var(--radius-pill); background: var(--input-border-muted); }
 .upl-zoom-bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: 60%; border-radius: inherit; background: var(--action-primary); }
-.upl-zoom-knob { position: absolute; inset-block-start: 50%; inset-inline-start: 60%; width: var(--space-16); height: var(--space-16); border: var(--stroke-focus) solid var(--action-primary); border-radius: var(--radius-pill); background: var(--control-knob); transform: translateY(-50%); }
+.upl-zoom-knob { position: absolute; inset-block-start: 50%; inset-inline-start: calc(60% - var(--space-8)); width: var(--space-16); height: var(--space-16); border: var(--stroke-focus) solid var(--action-primary); border-radius: var(--radius-pill); background: var(--control-knob); transform: translateY(-50%); }
 .upl-sheet .button-group { align-self: center; }
 
 .upl-scan-body { display: flex; flex: 1; flex-direction: column; gap: var(--space-16); padding: var(--space-16); }
 .upl-scan-bar { display: flex; justify-content: flex-end; font-size: var(--type-caption-size); }
-.upl-scan { position: relative; flex: 1 1 auto; min-height: calc(var(--space-56) * 3 + var(--space-32)); border-radius: var(--radius-12); background: var(--background-sunken); }
-.upl-corner { position: absolute; width: var(--space-24); height: var(--space-24); border: var(--space-3) solid var(--action-primary); }
+.upl-scan { position: relative; flex: 1 1 auto; min-height: calc(var(--space-56) * 3 + var(--space-32)); border-radius: var(--radius-12); background: var(--background-inverse-hover); }
+.upl-corner { position: absolute; width: var(--space-28); height: var(--space-28); border: var(--space-3) solid var(--action-primary); }
 .upl-corner:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; border-inline-end: 0; border-block-end: 0; border-start-start-radius: var(--radius-12); }
 .upl-corner:nth-child(2) { inset-block-start: 0; inset-inline-end: 0; border-inline-start: 0; border-block-end: 0; border-start-end-radius: var(--radius-12); }
 .upl-corner:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; border-inline-end: 0; border-block-start: 0; border-end-start-radius: var(--radius-12); }
@@ -71,7 +75,7 @@
 /* The round button is in the middle, whatever the words beside it. */
 .upl-scan-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
 .upl-scan-controls > :last-child { text-align: end; }
-.upl-shutter { width: var(--space-56); height: var(--space-56); border-radius: var(--radius-pill); background: var(--text-primary); box-shadow: 0 0 0 var(--stroke-focus) var(--background-canvas), 0 0 0 calc(var(--stroke-focus) * 2) var(--text-primary); }
+.upl-shutter { width: var(--space-56); height: var(--space-56); border: var(--space-4) solid var(--background-inverse-hover); border-radius: var(--radius-pill); background: var(--text-on-inverse); }
 
 @media (max-width: 699px) {
   [data-page="file-upload"] .upl-stats { grid-template-columns: minmax(0, 1fr); }

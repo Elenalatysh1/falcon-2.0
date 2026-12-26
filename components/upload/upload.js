@@ -71,6 +71,9 @@
     return node;
   }
 
+  /* Words with Arabic letters read from the right on an Arabic screen, whatever they start with. */
+  const reads = (text, lang) => (lang === "ar" && /[\u0600-\u06ff]/.test(text) ? "rtl" : "auto");
+
   /* File names and numbers stay Latin and read left to right. */
   function latin(text, className) {
     const node = el("bdi", className, text);
@@ -79,7 +82,7 @@
   }
 
   /* A size keeps its unit, and a dot never starts a line. */
-  const tied = (text) => text.replace(/(\d) (?=[KMG]B|ميجابايت|كيلوبايت)/g, "$1\u00a0").replace(/ ·/g, "\u00a0·");
+  const tied = (text) => typeof text !== "string" ? text : text.replace(/(\d) (?=[KMG]B|ميجابايت|كيلوبايت)/g, "$1\u00a0").replace(/ ·/g, "\u00a0·");
 
   function button(options, handler) {
     const node = window.createButton(options);
@@ -203,7 +206,9 @@
 
     const copy = el("div", "upl-copy");
     const head = el("div", "upl-name");
-    head.append(latin(options.name || "Contract-signed-final-v3.pdf", "upl-file"));
+    const name = latin(options.name || "Contract-signed-final-v3.pdf", "upl-file");
+    if (reads(name.textContent, lang) === "rtl") name.dir = "rtl";
+    head.append(name);
     if (state === "uploading") head.append(latin(`${progress}%`, "upl-percent"));
     copy.append(head);
     if (state === "uploading") {
@@ -248,19 +253,31 @@
     rejected: { tone: "error", icon: "TriangleAlert", badge: "declined", action: { variant: "ink" } },
   };
 
-  /* The parts have a dot between them. A file name, spaces included, moves to the next line whole when it fits there. */
-  function details(text) {
+  /* The parts have a dot between them. A file name, spaces included, moves to the next line whole
+     when it fits there. Its dot takes no room, so it never pushes the name apart: the space after
+     it is wider by the same amount, and at the end of a line that space is gone. */
+  function details(text, lang) {
     const node = el("span", "upl-hint");
+    if (typeof text !== "string") {
+      node.append(text);
+      return node;
+    }
+    let after = " ";
     text.split(/[ \u00a0]· /).forEach((part, index, parts) => {
-      const dot = index < parts.length - 1 ? "\u00a0·" : "";
-      if (index) node.append(" ");
-      if (/\.[a-z]\w{2,3}$/i.test(part)) {
+      const last = index === parts.length - 1;
+      if (index) node.append(after);
+      after = " ";
+      if (/\.(?=\w*[a-z])\w{2,5}$/i.test(part)) {
         const name = el("bdi", "", part);
-        name.dir = "auto";
+        name.dir = reads(part, lang);
         const whole = el("span", "upl-whole");
-        whole.append(name, dot);
+        whole.append(name);
+        if (!last) {
+          whole.append(el("span", "upl-dot", "\u00a0·"));
+          after = el("span", "upl-after", " ");
+        }
         node.append(whole);
-      } else node.append(tied(part) + dot);
+      } else node.append(tied(part) + (last ? "" : "\u00a0·"));
     });
     return node;
   }
@@ -285,7 +302,7 @@
     if (mark) tile.append(mark);
 
     const copy = el("div", "upl-copy");
-    copy.append(el("strong", "upl-title", options.title || ""), details(options.detail || ""));
+    copy.append(el("strong", "upl-title", options.title || ""), details(options.detail || "", lang));
     if (status === "uploading") {
       const track = el("span", "upl-track");
       track.setAttribute("role", "progressbar");

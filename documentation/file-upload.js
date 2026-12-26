@@ -296,8 +296,8 @@
       const controls = el("div", "upl-scan-controls");
       controls.append(el("span", "", "Upload file"), el("span", "upl-shutter"), el("span", "", "Auto capture"));
       const hold = window.createBadge ? window.createBadge({ variant: "frosted", label: "Hold still · capturing", size: "md", icon: "dot" }) : el("span", "", "Hold still · capturing");
-      /* A camera screen is dark in both themes, bars included. */
-      return { platform: "android", title: "Owner ID · front", dark: true, node: stack("upl-scan-body", bar, frame, hold, controls) };
+      /* A camera screen looks the same in both themes. */
+      return { platform: "android", title: "Owner ID · front", camera: true, node: stack("upl-scan-body", bar, frame, hold, controls) };
     },
     logos() {
       const list = el("div", "upl-stack");
@@ -313,10 +313,10 @@
 
   function phone(view, theme) {
     const spec = VIEWS[view]();
-    const frame = window.halaStudio.device({ lang: "en", platform: spec.platform, theme: spec.dark ? "dark" : theme }, null, () => ({ title: spec.title, node: spec.node }));
+    const frame = window.halaStudio.device({ lang: "en", platform: spec.platform, theme: spec.camera ? "light" : theme }, null, () => ({ title: spec.title, node: spec.node }));
     const body = frame.querySelector(".studio-body");
     if (spec.sheet) body.classList.add("upl-sheet-body");
-    if (spec.dark) body.classList.add("upl-camera-body");
+    if (spec.camera) body.classList.add("upl-camera-body");
     still(frame);
     return frame;
   }

@@ -34,7 +34,8 @@
   background: var(--background-subtle);
   text-align: center;
 }
-.upl-drop .upl-copy { align-items: center; gap: var(--space-2); }
+.upl-drop .upl-copy { align-items: center; gap: var(--space-2); max-inline-size: 100%; }
+.upl-drop :is(.upl-title, .upl-hint) { max-inline-size: 100%; overflow-wrap: break-word; }
 .upl-drop[data-size="full"] .upl-tile .hala-icon { width: var(--size-icon-nav); height: var(--size-icon-nav); }
 .upl-drop[data-size="compact"] {
   flex-direction: row;
@@ -47,6 +48,7 @@
 .upl-drop[data-size="compact"] .upl-copy { align-items: flex-start; }
 .upl-drop[data-size="compact"] .upl-tile { width: var(--size-icon-tile-default); height: var(--size-icon-tile-default); }
 .upl-drop[data-size="compact"] .upl-title { font-size: var(--type-compact-size); font-weight: var(--font-weight-medium); }
+.upl-drop[data-size="compact"][dir="rtl"] .upl-title { font-size: var(--type-body-small-size); }
 .upl-drop[data-size="compact"] .upl-hint { text-wrap: wrap; }
 /* The icon changes while a file is held, so it never takes the drag itself. */
 .upl-drop > .upl-tile { pointer-events: none; }
@@ -114,7 +116,7 @@
 .upl-file { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-compact-size); line-height: var(--type-compact-line); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 /* The name reads left to right, and starts next to the file type in Arabic too. */
 .upl-row[dir="rtl"] .upl-file { text-align: right; }
-:is(.upl-row, .upl-issue)[dir="rtl"] :is(.upl-file, .upl-who) { line-height: var(--type-label-medium-line); }
+:is(.upl-row, .upl-issue)[dir="rtl"] :is(.upl-file, .upl-who) { font-size: var(--type-body-small-size); line-height: var(--type-label-medium-line); }
 .upl-percent { flex: none; font-family: var(--font-mono); font-size: var(--type-number-medium-size); line-height: var(--type-number-medium-line); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
 .upl-meta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); }
 .upl-row[data-state="failed"] .upl-meta { color: var(--status-error-text); }
@@ -132,7 +134,7 @@
   background: var(--success);
   color: var(--text-on-inverse);
 }
-.upl-done .hala-icon { width: var(--type-overline-size); height: var(--type-overline-size); }
+.upl-done .hala-icon { width: var(--size-icon-inline); height: var(--size-icon-inline); }
 
 .upl-row > .upl-tail { gap: var(--space-12); margin-inline-start: auto; }
 
@@ -142,6 +144,7 @@
   container: upl-slot / inline-size;
   contain-intrinsic-inline-size: calc(var(--space-56) * 6 - var(--space-12));
   min-inline-size: 0;
+  max-inline-size: 100%;
   padding: var(--space-12) var(--space-16);
 }
 .upl-slot-body { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr) auto; align-items: start; }
@@ -154,6 +157,8 @@
 .upl-slot .upl-hint { text-wrap: wrap; }
 .upl-slot :is(.upl-title, .upl-hint) { overflow-wrap: break-word; }
 .upl-whole { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
+.upl-dot { display: inline-block; inline-size: 0; white-space: pre; }
+.upl-after { word-spacing: 0.55em; }
 .upl-slot[data-status="rejected"] .upl-hint { color: var(--status-error-text); }
 .upl-slot .upl-track { max-width: calc(var(--space-56) * 5 + var(--space-20)); }
 
